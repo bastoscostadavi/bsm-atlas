@@ -205,12 +205,18 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(check(s,DATABASE)['same_algebra_candidates'])
 
     def test_new_entry_projects_to_every_view_and_export(self):
-        candidate=deepcopy(ENTRIES['two-higgs-doublets']);candidate['id']='growth-test-model'
+        # The full snapshot is independently recomputed by build --check. This
+        # regression exercises growth across projections with distinct spectra.
+        sample=[deepcopy(ENTRIES[key]) for key in ('two-higgs-doublets','real-singlet-z2')]
+        paper_ids={ref['paper_id'] for entry in sample for ref in entry['references']}
+        baseline={'schema_version':SOURCE['schema_version'],'entries':sample,
+                  'papers':[p for p in SOURCE['papers'] if p['id'] in paper_ids]}
+        candidate=deepcopy(sample[0]);candidate['id']='growth-test-model'
         candidate.pop('aliases',None)
-        candidate['specification']['matter'][-1]['copies']+=NEW_COPIES
-        source,target=ingest(SOURCE,candidate)
+        candidate['specification']['matter'][-1]['copies']+=1
+        source,target=ingest(baseline,candidate)
         expanded=main_data(source)
-        self.assertEqual(expanded['counts']['entries'],len(SOURCE['entries'])+1)
+        self.assertEqual(expanded['counts']['entries'],len(baseline['entries'])+1)
         self.assertIn(target,[e['id'] for e in expanded['entries']])
         for kind in ['cores','fullAlgebras','semisimpleAlgebras']:
             self.assertEqual(sum(len(g['entryIds']) for g in expanded[kind]),len(expanded['entries']))
