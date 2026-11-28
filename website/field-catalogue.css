@@ -182,6 +182,18 @@ a,button{transition:color .15s ease,background .15s ease}
 .model-entry{padding:30px 0;border-top:1px solid var(--line)}
 .model-heading{display:flex;align-items:baseline;gap:20px;margin-bottom:18px}
 .model-heading h2{font-size:19px;font-weight:500;letter-spacing:-.025em;margin:0;flex:1}
+.model-disclosure{padding:0}
+.model-disclosure>.model-heading{margin:0}
+.model-toggle{display:flex;align-items:baseline;justify-content:space-between;gap:24px;width:100%;padding:20px 0;text-align:left;font:inherit;letter-spacing:inherit;line-height:1.5}
+.model-toggle::after{content:'+';color:var(--muted);font-size:16px;font-weight:400;flex-shrink:0}
+.model-toggle[aria-expanded=true]::after{content:'−'}
+.model-toggle:hover{color:var(--accent)}
+.model-content{padding:0 0 28px}
+.entry-algebra{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 18px;margin:0 0 16px}
+.entry-algebra>span:first-child{font-size:12px;color:var(--muted)}
+.model-content>.entry-attribution{margin:16px 0}
+.model-content>.entry-actions{margin-top:20px}
+.model-content>.entry-detail{margin-bottom:0}
 .matrix-wrap{overflow:auto;max-width:100%}
 .representation-matrix{border-collapse:collapse;text-align:left;width:100%;font-size:14px;table-layout:fixed}
 .representation-matrix th{font-size:12px;font-weight:400;color:var(--muted);padding:10px 16px 10px 0;border-bottom:1px solid var(--line)}
@@ -205,6 +217,7 @@ a,button{transition:color .15s ease,background .15s ease}
 .representation-matrix th:last-child{width:24%}
 .representation-matrix .math{font-size:16px}
 .model-entry{padding:24px 0}
+.model-entry.model-disclosure{padding:0}
 .model-entry .entry-detail{margin-left:0;margin-right:0;max-width:100%}
 }
 .notation-select{flex:0 0 190px;width:190px;display:flex;flex-direction:column;gap:5px}

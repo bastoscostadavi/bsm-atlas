@@ -43,17 +43,29 @@ const expectedProperties=context.FieldCatalogue.findEntries(full,propertyState).
 assert(expectedProperties.length>20);
 assert.deepEqual(Array.from(store.filtered(propertyState),e=>e.id),Array.from(expectedProperties));
 const propertyRequirements=store.requirements(propertyState);
-assert.deepEqual(Array.from(propertyRequirements.bodies),Array.from(expectedProperties.slice(0,20)));
+assert.deepEqual(Array.from(propertyRequirements.bodies),[]);
+await store.prepare(propertyState);
+assert.equal(store.bodies.size,0,'Collapsed model names loaded field tables');
 assert.equal(requests.length,initial.length,'Property filtering fetched field tables');
 assert.equal(store.ensure(state),null);
 const deep={...state,browse:'entries',open:store.data.entries.at(-1).id,panel:'problems'};
 const deepRequirements=store.requirements(deep);
-assert.equal(deepRequirements.bodies.length,21,'A deep entry link loaded every preceding model');
+assert.equal(deepRequirements.bodies.length,1,'A deep entry link loaded closed models');
 assert(deepRequirements.bodies.includes(deep.open));
 assert.equal(store.visibleEntries(store.data.entries,deep).length,21);
 const landing={...state,view:'sources',paperQuery:'',paperYear:'',paperPage:1};
 await store.prepare(landing);assert.equal(requests.length,initial.length,'Opening Papers fetched the entire bibliography');
 assert.equal(store.paperResults.total,0);
+
+// Expanding a model loads just its field record. References wait for their
+// own panel; closing the model needs no further network request.
+const overviewStore=await open(),overview={...state,browse:'entries',open:store.data.entries.at(-1).id,panel:'overview'};
+await overviewStore.prepare(overview);
+assert.deepEqual(Array.from(overviewStore.bodies.keys()),[overview.open]);
+assert.equal(overviewStore.papers.size,0);
+const afterOverview=requests.length;
+await overviewStore.prepare({...overview,open:''});
+assert.equal(requests.length,afterOverview);
 
 // Authors load their own directory and bounded credit pages, never the full
 // bibliography or field bodies. Shared names retain distinct source identities.
@@ -132,7 +144,7 @@ await store.prepare({...opened,referencePage:2});assert.equal(store.papers.size,
 // Existing routes render from lazy records; reference DOM is actually paged.
 const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,{setAttribute(){}});return nodes.get(id);}};
 const app=context.FieldCatalogue.create(store.data,document);
-context.location.hash='#entry/'+many.id;app.route();await store.prepare(app.state);app.render();
+context.location.hash='#entry/'+many.id+'?panel=references';app.route();await store.prepare(app.state);app.render();
 let html=nodes.get('model-entries').innerHTML;
 const referenceList=/<ol class="reference-list"[^>]*>([\s\S]*?)<\/ol>/.exec(html)[1];
 assert.equal((referenceList.match(/<li>/g)||[]).length,20);

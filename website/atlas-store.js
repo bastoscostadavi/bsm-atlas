@@ -76,10 +76,10 @@
   visibleEntries(entries,state){const visible=entries.slice(0,state.limit||20),opened=entries.find(entry=>entry.id===state.open);if(opened&&!visible.includes(opened))visible.push(opened);return visible;}
   requirements(state){
    if(state.view!=='catalogue')return {bodies:[],cores:[],papers:[]};
-   const entries=this.filtered(state),visible=state.browse==='entries'?this.visibleEntries(entries,state):[];
+   const entries=this.filtered(state),visible=state.browse==='entries'?this.visibleEntries(entries,state).filter(entry=>entry.id===state.open):[];
    const matched=new Set(entries.map(entry=>entry.id)),cores=state.browse==='cores'?this.data.cores.filter(core=>core.entryIds.some(id=>matched.has(id))).slice(0,state.limit||20):[];
    const paperIds=state.paper?[state.paper]:[],entry=this.byId.get(state.open);
-   if(entry&&state.panel==='references'){const pages=Math.max(1,Math.ceil(entry.paperIds.length/20)),page=Math.min(Math.max(1,state.referencePage||1),pages);paperIds.push(...entry.paperIds.slice((page-1)*20,page*20));}
+   if(visible.length&&entry&&state.panel==='references'){const pages=Math.max(1,Math.ceil(entry.paperIds.length/20)),page=Math.min(Math.max(1,state.referencePage||1),pages);paperIds.push(...entry.paperIds.slice((page-1)*20,page*20));}
    return {bodies:visible.map(e=>e.id),cores:cores.map(core=>core.id),papers:[...new Set(paperIds)]};
   }
   ready(state){

@@ -187,9 +187,15 @@ for(const [browse,count] of [['algebras',data.semisimpleAlgebras.length],['full-
  assert.equal(nodes.get('nav-matter')['aria-current'],gauge?'false':'page');
  assert.equal(content().includes('id="semisimple-only" type="checkbox" checked'),browse==='algebras'||browse==='cores');
  assert(!content().includes('catalogue-back'));
- if(browse==='entries'||browse==='cores'){
+ if(browse==='cores'){
   assert(results().includes('class="representation-matrix'));
   assert(results().includes('<th>Multiplicity</th>'));
+ }
+ if(browse==='entries'){
+  assert(results().includes('data-entry-toggle='));
+  assert(!results().includes('class="representation-matrix'));
+  assert(!results().includes('class="entry-actions"'));
+  assert(!results().includes('entry-attribution'));
  }
  if(browse==='cores'){
   assert(!results().includes('u(1)'));
@@ -216,7 +222,7 @@ const matterOrderingIds=['real-singlet-z2','complex-singlet-portal','two-higgs-d
 const matterOrderingEntries=matterOrderingIds.map((id,i)=>({...data.entries.find(e=>e.id===id),name:(i===0?'Z ':i===1?'M ':'A ')+(i===1?'Matter ordering middle':'Matter ordering visible')}));
 const matterOrderingCores=matterOrderingEntries.map(e=>({...data.cores.find(c=>c.id===e.coreId),entryIds:[e.id]}));
 const matterOrderingApp=create({...data,entries:matterOrderingEntries,cores:matterOrderingCores},document);
-const matterEntryIds=()=>Array.from(results().matchAll(/<article class="model-entry" id="model-([^"]+)"/g),m=>m[1]);
+const matterEntryIds=()=>Array.from(results().matchAll(/<article class="model-entry model-disclosure[^"]*" id="model-([^"]+)"/g),m=>m[1]);
 const matterCoreIds=()=>Array.from(results().matchAll(/class="core-title" href="#core\/([^"?]+)/g),m=>m[1]);
 for(const browse of ['entries','cores']){
  matterOrderingApp.state.browse=browse;matterOrderingApp.state.q='';matterOrderingApp.render();
@@ -226,7 +232,10 @@ for(const browse of ['entries','cores']){
  matterOrderingApp.state.q='Matter ordering visible';matterOrderingApp.render();
  assert.deepEqual(renderedIds(),[expectedIds[0],expectedIds[2]]);
 }
-app.state.q='two-higgs-doublets';app.state.browse='entries';app.render();
+app.state.q='two-higgs-doublets';app.state.browse='entries';app.state.open='two-higgs-doublets';app.render();
+assert(results().includes('aria-expanded="true" aria-controls="content-two-higgs-doublets"'));
+assert(results().includes('class="entry-algebra"'));
+assert(!results().includes('class="reference-list"'));
 assert(results().includes('(1, 2; 3)'));
 assert(results().includes('<th>Multiplicity</th>'));
 assert(results().includes('data-dynkin-family="A"'));
@@ -234,7 +243,7 @@ for(const mode of ['dynkin','young','compare']){
  app.state.mode=mode;app.render();
  assert(results().includes(mode==='young'?'data-young-rows="[1]"':'([0,0], [1]; 3)'));
 }
-app.state.mode='dimensions';app.state.q='vlq-t-singlet';app.state.open='vlq-t-singlet';app.render();
+app.state.mode='dimensions';app.state.q='vlq-t-singlet';app.state.open='vlq-t-singlet';app.state.panel='references';app.render();
 assert(results().includes('rep-conjugate'));
 assert(results().includes('aria-label="conjugate 3"'));
 assert(results().includes('<h2>References</h2>'));
@@ -282,7 +291,7 @@ assert(results().includes('https://arxiv.org/abs/'));
 assert(!/>P\d+</.test(results()));
 assert(results().includes('aria-label="References for Standard Model with a vector-like T singlet ('+referenceCount('vlq-t-singlet')+')"'));
 assert(results().includes('>References ('+referenceCount('vlq-t-singlet')+') −</button>'));
-assert.equal((results().match(/data-open=/g)||[]).length,findEntries(data,{q:app.state.q}).length);
+assert.equal((results().match(/data-open=/g)||[]).length,1);
 app.state.q='nmssm-matter';app.state.open='nmssm-matter';app.render();
 assert(results().includes('>References ('+referenceCount('nmssm-matter')+') −</button>'));
 assert(!results().includes('Oldest first'));
@@ -291,10 +300,10 @@ assert(results().includes('<ol class="reference-list" aria-label="Papers in chro
 assert(results().indexOf('hep-ph/9212278v1')<results().indexOf('0910.1785v5'));
 assert(results().includes('<time datetime="1992-12">Dec 1992</time>'));
 assert(results().includes('<time datetime="2009-10">Oct 2009</time>'));
-assert(results().indexOf('class="reference-list"')<results().indexOf('class="representation-matrix'));
+assert(results().indexOf('class="representation-matrix')<results().indexOf('class="reference-list"'));
 const completionId=completionFixture.data.entries[0].id;
 const completionApp=create(completionFixture.data,document);
-Object.assign(completionApp.state,{browse:'entries',open:completionId});completionApp.render();
+Object.assign(completionApp.state,{browse:'entries',open:completionId,panel:'references'});completionApp.render();
 assert(results().includes('<summary>Atlas-supplied parts</summary>'));
 assert(results().includes('aria-label="Atlas-supplied parts of this paper inventory"'));
 assert(results().includes('class="assumed-part"'));
@@ -308,7 +317,7 @@ app.render();assert.equal(data.entries.find(e=>e.id==='nmssm-matter').references
 const many=JSON.parse(JSON.stringify(data)),manyEntry=many.entries.find(e=>e.id==='nmssm-matter');
 many.papers=Array.from({length:100},(_,i)=>({id:'internal-'+i,arxiv:'2001.'+String(100-i).padStart(5,'0')+'v1',title:'Paper '+(100-i),authors:'Example author',entryIds:[manyEntry.id]}));
 manyEntry.paperIds=many.papers.map(p=>p.id);manyEntry.references=many.papers.map(p=>({paper_id:p.id,locators:['main.tex: Eq. (internal-source-marker)']}));many.entries=[manyEntry];
-const manyApp=create(many,document);manyApp.state.browse='entries';manyApp.state.open=manyEntry.id;manyApp.render();
+const manyApp=create(many,document);manyApp.state.browse='entries';manyApp.state.open=manyEntry.id;manyApp.state.panel='references';manyApp.render();
 assert.equal((results().match(/data-open=/g)||[]).length,1);
 assert(results().includes('>References (100) −</button>'));
 assert.equal((results().match(/<li><time/g)||[]).length,100);
@@ -320,13 +329,14 @@ const manyReferenceList=results().match(/<ol class="reference-list"[\s\S]*?<\/ol
 assert(!manyReferenceList.includes('main.tex'));
 assert(!results().includes('internal-source-marker'));
 assert.deepEqual(manyEntry.references[0].locators,['main.tex: Eq. (internal-source-marker)']);
-app.state.q='u1-ybl-charge-family';app.render();
+app.state.q='u1-ybl-charge-family';app.state.open='u1-ybl-charge-family';app.render();
 assert(results().includes('Integer parameters:'));
 assert(results().includes('Parameter constraints'));
 assert(results().includes('Source parameter names:'));
 assert(!results().includes('q = '));
 app.state.q='smash-down';app.state.open='';app.render();
-assert(results().includes('>References ('+referenceCount('smash-down')+') +</button>'));
+assert(results().includes('data-entry-toggle="smash-down" aria-expanded="false"'));
+assert(!results().includes('data-open='));
 assert(!results().includes('Demonstrated results'));
 assert(!content().includes('id="problem-filter"'));
 app.state.view='notation';app.render();
@@ -453,13 +463,30 @@ assert.equal(uiNodes.get('theme-color').attributes.get('content'),'#1f1e1d');
 uiNodes.get('theme-toggle').events.get('click')();
 assert.equal(uiNodes.get('atlas-favicon').attributes.get('href'),'favicon.svg?v=20261023-01');
 disclosure.state.browse='entries';disclosure.render();
+assert(!uiNodes.get('model-entries').innerHTML.includes('representation-matrix'));
+const modelClick=id=>({target:{closest(selector){return selector==='[data-entry-toggle]'?{dataset:{entryToggle:id}}:null;}}});
+uiNodes.get('view-content').events.get('click')(modelClick('nmssm-matter'));
+assert.equal(disclosure.state.open,'nmssm-matter');
+assert.equal(disclosure.state.panel,'overview');
+assert(uiNodes.get('model-entries').innerHTML.includes('representation-matrix'));
+assert(!uiNodes.get('model-entries').innerHTML.includes('class="reference-list"'));
+assert(context.location.hash.includes('#entry/nmssm-matter'));
 const referenceClick={target:{closest(selector){return selector==='[data-open]'?{dataset:{open:'nmssm-matter'}}:null;}}};
 uiNodes.get('view-content').events.get('click')(referenceClick);
 assert.equal(disclosure.state.open,'nmssm-matter');
 assert(uiNodes.get('model-entries').innerHTML.includes('Papers in chronological order'));
 uiNodes.get('view-content').events.get('click')(referenceClick);
-assert.equal(disclosure.state.open,'');
+assert.equal(disclosure.state.open,'nmssm-matter');
+assert.equal(disclosure.state.panel,'overview');
 assert(!uiNodes.get('model-entries').innerHTML.includes('class="reference-list"'));
+assert(uiNodes.get('model-entries').innerHTML.includes('representation-matrix'));
+uiNodes.get('view-content').events.get('click')(modelClick('nmssm-matter'));
+assert.equal(disclosure.state.open,'');
+assert(!uiNodes.get('model-entries').innerHTML.includes('representation-matrix'));
+uiNodes.get('view-content').events.get('click')(modelClick('real-singlet-z2'));
+uiNodes.get('view-content').events.get('click')(modelClick('complex-singlet-portal'));
+assert.equal(disclosure.state.open,'complex-singlet-portal');
+assert.equal((uiNodes.get('model-entries').innerHTML.match(/class="model-content"/g)||[]).length,1);
 const toggleSemisimple=checked=>uiNodes.get('view-content').events.get('change')({target:{id:'semisimple-only',checked}});
 for(const [full,semisimple] of [['full-algebras','algebras'],['entries','cores']]){
  context.location.hash='#'+full+'?q=singlet&notation=compare';windowEvents.get('hashchange')();

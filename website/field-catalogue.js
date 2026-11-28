@@ -198,7 +198,7 @@
  }
 
  function create(data,document){
-   const state={q:'',algebra:'',paper:'',open:'',panel:'references',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
+   const state={q:'',algebra:'',paper:'',open:'',panel:'overview',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
    Object.assign(state,Object.fromEntries(propertyFilterKeys.map(key=>[key,''])));
    Object.assign(state,{author:'',authorQuery:'',authorPage:1});
    const problemExplorer=root.ProblemExplorer?.create(data,root.ATLAS_PROBLEMS);
@@ -221,9 +221,10 @@
      const pending=data._store.ensure(state);
      if(!pending)return false;
      const container=document.getElementById('model-entries')||document.getElementById('view-content');
+     const focusedEntry=document.activeElement?.dataset?.entryToggle;
      container.setAttribute?.('aria-busy','true');
      container.innerHTML='<p class="subtle" role="status">Loading…</p>';
-     pending.then(()=>{if(generation===renderGeneration){container.setAttribute?.('aria-busy','false');action();}}).catch(error=>{
+     pending.then(()=>{if(generation===renderGeneration){container.setAttribute?.('aria-busy','false');action();if(focusedEntry)document.querySelector?.('[data-entry-toggle="'+focusedEntry+'"]')?.focus?.({preventScroll:true});}}).catch(error=>{
        if(generation!==renderGeneration)return;
        const reload=error instanceof root.AtlasStore.SnapshotChangedError;
        container.setAttribute?.('aria-busy','false');
@@ -238,7 +239,7 @@
      if(p.has('notation'))state.mode=Object.hasOwn(notationModes,p.get('notation'))?p.get('notation'):'dimensions';
      state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':raw.startsWith('author/')?'authors':['atlas','notation','properties','sources','authors'].includes(raw)?raw:'catalogue';
      if(connectionExplorer)state.connections=connectionExplorer.parse(location.hash);
-     state.panel=['problems','mechanisms','properties'].includes(p.get('panel'))?p.get('panel'):'references';
+     state.panel=['references','problems','mechanisms','properties'].includes(p.get('panel'))?p.get('panel'):'overview';
      state.problemLayer=['problems','mechanisms'].includes(state.view)&&p.get('about')==='layer';
      if(state.view==='problems'){
        state.problem=raw.startsWith('problems/')?decodeURIComponent(raw.slice(9)):'';
@@ -299,7 +300,7 @@
      }
      if(state.view==='authors'){history.replaceState(null,'',authorsLink(state.authorPage));return;}
      const p=new URLSearchParams();
-     if(state.open&&['problems','mechanisms','properties'].includes(state.panel))p.set('panel',state.panel);
+     if(state.open&&['references','problems','mechanisms','properties'].includes(state.panel))p.set('panel',state.panel);
      appendConnections(p);
      for(const key of catalogueFilterKeys)if(state[key])p.set(key,state[key]);
      if(state.core&&(state.open||state.browse==='cores'))p.set('core',state.core);
@@ -433,16 +434,21 @@
      if(level()==='algebras')return algebraCards(entries);
      if(level()==='full-algebras')return fullAlgebraCards(entries);
      if(level()==='cores')return coreCards(entries);
+     const key=document.getElementById('notation-key');
+     if(key)key.hidden=!state.open;
      if(!data._store)state.limit=Math.max(state.limit,openIndex+1);
      const visible=data._store?data._store.visibleEntries(entries,state):entries.slice(0,state.limit);
      document.getElementById('result-count').textContent=entries.length+(entries.length===1?' entry':' entries');
      document.getElementById('model-entries').innerHTML=visible.map(e=>{
+       const expanded=state.open===e.id;
+       const heading='<header class="model-heading"><h2><button type="button" class="model-toggle" data-entry-toggle="'+esc(e.id)+'" aria-expanded="'+expanded+'" aria-controls="content-'+esc(e.id)+'">'+esc(e.name)+'</button></h2></header>';
+       if(!expanded)return '<article class="model-entry model-disclosure" id="model-'+esc(e.id)+'">'+heading+'<div id="content-'+esc(e.id)+'" hidden></div></article>';
        const r=e.regime;
        const refsOpen=state.open===e.id&&state.panel==='references',problemsOpen=state.open===e.id&&state.panel==='problems',mechanismsOpen=state.open===e.id&&state.panel==='mechanisms';
        const mechanismLabel=mechanismExplorer?.assessed(e.id)?'Mechanisms ('+mechanismExplorer.count(e.id)+')':'Mechanisms · unassessed';
        const problemLabel=problemExplorer?.assessed(e.id)?'Problems ('+problemExplorer.count(e.id)+')':'Problems · unassessed';
        const propertiesContent=propertiesPanel(e),propertiesButton=propertiesContent?'<button class="text-button" data-properties="'+esc(e.id)+'" aria-label="Properties for '+esc(e.name)+'" aria-expanded="'+(state.open===e.id&&state.panel==='properties')+'">Properties '+(state.open===e.id&&state.panel==='properties'?'−':'+')+'</button>':'';
-       return '<article class="model-entry" id="model-'+esc(e.id)+'"><header class="model-heading"><h2>'+esc(e.name)+'</h2><div class="entry-actions">'+propertiesButton+'<button class="text-button" data-open="'+esc(e.id)+'" aria-label="References for '+esc(e.name)+' ('+(e.referenceCount??e.references.length)+')" aria-expanded="'+refsOpen+'">References ('+(e.referenceCount??e.references.length)+') '+(refsOpen?'−':'+')+'</button>'+(problemExplorer?'<button class="text-button problem-entry-button" data-problems="'+esc(e.id)+'" aria-label="Problems for '+esc(e.name)+'" aria-expanded="'+problemsOpen+'">'+problemLabel+' '+(problemsOpen?'−':'+')+'</button>':'')+(mechanismExplorer?'<button class="text-button problem-entry-button" data-mechanisms="'+esc(e.id)+'" aria-label="Mechanisms for '+esc(e.name)+'" aria-expanded="'+mechanismsOpen+'">'+mechanismLabel+' '+(mechanismsOpen?'−':'+')+'</button>':'')+'</div></header>'+(state.open===e.id?(state.panel==='properties'?propertiesContent:state.panel==='problems'&&problemExplorer?problemExplorer.entry(e.id):state.panel==='mechanisms'&&mechanismExplorer?mechanismExplorer.entry(e.id):detail(e)):'')+attributionPanel(e)+matrix(e,r)+'</article>';
+       return '<article class="model-entry model-disclosure is-expanded" id="model-'+esc(e.id)+'">'+heading+'<div class="model-content" id="content-'+esc(e.id)+'"><p class="entry-algebra"><span>Gauge algebra</span><span class="math">'+math(e.algebraExpanded)+'</span></p>'+matrix(e,r)+attributionPanel(e)+'<div class="entry-actions">'+propertiesButton+'<button class="text-button" data-open="'+esc(e.id)+'" aria-label="References for '+esc(e.name)+' ('+(e.referenceCount??e.references.length)+')" aria-expanded="'+refsOpen+'">References ('+(e.referenceCount??e.references.length)+') '+(refsOpen?'−':'+')+'</button>'+(problemExplorer?'<button class="text-button problem-entry-button" data-problems="'+esc(e.id)+'" aria-label="Problems for '+esc(e.name)+'" aria-expanded="'+problemsOpen+'">'+problemLabel+' '+(problemsOpen?'−':'+')+'</button>':'')+(mechanismExplorer?'<button class="text-button problem-entry-button" data-mechanisms="'+esc(e.id)+'" aria-label="Mechanisms for '+esc(e.name)+'" aria-expanded="'+mechanismsOpen+'">'+mechanismLabel+' '+(mechanismsOpen?'−':'+')+'</button>':'')+'</div>'+(state.panel==='properties'?propertiesContent:state.panel==='problems'&&problemExplorer?problemExplorer.entry(e.id):state.panel==='mechanisms'&&mechanismExplorer?mechanismExplorer.entry(e.id):refsOpen?detail(e):'')+'</div></article>';
      }).join('')+(entries.length>visible.length?'<button class="load-more" data-more>Show more models ('+(entries.length-visible.length)+' remaining)</button>':'')+(!entries.length?'<p class="empty">No entries match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
@@ -607,14 +613,14 @@
        '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Entry authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Entry authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
        (p?'<div class="selected-paper">'+paperDate(p)+'<a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></div>':'')+
        '<div class="results-bar"><span id="result-count"></span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
-       '<div id="model-entries" aria-label="Model matter content"></div>';
+       '<div id="model-entries" aria-label="Model entries"></div>';
    }
    function render(){
      if(defer(render))return;
      const titles={catalogue:'Forces and Matter',atlas:'What is the atlas?',sources:'Papers',authors:'Authors',notation:'Notation',properties:'Properties',problems:'Problems',mechanisms:'Mechanisms'};
      document.getElementById('page-title').textContent=state.view==='catalogue'?(level()==='algebras'||level()==='full-algebras'?'Forces':'Forces and Matter'):titles[state.view];
      const key=document.getElementById('notation-key');
-     if(key)key.hidden=state.view!=='catalogue'||level()!=='entries';
+     if(key)key.hidden=state.view!=='catalogue'||level()!=='entries'||!state.open;
      const content=document.getElementById('view-content');
      content.className=state.view+'-view';
      content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='authors'?authors():state.view==='notation'?notation():state.view==='properties'?propertiesGuide():catalogue();
@@ -713,6 +719,8 @@
      content.addEventListener('click',e=>{
        if(e.target.closest('[data-load-retry]')){render();return;}
        if(e.target.closest('[data-reload-catalogue]')){root.location.reload();return;}
+       const toggle=e.target.closest('[data-entry-toggle]');
+       if(toggle){state.open=state.open===toggle.dataset.entryToggle?'':toggle.dataset.entryToggle;state.panel='overview';state.referencePage=1;url();rows();document.querySelector?.('[data-entry-toggle="'+toggle.dataset.entryToggle+'"]')?.focus?.({preventScroll:true});return;}
        const referencePage=e.target.closest('[data-reference-page]');
        if(referencePage){state.referencePage=Number(referencePage.dataset.referencePage);rows();return;}
 
@@ -724,22 +732,22 @@
        if(connectionExplorer&&e.target.closest('[data-connection-clear]')){state.connections.problems=[];state.connections.mechanisms=[];state.connections.limit=20;state.limit=20;url();render();return;}
        if(connectionExplorer&&e.target.closest('[data-connection-more]')){state.connections.limit+=20;refreshConnections();return;}
        const property=e.target.closest('[data-properties]');
-       if(property){state.open=state.open===property.dataset.properties&&state.panel==='properties'?'':property.dataset.properties;state.panel='properties';url();rows();return;}
+       if(property){state.panel=state.open===property.dataset.properties&&state.panel==='properties'?'overview':'properties';state.open=property.dataset.properties;url();rows();return;}
        const mechanisms=e.target.closest('[data-mechanisms]');
-       if(mechanisms){state.open=state.open===mechanisms.dataset.mechanisms&&state.panel==='mechanisms'?'':mechanisms.dataset.mechanisms;state.panel='mechanisms';url();rows();return;}
+       if(mechanisms){state.panel=state.open===mechanisms.dataset.mechanisms&&state.panel==='mechanisms'?'overview':'mechanisms';state.open=mechanisms.dataset.mechanisms;url();rows();return;}
        if(e.target.closest('[data-problem-more]')){state.problemLimit+=20;render();return;}
        const problems=e.target.closest('[data-problems]');
-       if(problems){state.open=state.open===problems.dataset.problems&&state.panel==='problems'?'':problems.dataset.problems;state.panel='problems';url();rows();return;}
+       if(problems){state.panel=state.open===problems.dataset.problems&&state.panel==='problems'?'overview':'problems';state.open=problems.dataset.problems;url();rows();return;}
        const open=e.target.closest('[data-open]');
        if(e.target.closest('[data-more]')){state.limit+=20;rows();return;}
        const base=e.target.closest('[data-baseline]');
        if(base){state.baselineOpen[base.dataset.baseline]=!state.baselineOpen[base.dataset.baseline];rows();return;}
        if(open){
          const same=state.open===open.dataset.open&&state.panel==='references';
-         state.open=same?'':open.dataset.open;
-         state.panel='references';state.referencePage=1;
+         state.open=open.dataset.open;
+         state.panel=same?'overview':'references';state.referencePage=1;
          url();rows();
-       }else if(e.target.closest('[data-close]')){state.open='';url();rows();}
+       }else if(e.target.closest('[data-close]')){state.panel='overview';url();rows();}
        else if(e.target.closest('[data-reset]')){Object.assign(state,Object.fromEntries(catalogueFilterKeys.map(key=>[key,''])),{open:'',limit:20});state.connections.problems=[];state.connections.mechanisms=[];url();render();}
      });
      window.addEventListener('hashchange',()=>{

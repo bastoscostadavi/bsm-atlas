@@ -8,7 +8,7 @@ Run `make build`, `make check` and `make serve` from the repository root. A fres
 
 `atlas-bootstrap.js` names one immutable manifest. `atlas-store.js` loads that manifest and the catalogue and annotation membership indexes. The initial request does not fetch full model specifications, paper titles/authors, evidence, or the bulk database.
 
-Model tables load for the visible entries. References and bibliography results load 20 records per page. Opening a problem or mechanism disclosure loads just its requested evidence page and the corresponding paper metadata. Closing a disclosure does not discard its cached page. Counts and membership intersections remain available without fetching quotations.
+The full Forces and Matter list initially shows names without loading model tables. Expanding an entry loads only its model record. References and bibliography results load 20 records per page. Opening a problem or mechanism disclosure loads just its requested evidence page and the corresponding paper metadata. Closing a disclosure does not discard its cached page. Counts and membership intersections remain available without fetching quotations.
 
 The semisimple Forces and Matter view loads tables for its visible matter
 spectra from separate core records. These tables retain Lorentz representations,
@@ -60,6 +60,13 @@ GitHub Actions restores and verifies those exact sources, builds, runs the check
 The [synthetic scale test](../benchmarks/README.md) exercises 100,000 papers, a large catalogue, and a model with thousands of references. It tests delivery and indexing; it does not measure scientific extraction quality or browser rendering speed.
 
 ## Interface
+
+Forces and Matter initially lists model names only. Selecting a name expands
+its gauge algebra, matter table, attribution and controls for properties,
+references, problems and mechanisms. Selecting it again collapses the entry;
+opening another model replaces the expanded one. Field records load only for
+the expanded entry. `#entry/ID` opens its overview; `?panel=references` (or
+`properties`, `problems`, `mechanisms`) also opens the corresponding panel.
 
 The visible “Matter representation notation” label identifies the selector for
 dimensions, Dynkin labels, Young diagrams and comparison mode. “Download”
