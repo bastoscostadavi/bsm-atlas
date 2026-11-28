@@ -669,6 +669,7 @@ def ingest_batch(directory, source=SOURCE, write=False, rebuild=False, *, jobs=N
             # not changed the initially validated catalogue and need no rebuild.
             from .build import main_data, write_outputs
             projected = main_data(data, attribution_source=(ROOT / 'atlas/attributions.json')
+                if source == SOURCE.resolve() else None, review_source=(ROOT / 'atlas/attribution_reviews.json')
                 if source == SOURCE.resolve() else None) if receipts or rebuild else None
             report.update(new_papers=len(data['papers']) - len(before['papers']),
                           new_entries=len(data['entries']) - len(before['entries']))
