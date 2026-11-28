@@ -283,7 +283,9 @@ def prepare(root=ROOT, output=None, *, freeze=False, target=None, terra_reviewed
 
 def upload(output, *, root=ROOT):
     output = Path(output).resolve()
-    data = json.loads((output / 'snapshot.json').read_text())
+    snapshot_bytes = (output / 'snapshot.json').read_bytes()
+    snapshot_size = len(snapshot_bytes)
+    data = json.loads(snapshot_bytes)
     tag = data['tag']
     command = ['gh', 'release']
     result = subprocess.run([*command, 'view', tag, '--repo', REPOSITORY, '--json', 'isDraft,assets'], capture_output=True, text=True)
@@ -310,9 +312,10 @@ def upload(output, *, root=ROOT):
         existing = json.loads(result.stdout)
         sizes = {asset['name']: asset['size'] for asset in existing['assets']}
         if not existing['isDraft']:
-            published = subprocess.check_output([*command, 'download', tag, '--repo', REPOSITORY,
-                                                 '--pattern', 'snapshot.json', '--output', '-'], text=True)
-            published = json.loads(published)
+            published_text = subprocess.check_output([*command, 'download', tag, '--repo', REPOSITORY,
+                                                      '--pattern', 'snapshot.json', '--output', '-'], text=True)
+            snapshot_size = len(published_text.encode())
+            published = json.loads(published_text)
             if (set(published['sources']) != set(data['sources']) or any(
                     published['sources'][name]['sha256'] != data['sources'][name]['sha256'] for name in data['sources'])):
                 raise ValueError('Existing published snapshot has different source data')
@@ -332,7 +335,9 @@ def upload(output, *, root=ROOT):
                 subprocess.run([*command, 'upload', tag, '--repo', REPOSITORY, *missing], check=True)
     state = json.loads(subprocess.check_output([*command, 'view', tag, '--repo', REPOSITORY, '--json', 'isDraft,assets'], text=True))
     sizes = {asset['name']: asset['size'] for asset in state['assets']}
-    if any(sizes.get(name) != item['bytes'] for name, item in data['assets'].items()):
+    expected_sizes = {name: item['bytes'] for name, item in data['assets'].items()}
+    expected_sizes['snapshot.json'] = snapshot_size
+    if any(sizes.get(name) != size for name, size in expected_sizes.items()):
         raise ValueError('Release upload is incomplete; draft kept for resume')
     if state['isDraft']:
         subprocess.run([*command, 'edit', tag, '--repo', REPOSITORY, '--draft=false'], check=True)

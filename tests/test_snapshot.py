@@ -182,14 +182,16 @@ class SnapshotPublicationTests(unittest.TestCase):
     def test_incomplete_upload_stays_draft_and_does_not_update_descriptor(self):
         from bsm_atlas.snapshot import upload
         from subprocess import CompletedProcess
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory);output, data, state = self.prepare_fixture(root);state['assets'].pop(0)
-            with patch('bsm_atlas.snapshot.subprocess.run', return_value=CompletedProcess([], 1, '', 'release not found')) as run, \
-                 patch('bsm_atlas.snapshot.subprocess.check_output', return_value=json.dumps(state)):
-                with self.assertRaisesRegex(ValueError, 'incomplete'):
-                    upload(output, root=root)
-            self.assertFalse((root / 'atlas/snapshot.json').exists())
-            self.assertFalse(any('--draft=false' in call.args[0] for call in run.call_args_list))
+        for missing in ('catalogue.json.gz', 'snapshot.json'):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory);output, data, state = self.prepare_fixture(root)
+                state['assets'] = [asset for asset in state['assets'] if asset['name'] != missing]
+                with patch('bsm_atlas.snapshot.subprocess.run', return_value=CompletedProcess([], 1, '', 'release not found')) as run, \
+                     patch('bsm_atlas.snapshot.subprocess.check_output', return_value=json.dumps(state)):
+                    with self.assertRaisesRegex(ValueError, 'incomplete'):
+                        upload(output, root=root)
+                self.assertFalse((root / 'atlas/snapshot.json').exists())
+                self.assertFalse(any('--draft=false' in call.args[0] for call in run.call_args_list))
 
     def test_published_release_reuses_its_existing_descriptor(self):
         from bsm_atlas.snapshot import upload
@@ -197,6 +199,8 @@ class SnapshotPublicationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory);output, data, state = self.prepare_fixture(root);state['isDraft'] = False
             published = deepcopy(data);published['sources']['catalogue.json']['compressedSha256'] = '1' * 64
+            for asset in state['assets']:
+                if asset['name'] == 'snapshot.json': asset['size'] = len(json.dumps(published).encode())
             with patch('bsm_atlas.snapshot.subprocess.run', return_value=CompletedProcess([], 0, json.dumps(state), '')) as run, \
                  patch('bsm_atlas.snapshot.subprocess.check_output', side_effect=[json.dumps(published), json.dumps(state)]):
                 result = upload(output, root=root)
