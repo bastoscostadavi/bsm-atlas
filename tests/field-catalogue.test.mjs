@@ -54,6 +54,16 @@ assert(attributionMarkup.includes('AI: openai / example-model'));
 assert(attributionMarkup.includes('&lt;quoted text&gt;'));
 assert(!attributionMarkup.includes('href="javascript:'));
 assert(!attributionMarkup.includes('<note>'));
+assert(attributionMarkup.startsWith('<details class="entry-attribution"><summary>Attribution and atlas history</summary>'));
+assert(attributionMarkup.includes('<details class="attribution-sources"><summary>Sources and attribution review</summary>'));
+assert(attributionMarkup.includes('<details class="attribution-history"><summary>Atlas history</summary>'));
+const reviewedAttribution=context.FieldCatalogue.attributionPanel({
+ attribution:{status:'researched',notes:'First-pass note',original_proposal:{authors:['Earlier candidate'],title:'Earlier candidate paper',date:'2000',url:'https://example.org/earlier',evidence:[]}},
+ attribution_review:{decision:'corrected',model:'review-model',reviewed_at:'2026-11-28',proposals:[{authors:['Reviewed proposer'],title:'Reviewed paper',date:'1999',url:'https://example.org/reviewed',evidence:[]}],sources:[],evidence:[]}});
+assert(reviewedAttribution.includes('Reviewed proposer'));
+assert(reviewedAttribution.includes('Earlier candidate paper'));
+assert(reviewedAttribution.includes('First-pass note'));
+assert(!reviewedAttribution.includes('<pre>'));
 const unresolvedMarkup=context.FieldCatalogue.attributionPanel({attribution:{status:'unresolved',original_proposal:null,
  evidence:[{url:'https://example.org/paper',locator:'Section 2',quote:'This source has an incomplete history.'}]}});
 assert(unresolvedMarkup.includes('unresolved after investigation'));
