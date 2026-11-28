@@ -22,6 +22,7 @@ from .catalogue import (ROOT, SOURCE, exclusive_lock, ingest, load, normalize,
 from .catalogue_identity import object_keys
 from .papers import ArxivClient, RetrievalBlocked, SourceUnavailable, arxiv_id, fetch_paper, job_id
 from .symbolic_identity import canonicalize_family
+from .completion_provenance import refresh_flag, from_specification, input_schema
 from .extraction_tracking import (already_recorded, catalogue_source, recorded_papers,
                                   record_extractions)
 from .retention import compact_record, compact_if_enabled
@@ -39,11 +40,12 @@ RESULT_SCHEMA = {
         'reason': {'type': 'string'},
         'entries': {'type': 'array', 'items': {
             'type': 'object', 'additionalProperties': False,
-            'required': ['id', 'name', 'specification_json', 'locators'],
+            'required': ['id', 'name', 'specification_json', 'locators', 'assumed_parts'],
             'properties': {
                 'id': {'type': 'string'}, 'name': {'type': 'string'},
                 'specification_json': {'type': 'string'},
-                'locators': {'type': 'array', 'items': {'type': 'string'}}}}}}}
+                'locators': {'type': 'array', 'items': {'type': 'string'}},
+                'assumed_parts': input_schema()}}}}}
 
 
 def digest(content):
@@ -91,7 +93,8 @@ def manifest(path):
 def context():
     paths = ['BSM_ATLAS_AGENT_PROMPT.md', 'atlas/FIELD_CONTENT_CONVENTIONS.md',
              'atlas/entry.schema.json', 'atlas/reference_spectra.json',
-             'atlas/examples/two-higgs-doublets.json', 'atlas/examples/parameterized-charges.json']
+             'atlas/examples/two-higgs-doublets.json', 'atlas/examples/parameterized-charges.json',
+             'atlas/examples/free-higgs-charge-entry.json']
     return '\n\n'.join('ATLAS INSTRUCTIONS: ' + path + '\n' +
                        (ROOT / path).read_text(encoding='utf-8') for path in paths)
 
@@ -106,41 +109,43 @@ def prompt(paper, body, instructions):
         'to the catalogue; there is no second model-approval pass.\n'
         'Report models fully specified or explicitly adopted here, not only newly introduced models. '
         'Give each distinct complete spectrum once; existing atlas matches will gain references. '
-        'Include only complete Standard Model extensions studied as renormalizable models: '
-        'SM matter plus additions, extended '
-        'gauge models, or unified models with the SM embedded in a larger algebra. The SM need '
-        'not appear as separate direct-sum factors in a unified model. Require source support '
-        'for the SM-containing description and its complete inventory; an SM mention alone is '
-        'not an inherited baseline. Exclude the unextended SM, standalone toy theories and '
-        'calculation-only sectors that omit part of the SM, even if internally complete. '
-        'Never append missing SM fields to make a reduced sector eligible. '
-        'Each entry is a discrete gauge–matter slot for constructing a renormalizable '
-        'Lagrangian, exploring its parameters and comparing predictions with experiment, '
-        'not a choice of higher-dimensional operators. In four dimensions the target '
-        'interactions have canonical mass dimension at most four. '
+        'Eligibility depends on the gauge–matter inventory, not operator dimensions. '
+        'Include complete SM matter extensions, enlarged gauge algebras, and '
+        'unified models with the SM embedded in a larger algebra; the SM need '
+        'not appear as separate direct-sum factors. Follow the ATLAS INSTRUCTIONS '
+        'for an SM-spectator completion of a fully specified independent SM-neutral '
+        'new sector, even if the paper does not restate or explicitly adopt the SM. '
+        'Use the full R_SM baseline, trivial cross-representations and zero cross-charges; '
+        'identify that completion as an atlas convention in the reason and locators. '
+        'Portal interactions are not required. Higher-dimensional mass operators '
+        'do not disqualify an otherwise complete inventory; do not invent heavy '
+        'UV mediators or a Higgs sector to make its interactions renormalizable. '
+        'Do not complete a partial SM calculation this way or reinterpret a broken-phase '
+        'SM gauge factor as a new independent dark factor. Keep unknown new-sector '
+        'non-Abelian representations and field inventories unresolved; genuinely open Abelian charges may be declared integer parameters under the explicit completion policy. '
+        'Each entry is a discrete gauge–matter slot, not a choice of higher-dimensional operators. '
         'Operator lists, Wilson coefficients, EFT cutoffs, truncation orders and coupling '
         'benchmarks do not define new gauge–matter entries. SM-only SMEFT studies are out of scope: '
         'SM plus the dimension-six top chromomagnetic operator or the dimension-five Weinberg '
         'operator adds no new slot. Do not store Wilson coefficients as symbolic charge parameters. '
-        'Extract the complete source-supported renormalizable inventory before electroweak '
-        'symmetry breaking or in its specified unified phase; do not substitute a broken-phase '
-        'mass-eigenstate parametrization or an EFT inventory after integrating out particles. '
+        'Select a source-supported gauge-covariant inventory, before electroweak symmetry breaking '
+        'or in its stated unified phase when available. Do not substitute broken-phase '
+        'mass labels or nonlinear effective coordinates for unspecified linear representations. '
         'Never infer missing UV fields, mediators or electroweak representations from effective operators. '
-        'A complete renormalizable model remains eligible even if a different UV or cosmological '
-        'setup is incomplete or the paper also studies an EFT. The word effective alone does '
-        'not exclude an explicitly specified renormalizable model, and no further UV completion '
-        'above its stated validity range is required. Assess descriptions separately. '
+        'A complete inventory remains eligible when its mass mechanism uses effective operators '
+        'or another UV/cosmological construction is incomplete; no further UV completion is required. '
+        'Assess separately specified inventories separately and do not combine their fields. '
         'Use outcome=skip only when there is no usable complete BSM specification. '
         'Use outcome=retry for unreadable text, missing context or unresolved assignments; never '
-        'invent a singlet, zero charge, multiplicity, scalar reality or free parameter. '
+        'invent a new-sector singlet, zero charge, multiplicity or scalar reality. The trusted completion policy permits a marked minimal Higgs, neutral SM spectators and genuinely unspecified Abelian charge parameters. '
         'An abstract alone is never sufficient. Keep UV/IR regimes separate. '
         'For TeX archives, identify the main document and its included files; do not merge unused drafts.\n'
         'Each entry has id, name, specification_json (the exact specification encoded as a JSON '
-        'string), and nonempty locators identifying source equations/tables/sections. Numerical '
+        'string), nonempty locators identifying source equations/tables/sections, and assumed_parts. This last field marks the exact input gauge factors, matter rows and representation cells supplied by the atlas, using coordinates=specification. Empty flag lists mean the paper explicitly supplies or inherits the full inventory. Numerical '
         'charges may retain exact rational source units; code normalizes them. Symbolic charges '
-        'must retain the source parameter names, integer domains and constraints; code renames them. '
+        'must retain the source and added completion parameter names, integer domains and source constraints; code renames them. State which added parameters were not fixed by the paper. '
         'Do not add references or paper metadata to the mathematical specification. '
-        'Always supply a nonempty reason: for entries identify the eligible renormalizable description and '
+        'Always supply a nonempty reason: for entries identify the eligible gauge–matter inventory and '
         'its source basis; for skip/retry explain the specific exclusion or unresolved issue. '
         'For skip/retry return an empty entries array.\n\n'
         + instructions + '\n\nPAPER METADATA:\n' + json.dumps(paper, ensure_ascii=False)
@@ -285,7 +290,8 @@ def checked_job(job):
     return data
 
 
-def reconcile_entry(data, entry, *, fingerprints=None):
+def reconcile_entry(data, entry, *, fingerprints=None, contributor=None,
+                    timestamp=None, contribution_id=None):
     """Names are navigation, not identity: disambiguate colliding URL slugs."""
     occupied = {}
     for stored in data['entries']:
@@ -302,7 +308,25 @@ def reconcile_entry(data, entry, *, fingerprints=None):
                 break
         else:
             raise ValueError('Unable to disambiguate model identifier')
-    return ingest(data, entry, _fingerprints=fingerprints)
+    return ingest(data, entry, _fingerprints=fingerprints, contributor=contributor,
+                  timestamp=timestamp, contribution_id=contribution_id)
+
+
+def contribution_context(paper, entry, extractor):
+    """Credit a measured extractor when its proposal enters the atlas.
+
+    The deterministic ID makes intake-journal replay preserve the first recorded
+    event time. Bibliographic authors are never treated as atlas contributors.
+    """
+    if extractor is None:
+        return {}
+    from .extractors import validate_extractor
+    validate_extractor(extractor)
+    actor = {'kind': 'ai', 'name': extractor['model'],
+             'provider': extractor['provider'], 'model': extractor['model']}
+    key = json.dumps([paper['arxiv'], identity(entry['specification'])['fingerprint'],
+                      extractor], sort_keys=True).encode()
+    return {'contributor': actor, 'contribution_id': 'intake-' + digest(key)}
 
 
 def extracted_entries(paper, result):
@@ -315,7 +339,7 @@ def extracted_entries(paper, result):
     output = []
     draft = {'schema_version': 'bsm-atlas-1', 'papers': [paper], 'entries': []}
     for item in result['entries']:
-        object_keys(item, {'id', 'name', 'specification_json', 'locators'})
+        object_keys(item, {'id', 'name', 'specification_json', 'locators'}, {'assumed_parts'})
         if not isinstance(item['specification_json'], str):
             raise ValueError('specification_json must encode an exact specification')
         spec = json.loads(item['specification_json'])
@@ -323,10 +347,13 @@ def extracted_entries(paper, result):
         if not isinstance(item['locators'], list) or not item['locators']:
             raise ValueError('Every harvested entry requires a source locator')
         reference = {'paper_id': paper['id'], 'locators': item['locators']}
+        if 'assumed_parts' in item:
+            reference['assumed_parts'] = from_specification(spec,item['assumed_parts'])
         if spec.get('schema_version') == 'field-content-3' and spec.get('parameters'):
             reference['parameter_names'] = canonicalize_family(spec)['parameter_renaming']
         entry = {'id': item['id'], 'name': item['name'], 'specification': normalized,
                  'references': [reference]}
+        refresh_flag(entry)
         draft, _ = reconcile_entry(draft, entry)
         output.append(entry)
     return output
@@ -629,7 +656,8 @@ def ingest_batch(directory, source=SOURCE, write=False, rebuild=False, *, jobs=N
                 targets = []
                 for entry in entries:
                     entry['references'][0]['paper_id'] = paper['id']
-                    data, target = reconcile_entry(data, entry, fingerprints=fingerprints)
+                    data, target = reconcile_entry(data, entry, fingerprints=fingerprints,
+                        **contribution_context(paper, entry, extractor))
                     targets.append(target)
                     report['entry_ids'].append(target)
                 report['accepted_jobs'].append(name)
@@ -640,7 +668,8 @@ def ingest_batch(directory, source=SOURCE, write=False, rebuild=False, *, jobs=N
             # Exercise every projection before accepted intake. Ignored jobs have
             # not changed the initially validated catalogue and need no rebuild.
             from .build import main_data, write_outputs
-            projected = main_data(data) if receipts or rebuild else None
+            projected = main_data(data, attribution_source=(ROOT / 'atlas/attributions.json')
+                if source == SOURCE.resolve() else None) if receipts or rebuild else None
             report.update(new_papers=len(data['papers']) - len(before['papers']),
                           new_entries=len(data['entries']) - len(before['entries']))
             if write and data != before:

@@ -80,7 +80,7 @@ class CatalogueTests(unittest.TestCase):
     def test_source_and_derived_scope(self):
         self.assertEqual(set(SOURCE),{'schema_version','papers','entries'})
         for e in SOURCE['entries']:
-            self.assertLessEqual(set(e),{'id','name','specification','references','aliases'})
+            self.assertLessEqual(set(e),{'id','name','specification','references','aliases','completion_assumed','contributions'})
             self.assertEqual(normalize(e['specification']),e['specification'])
             exported=next(x for x in DATA['entries'] if x['id']==e['id'])
             self.assertEqual(exported['specification'],e['specification'])
@@ -245,7 +245,7 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(con.execute('PRAGMA integrity_check').fetchone()[0],'ok')
             self.assertEqual(con.execute('PRAGMA foreign_key_check').fetchall(),[])
             tables={r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            self.assertEqual(tables,{'metadata','papers','entries','aliases','entry_papers','gauge_factors','matter','matter_representations','entry_parameters','entry_constraints','semisimple_algebras','full_gauge_algebras','nonabelian_cores','entry_properties'})
+            self.assertEqual(tables,{'metadata','papers','entries','aliases','entry_papers','gauge_factors','matter','matter_representations','entry_parameters','entry_constraints','semisimple_algebras','full_gauge_algebras','nonabelian_cores','entry_properties','entry_attributions','entry_attribution_reviews','entry_contributions','authors','entry_authors'})
             views={r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='view'")}
             self.assertEqual(views,{'entry_layers','entry_identity'})
             self.assertEqual([r[1] for r in con.execute('PRAGMA table_info(matter)')],['entry_id','row_id','lorentz_json','reality','copies'])

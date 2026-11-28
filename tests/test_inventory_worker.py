@@ -22,7 +22,7 @@ class InventoryWorkerTests(unittest.TestCase):
         self.result = {'outcome': 'entries', 'reason': 'Explicit MSSM inventory', 'coverage': 'full_text',
             'confidence': 'high', 'uncertainty_reason': '', 'entries': [{'id': 'mssm', 'name': 'MSSM',
                 'specification_json': json.dumps({'reference_spectrum': 'R_MSSM', 'additions': []}),
-                'locators': ['Section 2, explicitly adopted MSSM']}]}
+                'assumed_parts': {'coordinates':'specification','gauge_factors':[],'matter':[],'representations':[]}, 'locators': ['Section 2, explicitly adopted MSSM']}]}
 
     def test_protocol_has_no_taxonomy_fields_or_dependency(self):
         schema = inventory.response_schema()
@@ -42,6 +42,63 @@ class InventoryWorkerTests(unittest.TestCase):
         before = joint.assemble(self.paper, body, instructions, joint.taxonomies())
         after = inventory.assemble(self.paper, body, instructions)
         self.assertLess(len(after), len(before))
+
+    def test_scope_is_consistent_across_basic_joint_and_inventory_prompts(self):
+        from bsm_atlas.harvest import prompt
+        instructions = inventory.context()
+        body = 'A fully specified independent neutral sector; higher-dimensional mass terms.'
+        messages = [prompt(self.paper, body, instructions),
+                    joint.assemble(self.paper, body, instructions, joint.taxonomies()),
+                    inventory.assemble(self.paper, body, instructions)]
+        for message in messages:
+            with self.subTest(contract=message[:80]):
+                self.assertIn('gauge-matter-inventory-4', message)
+                self.assertIn('SM-spectator completion (atlas convention)', message)
+                self.assertIn('Portal interactions are not required', message)
+                self.assertIn('Higher-dimensional mass operators do not disqualify', message)
+                self.assertIn('does not rescue a truncated SM calculation', message)
+                self.assertNotIn('A recipe never supplies facts absent', message)
+                self.assertNotIn('source-supported renormalizable inventory is given', message)
+
+    def test_two_abelian_dark_sector_with_spectator_sm_is_valid_in_both_contracts(self):
+        # arXiv:2001.11991v1, Table 2: the paper defines the new sector;
+        # appending R_SM and trivial cross-representations is an atlas convention.
+        spec = deepcopy(joint.read(ROOT/'atlas/reference_spectra.json')['R_SM']['specification'])
+        inherited_count = len(spec['matter'])
+        spec['gauge_factors'].extend([{'id': name, 'family': 'U1', 'rank': 1}
+                                     for name in ('dark_1', 'dark_2')])
+        for row in spec['matter']:
+            row['gauge_representations'].update({name: {'charge': '0'}
+                                               for name in ('dark_1', 'dark_2')})
+        charges = [(5, 0), (-4, 1), (-4, -1), (1, 2), (1, -2), (1, 0), (-2, 0)]
+        for index, (q1, q2) in enumerate(charges):
+            spec['matter'].append({
+                'lorentz': {'dimension': 4, 'scheme': 'jL_jR',
+                            'irreps': [['0', '0']] if index == 6 else [['1/2', '0']]},
+                'reality': 'complex' if index == 6 else 'none', 'copies': 1,
+                'gauge_representations': {'colour': {'dynkin': [0, 0]},
+                    'weak_L': {'dynkin': [0]}, 'hypercharge': {'charge': '0'},
+                    'dark_1': {'charge': str(q1)}, 'dark_2': {'charge': str(q2)}}})
+        result = deepcopy(self.result)
+        result['reason'] = 'Complete independent sector with higher-dimensional mass operators; SM-spectator completion (atlas convention).'
+        result['entries'] = [{'id': 'abelian-dark-sector-with-sm', 'name': 'SM plus two-Abelian dark sector',
+            'specification_json': json.dumps(spec),
+            'assumed_parts': {'coordinates':'specification','gauge_factors':['colour','weak_L','hypercharge'],'matter':list(range(inherited_count)),'representations':[{'row':i,'factor':factor} for i in range(inherited_count,len(spec['matter'])) for factor in ('colour','weak_L','hypercharge')]}, 'locators': ['Section 4.3; Table 2; SM-spectator completion (atlas convention)']}]
+        extracted = inventory.validate_response(self.paper, result)[0]
+        self.assertIs(extracted['completion_assumed'],True)
+        numerical = extracted['specification']
+        self.assertEqual(len(numerical['matter']), inherited_count + 7)
+        self.assertEqual(sum(f['family'] == 'U1' for f in numerical['gauge_factors']), 3)
+        self.assertEqual(sorted(f['rank'] for f in numerical['gauge_factors'] if f['family'] != 'U1'), [1, 2])
+        self.assertIn('SM-spectator completion (atlas convention)', extracted['references'][0]['locators'][0])
+        annotated = deepcopy(result)
+        annotated['entries'][0].update(problems=[], mechanisms=[])
+        combined, _ = joint.validate_response(self.paper, annotated, 'A complete source inventory.', joint.taxonomies())
+        self.assertEqual(identity(numerical)['fingerprint'], identity(combined[0]['specification'])['fingerprint'])
+        # Interaction prose changes neither the mathematical object nor its identity.
+        other = deepcopy(result); other['reason'] = 'The same gauge and matter content with different mass-generation operators.'
+        again = inventory.validate_response(self.paper, other)[0]
+        self.assertEqual(identity(numerical)['fingerprint'], identity(again['specification'])['fingerprint'])
 
     def test_new_outputs_reject_annotations_and_legacy_recovery_ignores_them(self):
         legacy = deepcopy(self.result)

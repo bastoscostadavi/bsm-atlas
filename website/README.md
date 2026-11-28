@@ -93,9 +93,28 @@ Routes include `#catalogue`, `#full-algebras`, `#algebra/<id>`, `#full-algebra/<
 
 A direct entry link loads the first visible model page and the selected entry, without loading every intervening model.
 
+Each entry also has an **Attribution and atlas history** disclosure. Literature
+research inspects only the oldest associated paper. A positive result is labeled
+**Proposed in oldest linked paper**. If that paper attributes the proposal to
+earlier work, the disclosure shows **Earlier proposal cited — needs investigation**
+with citation, locator and quotation; its authors receive no proposer credit.
+Uncertain or unavailable oldest sources also remain flagged. Literature dates
+and atlas contribution timestamps stay separate. The Download menu includes
+**Authors · CSV** and **Entry authors · CSV** alongside the SQLite database.
+
 Each full entry has one References toggle showing the number of linked papers. It opens the linked titles, authors and arXiv URLs in oldest-first order, 20 references per page. Paper IDs remain internal keys, not visible labels. The paper browser and filters use the same chronological order.
 
 The Papers page opens with an empty bibliography search. Submit a title, author or arXiv identifier, optionally narrowed by first-submission year; a year alone also works. Results appear only after searching, with 20 papers per page, fetched independently of the rest of the bibliography. Each result links to arXiv and lists direct links to its associated atlas entries under a disclosure. Search words are case- and accent-insensitive prefixes; multiple words are intersected. Model searches also index their linked bibliography. Explicit algebra expressions such as `su(5)` select matching recorded factors. Searches and pagination can be shared through `#sources?search=...&year=...&page=...`; these controls are independent of the model catalogue filters.
+
+The **Authors** page sits beside Papers at `#authors`. It loads a separate name
+directory on demand, with accent-insensitive prefix search and 20 names per page.
+Each name links to paged credits with the entry, source paper, date and review
+status. Identical recorded names share a display listing; the underlying
+source-scoped author identities remain distinct. ORCIDs and exact AI provider/model
+identities are retained when supplied. Unresolved or rejected attributions create
+no proposer credit, and first-pass credits are labeled separately from Terra
+reviews. Direct links use `#author/<id>?page=...`; directory searches use
+`#authors?search=...&page=...`. Neither view loads field bodies or the bibliography.
 
 Dates use the first-submission month encoded in the [arXiv identifier](https://info.arxiv.org/help/arxiv_identifier.html). Papers are ordered by month, then by sequence number within an archive; cross-archive ties use a deterministic archive order. Dates are displayed with month precision.
 

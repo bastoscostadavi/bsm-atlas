@@ -9,6 +9,8 @@ const data=JSON.parse(fs.readFileSync(new URL('field-catalogue.json',website)));
 const navigation=fs.readFileSync(new URL('index.html',website),'utf8').match(/<nav[\s\S]*?<\/nav>/)[0];
 assert(navigation.indexOf('href="#entries"')<navigation.indexOf('href="#properties"'));
 assert(navigation.indexOf('href="#properties"')<navigation.indexOf('href="#problems"'));
+assert(navigation.indexOf('href="#sources"')<navigation.indexOf('href="#authors"'));
+assert(navigation.indexOf('href="#authors"')<navigation.indexOf('href="#notation"'));
 const referenceCount=id=>data.entries.find(e=>e.id===id).references.length;
 assert.equal(findEntries(data).length,data.entries.length);
 assert(findEntries(data,{paper:'P15'}).length>=3);
@@ -34,6 +36,55 @@ assert(context.FieldCatalogue.matchesProperties({properties:{anomalies:{perturba
 assert(findEntries(data,{q:'singlet'}).length>0);
 assert(findEntries(data,{q:'vector-like'}).length>0);
 assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');
+// Literature priority and atlas contribution history remain distinct, escaped
+// and explicit when a historical addition date is unknown.
+const unknownAttribution=context.FieldCatalogue.attributionPanel({});
+assert(unknownAttribution.includes('Original proposers and proposal date not yet established.'));
+assert(unknownAttribution.includes('Historical addition date and contributor are not recorded.'));
+const attributionMarkup=context.FieldCatalogue.attributionPanel({attribution:{status:'researched',
+ original_proposal:{authors:['<Author>','Second Author'],title:'Original paper',date:'1973',url:'javascript:alert(1)',evidence:[{url:'https://example.org/paper',locator:'Introduction',quote:'<quoted text>'}]},
+ earliest_linked_papers:[{authors:'Later author',date:'2000-01',arxiv:'0001.00001v1',title:'Linked paper'}]},
+ contributions:[{action:'added',at:'2026-11-27T12:00:00Z',actor:{kind:'ai',name:'Atlas assistant',provider:'openai',model:'example-model'},note:'<note>'}]});
+assert(attributionMarkup.includes('&lt;Author&gt;'));
+assert(attributionMarkup.includes('&lt;Author&gt;, Second Author'));
+assert(attributionMarkup.includes('datetime="1973"'));
+assert(attributionMarkup.includes('this does not establish priority'));
+assert(attributionMarkup.includes('AI: openai / example-model'));
+assert(attributionMarkup.includes('&lt;quoted text&gt;'));
+assert(!attributionMarkup.includes('href="javascript:'));
+assert(!attributionMarkup.includes('<note>'));
+const unresolvedMarkup=context.FieldCatalogue.attributionPanel({attribution:{status:'unresolved',original_proposal:null,
+ evidence:[{url:'https://example.org/paper',locator:'Section 2',quote:'This source has an incomplete history.'}]}});
+assert(unresolvedMarkup.includes('unresolved after investigation'));
+assert(unresolvedMarkup.includes('Research evidence'));
+assert(unresolvedMarkup.includes('This source has an incomplete history.'));
+const documentedMarkup=context.FieldCatalogue.attributionPanel({attribution:{status:'researched',original_proposal:{
+ claim:'documented_proposal',authors:['Proposing Author'],title:'New model',date:'2001',url:'https://example.org/model',evidence:[]}}});
+assert(documentedMarkup.includes('<h3>Documented proposal</h3>'));
+assert(documentedMarkup.includes('original priority has not been established'));
+assert(!documentedMarkup.includes('<h3>Original proposal</h3>'));
+const flaggedMarkup=context.FieldCatalogue.attributionPanel({attribution:{protocol:'oldest-paper-priority-1',status:'needs_investigation',
+ original_proposal:{authors:['Wrong credit'],title:'Stale proposal',date:'2000'},
+ priority_check:{decision:'cites_earlier',earlier_proposals:[{citation:'[12]',authors:'Earlier Author',title:'Earlier work',date:'1970',url:'',locator:'Introduction, citation [12]',quote:'This model was proposed earlier.'}]}}});
+assert(flaggedMarkup.includes('Earlier proposal cited — needs investigation'));
+assert(flaggedMarkup.includes('Introduction, citation [12]'));
+assert(flaggedMarkup.includes('This model was proposed earlier.'));
+assert(!flaggedMarkup.includes('Wrong credit'));
+const oldestProposalMarkup=context.FieldCatalogue.attributionPanel({attribution:{protocol:'oldest-paper-priority-1',status:'researched',
+ priority_check:{decision:'self_proposed',earlier_proposals:[]},original_proposal:{authors:['Paper Author'],title:'Oldest paper',date:'2000-11',url:'https://example.org/paper',evidence:[]}}});
+assert(oldestProposalMarkup.includes('<h3>Proposed in oldest linked paper</h3>'));
+assert(oldestProposalMarkup.includes('Paper Author'));
+const v2Record={protocol:'oldest-paper-priority-2',status:'researched',priority_check:{decision:'self_proposed'},
+ original_proposal:{authors:['V2 Author'],title:'Oldest paper',date:'2000-11',url:'https://example.org/paper',evidence:[]}};
+assert(context.FieldCatalogue.attributionPanel({attribution:v2Record}).includes('<h3>Proposed in oldest linked paper</h3>'));
+v2Record.status='needs_investigation';v2Record.priority_check.decision='cites_earlier';
+const v2FlaggedMarkup=context.FieldCatalogue.attributionPanel({attribution:v2Record});
+assert(v2FlaggedMarkup.includes('Earlier proposal cited — needs investigation'));
+assert(!v2FlaggedMarkup.includes('V2 Author'));
+const zonedHistory=context.FieldCatalogue.attributionPanel({contributions:[
+ {id:'later',action:'added',at:'2026-11-27T10:00:00-03:00',actor:{kind:'human',name:'Later contributor'}},
+ {id:'earlier',action:'proposed',at:'2026-11-27T11:00:00Z',actor:{kind:'human',name:'Earlier contributor'}}]});
+assert(zonedHistory.indexOf('Earlier contributor')<zonedHistory.indexOf('Later contributor'));
 // Gauge-factor equations preserve computed coefficients, combine repeated
 // factors into powers, and include the identically zero single-generator terms.
 const equationEntry={specification:{gauge_factors:[{id:'weak',family:'A',rank:1},{id:'x',family:'U1',rank:1},{id:'y',family:'U1',rank:1}]},
@@ -96,6 +147,10 @@ assert.equal(app.state.physicalMin,'34');assert.equal(app.state.physicalMax,'56'
 assert(content().includes('id="anomaly-free" checked'));
 assert(content().includes('id="physicalMin" placeholder="Min" value="34"'));
 assert(content().includes('Filters · 3'));
+assert(content().includes('>Authors · CSV</strong>'));
+assert(content().includes('href="downloads/authors.csv" download'));
+assert(content().includes('>Entry authors · CSV</strong>'));
+assert(content().includes('href="downloads/entry-authors.csv" download'));
 app.url();assert(context.location.hash.includes('physicalMin=34&physicalMax=56'));
 assert(nodes.get('nav-forces').href.includes('physicalMin=34'));
 context.location.hash='#entries';app.route();
@@ -226,6 +281,17 @@ assert(results().indexOf('hep-ph/9212278v1')<results().indexOf('0910.1785v5'));
 assert(results().includes('<time datetime="1992-12">Dec 1992</time>'));
 assert(results().includes('<time datetime="2009-10">Oct 2009</time>'));
 assert(results().indexOf('class="reference-list"')<results().indexOf('class="representation-matrix'));
+const completionId='sm-family-universal-u1-minimal-higgs-2007-08733';
+const savedCompletionState={q:app.state.q,open:app.state.open};
+app.state.q=completionId;app.state.open=completionId;app.render();
+assert(results().includes('<summary>Atlas-supplied parts</summary>'));
+assert(results().includes('aria-label="Atlas-supplied parts of this paper inventory"'));
+assert(results().includes('class="assumed-part"'));
+const completed=data.entries.find(e=>e.id===completionId),originalFactorLabel=completed.completionRegime.factors[0].label;
+completed.completionRegime.factors[0].label='<unsafe>';app.render();
+assert(results().includes('&lt;unsafe&gt;'));assert(!results().includes('<unsafe>'));
+completed.completionRegime.factors[0].label=originalFactorLabel;
+Object.assign(app.state,savedCompletionState);app.render();
 const savedOrder=data.entries.find(e=>e.id==='nmssm-matter').references.map(ref=>ref.paper_id).join(',');
 app.render();assert.equal(data.entries.find(e=>e.id==='nmssm-matter').references.map(ref=>ref.paper_id).join(','),savedOrder);
 const many=JSON.parse(JSON.stringify(data)),manyEntry=many.entries.find(e=>e.id==='nmssm-matter');
@@ -237,7 +303,10 @@ assert(results().includes('>References (100) −</button>'));
 assert.equal((results().match(/<li><time/g)||[]).length,100);
 assert(results().indexOf('2001.00001v1')<results().indexOf('2001.00100v1'));
 assert(results().includes('Example author'));
-assert(!results().includes('main.tex'));
+// Source locators stay out of the bibliography; attribution evidence can
+// separately name a TeX source file when its locator is needed for review.
+const manyReferenceList=results().match(/<ol class="reference-list"[\s\S]*?<\/ol>/)[0];
+assert(!manyReferenceList.includes('main.tex'));
 assert(!results().includes('internal-source-marker'));
 assert.deepEqual(manyEntry.references[0].locators,['main.tex: Eq. (internal-source-marker)']);
 app.state.q='u1-ybl-charge-family';app.render();
@@ -416,4 +485,19 @@ uiNodes.get('view-content').events.get('submit')({target:{id:'paper-search-form'
 assert.equal(context.location.hash,'#sources');
 assert(!uiNodes.get('view-content').innerHTML.includes('class="paper-item"'));
 
-console.log('Catalogue views, bibliography search and pagination, notation, routes, references, direct navigation and semisimple toggle checks passed.');
+const authorRow={id:'author-safe',name:'<Author>',kind:'ai',provider:'<Provider>',model:'Test model',entryCount:1,paperCount:1,creditCount:1};
+const authorStore={papers:new Map(),ensure(){return null;},authorResults:{rows:[authorRow],total:1,page:1,pages:1}};
+const authorData={...data,_store:authorStore};
+const authorView=create(authorData,uiDocument);
+context.location.hash='#authors?search=%3CName%3E&page=2';authorView.route();authorView.render();
+assert.equal(authorView.state.view,'authors');assert.equal(authorView.state.authorQuery,'<Name>');
+let authorHTML=uiNodes.get('view-content').innerHTML;
+assert(authorHTML.includes('&lt;Author&gt;'));assert(authorHTML.includes('&lt;Provider&gt;'));assert(!authorHTML.includes('<Author>'));
+assert(authorHTML.includes('value="&lt;Name&gt;"'));assert(authorHTML.includes('href="#author/author-safe'));
+authorStore.authorResults={author:authorRow,rows:[{entry_id:'model',entry_name:'<Entry>',role:'original_proposer',date:'2001',assessment:'first_pass',source:{url:'javascript:bad()',title:'<Paper>'}}],total:1,pages:1,page:1};
+context.location.hash='#author/author-safe';authorView.route();authorView.render();authorHTML=uiNodes.get('view-content').innerHTML;
+assert(authorHTML.includes('&lt;Entry&gt;'));assert(authorHTML.includes('&lt;Paper&gt;'));assert(authorHTML.includes('First pass'));
+assert(authorHTML.includes('datetime="2001"'));assert(!authorHTML.includes('href="javascript:'));
+assert.equal(uiNodes.get('page-title').textContent,'Authors');
+
+console.log('Catalogue, authors, bibliography, notation, routes and navigation checks passed.');

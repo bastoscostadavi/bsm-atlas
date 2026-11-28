@@ -25,6 +25,32 @@
      a.arxiv.replace(/v[1-9]\d*$/,'').localeCompare(b.arxiv.replace(/v[1-9]\d*$/,''))||a.title.localeCompare(b.title);
  }
  const paperDate=p=>{const date=arxivDate(p);return date?'<time datetime="'+date.value+'">'+date.label+'</time>':'';};
+ function attributionPanel(entry){
+   const record=entry.attribution,priority=record?.priority_check,review=entry.attribution_review;
+   const flagged=record?.status==='needs_investigation';
+   const oldestProtocol=/^oldest-paper-priority-\d+$/.test(String(record?.protocol||''))||!!priority;
+   const priorProposal=!flagged&&(!oldestProtocol||(record?.status==='researched'&&priority?.decision==='self_proposed'))?record?.original_proposal:null;
+   const proposal=review?(['confirmed','corrected'].includes(review.decision)?review.proposals?.[0]:null):priorProposal;
+   const documented=proposal?.claim==='documented_proposal';
+   const authors=Array.isArray(proposal?.authors)?proposal.authors.join(', '):proposal?.authors;
+   const link=(url,label)=>/^https:\/\/[^\s]+$/i.test(String(url||''))?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>':esc(label);
+   const date=value=>value?'<time datetime="'+esc(value)+'">'+esc(value)+'</time>':'Date unknown';
+   const evidence=rows=>(rows||[]).map(row=>'<li>'+link(row.url||(review?.sources||[]).find(source=>source.source_id===row.source_id)?.url,row.locator||'Source')+(row.quote?'<blockquote>'+esc(row.quote)+'</blockquote>':'')+'</li>').join('');
+   const original=proposal?'<p>'+esc(authors)+' · '+date(proposal.date)+'</p><p>'+link(proposal.url,proposal.title)+'</p>'+(documented?'<p class="attribution-note">This paper documents a proposal for this inventory; original priority has not been established.</p>':'')+'<ul class="attribution-evidence">'+evidence(proposal.evidence)+'</ul>':'<p>Original proposers and proposal date '+(record?.status==='unresolved'?'unresolved after investigation.':'not yet established.')+'</p>';
+   const earliest=(record?.earliest_linked_papers||[]).map(p=>'<li>'+esc(p.authors)+' · '+date(p.date)+'<br>'+link(sourceURL(p),p.title)+'</li>').join('');
+   const earlier=(priority?.earlier_proposals||[]).map(p=>'<li><strong>'+esc(p.citation)+'</strong>'+([p.authors,p.title,p.date].some(Boolean)?'<p>'+esc([p.authors,p.title,p.date].filter(Boolean).join(' · '))+'</p>':'')+(p.url?'<p>'+link(p.url,'Cited source')+'</p>':'')+'<p>'+esc(p.locator)+'</p><blockquote>'+esc(p.quote)+'</blockquote></li>').join('');
+   const priorityHeading=review?(['confirmed','corrected'].includes(review.decision)?'Reviewed proposal':'Attribution awaiting evidence'):flagged?(priority?.decision==='cites_earlier'?'Earlier proposal cited — needs investigation':'Proposal attribution needs investigation'):oldestProtocol&&proposal?'Proposed in oldest linked paper':documented?'Documented proposal':'Original proposal';
+   const priorityMessage=flagged?'<p class="attribution-note">'+(priority?.decision==='cites_earlier'?'The oldest linked paper attributes the proposal to earlier work. Its authors receive no proposer credit while that attribution awaits investigation.':priority?.decision==='source_unavailable'?'The oldest linked paper source is unavailable. Its authors receive no proposer credit.':'The oldest linked paper does not establish the proposal clearly enough to assign proposer credit.')+'</p>':'';
+   const history=[...(entry.contributions||[])].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||String(a.id).localeCompare(String(b.id))).map(event=>{
+     const actor=event.actor,model=actor.kind==='ai'?' · AI: '+actor.provider+' / '+actor.model:'';
+     return '<li><strong>'+esc(({proposed:'Proposed',added:'Added',reviewed:'Reviewed'})[event.action]||event.action)+'</strong> '+date(event.at)+' · '+esc(actor.name+model)+(event.note?'<p>'+esc(event.note)+'</p>':'')+'</li>';
+   }).join('');
+   const reviewEvidence=(review?.evidence||[]).map(item=>{const source=(review.sources||[]).find(s=>s.source_id===item.source_id);return '<li>'+link(source?.url,item.locator||item.source_id)+(item.quote?'<blockquote>'+esc(item.quote)+'</blockquote>':'')+'</li>';}).join('');
+   const reviewFollowups=(review?.followups||[]).map(item=>{const lead=item.followup||item.source||{};return '<li>'+esc(item.reason||'Follow-up')+(lead.citation?' · '+esc(lead.citation):'')+(lead.url?' · '+link(lead.url,lead.title||'Source'):'')+(lead.locator?' · '+esc(lead.locator):'')+(lead.quote?'<blockquote>'+esc(lead.quote)+'</blockquote>':'')+'</li>';}).join('');
+   const reviewPanel=review?'<h3>Independent attribution review</h3><p>'+esc(review.decision.replaceAll('_',' '))+' · '+esc(review.model||'')+' · '+date(review.reviewed_at)+'</p>'+(review.notes?'<p>'+esc(review.notes)+'</p>':'')+(reviewEvidence?'<ul>'+reviewEvidence+'</ul>':'')+(reviewFollowups?'<h4>Outstanding follow-ups</h4><ul>'+reviewFollowups+'</ul>':'')+(review.proposals||[]).slice(1).map(p=>'<p>'+esc(p.authors.join(', '))+' · '+date(p.date)+' · '+link(p.url,p.title)+'</p>').join('')+((review.history||[]).length?'<details><summary>Previous independent reviews</summary><ol>'+review.history.map(item=>'<li>'+esc((item.decision||'').replaceAll('_',' '))+' · '+esc(item.model||'')+' · '+date(item.reviewed_at)+(item.notes?'<p>'+esc(item.notes)+'</p>':'')+(item.evidence?.length?'<ul>'+evidence(item.evidence)+'</ul>':'')+'</li>').join('')+'</ol></details>':'')+(record?'<details><summary>Original first-pass attribution</summary><pre>'+esc(JSON.stringify(record,null,2))+'</pre></details>':''):'<p class="attribution-note">Independent review pending; any prior credit is provisional.</p>';
+   const investigation=record?.investigator?'<p class="attribution-note">Investigated by '+esc(record.investigator.name)+(record.investigator.model?' · '+esc(record.investigator.model):'')+(record.investigated_at?' · '+date(record.investigated_at):'')+'</p>':'';
+   return '<details class="entry-attribution"><summary>Attribution and atlas history'+(review?' · '+esc(review.decision.replaceAll('_',' ')):flagged?' · Needs investigation':proposal?' · '+esc(authors)+' ('+esc(proposal.date)+')':'')+'</summary><div class="attribution-content"><h3>'+priorityHeading+'</h3>'+(review?'':priorityMessage)+((!flagged||review)?original:'')+(earlier?'<ul class="attribution-evidence earlier-proposals">'+earlier+'</ul>':'')+(record?.notes?'<p class="attribution-note">'+esc(record.notes)+'</p>':'')+(earliest?'<h3>Earliest linked literature</h3><p class="attribution-note">'+(oldestProtocol?'Only the oldest associated paper is inspected. Earlier references cited there remain leads for investigation.':'These are the earliest papers currently linked to this specification; this does not establish priority.')+'</p><ul>'+earliest+'</ul>':'')+(record?.evidence?.length?'<h3>Research evidence</h3><ul class="attribution-evidence">'+evidence(record.evidence)+'</ul>':'')+investigation+reviewPanel+'<h3>Atlas history</h3>'+(history?'<ol>'+history+'</ol>':'<p>Historical addition date and contributor are not recorded.</p>')+'</div></details>';
+ }
  const searchText=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();
  function findPapers(papers,{q='',year=''}={}){
    const terms=searchText(q).replace(/(?:https?:\/\/arxiv\.org\/abs\/|arxiv:\s*)/g,'').split(' ').filter(Boolean);
@@ -173,6 +199,7 @@
  function create(data,document){
    const state={q:'',algebra:'',paper:'',open:'',panel:'references',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
    Object.assign(state,Object.fromEntries(propertyFilterKeys.map(key=>[key,''])));
+   Object.assign(state,{author:'',authorQuery:'',authorPage:1});
    const problemExplorer=root.ProblemExplorer?.create(data,root.ATLAS_PROBLEMS);
    const mechanismExplorer=root.MechanismExplorer?.create(data,root.ATLAS_MECHANISMS);
    const connectionExplorer=root.ConnectionExplorer?.create(data,root.ATLAS_PROBLEMS,root.ATLAS_MECHANISMS);
@@ -208,7 +235,7 @@
      const [raw,query='']=location.hash.slice(1).split('?');
      const p=new URLSearchParams(query);
      if(p.has('notation'))state.mode=Object.hasOwn(notationModes,p.get('notation'))?p.get('notation'):'dimensions';
-     state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':['atlas','notation','properties','sources'].includes(raw)?raw:'catalogue';
+     state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':raw.startsWith('author/')?'authors':['atlas','notation','properties','sources','authors'].includes(raw)?raw:'catalogue';
      if(connectionExplorer)state.connections=connectionExplorer.parse(location.hash);
      state.panel=['problems','mechanisms','properties'].includes(p.get('panel'))?p.get('panel'):'references';
      state.problemLayer=['problems','mechanisms'].includes(state.view)&&p.get('about')==='layer';
@@ -223,6 +250,11 @@
        state.paperYear=p.get('year')||'';
        const page=Number(p.get('page'));
        state.paperPage=Number.isSafeInteger(page)&&page>0?page:1;
+     }
+     if(state.view==='authors'){
+       try{state.author=raw.startsWith('author/')?decodeURIComponent(raw.slice(7)):'';}catch{state.author='invalid';}
+       state.authorQuery=(p.get('search')||'').trim();
+       const page=Number(p.get('page'));state.authorPage=Number.isSafeInteger(page)&&page>0?page:1;
      }
      state.browse=raw==='entries'||/^(entry|model|core|full-algebra)\//.test(raw)?'entries':raw==='full-algebras'?'full-algebras':raw==='cores'||raw.startsWith('algebra/')?'cores':raw==='catalogue'?'algebras':'full-algebras';
      state.core=raw.startsWith('core/')?decodeURIComponent(raw.slice(5)):p.get('core')||'';
@@ -264,6 +296,7 @@
        history.replaceState(null,'',sourcesLink(state.paperPage));
        return;
      }
+     if(state.view==='authors'){history.replaceState(null,'',authorsLink(state.authorPage));return;}
      const p=new URLSearchParams();
      if(state.open&&['problems','mechanisms','properties'].includes(state.panel))p.set('panel',state.panel);
      appendConnections(p);
@@ -291,6 +324,26 @@
        if(link){link.href=browseLink(target);link.setAttribute?.('aria-current',state.view==='catalogue'&&active?'page':'false');}
      }
    }
+   function completionDetails(e,ref){
+     const parts=ref.assumed_parts||e.assumedParts?.[ref.paper_id],r=e.completionRegime;
+     if(!parts||!r||![parts.gauge_factors,parts.matter,parts.representations].some(xs=>xs.length))return '';
+     const mark=(html,label='Supplied by atlas')=>'<span class="assumed-part" title="'+esc(label)+'">'+html+'</span>';
+     const name=i=>math(r.factors[i].label)+(r.factors.filter(a=>a.label===r.factors[i].label).length>1?'<sub>'+String(i+1)+'</sub>':'');
+     const whole=new Map(parts.matter.map(x=>[x.row,x.copies])),cells=new Map();
+     for(const cell of parts.representations){if(!cells.has(cell.row))cells.set(cell.row,new Map());cells.get(cell.row).set(cell.factor,cell.copies);}
+     const indices=[...new Set([...whole.keys(),...cells.keys()])].sort((a,b)=>a-b);
+     const rows=indices.flatMap(i=>{
+       const row=r.rows[i],ratio=row.copies/row.sourceCopies,added=whole.get(i)||0,assignments=cells.get(i)||new Map();
+       const render=(count,all)=>'<tr><td>'+(all?mark(math(row.lorentz.label)):math(row.lorentz.label))+'</td>'+row.components.map((c,j)=>{
+         const value=representationMarkup([c],state.mode,false),n=all?count:assignments.get(j)||0;
+         return '<td>'+(n?mark(value,'Supplied by atlas: '+String(n*ratio)+' of '+String(count*ratio)+' copies'):value)+'</td>';
+       }).join('')+'<td>'+(all?mark(String(count*ratio)):String(count*ratio))+'</td></tr>';
+       return [...(added?[render(added,true)]:[]),...(assignments.size?[render(row.sourceCopies-added,false)]:[])];
+     }).join('');
+     const factors=parts.gauge_factors.length?'<p>Gauge factors: '+parts.gauge_factors.map(i=>mark(name(i))).join(' ⊕ ')+'</p>':'';
+     const table=rows?'<div class="matrix-wrap"><table class="representation-matrix completion-matrix" aria-label="Atlas-supplied parts of this paper inventory"><thead><tr><th>Spacetime</th>'+r.factors.map((_,i)=>'<th>'+name(i)+'</th>').join('')+'<th>Multiplicity</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'';
+     return '<details class="reference-completion"><summary>Atlas-supplied parts</summary>'+factors+table+'</details>';
+   }
    function detail(e){
      const all=data._store?e.paperIds.map(id=>({paper_id:id})):[...e.references].sort((a,b)=>comparePapers(paperById.get(a.paper_id),paperById.get(b.paper_id)));
      const pages=data._store?Math.max(1,Math.ceil(all.length/20)):1;
@@ -298,7 +351,7 @@
      const references=data._store?all.slice((state.referencePage-1)*20,state.referencePage*20):all;
      const pagination=pages>1?'<nav class="paper-pagination" aria-label="Reference pages">'+(state.referencePage>1?'<button type="button" class="text-button" data-reference-page="'+(state.referencePage-1)+'">← Previous</button>':'<span></span>')+'<span>Page '+state.referencePage+' of '+pages+'</span>'+(state.referencePage<pages?'<button type="button" class="text-button" data-reference-page="'+(state.referencePage+1)+'">Next →</button>':'<span></span>')+'</nav>':'';
      return '<section class="entry-detail" id="detail-'+esc(e.id)+'"><div class="detail-heading"><h2>References</h2><button class="icon-button" data-close aria-label="Close references">×</button></div><ol class="reference-list"'+(data._store?' start="'+((state.referencePage-1)*20+1)+'"':'')+' aria-label="Papers in chronological order">'+
-       references.map(ref=>{const p=paperById.get(ref.paper_id);return '<li>'+paperDate(p)+'<div><a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a><p class="reference-meta">'+esc(p.authors)+'<br>arXiv:'+esc(p.arxiv)+'</p></div></li>';}).join('')+'</ol>'+pagination+'</section>';
+       references.map(ref=>{const p=paperById.get(ref.paper_id),completion=completionDetails(e,ref);return '<li>'+paperDate(p)+'<div><a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a><p class="reference-meta">'+esc(p.authors)+'<br>arXiv:'+esc(p.arxiv)+'</p>'+completion+'</div></li>';}).join('')+'</ol>'+pagination+'</section>';
    }
    function gaugeHeading(c){
      if(c.sm)return c.label==='g_SM'?shorthand('g_SM'):'𝔤<sub>SM,'+esc(c.label.slice(5))+'</sub>';
@@ -388,7 +441,7 @@
        const mechanismLabel=mechanismExplorer?.assessed(e.id)?'Mechanisms ('+mechanismExplorer.count(e.id)+')':'Mechanisms · unassessed';
        const problemLabel=problemExplorer?.assessed(e.id)?'Problems ('+problemExplorer.count(e.id)+')':'Problems · unassessed';
        const propertiesContent=propertiesPanel(e),propertiesButton=propertiesContent?'<button class="text-button" data-properties="'+esc(e.id)+'" aria-label="Properties for '+esc(e.name)+'" aria-expanded="'+(state.open===e.id&&state.panel==='properties')+'">Properties '+(state.open===e.id&&state.panel==='properties'?'−':'+')+'</button>':'';
-       return '<article class="model-entry" id="model-'+esc(e.id)+'"><header class="model-heading"><h2>'+esc(e.name)+'</h2><div class="entry-actions">'+propertiesButton+'<button class="text-button" data-open="'+esc(e.id)+'" aria-label="References for '+esc(e.name)+' ('+(e.referenceCount??e.references.length)+')" aria-expanded="'+refsOpen+'">References ('+(e.referenceCount??e.references.length)+') '+(refsOpen?'−':'+')+'</button>'+(problemExplorer?'<button class="text-button problem-entry-button" data-problems="'+esc(e.id)+'" aria-label="Problems for '+esc(e.name)+'" aria-expanded="'+problemsOpen+'">'+problemLabel+' '+(problemsOpen?'−':'+')+'</button>':'')+(mechanismExplorer?'<button class="text-button problem-entry-button" data-mechanisms="'+esc(e.id)+'" aria-label="Mechanisms for '+esc(e.name)+'" aria-expanded="'+mechanismsOpen+'">'+mechanismLabel+' '+(mechanismsOpen?'−':'+')+'</button>':'')+'</div></header>'+(state.open===e.id?(state.panel==='properties'?propertiesContent:state.panel==='problems'&&problemExplorer?problemExplorer.entry(e.id):state.panel==='mechanisms'&&mechanismExplorer?mechanismExplorer.entry(e.id):detail(e)):'')+matrix(e,r)+'</article>';
+       return '<article class="model-entry" id="model-'+esc(e.id)+'"><header class="model-heading"><h2>'+esc(e.name)+'</h2><div class="entry-actions">'+propertiesButton+'<button class="text-button" data-open="'+esc(e.id)+'" aria-label="References for '+esc(e.name)+' ('+(e.referenceCount??e.references.length)+')" aria-expanded="'+refsOpen+'">References ('+(e.referenceCount??e.references.length)+') '+(refsOpen?'−':'+')+'</button>'+(problemExplorer?'<button class="text-button problem-entry-button" data-problems="'+esc(e.id)+'" aria-label="Problems for '+esc(e.name)+'" aria-expanded="'+problemsOpen+'">'+problemLabel+' '+(problemsOpen?'−':'+')+'</button>':'')+(mechanismExplorer?'<button class="text-button problem-entry-button" data-mechanisms="'+esc(e.id)+'" aria-label="Mechanisms for '+esc(e.name)+'" aria-expanded="'+mechanismsOpen+'">'+mechanismLabel+' '+(mechanismsOpen?'−':'+')+'</button>':'')+'</div></header>'+(state.open===e.id?(state.panel==='properties'?propertiesContent:state.panel==='problems'&&problemExplorer?problemExplorer.entry(e.id):state.panel==='mechanisms'&&mechanismExplorer?mechanismExplorer.entry(e.id):detail(e)):'')+attributionPanel(e)+matrix(e,r)+'</article>';
      }).join('')+(entries.length>visible.length?'<button class="load-more" data-more>Show more models ('+(entries.length-visible.length)+' remaining)</button>':'')+(!entries.length?'<p class="empty">No entries match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
@@ -485,11 +538,43 @@
              (p.entryIds.length?'<details class="paper-entries"><summary>'+p.entryIds.length+' atlas '+(p.entryIds.length===1?'entry':'entries')+'</summary><ul>'+orderedEntryIds(p.entryIds).map(id=>'<li><a href="#entry/'+esc(encodeURIComponent(id))+'">'+esc(entryById.get(id)?.name||id)+'</a></li>').join('')+'</ul></details>':'<p class="reference-meta">No linked atlas entries.</p>')+
              '</article>').join('')+'</div>'+pagination))+'</div></section>';
    }
+   function authorsLink(page=1,id=state.author){
+     const p=new URLSearchParams();if(state.authorQuery)p.set('search',state.authorQuery);if(page>1)p.set('page',page);
+     return (id?'#author/'+encodeURIComponent(id):'#authors')+(p.size?'?'+p:'');
+   }
+   function authors(){
+     const result=data._store?.authorResults||{rows:[],total:0,pages:1,page:1};
+     state.authorPage=result.page;
+     const pager=result.pages>1?'<nav class="paper-pagination" aria-label="Author pages">'+
+       (result.page>1?'<a rel="prev" href="'+esc(authorsLink(result.page-1))+'">← Previous</a>':'<span aria-disabled="true">← Previous</span>')+
+       '<span>Page '+result.page+' of '+result.pages+'</span>'+
+       (result.page<result.pages?'<a rel="next" href="'+esc(authorsLink(result.page+1))+'">Next →</a>':'<span aria-disabled="true">Next →</span>')+'</nav>':'';
+     const sourceLink=source=>/^https:\/\/[^\s]+$/i.test(source?.url||'')?'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title||'Source paper')+' ↗</a>':esc(source?.title||'');
+     const kind=author=>author.kind==='ai'?'AI · '+esc(author.provider)+' / '+esc(author.model):author.kind==='import'?'Import':'Person';
+     if(state.author){
+       const a=result.author;
+       if(!a)return '<section id="authors"><a href="'+esc(authorsLink(1,''))+'">← All authors</a><p class="empty">This author listing is not available in this snapshot.</p></section>';
+       const roles={original_proposer:'Literature proposer',literature_proposer:'Documented proposer',atlas_proposer:'Proposed to atlas',atlas_adder:'Added to atlas',reviewer:'Atlas reviewer'};
+       const assessments={terra_reviewed:'Terra-reviewed',first_pass:'First pass',recorded_event:'Recorded atlas event'};
+       return '<section id="authors"><a class="author-back" href="'+esc(authorsLink(1,''))+'">← All authors</a><header class="author-heading"><h2>'+esc(a.name)+'</h2><p class="reference-meta">'+kind(a)+(a.orcid?' · <a href="https://orcid.org/'+esc(encodeURIComponent(a.orcid))+'">ORCID '+esc(a.orcid)+' ↗</a>':'')+'</p></header>'+
+         '<p class="section-note">'+a.entryCount+' atlas '+(a.entryCount===1?'entry':'entries')+' · '+a.creditCount+' '+(a.creditCount===1?'credit':'credits')+'. Credits retain their individual source papers; matching names can refer to different people.</p>'+
+         '<div id="author-results" tabindex="-1" role="region" aria-label="Author credits"><div class="author-credits">'+result.rows.map(row=>'<article class="author-credit"><h3><a href="#entry/'+esc(encodeURIComponent(row.entry_id))+'">'+esc(row.entry_name)+'</a></h3><p class="paper-meta"><span>'+esc(roles[row.role]||row.role)+'</span>'+(row.date?'<time datetime="'+esc(row.date)+'">'+esc(row.date)+'</time>':'<span>Date not recorded</span>')+'<span class="credit-assessment">'+esc(assessments[row.assessment]||'')+'</span></p>'+
+           (row.source?.title?'<p class="author-source">'+sourceLink(row.source)+'</p>':'')+'</article>').join('')+'</div>'+pager+'</div></section>';
+     }
+     return '<section id="authors"><p class="section-note">Browse literature proposers and recorded atlas contributors. Unresolved entries have no proposer credit. Paper dates and atlas addition dates are recorded separately.</p>'+
+       '<form id="author-search-form" class="toolbar paper-search" role="search" aria-label="Author search"><label class="search-label"><span class="sr-only">Author name or AI model</span><input id="author-search" type="search" placeholder="Author name or AI model" value="'+esc(state.authorQuery)+'"></label><button type="submit" class="search-button">Search</button></form>'+
+       '<p class="author-directory-note">Identical recorded names share a listing; their source-specific credits stay separate. “First pass” credits have not had an independent review.</p>'+
+       '<div id="author-results" tabindex="-1" role="region" aria-label="Author results"><div class="results-bar"><span>'+result.total+' recorded '+(result.total===1?'name':'names')+'</span>'+(state.authorQuery?'<a href="#authors">Clear search</a>':'')+'</div>'+
+       (result.total?'<div class="author-list">'+result.rows.map(a=>'<article class="author-item"><h2><a href="'+esc(authorsLink(1,a.id))+'">'+esc(a.name)+'</a></h2><p class="reference-meta">'+kind(a)+'</p><p class="paper-meta"><span>'+a.entryCount+' atlas '+(a.entryCount===1?'entry':'entries')+'</span><span>'+a.paperCount+' '+(a.paperCount===1?'paper':'papers')+'</span></p></article>').join('')+'</div>'+pager:'<p class="empty">'+(state.authorQuery?'No authors match this search. Try another recorded name or initials.':'No supported author credits are available in this snapshot.')+'</p>')+'</div>'+
+       '<p class="author-downloads"><a href="'+esc(downloadLink('authors'))+'" download>Authors · CSV ↘</a><a href="'+esc(downloadLink('entry-authors'))+'" download>Entry credits · CSV ↘</a></p></section>';
+   }
    function atlasIntroduction(){
      return '<article class="about-data"><p>Gauge symmetry and the representations of matter are the defining ingredients of the Standard Model. It can seem ungainly, even arbitrary, in its particulars, yet beautiful in its workings: gauge anomalies cancel exactly, and its dynamics span confinement, spontaneous symmetry breaking and weakly coupled scattering. In its minimal form, with massless neutrinos, the theory has just 19 free parameters, yet makes infinitely many predictions once their values are fixed. BSM Atlas takes these defining ingredients as a starting point for charting extensions of the Standard Model. Each entry gives the gauge algebra, the Lorentz and gauge representations of the matter fields, and their multiplicities, using a common notation and linking to the papers in which they are studied.</p>'+
+       '<p>Writing down a model can take a few lines. Finding out what it predicts can take a paper. A physicist can follow only a few models in that much detail. A general mechanism is worth looking for because what we learn in one model carries over to many others. Consider the hierarchy between the weak and Planck scales. <a href="https://arxiv.org/abs/hep-ph/9803315">Arkani-Hamed, Dimopoulos and Dvali</a> asked whether it could come from the size of extra dimensions. <a href="https://arxiv.org/abs/hep-ph/9905221">Randall and Sundrum</a> showed how it could arise from the geometry of a single extra dimension.</p>'+
+       '<p>Suppose we could give each model that much attention. Which ones would we study? If AI makes the calculations cheap and reliable enough, we could try every choice of fields within a range we specify, work out what each model predicts and compare it with data. We could run the whole search without ever asking which general mechanism to pursue. Perhaps a model we would have passed over has a prediction surprising enough to make us take a closer look. This is one reason we are building the atlas.</p>'+
        '<h2>How we build it</h2><p>We construct the atlas by ingesting arXiv papers, extracting complete gauge–matter specifications and expressing them in common conventions. Papers studying the same structure are linked to one entry. The <a href="#problems">Problems</a> and <a href="#mechanisms">Mechanisms</a> layers help navigate this space through the physics questions and processes studied in those papers.</p>'+
        '<h2>Prospective applications</h2><ul>'+
-       '<li><strong><a href="https://github.com/bastoscostadavi/bsm-ai-search">BSM AI Search</a>.</strong> Use the atlas to guide AI agents in proposing new gauge–matter structures and investigating them through the BSM research workflow: constructing interactions, exploring parameter spaces, calculating observables and comparing predictions with experiments. Our hope is to uncover unexplored regions of model space with interesting physical features.</li>'+
+       '<li><strong><a href="https://github.com/bastoscostadavi/bsm-ai-search">BSM AI Search</a>.</strong> Use the atlas to guide AI agents in proposing new gauge–matter structures and investigating them through the BSM research workflow: constructing interactions, exploring parameter spaces, calculating observables and comparing predictions with experiments.</li>'+
        '<li><strong><a href="https://github.com/bastoscostadavi/bsm-foundation-model">BSM Foundation Model</a>.</strong> Use atlas entries to organize diverse simulations across theories, parameters and experimental settings. Map this into a supervised learning classification task: given simulated observations, identify the underlying gauge algebra and matter representations. Standard searches often seek clear signals that distinguish theories, but a subtler signal may be hidden across diverse experimental datasets and revealed only by correlating them.</li>'+
        '<li><strong><a href="https://github.com/bastoscostadavi/bsm-benchmark">BSM Benchmark</a>.</strong> Turn the atlas and its source papers into a reproducible benchmark for AI systems on BSM research tasks. Each task would supply a model specification and ask a question answered in one of the papers that studies it, using the paper’s result as a reference answer.</li></ul>'+
        '<h2>Bottom-up physics, from the top down</h2><p>The Atlas and its applications are motivated by the hypothesis that the characteristic scales of a BSM theory lie far below the scale of further new physics. This separation makes a renormalizable Lagrangian a useful starting description, with higher-dimensional operators suppressed by the higher scale. The observable effects of the BSM theory may themselves be small, but a common underlying theory relates departures from Standard Model predictions across measurements. Their collective pattern may reveal a signal hidden in individual observations. By charting candidate theories and tracing their observable consequences, the Atlas aims to help us work backward from measurements to the theory realized in nature.</p></article>';
@@ -519,20 +604,20 @@
      return '<div class="catalogue-view-controls"><p class="section-note">'+descriptions[current]+'</p><label class="semisimple-toggle" title="Compare semisimple parts with u(1) factors omitted"><input id="semisimple-only" type="checkbox"'+(semisimpleOnly?' checked':'')+'><span>Semisimple part only</span></label></div>'+(context?'<p class="layer-context">'+context+'</p>':'')+'<div class="toolbar" role="search" aria-label="Catalogue search"><label class="search-label"><span class="sr-only">Catalogue search</span><input type="search" id="entry-search" placeholder="Gauge algebra, representation, model or paper" value="'+esc(state.q)+'"></label>'+
        (!isGauge?'<label class="notation-select"><span class="notation-control-label">Matter representation notation</span><select id="notation-select">'+Object.entries(notationModes).map(([id,label])=>'<option value="'+id+'"'+(state.mode===id?' selected':'')+'>'+label+'</option>').join('')+'</select></label>':'')+
        '<details class="filter-panel"'+(active?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+'</div></details>'+
-       '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
+       '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Entry authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Entry authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
        (p?'<div class="selected-paper">'+paperDate(p)+'<a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></div>':'')+
        '<div class="results-bar"><span id="result-count"></span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
        '<div id="model-entries" aria-label="Model matter content"></div>';
    }
    function render(){
      if(defer(render))return;
-     const titles={catalogue:'Forces and Matter',atlas:'What is the atlas?',sources:'Papers',notation:'Notation',properties:'Properties',problems:'Problems',mechanisms:'Mechanisms'};
+     const titles={catalogue:'Forces and Matter',atlas:'What is the atlas?',sources:'Papers',authors:'Authors',notation:'Notation',properties:'Properties',problems:'Problems',mechanisms:'Mechanisms'};
      document.getElementById('page-title').textContent=state.view==='catalogue'?(level()==='algebras'||level()==='full-algebras'?'Forces':'Forces and Matter'):titles[state.view];
      const key=document.getElementById('notation-key');
      if(key)key.hidden=state.view!=='catalogue'||level()!=='entries';
      const content=document.getElementById('view-content');
      content.className=state.view+'-view';
-     content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='notation'?notation():state.view==='properties'?propertiesGuide():catalogue();
+     content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='authors'?authors():state.view==='notation'?notation():state.view==='properties'?propertiesGuide():catalogue();
      if(state.view==='catalogue')rows();else updateCatalogueNavigation();
      if(state.view==='notation')document.getElementById('notation-guide').open=true;
      if(state.problemLayer){
@@ -578,6 +663,9 @@
      });
 
      content.addEventListener('submit',e=>{
+       if(e.target.id==='author-search-form'){
+         e.preventDefault();state.authorQuery=document.getElementById('author-search').value.trim();state.author='';state.authorPage=1;url();render();return;
+       }
        if(e.target.id==='property-filter-form'){
          e.preventDefault();
          const values={anomalyFree:document.getElementById('anomaly-free').checked?'1':''};
@@ -678,7 +766,7 @@
    }
    return {start,state,render,rows,route,url};
  }
- root.FieldCatalogue={anomalyEquations,propertiesPanel,create,findEntries,findPapers,matchesProperties,esc,young,dynkinTuple,representationMarkup,arxivDate,comparePapers};
+ root.FieldCatalogue={anomalyEquations,propertiesPanel,attributionPanel,create,findEntries,findPapers,matchesProperties,esc,young,dynkinTuple,representationMarkup,arxivDate,comparePapers};
  if(root.document&&root.ATLAS_MANIFEST_URL&&root.AtlasStore){
    const container=root.document.getElementById('view-content');container.innerHTML='<p class="subtle" role="status">Loading catalogue…</p>';
    root.AtlasStore.open(root.ATLAS_MANIFEST_URL).then(store=>{root.ATLAS_PROBLEMS=store.annotations.problems;root.ATLAS_MECHANISMS=store.annotations.mechanisms;create(store.data,root.document).start();}).catch(error=>{container.innerHTML='<p role="alert">'+esc(error.message)+' <button type="button" class="text-button" id="reload-catalogue">Retry</button></p>';root.document.getElementById('reload-catalogue').addEventListener('click',()=>root.location.reload());});

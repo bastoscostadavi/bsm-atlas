@@ -25,6 +25,8 @@ Representation records contain only schema-defined mathematical data. Field symb
 
 An entry may instead specify a symbolic charge family: integer parameters, expanded integer polynomials and explicit constraints. Parameter names are standardized to `z1,z2,...`; a family remains one entry rather than an enumeration of its members. The matcher removes the stated notation redundancies, not arbitrary reparameterizations or logically equivalent domains.
 
+A paper may leave a Higgs charge open or define a separate sector without repeating the SM. The atlas can supply an explicit completion, retaining free charges as integer parameters. Each paper–model link flags the exact factors, matter rows or representation cells supplied by the atlas; the writer follows those flags through normalization without changing duplicate detection. Older references without this assessment remain unassessed.
+
 See the [conventions](atlas/FIELD_CONTENT_CONVENTIONS.md) for scalar counting, conjugation, normalization and the limits of identity matching.
 
 ## Data
@@ -57,7 +59,12 @@ make check
 
 All catalogue operations use `python3 -m bsm_atlas`. Use `validate` to check the source, `prepare specification.json` to inspect normalization, and `lookup specification.json` to find matches in the built SQLite export. These commands are read-only. Run commands from the repository root. No package installation is required.
 
-For batches, the [paper-harvesting coordinator](HARVESTING.md) retrieves pinned full texts and assigns one paper to each isolated worker. Code normalizes, validates and automatically writes the extracted entries, merging canonical duplicates and their references. There is no separate proposal or model-approval pass. The existing paper records store an informational `extraction_status`; normal expansion skips every recorded arXiv version before retrieval or agent dispatch, including old failures. Retries require an explicit follow-up. Run files stay private and do not add tables to the atlas.
+For batches, the [paper-harvesting coordinator](HARVESTING.md) retrieves pinned full texts and assigns one paper to each isolated worker. Code normalizes, validates and automatically writes the extracted entries, merging canonical duplicates and their references. Source-supported extraction is admitted automatically; paperless speculative suggestions have a separate proposal inbox. The existing paper records store an informational `extraction_status`; normal expansion skips every recorded arXiv version before retrieval or agent dispatch, including old failures. Retries require an explicit follow-up. Run files stay private and do not add tables to the atlas.
+
+The [authorship layer](atlas/ATTRIBUTION.md) records literature proposers separately
+from atlas contributors, with source evidence, date precision and review history.
+The website's Authors page links recorded names to their entry credits. Normalized
+`authors` and `entry_authors` tables are available in JSON, CSV and SQLite exports.
 
 The [extraction pilot](experiments/extraction-pilot/README.md) documents the 20-paper model comparisons, including frozen prompts, per-paper outcomes, measured tokens and runtime, illustrative costs, and the limits of the comparison. It is separate from the catalogue and makes no arXiv-wide accuracy claim. The [manuscript](paper/main.tex) includes the same results. New extraction batches default to GPT-6.1 Sol with medium reasoning.
 

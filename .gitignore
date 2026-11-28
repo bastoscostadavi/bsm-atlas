@@ -10,6 +10,21 @@ atlas/papers/
 atlas/catalogue.json
 atlas/literature_links.json
 atlas/extraction_reviews.json
+atlas/attributions.json
+atlas/attribution_reviews.json
+atlas/proposals.json
+# Atomic-save files disappear after replacement; exclude them from diff capture.
+atlas/.catalogue.json-*
+atlas/.literature_links.json-*
+atlas/.extraction_reviews.json-*
+atlas/.attributions.json-*
+atlas/.attribution_reviews.json-*
+atlas/.proposals.json-*
+# Local research checkpoints and generated previews stay outside source diffs.
+output/attribution-research/
+output/attribution-research-history/
+output/attribution-terra/
+output/authorship/
 # Reproducible research exports and public data chunks are build outputs.
 .build/
 website/data/

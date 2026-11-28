@@ -12,6 +12,22 @@ from bsm_atlas.snapshot import restore, verify, REPOSITORY
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_optional_review_source_is_restored_and_verified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); descriptor, compressed = self.fixture(root)
+            raw = json.dumps({'schema_version': 'bsm-atlas-attribution-reviews-1', 'entries': []}).encode()
+            zipped = gzip.compress(raw, mtime=0)
+            compressed['attribution_reviews.json'] = zipped
+            descriptor['sources']['attribution_reviews.json'] = {
+                'url': 'https://github.com/' + REPOSITORY + '/releases/download/fixture/attribution_reviews.json.gz',
+                'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
+                'compressedBytes': len(zipped), 'compressedSha256': sha256(zipped).hexdigest()}
+            (root / 'atlas/snapshot.json').write_text(json.dumps(descriptor))
+            with patch('bsm_atlas.snapshot.urllib.request.urlopen', side_effect=self.response(compressed)):
+                restore(root)
+            self.assertEqual((root / 'atlas/attribution_reviews.json').read_bytes(), raw)
+            self.assertEqual(verify(root), descriptor)
+
     def fixture(self, root):
         (root / 'atlas').mkdir()
         records = {'catalogue.json': {'schema_version': 'bsm-atlas-1', 'papers': [], 'entries': []},
@@ -75,7 +91,66 @@ class SnapshotTests(unittest.TestCase):
                     restore(root)
                 fetch.assert_not_called()
 
+    def test_optional_attribution_source_is_restored_and_verified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); descriptor, compressed = self.fixture(root)
+            raw = json.dumps({'schema_version': 'bsm-atlas-attributions-1', 'entries': []}).encode()
+            zipped = gzip.compress(raw, mtime=0)
+            compressed['attributions.json'] = zipped
+            descriptor['sources']['attributions.json'] = {
+                'url': 'https://github.com/' + REPOSITORY + '/releases/download/fixture/attributions.json.gz',
+                'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
+                'compressedBytes': len(zipped), 'compressedSha256': sha256(zipped).hexdigest()}
+            (root / 'atlas/snapshot.json').write_text(json.dumps(descriptor))
+            with patch('bsm_atlas.snapshot.urllib.request.urlopen', side_effect=self.response(compressed)) as fetch:
+                restore(root)
+                self.assertEqual(fetch.call_count, 3)
+            self.assertEqual((root / 'atlas/attributions.json').read_bytes(), raw)
+            self.assertEqual(verify(root), descriptor)
+            (root / 'atlas/attributions.json').write_text('{}')
+            with self.assertRaisesRegex(ValueError, 'attributions.json'):
+                verify(root)
+
 class SnapshotPublicationTests(unittest.TestCase):
+    def test_publication_projects_research_before_exports_and_refuses_raw_prepare(self):
+        from bsm_atlas.snapshot import _publication_sources, prepare
+        from bsm_atlas.attribution_review import digest
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); output, _, _ = self.prepare_fixture(root)
+            luna = {'schema_version': 'bsm-atlas-attributions-1', 'entries': [{
+                'entry_id': 'e', 'fingerprint': 'a' * 64, 'status': 'unresolved',
+                'notes': 'Read /Users/davicosta/local/source', 'corpus_meta': {'path': '/tmp/source'}}]}
+            original = deepcopy(luna)
+            path = root / 'atlas/attributions.json'; path.write_text(json.dumps(luna))
+            raw = {'attributions.json': path.read_bytes(), 'catalogue.json': b'unchanged'}
+            clean = _publication_sources(raw)
+            self.assertEqual(luna, original)
+            self.assertEqual(clean['catalogue.json'], raw['catalogue.json'])
+            self.assertNotIn(b'/Users/', clean['attributions.json'])
+            self.assertNotEqual(digest(json.loads(clean['attributions.json'])), digest(luna))
+            self.assertEqual(_publication_sources(clean), clean)
+            with self.assertRaisesRegex(ValueError, 'Use prepare --freeze'):
+                prepare(root, output)
+            self.assertEqual(json.loads(path.read_bytes()), original)
+
+    def test_review_source_is_pinned_and_changes_release_tag(self):
+        from bsm_atlas.snapshot import prepare, download_links
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); output, legacy, _ = self.prepare_fixture(root)
+            source = root / 'atlas/attribution_reviews.json'
+            source.write_text(json.dumps({'schema_version':'bsm-atlas-attribution-reviews-1','entries':[]}))
+            (root / 'website/field-catalogue.json').write_text(json.dumps({'entries':[]}))
+            first = prepare(root, output)
+            self.assertIn('attribution_reviews.json', first['sources'])
+            self.assertIn('attribution-reviews', first['downloads'])
+            self.assertNotEqual(first['tag'], legacy['tag'])
+            self.assertEqual(gzip.decompress((output / 'attribution_reviews.json.gz').read_bytes()), source.read_bytes())
+            (root / 'atlas/snapshot.json').write_text(json.dumps(first))
+            self.assertEqual(download_links(root), first['downloads'])
+            source.write_text(json.dumps({'schema_version':'bsm-atlas-attribution-reviews-1','entries':[]}, indent=2))
+            self.assertEqual(download_links(root), {})
+            self.assertNotEqual(prepare(root, output)['tag'], first['tag'])
+
     def prepare_fixture(self, root):
         from bsm_atlas.snapshot import prepare, DOWNLOAD_FILES
         (root / 'atlas').mkdir();(root / 'website/downloads').mkdir(parents=True)
@@ -128,3 +203,47 @@ class SnapshotPublicationTests(unittest.TestCase):
             self.assertEqual(result, published)
             self.assertEqual(len(run.call_args_list), 1)
             self.assertEqual(json.loads((root / 'atlas/snapshot.json').read_text()), published)
+
+    def test_attribution_hash_changes_tag_and_invalidates_download_links(self):
+        from bsm_atlas.snapshot import prepare, download_links
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); output, legacy, _ = self.prepare_fixture(root)
+            (root / 'atlas/snapshot.json').write_text(json.dumps(legacy))
+            self.assertEqual(download_links(root), legacy['downloads'])
+            source = root / 'atlas/attributions.json'
+            source.write_text(json.dumps({'schema_version': 'bsm-atlas-attributions-1', 'entries': []}))
+            self.assertEqual(download_links(root), {})
+            with self.assertRaisesRegex(ValueError, 'unpinned attributions.json'):
+                verify(root)
+            (root / 'website/field-catalogue.json').write_text(json.dumps({'entries': []}))
+            (root / 'website/downloads/authors.csv').write_text('author_id,name\n')
+            (root / 'website/downloads/entry-authors.csv').write_text('entry_id,author_id\n')
+            first = prepare(root, output)
+            self.assertNotEqual(first['tag'], legacy['tag'])
+            self.assertIn('attributions.json', first['sources'])
+            self.assertTrue({'authors', 'entry-authors', 'attributions'} <= first['downloads'].keys())
+            self.assertEqual(gzip.decompress((output / 'attributions.json.gz').read_bytes()), source.read_bytes())
+            (root / 'atlas/snapshot.json').write_text(json.dumps(first))
+            self.assertEqual(download_links(root), first['downloads'])
+            source.write_text(json.dumps({'schema_version': 'bsm-atlas-attributions-1', 'entries': []}, indent=2))
+            self.assertEqual(download_links(root), {})
+            second = prepare(root, output)
+            self.assertNotEqual(first['tag'], second['tag'])
+            self.assertNotEqual(first['sources']['attributions.json']['sha256'], second['sources']['attributions.json']['sha256'])
+
+    def test_changed_attribution_requires_rebuilding_entry_exports(self):
+        from bsm_atlas.snapshot import prepare
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); output, _, _ = self.prepare_fixture(root)
+            record = {'entry_id': 'entry', 'fingerprint': '0' * 64, 'status': 'pending', 'original_proposal': None}
+            (root / 'atlas/attributions.json').write_text(json.dumps({
+                'schema_version': 'bsm-atlas-attributions-1', 'entries': [record]}))
+            export = root / 'website/field-catalogue.json'
+            entry = {'id': 'entry', 'identity': {'fingerprint': '0' * 64}, 'attribution': record}
+            export.write_text(json.dumps({'entries': [entry]}))
+            prepare(root, output)
+            changed = deepcopy(record); changed['status'] = 'unresolved'
+            (root / 'atlas/attributions.json').write_text(json.dumps({
+                'schema_version': 'bsm-atlas-attributions-1', 'entries': [changed]}))
+            with self.assertRaisesRegex(ValueError, 'Attribution build is stale'):
+                prepare(root, output)

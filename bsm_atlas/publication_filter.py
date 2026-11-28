@@ -2,6 +2,7 @@
 from copy import deepcopy
 
 from .catalogue import identity
+from .completion_provenance import refresh_flag
 from .literature import bind_luna_receipt
 
 
@@ -45,6 +46,7 @@ def reviewed_luna_snapshot(data, links, registry):
                 affected.add(paper_id)
                 removed_refs.append({'entry_id': entry['id'], 'paper_id': paper_id})
         entry['references'] = references
+        refresh_flag(entry)
         if references:
             retained.append(entry)
         else:

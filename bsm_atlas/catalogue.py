@@ -15,6 +15,8 @@ from .catalogue_identity import (IncompleteContent, canonicalize, normalize_spec
 from .symbolic_identity import canonicalize_family
 from .scalar_conventions import CONVENTION as SCALAR_CONVENTION, uniform_scalar, is_scalar
 from .parameterized_entry import SCHEMA as PARAMETER_SCHEMA, specialize, validation_report
+from .completion_provenance import (validate_assumptions, validate_flag, refresh_flag, merge_assumptions, normalize_references)
+from .contributions import contribution, merge_contributions, validate_contributions
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / 'atlas/catalogue.json'
@@ -105,7 +107,9 @@ def validate(data, *, _specification_cache=None):
     if len({p['arxiv'] for p in data['papers']}) != len(papers):
         raise IncompleteContent('Repeated paper version')
     for e in data['entries']:
-        object_keys(e, {'id', 'name', 'specification', 'references'}, {'aliases'})
+        object_keys(e, {'id', 'name', 'specification', 'references'}, {'aliases','completion_assumed','contributions'})
+        if 'contributions' in e:
+            validate_contributions(e['contributions'])
         text(e['id']); text(e['name'])
         if not re.fullmatch(r'[a-z0-9]+(?:-[a-z0-9]+)*', e['id']) or e['id'] in ids:
             raise IncompleteContent('Entry IDs must be unique URL slugs')
@@ -139,7 +143,8 @@ def validate(data, *, _specification_cache=None):
             raise IncompleteContent('Every entry needs a paper reference')
         linked=set()
         for ref in e['references']:
-            object_keys(ref, {'paper_id'}, {'locators','parameter_names'})
+            object_keys(ref, {'paper_id'}, {'locators','parameter_names','assumed_parts'})
+            validate_assumptions(ref,s,h)
             if ref['paper_id'] not in papers or ref['paper_id'] in linked:
                 raise IncompleteContent('Unknown or repeated paper reference')
             linked.add(ref['paper_id'])
@@ -152,6 +157,7 @@ def validate(data, *, _specification_cache=None):
                 for source,target in mapping.items():
                     text(source)
                     if target not in s.get('parameters',{}): raise IncompleteContent('Undeclared mapped parameter')
+        validate_flag(e)
         if not isinstance(e.get('aliases',[]),list): raise IncompleteContent('Aliases must be a list')
         for alias in e.get('aliases',[]):
             object_keys(alias, {'id','name'}); text(alias['id']); text(alias['name'])
@@ -239,25 +245,53 @@ def prepare(spec, database=None, values=None):
     return result
 
 
-def ingest(data, candidate, *, _fingerprints=None):
+def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=None, contribution_id=None):
     """Normalize and reconcile. An internal batch index avoids quadratic scans.
 
     The batch caller owns a private, initially validated working copy and must
     validate the complete result before its atomic write. The public single-entry
-    path remains pure and validates both input and output.
+    path remains pure and validates both input and output. Supplying the actual
+    contributor records a proposal and, for a new entry, an addition. A stable
+    contribution_id makes context replay idempotent while preserving its first
+    recorded timestamp. Legacy dates and actors are never inferred. Explicit
+    candidate contribution events survive reconciliation without modification.
     """
     batch = _fingerprints is not None
     result = data if batch else deepcopy(data)
     if not batch: validate(result)
     candidate=deepcopy(candidate)
+    if (timestamp is not None or contribution_id is not None) and contributor is None:
+        raise IncompleteContent('Contribution context requires a contributor')
+    proposed = contribution(contributor, action='proposed', at=timestamp,
+                            event_id=contribution_id) if contributor is not None else None
     # Validate shape before duplicate reconciliation; reject unrelated extras.
-    object_keys(candidate, {'id','name','specification','references'}, {'aliases'})
-    candidate['specification']=normalize(candidate['specification'])
+    object_keys(candidate, {'id','name','specification','references'}, {'aliases','completion_assumed','contributions'})
+    source_spec=candidate['specification']
+    candidate['specification']=normalize(source_spec)
+    normalize_references(candidate,source_spec)
+    # A supplied flag is checked, not silently repaired. New source witnesses
+    # derive their flag when the wrapper omits it.
     validate({'schema_version':'bsm-atlas-1','papers':result['papers'],'entries':[candidate]})
+    if 'completion_assumed' not in candidate: refresh_flag(candidate)
     h=identity(candidate['specification'])['fingerprint']
     existing = _fingerprints.get(h) if batch else next(
         (e for e in result['entries'] if identity(e['specification'])['fingerprint']==h),None)
+    events = merge_contributions((existing or {}).get('contributions', []), candidate.get('contributions', []))
+    if proposed is not None:
+        # A replay records no new action or time. Explicit incoming histories
+        # have already undergone the strict immutable-event merge above.
+        previous = next((event for event in events if event['id'] == proposed['id']), None)
+        if previous is not None:
+            if previous['actor'] != proposed['actor'] or previous['action'] != 'proposed':
+                raise IncompleteContent('Conflicting contribution context: ' + proposed['id'])
+        else:
+            events = merge_contributions(events, [proposed])
+        if existing is None:
+            added = contribution(contributor, at=proposed['at'], event_id=proposed['id'] + ':added')
+            events = merge_contributions(events, [added])
     if existing:
+        if events:
+            existing['contributions'] = events
         for alias in [{'id':candidate['id'],'name':candidate['name']},*candidate.get('aliases',[])]:
             if alias['id'] != existing['id'] and not any(a['id']==alias['id'] for a in existing.get('aliases',[])):
                 existing.setdefault('aliases',[]).append(alias)
@@ -271,8 +305,12 @@ def ingest(data, candidate, *, _fingerprints=None):
                     if old.get('parameter_names') not in (None,ref['parameter_names']):
                         raise IncompleteContent('Conflicting source parameter names')
                     old['parameter_names']=ref['parameter_names']
+                merge_assumptions(old,ref)
+        refresh_flag(existing)
         target=existing['id']
     else:
+        if events:
+            candidate['contributions'] = events
         result['entries'].append(candidate); target=candidate['id']
         if batch: _fingerprints[h] = candidate
     if not batch: validate(result)

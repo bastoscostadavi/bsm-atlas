@@ -25,4 +25,44 @@ From the repository root, use `python3 -m bsm_atlas add entry.json` for a dry ru
 
 Run `make build` after source changes and `make check` before publication. Do not edit generated website data or downloads directly.
 
+## Authors, proposals and history
+
+Authorship is independent of mathematical identity. The derived JSON and SQLite
+exports contain `authors` and the many-to-many `entry_authors` relation. Each link
+has a role (`original_proposer`, legacy `literature_proposer`, `atlas_proposer`,
+`atlas_adder` or `reviewer`), a
+date with its precision, evidence, and the time the attribution was recorded.
+Human authors may have an ORCID; AI authors retain their provider and exact model
+identifier. Unidentified literature authors are scoped to their source paper;
+matching names in different papers are not automatically merged into one person.
+The build also writes `authors.csv` and `entry-authors.csv`.
+
+Accepted entries can carry immutable `contributions` events. Use `add` with
+`--contributor '{"kind":"human","name":"Your name"}'`, or an AI actor including
+`provider` and `model`. `--contribution-id` makes repeated intake idempotent.
+The harvesting pipelines automatically credit measured model calls at intake.
+Historical catalogue addition dates remain unknown when they were not recorded;
+paper authors and submission dates never substitute for that history.
+
+Paperless suggestions live in a separate inbox. For example, wrap a specification
+in an object with `id`, `name` and `specification`, then run:
+
+```sh
+python3 -m bsm_atlas.proposals propose candidate.json --actor '{"kind":"ai","name":"Research agent","provider":"openai","model":"EXACT_MODEL_ID"}'
+python3 -m bsm_atlas.proposals list
+python3 -m bsm_atlas.proposals accept PROPOSAL_ID --actor '{"kind":"human","name":"Your name"}' --references references.json
+```
+
+Acceptance uses the ordinary normalization and duplicate reconciliation rules and
+requires references to known catalogue papers. The proposal author and reviewer
+retain separate credits. Proposals are not included among accepted models.
+
+The separate `attributions.json` layer binds literature investigations to the
+exact entry fingerprint. Workers inspect only the oldest associated paper. They
+credit its authors when it proposes the exact inventory without attributing the
+proposal to earlier work. A cited earlier proposal instead produces an explicit
+`needs_investigation` flag with citation evidence and no proposer credit. See [the research protocol](ATTRIBUTION.md)
+for the per-entry worker command and resumable receipts. A changed specification
+does not inherit an old attribution.
+
 The [batch coordinator](../HARVESTING.md) records bibliography, extraction progress and validated model entries through one serialized writer. It does not require a second agent or an approval step. Local worker responses, usage and import receipts remain separate from the authoritative catalogue and its relational schema.

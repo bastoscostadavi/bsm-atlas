@@ -52,8 +52,7 @@ def normalize_spec(spec):
     return result
 
 
-@memoized_specification(maxsize=8192)
-def canonicalize(spec):
+def _canonicalize_with_trace(spec, observer=None):
     normalized = normalize_spec(spec)
     factors,fields = normalized['gauge_factors'],normalized['matter']
     groups = defaultdict(list)
@@ -70,6 +69,7 @@ def canonicalize(spec):
         for signs in product((-1,1),repeat=len(abelian)):
             orientation = {a['id']:s for a,s in zip(abelian,signs)}
             merged = defaultdict(int)
+            row_keys = []
             for f in fields:
                 reps = deepcopy(f['gauge_representations'])
                 for a in abelian:
@@ -80,10 +80,19 @@ def canonicalize(spec):
                     reps = orient_reps(reps,order)
                 content = {'lorentz':f['lorentz'],'reality':f['reality'],
                            'gauge':[reps[a['id']] for a in order]}
-                merged[json.dumps(content,sort_keys=True,separators=(',',':'))] += f['copies']
+                row_key = json.dumps(content,sort_keys=True,separators=(',',':'))
+                merged[row_key] += f['copies']
+                row_keys.append(row_key)
             rows = [{**json.loads(k),'copies':n} for k,n in sorted(merged.items())]
             payload = json.dumps({'schema_version':SCHEMA,
                 'gauge_factors':[{k:a[k] for k in ['family','rank']} for a in order],
                 'matter':rows},sort_keys=True,separators=(',',':'))
+            if observer is not None:
+                observer(payload, order, fields, row_keys, sorted(merged))
             if best is None or payload < best: best = payload
     return {'fingerprint':sha256(best.encode()).hexdigest(),'canonical_json':best}
+
+
+@memoized_specification(maxsize=8192)
+def canonicalize(spec):
+    return _canonicalize_with_trace(spec)

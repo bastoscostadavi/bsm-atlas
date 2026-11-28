@@ -88,6 +88,50 @@ def pages(rows):
     return result
 
 
+def public_review(record):
+    """Project an audit record onto explicitly public fields only."""
+    def fields(value, keys):
+        return {key: deepcopy(value[key]) for key in keys if key in value}
+
+    def text(value):
+        # Diagnostic messages can contain local filenames; omit them entirely.
+        return value if isinstance(value, str) and not re.search(r'(?<!:)\/(?:Users|home|private|tmp|var|opt|workspace)\/', value) else None
+
+    def evidence(rows):
+        return [fields(row, ('source_id', 'locator', 'quote')) for row in rows if isinstance(row, dict)]
+
+    result = fields(record, ('decision', 'model', 'reviewed_at', 'repaired_at', 'repair_policy', 'protocol', 'fingerprint',
+                             'luna_sha256', 'source_sha256', 'initial_source_sha256', 'method_sha256'))
+    note = text(record.get('notes'))
+    if note: result['notes'] = note
+    result['evidence'] = evidence(record.get('evidence', []))
+    result['proposals'] = []
+    for proposal in record.get('proposals', []):
+        item = fields(proposal, ('source_id', 'authors', 'title', 'date', 'date_precision', 'url', 'claim'))
+        item['evidence'] = evidence(proposal.get('evidence', []))
+        result['proposals'].append(item)
+    result['sources'] = []
+    for source in record.get('sources', []):
+        item = fields(source, ('source_id', 'url', 'complete', 'text_sha256'))
+        item['metadata'] = fields(source.get('metadata', {}), ('arxiv', 'title', 'authors', 'date', 'date_precision', 'metadata_verified'))
+        result['sources'].append(item)
+    result['followups'] = []
+    for gap in record.get('followups', []):
+        item = {}
+        if reason := text(gap.get('reason')): item['reason'] = reason
+        for key in ('followup', 'source'):
+            if isinstance(gap.get(key), dict):
+                item[key] = fields(gap[key], ('source_id', 'citation', 'locator', 'quote', 'url', 'title', 'authors', 'date', 'arxiv'))
+        if item: result['followups'].append(item)
+    result['history'] = []
+    for previous in record.get('history', []):
+        item = fields(previous, ('decision', 'model', 'reviewed_at'))
+        if note := text(previous.get('notes')): item['notes'] = note
+        item['evidence'] = evidence(previous.get('evidence', []))
+        result['history'].append(item)
+    return result
+
+
 def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_source=None):
     bundle = Bundle()
     papers = sorted(data['papers'], key=paper_order)
@@ -113,6 +157,18 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
         bodies[entry['id']] = {key: entry[key] for key in ('specification', 'regime')}
         if 'properties' in entry:
             bodies[entry['id']]['properties'] = entry['properties']
+        for key in ('attribution', 'contributions'):
+            if key in entry:
+                bodies[entry['id']][key] = entry[key]
+        if 'attribution_review' in entry:
+            bodies[entry['id']]['attribution_review'] = public_review(entry['attribution_review'])
+        if 'completion_assumed' in entry:
+            bodies[entry['id']]['completion_assumed'] = entry['completion_assumed']
+        assumptions = {ref['paper_id']: ref['assumed_parts'] for ref in entry['references']
+                       if ref.get('assumed_parts') and any(ref['assumed_parts'][key] for key in ('gauge_factors','matter','representations'))}
+        if assumptions:
+            bodies[entry['id']]['assumedParts'] = assumptions
+            bodies[entry['id']]['completionRegime'] = entry['completionRegime']
         mapping = next((ref['parameter_names'] for ref in entry['references'] if ref.get('parameter_names')), None)
         if mapping:
             bodies[entry['id']]['referenceParameters'] = mapping
@@ -128,6 +184,17 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
     routes = {'entries': bundle.shards(bodies),
               'cores': bundle.shards({group['id']: {'regime': group['regime']} for group in data['cores']}),
               'papers': bundle.shards({paper['id']: paper for paper in papers})}
+    from .author_directory import directory
+    author_index, author_credits = directory(data)
+    author_pages = {}
+    for author in author_index:
+        chunks = pages(author_credits[author['id']])
+        author['pageCount'] = len(chunks)
+        for number, rows in enumerate(chunks, 1):
+            author_pages[author['id'] + '\n' + str(number)] = {
+                'author': author, 'rows': rows, 'page': number,
+                'pages': len(chunks), 'total': author['creditCount']}
+    routes['author_credits'] = bundle.shards(author_pages)
     annotation_urls = {}
     for kind in ['problems', 'mechanisms']:
         original = annotations[kind]
@@ -201,7 +268,7 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
     manifest = {'schema_version': VERSION, 'sourceSha256': source_sha256,
                 'catalogue': bundle.blob(summary), 'annotations': annotation_urls,
                 'records': {key: bundle.blob(value) for key, value in routes.items()}, 'search': bundle.blob(search), 'paperOrder': order,
-                'counts': data['counts'], 'years': sorted(year_ranges, reverse=True),
+                'counts': data['counts'], 'authors': bundle.blob(author_index), 'years': sorted(year_ranges, reverse=True),
                 'pageSize': PAGE_SIZE, 'oversizedRecords': bundle.oversized}
     if worker_source:
         worker = 'data/worker-' + sha256(worker_source).hexdigest() + '.js'

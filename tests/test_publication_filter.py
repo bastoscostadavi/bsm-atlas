@@ -68,6 +68,18 @@ class PublicationFilterTests(unittest.TestCase):
         self.assertEqual(report['retained_other_supported_entries'], 1)
         validate(data)
 
+    def test_reference_removal_recomputes_the_derived_completion_flag(self):
+        from bsm_atlas.completion_provenance import empty,from_specification
+        assumed=from_specification(self.entry['specification'],{'coordinates':'specification','gauge_factors':[],'matter':[0],'representations':[]})
+        self.entry['references'][0]['assumed_parts']=empty(identity(self.entry['specification'])['fingerprint'])
+        self.entry['references'].append({'paper_id':'other','assumed_parts':assumed})
+        self.entry['completion_assumed']=False
+        validate(self.data)
+        data,_,_=reviewed_luna_snapshot(self.data,self.links,self.registry)
+        self.assertIs(data['entries'][0]['completion_assumed'],True)
+        self.assertEqual(data['entries'][0]['references'][0]['assumed_parts'],assumed)
+        validate(data)
+
     def test_current_terra_provenance_still_requires_matching_review_inventory(self):
         self.luna['extractor'] = {**self.luna['extractor'], 'model': 'gpt-6.1-terra'}
         self.registry['papers']['luna'] = self.record(['different-fingerprint'])

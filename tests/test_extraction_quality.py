@@ -57,6 +57,7 @@ class FollowupTests(unittest.TestCase):
         self.result={'outcome':'entries','reason':'Complete model explicitly supplied','coverage':'full_text',
             'confidence':'high','uncertainty_reason':'','entries':[{'id':'alternate-doublet','name':'Doublet extension',
                 'specification_json':json.dumps(self.entry['specification']),'locators':['L000001; section 2'],
+                'assumed_parts': {'coordinates':'specification','gauge_factors':[],'matter':[],'representations':[]},
                 'problems':[],'mechanisms':[]}]}
         self.baseline_dir=self.root/'luna';self.baseline_dir.mkdir()
         self.baseline={'state':'ingested','paper':self.paper,'outcome':'entries','baseline_job':str(self.baseline_dir),

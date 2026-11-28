@@ -23,6 +23,7 @@ assert(initial.every(name=>name.startsWith('data/')));
 assert(!initial.some(name=>/field-catalogue|problem-data|mechanism-data/.test(name)));
 assert.equal(store.data.papers.length,0);
 assert(store.data.entries.every(entry=>!entry.specification&&!entry.regime&&!entry.references));
+assert(store.data.entries.every(entry=>!entry.attribution&&!entry.contributions));
 assert(store.data.cores.every(core=>!core.regime));
 assert.equal(store.data.entries.length,full.entries.length);
 for(const entry of store.data.entries){
@@ -52,6 +53,41 @@ assert.equal(store.visibleEntries(store.data.entries,deep).length,21);
 const landing={...state,view:'sources',paperQuery:'',paperYear:'',paperPage:1};
 await store.prepare(landing);assert.equal(requests.length,initial.length,'Opening Papers fetched the entire bibliography');
 assert.equal(store.paperResults.total,0);
+
+// Authors load their own directory and bounded credit pages, never the full
+// bibliography or field bodies. Shared names retain distinct source identities.
+assert(!initial.includes(store.manifest.authors));
+const authorStore=await open(),authorState={...state,view:'authors',author:'',authorQuery:'',authorPage:1};
+await authorStore.prepare(authorState);
+const authorIndex=await authorStore.json(authorStore.manifest.authors);
+assert(authorIndex.length>20);assert.equal(authorStore.authorResults.rows.length,20);
+assert.equal(authorStore.authorResults.total,authorIndex.length);
+assert.equal(authorStore.bodies.size,0);assert.equal(authorStore.papers.size,0);
+assert(fs.statSync(new URL(authorStore.manifest.authors,website)).size<2*1024**2,'Author directory exceeded its size budget');
+const accented=authorIndex.find(a=>/[^\x00-\x7F]/.test(a.name))||authorIndex[0];
+await authorStore.prepare({...authorState,authorQuery:accented.name.normalize('NFD').replace(/\p{M}/gu,'').toUpperCase()});
+assert(authorStore.authorResults.rows.some(a=>a.id===accented.id));
+await authorStore.prepare({...authorState,authorQuery:'zzzzNoRecordedAuthorzzzz'});
+assert.equal(authorStore.authorResults.total,0);
+const prolific=authorIndex.find(a=>a.creditCount>20);assert(prolific);
+await authorStore.prepare({...authorState,author:prolific.id});
+assert.equal(authorStore.authorResults.rows.length,20);
+assert.equal(authorStore.authorResults.total,prolific.creditCount);
+await authorStore.prepare({...authorState,author:prolific.id,authorPage:2});
+assert(authorStore.authorResults.rows.length<=20);
+assert.equal(authorStore.authorResults.page,2);
+assert.equal(authorStore.bodies.size,0);assert.equal(authorStore.papers.size,0);
+await authorStore.prepare({...authorState,author:'missing-author'});
+assert.equal(authorStore.authorResults.author,null);
+const authorNodes=new Map(),authorDocument={getElementById(id){if(!authorNodes.has(id))authorNodes.set(id,{setAttribute(){}});return authorNodes.get(id);}};
+const authorApp=context.FieldCatalogue.create(authorStore.data,authorDocument);
+context.location.hash='#author/'+prolific.id+'?page=2';authorApp.route();await authorStore.prepare(authorApp.state);authorApp.render();
+assert.equal(authorApp.state.view,'authors');assert.equal(authorApp.state.authorPage,2);
+assert(authorNodes.get('view-content').innerHTML.includes('source papers'));
+assert(authorNodes.get('view-content').innerHTML.includes('href="#entry/'));
+assert.equal(authorNodes.get('page-title').textContent,'Authors');
+context.location.hash='#authors?search=Ma&page=2';authorApp.route();
+assert.equal(authorApp.state.author,'');assert.equal(authorApp.state.authorQuery,'Ma');assert.equal(authorApp.state.authorPage,2);
 
 // Semisimple matter tables load separately, only for visible filtered cores.
 const coreStore=await open(),coreState={...state,browse:'cores',limit:3};
@@ -230,11 +266,16 @@ console.log('Property filter controls apply inclusive ranges, reject reversed bo
 // Browsing does not keep every previously opened field table in memory.
 const bounded=await context.AtlasStore.open(context.ATLAS_MANIFEST_URL,{base:'https://atlas.test/',fetch:fetcher,cacheBytes:4096});
 const openedIds=bounded.data.entries.slice(0,90).map(entry=>entry.id);
-await Promise.all(openedIds.map(id=>bounded.body(id)));bounded.trimBodies(openedIds.slice(-20));
+await Promise.all(openedIds.map(id=>bounded.body(id)));
+Object.assign(bounded.byId.get(openedIds[0]),{attribution:{status:'pending'},attribution_review:{decision:'corrected'},contributions:[{id:'cache-test'}]});
+bounded.trimBodies(openedIds.slice(-20));
 assert.equal(bounded.bodies.size,64);
 assert(openedIds.slice(-20).every(id=>bounded.byId.get(id).regime));
 assert(!bounded.byId.get(openedIds[0]).regime);
 assert(!bounded.byId.get(openedIds[0]).properties);
+assert(!bounded.byId.get(openedIds[0]).attribution);
+assert(!bounded.byId.get(openedIds[0]).attribution_review);
+assert(!bounded.byId.get(openedIds[0]).contributions);
 assert.deepEqual(Array.from(bounded.filtered(propertyState),e=>e.id),Array.from(expectedProperties),'Evicting field tables changed property matches');
 assert(bounded.bytes<=bounded.maxBytes||bounded.cache.size===1);
 await bounded.body(openedIds[0]);assert(bounded.byId.get(openedIds[0]).regime);
@@ -245,3 +286,19 @@ assert(coreIds.slice(-20).every(id=>bounded.coreById.get(id).regime));
 assert(!bounded.coreById.get(coreIds[0]).regime);
 await bounded.coreBody(coreIds[0]);assert(bounded.coreById.get(coreIds[0]).regime);
 console.log('Bounded decoded-chunk and materialized-model caches reload evicted records correctly.');
+
+// Assumptions belong to a paper reference and load with that model body.
+const completionId='sm-family-universal-u1-minimal-higgs-2007-08733';
+const completionStore=await open(),completionEntry=completionStore.byId.get(completionId);
+assert(!completionEntry.assumedParts);
+await completionStore.prepare({...state,browse:'entries',core:completionEntry.coreId,open:completionId});
+assert.equal(completionEntry.completion_assumed,true);
+assert.deepEqual(JSON.parse(JSON.stringify(completionEntry.assumedParts['arxiv-2007-08733v5'])),full.entries.find(e=>e.id===completionId).references.find(r=>r.paper_id==='arxiv-2007-08733v5').assumed_parts);
+const completionNodes=new Map(),completionDocument={getElementById(id){if(!completionNodes.has(id))completionNodes.set(id,{setAttribute(){}});return completionNodes.get(id);}};
+const completionApp=context.FieldCatalogue.create(completionStore.data,completionDocument);
+Object.assign(completionApp.state,{...state,browse:'entries',core:completionEntry.coreId,open:completionId});completionApp.render();
+const completionHTML=completionNodes.get('model-entries').innerHTML;
+assert(completionHTML.includes('<summary>Atlas-supplied parts</summary>'));
+assert(completionHTML.includes('class="assumed-part"'));
+assert(completionEntry.completionRegime.rows.length>0);
+console.log('Paper-specific assumptions load on demand and appear under the matching reference.');

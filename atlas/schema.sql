@@ -1,7 +1,12 @@
--- Generated SQLite is a queryable projection of atlas/catalogue.json.
+-- Generated SQLite projects the catalogue and its separate attribution records.
 -- Exact specifications are authoritative; the three grouping tables are caches.
 PRAGMA foreign_keys=ON;
 CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;
+CREATE TABLE authors (author_id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('human','ai','import')),
+  name TEXT NOT NULL CHECK(length(trim(name))>0), provider TEXT, model TEXT, orcid TEXT UNIQUE,
+  CHECK((kind='ai' AND provider IS NOT NULL AND length(trim(provider))>0 AND model IS NOT NULL AND length(trim(model))>0)
+    OR (kind!='ai' AND provider IS NULL AND model IS NULL)),
+  CHECK(orcid IS NULL OR (kind='human' AND length(trim(orcid))>0))) STRICT;
 CREATE TABLE papers (paper_id TEXT PRIMARY KEY, arxiv TEXT NOT NULL UNIQUE, title TEXT NOT NULL, authors TEXT NOT NULL,
   extraction_status TEXT NOT NULL DEFAULT 'not_started' CHECK(extraction_status IN ('not_started','complete','unresolved')),
   extractor_provider TEXT CHECK(extractor_provider IN ('openai','anthropic')),
@@ -19,12 +24,33 @@ CREATE TABLE entries (entry_id TEXT PRIMARY KEY, name TEXT NOT NULL,
   schema_version TEXT NOT NULL CHECK(schema_version IN ('field-content-2','field-content-3')),
   specification_json TEXT NOT NULL CHECK(json_valid(specification_json)),
   fingerprint TEXT NOT NULL UNIQUE, semisimple_id TEXT NOT NULL REFERENCES semisimple_algebras,
-  full_algebra_id TEXT NOT NULL REFERENCES full_gauge_algebras, core_id TEXT NOT NULL REFERENCES nonabelian_cores) STRICT;
+  full_algebra_id TEXT NOT NULL REFERENCES full_gauge_algebras, core_id TEXT NOT NULL REFERENCES nonabelian_cores,
+  completion_assumed INTEGER CHECK(completion_assumed IN (0,1))) STRICT;
 CREATE TABLE entry_papers (entry_id TEXT NOT NULL REFERENCES entries, paper_id TEXT NOT NULL REFERENCES papers,
   locators_json TEXT NOT NULL CHECK(json_valid(locators_json)), parameter_names_json TEXT NOT NULL CHECK(json_valid(parameter_names_json)),
+  assumed_parts_json TEXT CHECK(assumed_parts_json IS NULL OR (json_valid(assumed_parts_json) AND json_type(assumed_parts_json)='object')),
   PRIMARY KEY(entry_id,paper_id)) STRICT;
 CREATE TABLE entry_properties (entry_id TEXT PRIMARY KEY REFERENCES entries,
   fingerprint TEXT NOT NULL, properties_json TEXT NOT NULL CHECK(json_valid(properties_json))) STRICT;
+-- Historical literature attribution is independent of atlas contributions.
+CREATE TABLE entry_attributions (entry_id TEXT PRIMARY KEY REFERENCES entries,
+  fingerprint TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','researched','unresolved','needs_investigation')),
+  attribution_json TEXT NOT NULL CHECK(json_valid(attribution_json))) STRICT;
+CREATE TABLE entry_attribution_reviews (entry_id TEXT PRIMARY KEY REFERENCES entries,
+  fingerprint TEXT NOT NULL, status TEXT NOT NULL, review_json TEXT NOT NULL CHECK(json_valid(review_json))) STRICT;
+CREATE TABLE entry_contributions (entry_id TEXT NOT NULL REFERENCES entries,
+  contribution_id TEXT NOT NULL, action TEXT NOT NULL CHECK(action IN ('proposed','added','reviewed')),
+  occurred_at TEXT NOT NULL, actor_kind TEXT NOT NULL CHECK(actor_kind IN ('human','ai','import')),
+  actor_name TEXT NOT NULL, provider TEXT, model TEXT, note TEXT,
+  contribution_json TEXT NOT NULL CHECK(json_valid(contribution_json)),
+  PRIMARY KEY(entry_id,contribution_id)) STRICT;
+CREATE TABLE entry_authors (link_id TEXT PRIMARY KEY, entry_id TEXT NOT NULL REFERENCES entries,
+  author_id TEXT NOT NULL REFERENCES authors,
+  role TEXT NOT NULL CHECK(role IN ('original_proposer','literature_proposer','atlas_proposer','atlas_adder','reviewer')),
+  date TEXT, date_precision TEXT CHECK(date_precision IN ('year','month','day','timestamp')),
+  event_id TEXT, evidence_json TEXT NOT NULL CHECK(json_valid(evidence_json)), recorded_at TEXT,
+  CHECK((date IS NULL)=(date_precision IS NULL)),
+  CHECK(date IS NULL OR length(trim(date))>0)) STRICT;
 CREATE TABLE aliases (alias_id TEXT PRIMARY KEY, entry_id TEXT NOT NULL REFERENCES entries, name TEXT NOT NULL) STRICT;
 CREATE TABLE gauge_factors (entry_id TEXT NOT NULL REFERENCES entries, factor_id TEXT NOT NULL, position INTEGER NOT NULL CHECK(position>=0),
   family TEXT NOT NULL CHECK(family IN ('A','B','C','D','E','F','G','U1')), rank INTEGER NOT NULL,
@@ -71,3 +97,4 @@ CREATE INDEX paper_entries ON entry_papers(paper_id);
 CREATE INDEX entries_semisimple ON entries(semisimple_id);
 CREATE INDEX entries_full_algebra ON entries(full_algebra_id);
 CREATE INDEX entries_core ON entries(core_id);
+CREATE INDEX author_entries ON entry_authors(author_id);

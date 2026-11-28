@@ -42,7 +42,7 @@ class JointHarvestTests(unittest.TestCase):
         self.quote={'quote':'We explicitly analyze this model as a dark matter candidate.','locator':'L000001; section 2'}
         self.result={'outcome':'entries','reason':'Complete renormalizable SM plus extra doublet inventory','coverage':'full_text','confidence':'high','uncertainty_reason':'','entries':[{
             'id':'different-doublet-name','name':'A doublet extension','specification_json':json.dumps(self.entry['specification']),
-            'locators':['section 2'],'problems':[{'problem_id':'dark_matter','status':'addresses','rationale':'The paper studies this model as dark matter.','evidence':[self.quote]}],
+            'assumed_parts': {'coordinates':'specification','gauge_factors':[],'matter':[],'representations':[]}, 'locators':['section 2'],'problems':[{'problem_id':'dark_matter','status':'addresses','rationale':'The paper studies this model as dark matter.','evidence':[self.quote]}],
             'mechanisms':[]}]}
 
     def prepared(self,result=None):

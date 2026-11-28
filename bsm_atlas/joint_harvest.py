@@ -21,8 +21,9 @@ import time
 from threading import Event
 import unicodedata
 
+from .completion_provenance import input_schema
 from .catalogue import ROOT, SOURCE, load, source_lock, exclusive_lock, write_json, validate, identity
-from .harvest import context, prompt, extracted_entries, reconcile_entry, worker_command, check_worker, check_prompt_size, event_usage
+from .harvest import context, prompt, extracted_entries, reconcile_entry, worker_command, check_worker, check_prompt_size, event_usage, contribution_context
 from .papers import job_id
 from .citations import base_id
 from .corpus import CORPUS
@@ -64,7 +65,7 @@ def response_schema():
                     'rationale': string, 'evidence': evidence})
     entry = obj({'id': {'type':'string','pattern':'^[a-z0-9]+(?:-[a-z0-9]+)*$'}, 'name': string, 'specification_json': {'type':'string',
                  'description':'JSON string: for explicitly inherited SM/MSSM with unchanged algebra use {"reference_spectrum":"R_SM" or "R_MSSM","additions":[new matter rows]}; otherwise a complete conventional field-content specification.'},
-                 'locators': array(string), 'problems': array(assessment('problem_id', 'addresses')),
+                 'locators': array(string), 'assumed_parts': input_schema(), 'problems': array(assessment('problem_id', 'addresses')),
                  'mechanisms': array(assessment('mechanism_id', 'implements'))})
     return obj({'outcome': {'type': 'string', 'enum': ['entries', 'skip', 'retry']},
                 'reason': string, 'coverage': {'type': 'string', 'enum': ['full_text', 'partial_text', 'unusable']},
@@ -76,7 +77,9 @@ def response_schema():
 def schema_check(value, schema):
     kind = schema['type']
     if kind == 'object':
-        if not isinstance(value, dict) or set(value) != set(schema['properties']):
+        if (not isinstance(value, dict)
+                or not set(schema.get('required',schema['properties'])).issubset(value)
+                or set(value)-set(schema['properties'])):
             raise ValueError('Unexpected/missing JSON object keys')
         for key in value:
             schema_check(value[key], schema['properties'][key])
@@ -85,6 +88,9 @@ def schema_check(value, schema):
             raise ValueError('Expected array')
         for item in value:
             schema_check(item, schema['items'])
+    elif kind == 'integer':
+        if type(value) is not int or value < schema.get('minimum',value):
+            raise ValueError('Expected an integer within the schema bounds')
     elif kind == 'string':
         if not isinstance(value, str) or ('enum' in schema and value not in schema['enum']):
             raise ValueError('Expected string/allowed status')
@@ -106,9 +112,11 @@ only the basic output shape in ATLAS INSTRUCTIONS. Scientific scope and all
 representation conventions remain unchanged. Read the entire usable paper once.
 Extract every complete eligible model specified or explicitly adopted in the
 paper, even if it is familiar or was introduced in another paper. Do not extract
-bare motivations, SM-only operator EFTs, nonlinear effective inventories, or
-invent missing ultraviolet fields. New scalar/fermion extensions of the SM ARE
-eligible when their complete source-supported renormalizable inventory is given.
+bare motivations, operator-only changes of SM field content, or nonlinear
+coordinates without specified linear representations. New scalar/fermion
+extensions and fully specified independent SM-neutral sectors ARE eligible.
+Use the shared SM-spectator completion convention for a neutral sector; a portal
+or renormalizable mass mechanism is not required. Do not invent UV fields.
 Do not include gauge bosons as matter. Normalize right-handed fermions by charge
 conjugation; use exact Dynkin labels and the scalar/multiplicity conventions.
 
@@ -125,10 +133,13 @@ The recipe has exactly those two keys; it cannot remove or alter inherited rows.
 Do not put the baseline into additions or count inherited fields a second time.
 R_SM with no additions is the excluded unextended SM. Use R_MSSM with no additions
 for full-MSSM parameter benchmarks such as CMSSM, not a new transcription.
-Use a recipe only where this paper explicitly establishes the inheritance, with
-source locators. A model name in a bibliography is insufficient. If the algebra
-changes or inherited charges are modified, supply the complete conventional
-specification instead. Missing information is never supplied by assuming a recipe.
+Use a recipe for source-established SM/MSSM inheritance or the fixed R_SM
+spectator completion of an independent SM-neutral sector. Mark the latter as
+an atlas convention in the reason and locators; a model name in a bibliography
+is insufficient evidence for the new sector. If the algebra changes or inherited
+charges are modified, supply the complete conventional specification instead,
+including all spectator rows and explicit trivial cross-representations.
+Genuinely open Abelian charges and a missing SM Higgs sector can use the marked integer-parameter completion policy in ATLAS INSTRUCTIONS. Unknown new-sector field inventory, non-Abelian representations, multiplicities and unread source facts remain unresolved.
 
 For EACH extracted model, assess the supplied fixed problem and mechanism
 vocabularies. Use only this paper's text. A familiar name or the presence of a
@@ -164,7 +175,7 @@ JOINT OUTPUT CONTRACT
 outcome: entries / skip / retry; nonempty reason; coverage: full_text /
 partial_text / unusable. entries is empty for skip or retry. Each entry contains
 id, name, specification_json (exact specification as a JSON STRING), nonempty
-locators, problems and mechanisms. problems items have problem_id, status,
+locators, assumed_parts, problems and mechanisms. Use assumed_parts with coordinates=specification and empty gauge_factors, matter and representations lists for a full source-defined or explicitly inherited inventory. Otherwise flag the exact input factor IDs, zero-based input rows or cells supplied by the atlas. Recipe row indices refer to the expanded reference inventory plus additions. problems items have problem_id, status,
 rationale, evidence[{quote,locator}]. mechanisms items have mechanism_id, status,
 rationale, evidence[{quote,locator}]. Include all these keys; use empty arrays
 where appropriate. Keep id unique within this response. The coordinator merges
@@ -195,7 +206,7 @@ def assemble(paper, body, instructions, definitions):
     rules = instructions + '\n\n' + JOINT_INSTRUCTIONS + '\n\nFIXED TAXONOMIES:\n' + json.dumps(definitions, ensure_ascii=False)
     message = prompt(paper, numbered, rules)
     # Override the basic preamble's entry-key list explicitly at the end too.
-    message += '\nReturn the JOINT OUTPUT CONTRACT above, including coverage, problems and mechanisms.\n'
+    message += '\nReturn the JOINT OUTPUT CONTRACT above, including coverage, assumed_parts, problems and mechanisms.\n'
     check_prompt_size(message)
     return message
 
@@ -228,7 +239,7 @@ def validate_response(paper, result, body, definitions):
     if result['confidence'] in ('medium','low') and not result['uncertainty_reason'].strip():
         raise ValueError('Medium/low confidence requires a concrete uncertainty reason')
     plain = {'outcome': result['outcome'], 'reason': result['reason'], 'entries': [
-        {k: e[k] for k in ('id', 'name', 'specification_json', 'locators')} for e in result['entries']]}
+        {k: e[k] for k in ('id', 'name', 'specification_json', 'locators', 'assumed_parts')} for e in result['entries']]}
     for entry in plain['entries']:
         specification=json.loads(entry['specification_json'])
         if isinstance(specification,dict) and 'reference_spectrum' in specification:
@@ -362,15 +373,18 @@ def intake(batch, rows, source=SOURCE):
                 paper=existing
                 if success or paper.get('extraction_status')!='complete':
                     paper['extraction_status']='complete' if success else 'unresolved'
+            measured_extractor=None
             if (job/'metrics.json').exists():
                 metrics=read(job/'metrics.json')
                 if metrics.get('usage') is not None:
                     paper['extractor']={'provider':'openai','model':metrics.get('model',MODEL),'reasoning':metrics['reasoning']}
+                    measured_extractor=paper['extractor']
             targets={}
             if success:
                 for entry in row['entries']:
                     entry=deepcopy(entry);entry['references'][0]['paper_id']=paper['id']
-                    data,target=reconcile_entry(data,entry,fingerprints=fingerprints)
+                    data,target=reconcile_entry(data,entry,fingerprints=fingerprints,
+                        **contribution_context(paper,entry,measured_extractor))
                     targets[entry['id']]=target
                 # Deduplicate associations when multiple local entries canonicalize
                 # to the same slot; their paper-specific evidence stays attached.

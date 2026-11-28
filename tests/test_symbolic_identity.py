@@ -123,7 +123,7 @@ class SymbolicIdentity(unittest.TestCase):
 
     def test_resource_bound_is_explicit_not_a_nonmatch(self):
         source = family()
-        source['parameters'] = {'p' + str(i): {'domain': 'integer'} for i in range(7)}
+        source['parameters'] = {'p' + str(i): {'domain': 'integer'} for i in range(8)}
         source['constraints'] = []
         source['matter'][0]['gauge_representations']['X']['charge'] = '+'.join(source['parameters'])
         source['matter'][1]['gauge_representations']['X']['charge'] = 'p0'

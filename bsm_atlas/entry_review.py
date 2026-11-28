@@ -21,6 +21,7 @@ from threading import Event, Lock
 import time
 
 from .catalogue import SOURCE, ROOT, identity, validate, write_json, source_lock, exclusive_lock
+from .completion_provenance import refresh_flag
 from .corpus import CORPUS
 from .corpus_queue import AwaitingSource
 from .harvest import reconcile_entry
@@ -485,6 +486,7 @@ def _apply_result(job, row, baseline, data, links, store):
             for entry in data['entries']:
                 if any(r['paper_id'] == paper_id for r in entry['references']):
                     entry['references'] = [r for r in entry['references'] if r['paper_id'] != paper_id]
+                    refresh_flag(entry)
                 # Keep an orphan temporarily if Terra returns the same
                 # specification, to preserve its established ID and aliases.
                 if entry['references'] or fingerprint(entry['specification']) in wanted:

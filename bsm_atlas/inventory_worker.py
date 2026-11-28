@@ -21,11 +21,10 @@ Do not assess problems, mechanisms, applications or taxonomy associations.
 Return outcome (entries/skip/retry), reason, coverage
 (full_text/partial_text/unusable), confidence (high/medium/low),
 uncertainty_reason, and entries. Each entry has exactly id, name,
-specification_json and nonempty locators. Include no annotation fields or
+specification_json, nonempty locators and assumed_parts. The latter identifies assumed input factor IDs, zero-based matter row indices and individual representation cells, with coordinates=specification and empty lists for source-complete inventories. For reference_spectrum recipes, indices refer to the fully expanded reference plus additions. Include no annotation fields or
 quotations for application claims. Identify source sections/equations/tables
 in the inventory locators. Medium/low confidence requires a concrete reason
-about the model inventory. Missing model assignments require retry rather
-than invented charges, multiplicities, representations or scalar reality.
+about the model inventory. Unread model assignments require retry rather than guessed facts. Genuine Abelian charge freedom and an omitted SM Higgs sector may use the explicit, marked completion policy. Do not invent new-sector fields, multiplicities, non-Abelian representations or scalar reality.
 
 When the paper explicitly inherits the SM or MSSM with the same gauge algebra,
 use specification_json encoding {"reference_spectrum":"R_SM","additions":[...]}
@@ -36,8 +35,12 @@ Use reference factor keys colour, weak_L, hypercharge and the reference's
 integer hypercharge normalization. Do not include inherited rows again in
 additions. The unextended SM is excluded; a full MSSM benchmark uses R_MSSM
 with empty additions. An altered algebra or inherited charge assignment needs
-the complete conventional specification. A recipe never supplies facts absent
-from the paper. Source locators must establish explicit inheritance.
+the complete conventional specification. The fixed R_SM spectator completion
+also applies to a fully specified independent SM-neutral sector without an
+explicitly inherited SM. Identify that atlas convention in the reason and locators.
+New gauge factors require a full specification with explicit neutral spectator
+assignments, rather than this two-key recipe. A marked completion may introduce genuinely unspecified integer Abelian charges under the trusted completion policy; unread source facts and unspecified new-sector inventory remain unresolved. Portal interactions and renormalizable mass generation
+are not eligibility requirements.
 '''
 
 
@@ -67,7 +70,12 @@ def validate_response(paper, result, *, legacy=False):
             if isinstance(entry, dict):
                 entry.pop('problems', None)
                 entry.pop('mechanisms', None)
-    schema_check(result, response_schema())
+                entry.pop('completion_assumptions', None)
+    schema = response_schema()
+    if legacy:
+        # Preserve old paid inventories without inventing a completeness assessment.
+        schema['properties']['entries']['items']['required'].remove('assumed_parts')
+    schema_check(result, schema)
     if result['confidence'] in ('medium', 'low') and not result['uncertainty_reason'].strip():
         raise ValueError('Medium/low confidence requires a concrete inventory uncertainty reason')
     plain = {key: deepcopy(result[key]) for key in ('outcome', 'reason', 'entries')}

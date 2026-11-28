@@ -6,7 +6,6 @@ import json
 import os
 import re
 from pathlib import Path
-import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -16,9 +15,43 @@ ROOT = Path(__file__).resolve().parents[1]
 DESCRIPTOR = ROOT / 'atlas/snapshot.json'
 REPOSITORY = 'bastoscostadavi/bsm-atlas'
 SOURCES = ['catalogue.json', 'literature_links.json']
+OPTIONAL_SOURCES = ['attributions.json', 'attribution_reviews.json']
 DOWNLOAD_FILES = {'catalogue': 'catalogue.json.gz', 'sqlite': 'field-catalogue.sqlite.gz',
                   'field-catalogue': 'field-catalogue.csv.gz', 'nonabelian-cores': 'nonabelian-cores.csv.gz',
                   'semisimple-algebras': 'semisimple-algebras.csv.gz', 'full-gauge-algebras': 'full-gauge-algebras.csv.gz'}
+OPTIONAL_DOWNLOAD_FILES = {'authors': 'authors.csv.gz', 'entry-authors': 'entry-authors.csv.gz',
+                           'attributions': 'attributions.json.gz',
+                           'attribution-reviews': 'attribution_reviews.json.gz'}
+
+
+def _source_names(root):
+    return [*SOURCES, *(name for name in OPTIONAL_SOURCES if (Path(root) / 'atlas' / name).exists())]
+
+
+def _publication_sources(raw):
+    """Project captured research records before building any public exports."""
+    from .publication_provenance import public_attribution_sources
+    if not any(name in raw for name in OPTIONAL_SOURCES):
+        return dict(raw)
+    luna = json.loads(raw['attributions.json']) if 'attributions.json' in raw else {'entries': []}
+    reviews = json.loads(raw['attribution_reviews.json']) if 'attribution_reviews.json' in raw else None
+    clean_luna, clean_reviews = public_attribution_sources(luna, reviews)
+    public = dict(raw)
+    for name, original, cleaned in [('attributions.json', luna, clean_luna),
+                                     ('attribution_reviews.json', reviews, clean_reviews)]:
+        if name in raw and original is not None and cleaned != original:
+            public[name] = (json.dumps(cleaned, indent=2, ensure_ascii=False) + '\n').encode()
+    return public
+
+
+def _asset_names(data):
+    downloads = data.get('downloads', {})
+    known = {**DOWNLOAD_FILES, **OPTIONAL_DOWNLOAD_FILES}
+    if not set(DOWNLOAD_FILES) <= downloads.keys() or not downloads.keys() <= known.keys():
+        raise ValueError('Unexpected prepared download names')
+    if not set(SOURCES) <= data['sources'].keys() or not data['sources'].keys() <= {*SOURCES, *OPTIONAL_SOURCES}:
+        raise ValueError('Unexpected prepared source names')
+    return {*(known[key] for key in downloads), *(name + '.gz' for name in data['sources'])}
 
 
 def read_descriptor(root=ROOT):
@@ -30,8 +63,9 @@ def read_descriptor(root=ROOT):
         raise ValueError('Unsupported data snapshot descriptor')
     if not isinstance(data.get('tag'), str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', data['tag']):
         raise ValueError('Invalid snapshot tag')
-    if set(data.get('sources', {})) != set(SOURCES):
-        raise ValueError('Snapshot must pin both source files')
+    source_names = set(data.get('sources', {}))
+    if not set(SOURCES) <= source_names or not source_names <= {*SOURCES, *OPTIONAL_SOURCES}:
+        raise ValueError('Snapshot must pin both required source files and only supported optional sources')
     for item in data['sources'].values():
         for key in ['bytes', 'compressedBytes']:
             if type(item.get(key)) is not int or item[key] < 0:
@@ -46,17 +80,22 @@ def download_links(root=ROOT):
     data = read_descriptor(root)
     if not data:
         return {}
-    raw = (Path(root) / 'atlas/catalogue.json').read_bytes()
-    return data['downloads'] if sha256(raw).hexdigest() == data['sources']['catalogue.json']['sha256'] else {}
+    for name in set(_source_names(root)) | data['sources'].keys():
+        path = Path(root) / 'atlas' / name
+        if (name not in data['sources'] or not path.exists() or
+                sha256(path.read_bytes()).hexdigest() != data['sources'][name]['sha256']):
+            return {}
+    return data['downloads']
 
 
 def restore(root=ROOT):
     """Restore missing inputs only. Never overwrite a live ingestion store."""
     root = Path(root)
-    missing = [name for name in SOURCES if not (root / 'atlas' / name).exists()]
+    descriptor = read_descriptor(root)
+    names = descriptor['sources'] if descriptor else SOURCES
+    missing = [name for name in names if not (root / 'atlas' / name).exists()]
     if not missing:
         return
-    descriptor = read_descriptor(root)
     if descriptor is None:
         raise ValueError('No pinned source snapshot; supply atlas/snapshot.json')
     from .catalogue import source_lock
@@ -90,6 +129,19 @@ def restore(root=ROOT):
             if name == 'catalogue.json':
                 from .catalogue import validate
                 validate(parsed)
+            elif name == 'attributions.json':
+                if parsed.get('schema_version') != 'bsm-atlas-attributions-1' or not isinstance(parsed.get('entries'), list):
+                    raise ValueError('Invalid attribution snapshot')
+                from .attribution_research import load_attributions
+                # Validate the exact decoded bytes before installing them.
+                with tempfile.NamedTemporaryFile(mode='w', suffix='.json') as check:
+                    json.dump(parsed, check); check.flush()
+                    load_attributions(check.name)
+            elif name == 'attribution_reviews.json':
+                from .attribution_review import load_reviews
+                with tempfile.NamedTemporaryFile(mode='w', suffix='.json') as check:
+                    json.dump(parsed, check); check.flush()
+                    load_reviews(check.name)
             elif parsed.get('schema_version') != 'atlas-literature-links-1':
                 raise ValueError('Invalid literature snapshot')
             with tempfile.NamedTemporaryFile(dir=target.parent, prefix='.' + name + '-', delete=False) as handle:
@@ -105,7 +157,10 @@ def verify(root=ROOT):
     descriptor = read_descriptor(root)
     if descriptor is None:
         raise ValueError('Missing snapshot descriptor')
-    for name in SOURCES:
+    unpinned = set(_source_names(root)) - descriptor['sources'].keys()
+    if unpinned:
+        raise ValueError('Working source differs from pinned publication: unpinned ' + ', '.join(sorted(unpinned)))
+    for name in descriptor['sources']:
         raw = (Path(root) / 'atlas' / name).read_bytes()
         expected = descriptor['sources'][name]
         if len(raw) != expected['bytes'] or sha256(raw).hexdigest() != expected['sha256']:
@@ -120,8 +175,8 @@ def prepare(root=ROOT, output=None, *, freeze=False, target=None, terra_reviewed
     if terra_reviewed_luna and not freeze:
         raise ValueError('Terra-reviewed Luna publication requires --freeze')
     if freeze:
-        # Archive committed code and freeze both live stores under their shared
-        # lock. Ingestion resumes immediately; build/check run on the copy.
+        # Freeze catalogue/literature under their shared writer lock. Attribution
+        # checkpoints use atomic replacement, so one read captures complete bytes.
         from .catalogue import source_lock
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
         archive = subprocess.check_output(['git', 'archive', commit], cwd=root)
@@ -130,10 +185,11 @@ def prepare(root=ROOT, output=None, *, freeze=False, target=None, terra_reviewed
             with tarfile.open(fileobj=io.BytesIO(archive)) as source:
                 source.extractall(checkout, filter='data')
             with source_lock(root / 'atlas/catalogue.json', wait=True):
+                raw = {name: (root / 'atlas' / name).read_bytes() for name in _source_names(root)}
+                public_raw = _publication_sources(raw)
                 if terra_reviewed_luna:
                     from .catalogue import write_json
                     from .publication_filter import reviewed_luna_snapshot
-                    raw = {name: (root / 'atlas' / name).read_bytes() for name in SOURCES}
                     review_bytes = (root / 'atlas/extraction_reviews.json').read_bytes()
                     catalogue, literature, report = reviewed_luna_snapshot(
                         json.loads(raw['catalogue.json']), json.loads(raw['literature_links.json']),
@@ -143,9 +199,15 @@ def prepare(root=ROOT, output=None, *, freeze=False, target=None, terra_reviewed
                     report['input_sha256'] = {name: sha256(value).hexdigest() for name, value in raw.items()}
                     report['review_registry_sha256'] = sha256(review_bytes).hexdigest()
                     write_json(output / 'review-selection.json', report)
+                    for name in OPTIONAL_SOURCES:
+                        if name in public_raw:
+                            (checkout / 'atlas' / name).write_bytes(public_raw[name])
                 else:
-                    for name in SOURCES:
-                        shutil.copyfile(root / 'atlas' / name, checkout / 'atlas' / name)
+                    for name, payload in public_raw.items():
+                        (checkout / 'atlas' / name).write_bytes(payload)
+                for name in OPTIONAL_SOURCES:
+                    if name not in raw:
+                        (checkout / 'atlas' / name).unlink(missing_ok=True)
             import sys
             subprocess.run(['make', 'build', 'PYTHON=' + sys.executable], cwd=checkout, check=True)
             subprocess.run(['make', 'check', 'PYTHON=' + sys.executable], cwd=checkout, check=True)
@@ -154,25 +216,67 @@ def prepare(root=ROOT, output=None, *, freeze=False, target=None, terra_reviewed
     if (root / 'website/catalogue.json').read_bytes() != catalogue:
         raise ValueError('Build is stale. Use prepare --freeze while ingestion is running.')
     literature = (root / 'atlas/literature_links.json').read_bytes()
+    sources = {'catalogue.json': catalogue, 'literature_links.json': literature}
+    sources.update({name: (root / 'atlas' / name).read_bytes() for name in OPTIONAL_SOURCES
+                    if (root / 'atlas' / name).exists()})
+    if _publication_sources(sources) != sources:
+        raise ValueError('Research records contain local artifacts. Use prepare --freeze to build public copies.')
+    if 'attributions.json' in sources:
+        from .attribution_research import load_attributions
+        with tempfile.NamedTemporaryFile(suffix='.json') as captured:
+            captured.write(sources['attributions.json']); captured.flush()
+            attributions = load_attributions(captured.name)
+        export = root / 'website/field-catalogue.json'
+        if not export.exists():
+            raise ValueError('Attribution build is stale. Rebuild before preparing a publication.')
+        for entry in json.loads(export.read_bytes())['entries']:
+            record = attributions.get(entry['id'])
+            expected = record if record and record['fingerprint'] == entry['identity']['fingerprint'] else None
+            if entry.get('attribution') != expected:
+                raise ValueError('Attribution build is stale. Rebuild before preparing a publication.')
+    if 'attribution_reviews.json' in sources:
+        from .attribution_review import load_reviews
+        from .authorship import attach_review
+        with tempfile.NamedTemporaryFile(suffix='.json') as captured:
+            captured.write(sources['attribution_reviews.json']); captured.flush()
+            reviews = load_reviews(captured.name)
+        export = root / 'website/field-catalogue.json'
+        if not export.exists():
+            raise ValueError('Attribution review build is stale. Rebuild before preparing a publication.')
+        for entry in json.loads(export.read_bytes())['entries']:
+            expected = dict(entry)
+            attach_review(expected, reviews)
+            if entry.get('attribution_review') != expected.get('attribution_review'):
+                raise ValueError('Attribution review build is stale. Rebuild before preparing a publication.')
     from .build import VERSION
     tag = 'atlas-' + sha256(catalogue).hexdigest()[:12] + '-' + sha256(literature).hexdigest()[:8] + '-' + VERSION
+    if 'attributions.json' in sources:
+        tag += '-authors-' + sha256(sources['attributions.json']).hexdigest()[:12]
+    if 'attribution_reviews.json' in sources:
+        tag += '-review-' + sha256(sources['attribution_reviews.json']).hexdigest()[:12]
+    downloads = dict(DOWNLOAD_FILES)
+    for key, filename in OPTIONAL_DOWNLOAD_FILES.items():
+        source_downloads = {'attributions': 'attributions.json', 'attribution-reviews': 'attribution_reviews.json'}
+        if ((key in source_downloads and source_downloads[key] in sources) or
+                (key not in source_downloads and (root / 'website/downloads' / filename.removesuffix('.gz')).exists())):
+            downloads[key] = filename
     base = 'https://github.com/' + REPOSITORY + '/releases/download/' + tag + '/'
     descriptor = {'schema_version': 'atlas-data-snapshot-1', 'repository': REPOSITORY,
                   'tag': tag, 'target': target, 'sources': {},
-                  'downloads': {key: base + value for key, value in DOWNLOAD_FILES.items()}}
-    for name, raw in [('catalogue.json', catalogue), ('literature_links.json', literature)]:
+                  'downloads': {key: base + value for key, value in downloads.items()}}
+    for name, raw in sources.items():
         compressed = gzip.compress(raw, mtime=0)
         (output / (name + '.gz')).write_bytes(compressed)
         descriptor['sources'][name] = {'url': base + name + '.gz', 'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
                                        'compressedBytes': len(compressed), 'compressedSha256': sha256(compressed).hexdigest()}
-    for filename in DOWNLOAD_FILES.values():
-        if filename == 'catalogue.json.gz':
+    for filename in downloads.values():
+        if filename in {name + '.gz' for name in sources}:
             continue
         raw = (root / 'website/downloads' / filename.removesuffix('.gz')).read_bytes()
         (output / filename).write_bytes(gzip.compress(raw, mtime=0))
     data = json.loads(catalogue)
     descriptor['counts'] = {'papers': len(data['papers']), 'entries': len(data['entries'])}
-    descriptor['assets'] = {name: {'bytes': (output / name).stat().st_size, 'sha256': sha256((output / name).read_bytes()).hexdigest()} for name in sorted({*DOWNLOAD_FILES.values(), *(name + '.gz' for name in SOURCES)})}
+    descriptor['assets'] = {name: {'bytes': (output / name).stat().st_size, 'sha256': sha256((output / name).read_bytes()).hexdigest()} for name in sorted(_asset_names(descriptor))}
     (output / 'snapshot.json').write_text(json.dumps(descriptor, indent=2) + '\n')
     return descriptor
 
@@ -183,7 +287,7 @@ def upload(output, *, root=ROOT):
     tag = data['tag']
     command = ['gh', 'release']
     result = subprocess.run([*command, 'view', tag, '--repo', REPOSITORY, '--json', 'isDraft,assets'], capture_output=True, text=True)
-    expected_assets = {*DOWNLOAD_FILES.values(), *(name + '.gz' for name in SOURCES)}
+    expected_assets = _asset_names(data)
     if set(data['assets']) != expected_assets:
         raise ValueError('Unexpected prepared asset names')
     assets = [output / name for name in sorted(expected_assets)] + [output / 'snapshot.json']
@@ -209,7 +313,8 @@ def upload(output, *, root=ROOT):
             published = subprocess.check_output([*command, 'download', tag, '--repo', REPOSITORY,
                                                  '--pattern', 'snapshot.json', '--output', '-'], text=True)
             published = json.loads(published)
-            if any(published['sources'][name]['sha256'] != data['sources'][name]['sha256'] for name in SOURCES):
+            if (set(published['sources']) != set(data['sources']) or any(
+                    published['sources'][name]['sha256'] != data['sources'][name]['sha256'] for name in data['sources'])):
                 raise ValueError('Existing published snapshot has different source data')
             if published['downloads'] != data['downloads']:
                 raise ValueError('Existing published snapshot has different download URLs')

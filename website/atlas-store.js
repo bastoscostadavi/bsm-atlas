@@ -30,7 +30,7 @@
   async body(id){if(this.bodies.has(id)){const row=this.bodies.get(id);this.bodies.delete(id);this.bodies.set(id,row);return;}const row=await this.record('entries',id);Object.assign(this.byId.get(id),row);this.bodies.set(id,row);}
   async coreBody(id){if(this.coreBodies.has(id)){const row=this.coreBodies.get(id);this.coreBodies.delete(id);this.coreBodies.set(id,row);return;}const row=await this.record('cores',id);Object.assign(this.coreById.get(id),row);this.coreBodies.set(id,row);}
   trimCoreBodies(active){const pinned=new Set(active);for(const [id] of this.coreBodies){if(this.coreBodies.size<=Math.max(64,pinned.size))break;if(pinned.has(id))continue;delete this.coreById.get(id).regime;this.coreBodies.delete(id);}}
-  trimBodies(active){const pinned=new Set(active);for(const [id] of this.bodies){if(this.bodies.size<=Math.max(64,pinned.size))break;if(pinned.has(id))continue;const entry=this.byId.get(id);for(const key of ['specification','regime','referenceParameters','properties'])delete entry[key];this.bodies.delete(id);}}
+  trimBodies(active){const pinned=new Set(active);for(const [id] of this.bodies){if(this.bodies.size<=Math.max(64,pinned.size))break;if(pinned.has(id))continue;const entry=this.byId.get(id);for(const key of ['specification','regime','referenceParameters','properties','completion_assumed','assumedParts','completionRegime','attribution','attribution_review','contributions'])delete entry[key];this.bodies.delete(id);}}
   workerSearch(query,kind){
    if(!this.worker){
     try{this.worker=new root.Worker(new URL(this.manifest.searchWorker,this.base).href);}catch(error){this.useWorker=false;return Promise.reject(error);}
@@ -83,12 +83,29 @@
    return {bodies:visible.map(e=>e.id),cores:cores.map(core=>core.id),papers:[...new Set(paperIds)]};
   }
   ready(state){
+   if(state.view==='authors')return this.authorKey===this.authorStateKey(state)&&Boolean(this.authorResults);
    if(state.view==='sources')return this.paperKey===JSON.stringify([state.paperQuery,state.paperYear,state.paperPage])&&this.paperResults?.rows.every(p=>this.papers.has(p.id));
    if(state.view==='catalogue'&&state.q&&this.entryQuery?.query!==state.q)return false;
    const needed=this.requirements(state);return needed.bodies.every(id=>this.bodies.has(id))&&needed.cores.every(id=>this.coreBodies.has(id))&&needed.papers.every(id=>this.papers.has(id));
   }
   ensure(state){this.select(state);if(state.q){const cached=this.searches.get('m\n'+normalize(state.q).trim());if(cached)this.entryQuery={query:state.q,ids:new Set(cached.map(i=>this.data.entries[i].id))};}if(this.ready(state))return null;const copy=JSON.parse(JSON.stringify(state));return this.prepare(copy);}
   async prepare(state){
+   if(state.view==='authors'){
+    const index=this.manifest.authors?await this.json(this.manifest.authors):[];
+    let result;
+    if(state.author){
+     const author=index.find(a=>a.id===state.author);
+     result=author?await this.record('author_credits',author.id+'\n'+Math.min(Math.max(1,state.authorPage||1),author.pageCount)):{author:null,rows:[],total:0,pages:1,page:1};
+    }else{
+     const query=words(state.authorQuery||'');
+     const matched=index.filter(a=>{const terms=words([a.name,a.provider,a.model,a.orcid].filter(Boolean).join(' '));return query.every(word=>terms.some(term=>term.startsWith(word)));});
+     const pages=Math.max(1,Math.ceil(matched.length/20)),page=Math.min(Math.max(1,state.authorPage||1),pages);
+     result={rows:matched.slice((page-1)*20,page*20),total:matched.length,pages,page};
+    }
+    const key=this.authorStateKey(state);this.authorResultCache??=new Map();this.authorResultCache.set(key,result);
+    while(this.authorResultCache.size>8)this.authorResultCache.delete(this.authorResultCache.keys().next().value);
+    this.authorKey=key;this.authorResults=result;return;
+   }
    if(state.view==='sources'){
     const query=state.paperQuery?.trim(),year=state.paperYear;
     if(!query&&!year){const key=JSON.stringify([state.paperQuery,state.paperYear,state.paperPage]);this.paperResults={rows:[],total:0,pages:1,page:1};this.paperResultCache??=new Map();this.paperResultCache.set(key,this.paperResults);this.paperKey=key;return;}
@@ -106,7 +123,8 @@
    if(state.view==='catalogue'&&state.q){const ordinals=await this.search(state.q,'m');this.entryQuery={query:state.q,ids:new Set(ordinals.map(i=>this.data.entries[i].id))};}
    const needed=this.requirements(state);await Promise.all([...needed.bodies.map(id=>this.body(id)),...needed.cores.map(id=>this.coreBody(id)),...needed.papers.map(id=>this.paper(id))]);this.trimBodies(needed.bodies);this.trimCoreBodies(needed.cores);
   }
-  select(state){if(state.view==='sources'){const key=JSON.stringify([state.paperQuery,state.paperYear,state.paperPage]);const result=this.paperResultCache?.get(key);if(result){this.paperKey=key;this.paperResults=result;}}}
+  authorStateKey(state){return JSON.stringify([state.author||'',state.authorQuery||'',state.authorPage||1]);}
+  select(state){if(state.view==='authors'){const key=this.authorStateKey(state),result=this.authorResultCache?.get(key);if(result){this.authorKey=key;this.authorResults=result;}}if(state.view==='sources'){const key=JSON.stringify([state.paperQuery,state.paperYear,state.paperPage]);const result=this.paperResultCache?.get(key);if(result){this.paperKey=key;this.paperResults=result;}}}
   evidencePage(kind,id,term){return this.evidence.get([kind,id,term].join('\n'));}
   async loadEvidence(kind,id,term,page=1){
    if(!['problems','mechanisms'].includes(kind)||!Object.hasOwn(this.annotations[kind].links[id]||{},term))throw new Error('Unknown source association.');

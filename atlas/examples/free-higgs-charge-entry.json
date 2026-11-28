@@ -1,0 +1,296 @@
+{
+  "id": "sm-universal-u1-free-higgs-example",
+  "name": "Family-universal U(1) extension with an unspecified Higgs charge",
+  "specification": {
+    "schema_version": "field-content-3",
+    "inventory_complete": true,
+    "gauge_factors": [
+      {
+        "id": "colour",
+        "family": "A",
+        "rank": 2
+      },
+      {
+        "id": "weak_L",
+        "family": "A",
+        "rank": 1
+      },
+      {
+        "id": "hypercharge",
+        "family": "U1",
+        "rank": 1
+      },
+      {
+        "id": "X",
+        "family": "U1",
+        "rank": 1
+      }
+    ],
+    "matter": [
+      {
+        "lorentz": {
+          "dimension": 4,
+          "scheme": "jL_jR",
+          "irreps": [
+            [
+              "1/2",
+              "0"
+            ]
+          ]
+        },
+        "reality": "none",
+        "copies": 3,
+        "gauge_representations": {
+          "colour": {
+            "dynkin": [
+              1,
+              0
+            ]
+          },
+          "weak_L": {
+            "dynkin": [
+              1
+            ]
+          },
+          "hypercharge": {
+            "charge": "1"
+          },
+          "X": {
+            "charge": "b"
+          }
+        }
+      },
+      {
+        "lorentz": {
+          "dimension": 4,
+          "scheme": "jL_jR",
+          "irreps": [
+            [
+              "1/2",
+              "0"
+            ]
+          ]
+        },
+        "reality": "none",
+        "copies": 3,
+        "gauge_representations": {
+          "colour": {
+            "dynkin": [
+              0,
+              1
+            ]
+          },
+          "weak_L": {
+            "dynkin": [
+              0
+            ]
+          },
+          "hypercharge": {
+            "charge": "-4"
+          },
+          "X": {
+            "charge": "a-4*b"
+          }
+        }
+      },
+      {
+        "lorentz": {
+          "dimension": 4,
+          "scheme": "jL_jR",
+          "irreps": [
+            [
+              "1/2",
+              "0"
+            ]
+          ]
+        },
+        "reality": "none",
+        "copies": 3,
+        "gauge_representations": {
+          "colour": {
+            "dynkin": [
+              0,
+              1
+            ]
+          },
+          "weak_L": {
+            "dynkin": [
+              0
+            ]
+          },
+          "hypercharge": {
+            "charge": "2"
+          },
+          "X": {
+            "charge": "2*b-a"
+          }
+        }
+      },
+      {
+        "lorentz": {
+          "dimension": 4,
+          "scheme": "jL_jR",
+          "irreps": [
+            [
+              "1/2",
+              "0"
+            ]
+          ]
+        },
+        "reality": "none",
+        "copies": 3,
+        "gauge_representations": {
+          "colour": {
+            "dynkin": [
+              0,
+              0
+            ]
+          },
+          "weak_L": {
+            "dynkin": [
+              1
+            ]
+          },
+          "hypercharge": {
+            "charge": "-3"
+          },
+          "X": {
+            "charge": "-3*b"
+          }
+        }
+      },
+      {
+        "lorentz": {
+          "dimension": 4,
+          "scheme": "jL_jR",
+          "irreps": [
+            [
+              "1/2",
+              "0"
+            ]
+          ]
+        },
+        "reality": "none",
+        "copies": 3,
+        "gauge_representations": {
+          "colour": {
+            "dynkin": [
+              0,
+              0
+            ]
+          },
+          "weak_L": {
+            "dynkin": [
+              0
+            ]
+          },
+          "hypercharge": {
+            "charge": "6"
+          },
+          "X": {
+            "charge": "6*b-a"
+          }
+        }
+      },
+      {
+        "lorentz": {
+          "dimension": 4,
+          "scheme": "jL_jR",
+          "irreps": [
+            [
+              "0",
+              "0"
+            ]
+          ]
+        },
+        "reality": "complex",
+        "copies": 1,
+        "gauge_representations": {
+          "colour": {
+            "dynkin": [
+              0,
+              0
+            ]
+          },
+          "weak_L": {
+            "dynkin": [
+              1
+            ]
+          },
+          "hypercharge": {
+            "charge": "3"
+          },
+          "X": {
+            "charge": "q_H"
+          }
+        }
+      },
+      {
+        "lorentz": {
+          "dimension": 4,
+          "scheme": "jL_jR",
+          "irreps": [
+            [
+              "1/2",
+              "0"
+            ]
+          ]
+        },
+        "reality": "none",
+        "copies": 3,
+        "gauge_representations": {
+          "colour": {
+            "dynkin": [
+              0,
+              0
+            ]
+          },
+          "weak_L": {
+            "dynkin": [
+              0
+            ]
+          },
+          "hypercharge": {
+            "charge": "0"
+          },
+          "X": {
+            "charge": "a"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "a": {
+        "domain": "integer"
+      },
+      "b": {
+        "domain": "integer"
+      },
+      "q_H": {
+        "domain": "integer"
+      }
+    },
+    "constraints": []
+  },
+  "completion_assumed": true,
+  "references": [
+    {
+      "paper_id": "arxiv-2007-08733v5",
+      "locators": [
+        "Sec. D; equation labelled onefamily; fermion field table in Sec. B."
+      ],
+      "assumed_parts": {
+        "coordinates": "canonical-1",
+        "gauge_factors": [],
+        "matter": [
+          {
+            "row": 3,
+            "copies": 1
+          }
+        ],
+        "representations": [],
+        "fingerprint": "4df7fb43539c21206c74ec1c9ee11a68b8e7d1cf18682bff9fa67529933e49d3"
+      }
+    }
+  ]
+}

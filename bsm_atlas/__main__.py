@@ -174,6 +174,9 @@ def main(argv=None):
     add.add_argument('candidate', type=Path, help='Entry object with specification and paper references')
     add.add_argument('--source', type=Path, default=SOURCE)
     add.add_argument('--write', action='store_true', help='Save the validated addition or merged references')
+    add.add_argument('--contributor', type=json.loads, help='Actual atlas actor as JSON: kind/name; AI actors also require provider/model')
+    add.add_argument('--contributed-at', help='Known ISO 8601 timestamp with timezone; defaults to the intake time')
+    add.add_argument('--contribution-id', help='Stable event ID for idempotent intake replay')
     preparation = commands.add_parser('prepare', help='Show a normalized specification without writing it')
     preparation.add_argument('candidate', type=Path, help='Numerical or symbolic specification JSON')
     preparation.add_argument('--database', type=Path, help='Also check for duplicates in a built SQLite export')
@@ -208,7 +211,8 @@ def main(argv=None):
             candidate = json.loads(args.candidate.read_text(encoding='utf-8'))
             source = args.source.resolve()
             with source_lock(source) if args.write else nullcontext():
-                data, target = ingest(load(source), candidate)
+                data, target = ingest(load(source), candidate, contributor=args.contributor,
+                                      timestamp=args.contributed_at, contribution_id=args.contribution_id)
                 if args.write:
                     write_json(source, data)
             print(('Saved ' if args.write else 'Validated dry run: ') + target)
