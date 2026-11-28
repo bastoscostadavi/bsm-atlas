@@ -7,11 +7,17 @@ context.window=context;
 for(const file of ['problem-data.js','problem-explorer.js','field-matrix.js','field-catalogue.js'])vm.runInNewContext(fs.readFileSync(new URL(file,website),'utf8'),context);
 const data=JSON.parse(fs.readFileSync(new URL('field-catalogue.json',website)));
 const annotations=context.ATLAS_PROBLEMS,explorer=context.ProblemExplorer.create(data,annotations);
-// New harvesting extends the published baseline; no old association is lost.
+// Preserve baseline evidence for entry/paper pairs that remain in the catalogue.
+// Withdrawn or corrected inventories do not inherit an obsolete assessment.
 const baseline=JSON.parse(fs.readFileSync(new URL('../atlas/literature_baseline.json',website))).problems;
+let retainedBaseline=0;
 for(const [entry,terms] of Object.entries(baseline.links))for(const [term,rows] of Object.entries(terms)){
- for(const row of rows)assert(annotations.links[entry]?.[term]?.some(actual=>JSON.stringify(actual)===JSON.stringify(row)));
+ const current=data.entries.find(e=>e.id===entry||e.aliases?.some(a=>a.id===entry));
+ for(const row of rows)if(current?.paperIds.includes(row.paperId)){
+  assert(annotations.links[current.id]?.[term]?.some(actual=>JSON.stringify(actual)===JSON.stringify(row)));retainedBaseline++;
+ }
 }
+assert(retainedBaseline>0);
 const darkMatterPaperCount=new Set(Object.values(annotations.links).flatMap(terms=>(terms.dark_matter||[]).map(row=>row.paperId))).size;
 const darkMatterPaperLabel=darkMatterPaperCount.toLocaleString('en')+' supporting papers';
 assert(!annotations.links['sm-chromomagnetic-eft']);

@@ -11,9 +11,14 @@ const explorer=context.ConnectionExplorer.create(data,problems,mechanisms);
 const ids=entries=>Array.from(entries,e=>e.id);
 assert.equal(mechanisms.mechanisms.length,31);
 const baseline=JSON.parse(fs.readFileSync(new URL('../atlas/literature_baseline.json',website))).mechanisms;
+let retainedBaseline=0;
 for(const [entry,terms] of Object.entries(baseline.links))for(const [term,rows] of Object.entries(terms)){
- for(const row of rows)assert(mechanisms.links[entry]?.[term]?.some(actual=>JSON.stringify(actual)===JSON.stringify(row)));
+ const current=data.entries.find(e=>e.id===entry||e.aliases?.some(a=>a.id===entry));
+ for(const row of rows)if(current?.paperIds.includes(row.paperId)){
+  assert(mechanisms.links[current.id]?.[term]?.some(actual=>JSON.stringify(actual)===JSON.stringify(row)));retainedBaseline++;
+ }
 }
+assert(retainedBaseline>0);
 for(const [id,terms] of Object.entries(mechanisms.links)){
  const entry=data.entries.find(e=>e.id===id);assert(entry);
  assert(mechanisms.assessed.includes(id));
