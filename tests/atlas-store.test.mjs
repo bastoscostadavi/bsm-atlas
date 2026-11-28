@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {webcrypto} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
+import {completionFixture} from './completion-fixture.mjs';
 const website=new URL('../website/',import.meta.url);
 const full=JSON.parse(fs.readFileSync(new URL('field-catalogue.json',website)));
 const context={URL,URLSearchParams,TextEncoder,crypto:webcrypto,setTimeout,clearTimeout,location:{href:'https://atlas.test/',hash:'#full-algebras'},history:{replaceState(_s,_t,h){context.location.hash=h;}}};context.window=context;context.addEventListener=()=>{};
@@ -288,13 +289,18 @@ await bounded.coreBody(coreIds[0]);assert(bounded.coreById.get(coreIds[0]).regim
 console.log('Bounded decoded-chunk and materialized-model caches reload evicted records correctly.');
 
 // Assumptions belong to a paper reference and load with that model body.
-const completionId='sm-family-universal-u1-minimal-higgs-2007-08733';
-const completionStore=await open(),completionEntry=completionStore.byId.get(completionId);
+const completionId=completionFixture.data.entries[0].id;
+const completionManifest=JSON.parse(completionFixture.files['atlas-bootstrap.js'].split(' = ')[1].trim().replace(/;$/,''));
+const completionStore=await context.AtlasStore.open(completionManifest,{base:'https://fixture.test/',fetch:async url=>{
+ const text=completionFixture.files[new URL(url).pathname.slice(1)];
+ return {ok:text!==undefined,status:text===undefined?404:200,text:async()=>text};
+}}),completionEntry=completionStore.byId.get(completionId);
 assert(!completionEntry.assumedParts);
 await completionStore.prepare({...state,browse:'entries',core:completionEntry.coreId,open:completionId});
 assert.equal(completionEntry.completion_assumed,true);
-assert.deepEqual(JSON.parse(JSON.stringify(completionEntry.assumedParts['arxiv-2007-08733v5'])),full.entries.find(e=>e.id===completionId).references.find(r=>r.paper_id==='arxiv-2007-08733v5').assumed_parts);
+assert.deepEqual(JSON.parse(JSON.stringify(completionEntry.assumedParts['arxiv-2007-08733v5'])),completionFixture.data.entries[0].references[0].assumed_parts);
 const completionNodes=new Map(),completionDocument={getElementById(id){if(!completionNodes.has(id))completionNodes.set(id,{setAttribute(){}});return completionNodes.get(id);}};
+context.ATLAS_PROBLEMS=completionStore.annotations.problems;context.ATLAS_MECHANISMS=completionStore.annotations.mechanisms;
 const completionApp=context.FieldCatalogue.create(completionStore.data,completionDocument);
 Object.assign(completionApp.state,{...state,browse:'entries',core:completionEntry.coreId,open:completionId});completionApp.render();
 const completionHTML=completionNodes.get('model-entries').innerHTML;
