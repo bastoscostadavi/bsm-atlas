@@ -194,13 +194,13 @@
    if(!metrics.length)return '';
    return '<section class="entry-properties" id="properties-'+esc(entry.id)+'" aria-label="Properties">'+
      '<dl class="property-summary">'+metrics.join('')+'</dl>'+
-     anomalyEquations(entry)+'<a class="property-method-link" href="#properties">Calculation methods ↗</a></section>';
+     anomalyEquations(entry)+'<a class="property-method-link" href="#conventions/properties">Calculation methods ↗</a></section>';
  }
 
  function create(data,document){
    const state={q:'',algebra:'',paper:'',open:'',panel:'overview',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
    Object.assign(state,Object.fromEntries(propertyFilterKeys.map(key=>[key,''])));
-   Object.assign(state,{author:'',authorQuery:'',authorPage:1});
+   Object.assign(state,{author:'',authorQuery:'',authorPage:1,conventionsSection:''});
    const problemExplorer=root.ProblemExplorer?.create(data,root.ATLAS_PROBLEMS);
    const mechanismExplorer=root.MechanismExplorer?.create(data,root.ATLAS_MECHANISMS);
    const connectionExplorer=root.ConnectionExplorer?.create(data,root.ATLAS_PROBLEMS,root.ATLAS_MECHANISMS);
@@ -237,7 +237,8 @@
      const [raw,query='']=location.hash.slice(1).split('?');
      const p=new URLSearchParams(query);
      if(p.has('notation'))state.mode=Object.hasOwn(notationModes,p.get('notation'))?p.get('notation'):'dimensions';
-     state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':raw.startsWith('author/')?'authors':['atlas','notation','properties','sources','authors'].includes(raw)?raw:'catalogue';
+     state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':raw.startsWith('author/')?'authors':raw==='notation'||raw==='properties'||raw==='conventions'||raw.startsWith('conventions/')?'conventions':['atlas','sources','authors'].includes(raw)?raw:'catalogue';
+     state.conventionsSection=raw==='notation'||raw==='conventions/notation'?'notation':raw==='properties'||raw==='conventions/properties'?'properties':'';
      if(connectionExplorer)state.connections=connectionExplorer.parse(location.hash);
      state.panel=['references','problems','mechanisms','properties'].includes(p.get('panel'))?p.get('panel'):'overview';
      state.problemLayer=['problems','mechanisms'].includes(state.view)&&p.get('about')==='layer';
@@ -287,6 +288,7 @@
      return connectionExplorer?connectionExplorer.filterEntries(entries,state.connections):entries;
    }
    function url(){
+     if(state.view==='conventions'){history.replaceState(null,'','#conventions'+(state.conventionsSection?'/'+state.conventionsSection:''));return;}
      if(connectionExplorer&&['problems','mechanisms'].includes(state.view)){
        history.replaceState(null,'',connectionExplorer.url(state.connections));return;
      }
@@ -452,7 +454,8 @@
      }).join('')+(entries.length>visible.length?'<button class="load-more" data-more>Show more models ('+(entries.length-visible.length)+' remaining)</button>':'')+(!entries.length?'<p class="empty">No entries match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
-   function notation(){return '<section id="notation"><div class="section-heading"><h2>Notation</h2><span class="eyebrow">Convention '+esc(data.version)+'</span></div><details class="notation-panel" id="notation-guide"><summary>Notation guide</summary><div class="notation-grid"><div>'+
+   function conventions(){return '<nav class="conventions-navigation" aria-label="Conventions sections"><a href="#conventions/notation">Notation</a><a href="#conventions/properties">Model properties</a></nav>'+notation()+propertiesGuide();}
+   function notation(){return '<section id="notation" tabindex="-1" aria-labelledby="notation-heading"><h2 class="conventions-heading" id="notation-heading">Notation</h2><div class="notation-grid"><div>'+
      '<h3>Forces</h3><p>The atlas records the local gauge algebra of each model, its forces. For the Standard Model we write <span class="math">𝔤<sub>SM</sub> = su(3) ⊕ su(2) ⊕ u(1)</span>. Its semisimple part is su(3) ⊕ su(2), obtained by omitting the u(1) factor. These labels do not specify a global gauge group or a quotient by its centre.</p><p>Simple factors are identified by Cartan type and rank, and their order is standardized throughout the database. Each matter representation follows that same order. Swapping factors, together with their representations, therefore does not create a new entry.</p>'+
      '<h3>Matter</h3><p>The atlas records the gauge representations of each model, its matter. These specify how the fields transform under gauge symmetry. The tables initially show representations by their dimensions. For <span class="math">𝔤<sub>SM</sub></span>, the tuple <span class="math">(3, 2; 1)</span> denotes an su(3) triplet, an su(2) doublet and u(1) charge +1. Non-Abelian representations appear before the semicolon; Abelian charges follow it.</p><p>Dimensions do not always distinguish representations, so the database stores their highest-weight Dynkin labels. There is one nonnegative integer for each simple-root node, in <a href="'+esc(data.representationConvention.nodeNumberingReference)+'">Bourbaki order</a>. The same example is <span class="math">([1,0], [1]; 1)</span>. For su(3), [1,0] is the fundamental and [0,1] its conjugate; all-zero labels denote a singlet.</p>'+
      '<h3>Spacetime representations</h3><p>The Spacetime column describes how the field transforms under Lorentz symmetry, independently of its gauge representation. In four dimensions we use <span class="math">(j<sub>L</sub>, j<sub>R</sub>)</span>: a scalar is (0,0), a left-handed Weyl fermion (½,0), and a vector (½,½). These are field representations, not counts of on-shell polarizations.</p><p>All independent 4D Weyl fermions are written as left-handed fields. A right-handed field is replaced by its left-handed charge conjugate, which conjugates its non-Abelian representations and negates its u(1) charges. A Dirac fermion contributes two independent Weyl components. Higher-dimensional entries use the appropriate Lorentz Dynkin labels.</p>'+
@@ -463,11 +466,11 @@
      '<h3>Display and diagrams</h3><p>The notation selector changes how a representation is displayed, not how it is stored. Choose Dimensions, Dynkin labels, Young diagrams or Compare notations to see the alternatives together. Young diagrams are available for A-series representations; an unavailable diagram does not mean the representation is unknown. The small Dynkin diagrams in column headings describe the gauge algebra, not an individual matter representation.</p>'+
      '<h3>SM shorthand</h3><p>We use <span class="math">R<sub>SM</sub> = F<sub>SM</sub> ⊕ H<sub>SM</sub></span> to avoid repeating the SM matter content in every entry. F<sub>SM</sub> contains three generations of left-handed Weyl fermions, and H<sub>SM</sub> is one complex Higgs doublet. No right-handed neutrino is included. Gauge connections are already implied by the algebra and are not additional matter rows.</p><p>The supersymmetric baseline <span class="math">R<sub>MSSM</sub></span> replaces R<sub>SM</sub>; it is not added to it. Its chiral multiplets each contain one complex scalar and one left-handed Weyl fermion.</p><details id="sm-reference"><summary>SM matter table</summary>'+templateTable(data.templates.R_SM)+'</details>'+
      '<details id="mssm-reference"><summary>MSSM matter table</summary><p>The MSSM contains three chiral matter families, two Higgs chiral multiplets and the gauge-adjoint gauginos.</p>'+templateTable(data.templates.R_MSSM)+'</details>'+
-     '<p><a href="https://github.com/bastoscostadavi/bsm-atlas/blob/main/atlas/FIELD_CONTENT_CONVENTIONS.md">Full conventions ↗</a></p></div></div></details></section>';}
+     '<p><a href="https://github.com/bastoscostadavi/bsm-atlas/blob/main/atlas/FIELD_CONTENT_CONVENTIONS.md">Full conventions ↗</a></p></div></div></section>';}
 
-   function propertiesGuide(){return `<article class="about-data properties-guide">
-     <p>The quantities shown in each entry are calculated from its recorded gauge algebra, matter representations and multiplicities. Representation and charge conventions are defined in <a href="#notation">Notation</a>.</p>
-     <h2>Perturbative anomalies</h2>
+   function propertiesGuide(){return `<section id="model-properties" class="about-data properties-guide" tabindex="-1" aria-labelledby="model-properties-heading"><h2 class="conventions-heading" id="model-properties-heading">Model properties</h2>
+     <p>The quantities shown in each entry are calculated from its recorded gauge algebra, matter representations and multiplicities, using the <a href="#conventions/notation">notation and charge conventions above</a>.</p>
+     <h3>Perturbative anomalies</h3>
      <p>In four dimensions, these anomalies come from chiral fermions. The sums run over independent left-handed Weyl fields, including multiplicities and representation dimensions under the other gauge factors. Ordinary scalars and vectors contribute zero.</p>
      <p>For each simple factor <span class="math">𝔤<sub>a</sub></span> and Abelian factor <span class="math">u(1)<sub>α</sub></span>, perturbative cancellation requires the following coefficients to vanish:</p>
      <div class="property-formulas" aria-label="Perturbative anomaly cancellation equations">
@@ -491,11 +494,11 @@
      <p>Here <span class="math">n<sub>i</sub></span> is the number of copies, <span class="math">R<sub>ia</sub></span> the representation under factor a, and <span class="math">q<sub>iα</sub></span> its Abelian charge. <span class="math">D<sub>i</sub> = ∏<sub>b</sub> dim R<sub>ib</sub></span> includes every simple factor; <span class="math">D<sub>i</sub><sup>(a)</sup> = ∏<sub>b≠a</sub> dim R<sub>ib</sub></span> includes only spectator factors. The indices α, β, γ may coincide.</p>
      <p><span class="math">A<sub>a</sub></span> is the cubic index, normalized to 1 on an SU(N) fundamental for N ≥ 3; algebras without a cubic invariant have an identically zero first equation. The quadratic index uses long roots of squared length 2, giving <span class="math">2T = 1</span> for an SU(N) fundamental. Thus a Weyl SU(2) doublet with q = 1 contributes 1 to the second equation; a scalar contributes zero. All arithmetic is exact.</p>
      <p><strong>Vanish</strong> means all checked coefficients are zero, including spectra with no chiral fermions. <strong>Nonzero</strong> means at least one coefficient cannot vanish. For symbolic charge families, <strong>Cancellation conditions</strong> gives the equations that the charges must satisfy within their stated domain.</p>
-     <h2>Renormalizable operators</h2>
+     <h3>Renormalizable operators</h3>
      <p>We count independent Hermitian, Lorentz- and gauge-invariant operators of mass dimension at most four with freely variable real coefficients, before field-basis redefinitions. We denote this count by <span class="math">N<sub>ops</sub></span>. Matter kinetic terms are canonically normalized, and all additional symmetries are accidental.</p>
      <p>The script finds gauge singlets in scalar products of degrees one through four, fermion bilinears and scalar–fermion–fermion products. Representation characters, symmetric powers and identical-field statistics determine the independent contractions, including flavor multiplicities. Each independent flavor component and gauge contraction is counted. A self-adjoint operator counts once. A complex operator O with an unconstrained complex coefficient contributes two Hermitian operators, <span class="math">O + O†</span> and <span class="math">i(O − O†)</span>, corresponding to the real and imaginary parts of its coefficient.</p>
      <p>Gauge kinetic operators, including Abelian kinetic mixing, and one theta term per simple non-Abelian factor are included. Fixed matter kinetic terms, vacuum energy, gravity and Abelian theta terms are excluded.</p>
-     <h2>Physical parameters</h2>
+     <h3>Physical parameters</h3>
      <p>Field-basis changes can relate different coefficients describing the same theory. We remove these redundant directions at generic couplings:</p>
      <div class="property-formulas"><math display="block" aria-label="Physical parameters equal the renormalizable operator count minus the generic orbit rank, or the operator count minus the dimension of the basis group plus the dimension of its stabilizer"><mrow><msub><mi>N</mi><mtext>physical</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext>ops</mtext></msub><mo>−</mo><msub><mi>r</mi><mtext>generic</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext>ops</mtext></msub><mo>−</mo><mi mathvariant="normal">dim</mi><mspace width="0.2em"/><mi>F</mi><mo>+</mo><mi mathvariant="normal">dim</mi><mspace width="0.2em"/><mi>H</mi></mrow></math></div>
      <p>F contains the allowed continuous basis changes: U(n) rotations among identical Weyl fermions, orthogonal, unitary or symplectic scalar rotations, and translations of neutral real scalars. H is the subgroup leaving generic couplings unchanged. These surviving accidental symmetries remove no parameters.</p>
@@ -508,7 +511,7 @@
        <tr><th scope="row">SM + a second Higgs doublet, general Yukawas</th><td>127</td><td>80</td></tr>
      </tbody></table></div>
      <p>Further reading: <a href="https://arxiv.org/abs/0802.0634">anomalies ↗</a>, <a href="https://renatofonseca.net/sym2int/">interaction counting ↗</a> and <a href="https://arxiv.org/abs/1504.07549">physical parameter counting ↗</a>.</p>
-   </article>`;}
+   </section>`;}
    function sourcesLink(page){
      const p=new URLSearchParams();
      if(state.paperQuery.trim())p.set('search',state.paperQuery.trim());
@@ -617,15 +620,15 @@
    }
    function render(){
      if(defer(render))return;
-     const titles={catalogue:'Forces and Matter',atlas:'What is the atlas?',sources:'Papers',authors:'Authors',notation:'Notation',properties:'Properties',problems:'Problems',mechanisms:'Mechanisms'};
+     const titles={catalogue:'Forces and Matter',atlas:'What is the atlas?',sources:'Papers',authors:'Authors',conventions:'Conventions',problems:'Problems',mechanisms:'Mechanisms'};
      document.getElementById('page-title').textContent=state.view==='catalogue'?(level()==='algebras'||level()==='full-algebras'?'Forces':'Forces and Matter'):titles[state.view];
      const key=document.getElementById('notation-key');
      if(key)key.hidden=state.view!=='catalogue'||level()!=='entries'||!state.open;
      const content=document.getElementById('view-content');
      content.className=state.view+'-view';
-     content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='authors'?authors():state.view==='notation'?notation():state.view==='properties'?propertiesGuide():catalogue();
+     content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='authors'?authors():state.view==='conventions'?conventions():catalogue();
      if(state.view==='catalogue')rows();else updateCatalogueNavigation();
-     if(state.view==='notation')document.getElementById('notation-guide').open=true;
+     if(state.view==='conventions'){if(state.conventionsSection){const section=document.getElementById(state.conventionsSection==='properties'?'model-properties':'notation');section?.scrollIntoView?.({block:'start'});section?.focus?.({preventScroll:true});}else root.scrollTo?.({top:0});}
      if(state.problemLayer){
        const layer=document.getElementById('problems-layer');
        if(layer){layer.open=true;layer.scrollIntoView?.({block:'start'});layer.querySelector?.('summary')?.focus?.({preventScroll:true});}

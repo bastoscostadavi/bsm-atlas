@@ -61,6 +61,12 @@ The [synthetic scale test](../benchmarks/README.md) exercises 100,000 papers, a 
 
 ## Interface
 
+**Conventions** (`#conventions`) combines the Notation and Model properties
+sections. In-page links use `#conventions/notation` and
+`#conventions/properties`; the old `#notation` and `#properties` links still
+open the corresponding section. Entry calculation-method links point directly
+to Model properties. The main navigation has a single Conventions link.
+
 Forces and Matter initially lists model names only. Selecting a name expands
 its gauge algebra, matter table, attribution and controls for properties,
 references, problems and mechanisms. Selecting it again collapses the entry;

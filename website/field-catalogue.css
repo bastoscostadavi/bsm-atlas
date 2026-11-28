@@ -113,8 +113,11 @@ code{font:11px/1.5 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}
 .author-downloads{display:flex;gap:24px;margin-top:32px;font-size:13px}
 #author-results{scroll-margin-top:24px}
 @media(max-width:640px){.author-item{flex-wrap:wrap;gap:6px}.author-item>div{flex-basis:100%}.author-item>.paper-meta{justify-content:flex-start}.author-heading h2{font-size:20px}.author-downloads{flex-wrap:wrap;gap:12px 24px}}
-.notation-view .section-heading,.notation-view .notation-panel>summary{display:none}
-.notation-panel{border:0}
+.conventions-navigation{display:flex;flex-wrap:wrap;gap:12px 28px;font-size:13px;margin:0 0 32px}
+.conventions-heading,.about-data .conventions-heading{font-size:22px;line-height:1.35;letter-spacing:-.025em;font-weight:500;margin:0 0 24px}
+.conventions-view>section{scroll-margin-top:24px}
+.conventions-view>section+section{border-top:1px solid var(--line);padding-top:32px;margin-top:32px}
+.properties-guide h3{font-size:17px;line-height:1.35;letter-spacing:-.02em;font-weight:500;margin:30px 0 12px}
 .notation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:50px}
 .notation-grid h3{font-size:17px;letter-spacing:-.02em;font-weight:500;margin:0 0 14px}
 .notation-grid p{font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:24px}
