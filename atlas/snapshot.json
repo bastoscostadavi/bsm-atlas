@@ -1,64 +1,98 @@
 {
   "schema_version": "atlas-data-snapshot-1",
   "repository": "bastoscostadavi/bsm-atlas",
-  "tag": "atlas-62bb14877006-da30d53b-gauge-matter-16",
-  "target": "e090cfc3e7ec04cdda0199fc8d22d5bca4d0cae7",
+  "tag": "atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be",
+  "target": "30c455a6d5f4065351d542da001f478bcea35e3f",
   "sources": {
     "catalogue.json": {
-      "url": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-62bb14877006-da30d53b-gauge-matter-16/catalogue.json.gz",
-      "bytes": 109162249,
-      "sha256": "62bb14877006fd5b27d9ca2a80f10e63fae72d397e79283f895fe0facc00c2d7",
-      "compressedBytes": 12771044,
-      "compressedSha256": "9cddcd63693a89d0e3f4a1bec565f3e75c68630a0933e605220f1bfe4eaf13f8"
+      "url": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/catalogue.json.gz",
+      "bytes": 115167814,
+      "sha256": "17ce287cbbb2faa261155d1d30fc85e541342098d5ee94179bdc7cf15759e9f3",
+      "compressedBytes": 13011625,
+      "compressedSha256": "fbf388c5e8f86c25ead0441a09c1e6d78b034df20222aefa2706204ad729cf08"
     },
     "literature_links.json": {
-      "url": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-62bb14877006-da30d53b-gauge-matter-16/literature_links.json.gz",
-      "bytes": 112669800,
-      "sha256": "da30d53b6bb42041f09c8e2b154bf2be926ec6772d1c367ec6e0c3690745e37e",
-      "compressedBytes": 10803555,
-      "compressedSha256": "ce83c7651416698cfd7cf7e876c55b7eab86553ce5718cb6657957249707a6b6"
+      "url": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/literature_links.json.gz",
+      "bytes": 127121120,
+      "sha256": "ef4fa05b5adc423b9e935b89d95105412820b21814b6204625a47222a0b22f70",
+      "compressedBytes": 12065805,
+      "compressedSha256": "bcc8162b5f0ea9a2820bfa9f280153126158beba19e3630cdba7d6b6e50b9911"
+    },
+    "attributions.json": {
+      "url": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/attributions.json.gz",
+      "bytes": 12731899,
+      "sha256": "d5053009ab1f124b340bf04ac399b52fdf741d5e8478e4f2959cf5748fb2f7d4",
+      "compressedBytes": 2071258,
+      "compressedSha256": "c18f8c39ea8a7100edb9711de102cc49da9b17166c5ea5b9dc16573489a96220"
+    },
+    "attribution_reviews.json": {
+      "url": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/attribution_reviews.json.gz",
+      "bytes": 21843474,
+      "sha256": "0331c23912bede67aea2a227263f8e3d886d83fdb09dd4ced9e767c236f16ca9",
+      "compressedBytes": 3170106,
+      "compressedSha256": "d62f1efdf7dad96ad076219da5c3ad8b190979d3dd47ccde8c3fdc078ef1785a"
     }
   },
   "downloads": {
-    "catalogue": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-62bb14877006-da30d53b-gauge-matter-16/catalogue.json.gz",
-    "sqlite": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-62bb14877006-da30d53b-gauge-matter-16/field-catalogue.sqlite.gz",
-    "field-catalogue": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-62bb14877006-da30d53b-gauge-matter-16/field-catalogue.csv.gz",
-    "nonabelian-cores": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-62bb14877006-da30d53b-gauge-matter-16/nonabelian-cores.csv.gz",
-    "semisimple-algebras": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-62bb14877006-da30d53b-gauge-matter-16/semisimple-algebras.csv.gz",
-    "full-gauge-algebras": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-62bb14877006-da30d53b-gauge-matter-16/full-gauge-algebras.csv.gz"
+    "catalogue": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/catalogue.json.gz",
+    "sqlite": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/field-catalogue.sqlite.gz",
+    "field-catalogue": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/field-catalogue.csv.gz",
+    "nonabelian-cores": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/nonabelian-cores.csv.gz",
+    "semisimple-algebras": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/semisimple-algebras.csv.gz",
+    "full-gauge-algebras": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/full-gauge-algebras.csv.gz",
+    "authors": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/authors.csv.gz",
+    "entry-authors": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/entry-authors.csv.gz",
+    "attributions": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/attributions.json.gz",
+    "attribution-reviews": "https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-17ce287cbbb2-ef4fa05b-gauge-matter-20-authors-d5053009ab1f-review-0331c23912be/attribution_reviews.json.gz"
   },
   "counts": {
     "papers": 147544,
-    "entries": 4676
+    "entries": 4974
   },
   "assets": {
+    "attribution_reviews.json.gz": {
+      "bytes": 3170106,
+      "sha256": "d62f1efdf7dad96ad076219da5c3ad8b190979d3dd47ccde8c3fdc078ef1785a"
+    },
+    "attributions.json.gz": {
+      "bytes": 2071258,
+      "sha256": "c18f8c39ea8a7100edb9711de102cc49da9b17166c5ea5b9dc16573489a96220"
+    },
+    "authors.csv.gz": {
+      "bytes": 278388,
+      "sha256": "3fcdf9f766ef59531dce695d32aceedff1362a5a66ccade2c19c204218e080f6"
+    },
     "catalogue.json.gz": {
-      "bytes": 12771044,
-      "sha256": "9cddcd63693a89d0e3f4a1bec565f3e75c68630a0933e605220f1bfe4eaf13f8"
+      "bytes": 13011625,
+      "sha256": "fbf388c5e8f86c25ead0441a09c1e6d78b034df20222aefa2706204ad729cf08"
+    },
+    "entry-authors.csv.gz": {
+      "bytes": 2156940,
+      "sha256": "98d5f92d1777598dcdc9253e7284a9f5c4f69afd43695a5b0b49508921fefdce"
     },
     "field-catalogue.csv.gz": {
-      "bytes": 1567722,
-      "sha256": "fc2ca89771165e1cd59ca9ed4c82d1a17889f44a0a741e729dd4dfac2f785eb0"
+      "bytes": 6425376,
+      "sha256": "8683d6863fe9dc54ae19f63e29f06975c49818a4b7b25a03543eb62f55856b18"
     },
     "field-catalogue.sqlite.gz": {
-      "bytes": 26703863,
-      "sha256": "fd74384b2c01ef3f9ab80927a53d1a4afafcb6c631185bd2b348808371418d69"
+      "bytes": 37811858,
+      "sha256": "de20a3a080916fb139611090969eadbea5007201b51df4a1673c2e2377e5ad16"
     },
     "full-gauge-algebras.csv.gz": {
-      "bytes": 43329,
-      "sha256": "b047ab90a718a3a76e2c566e8dd805c472ebb994a0118bdc483cba8cbd0c9571"
+      "bytes": 46104,
+      "sha256": "5d363d8ef39df6ba21a15ee8256be9bf701fe37bc349c1862029b9b1b9fe8c9b"
     },
     "literature_links.json.gz": {
-      "bytes": 10803555,
-      "sha256": "ce83c7651416698cfd7cf7e876c55b7eab86553ce5718cb6657957249707a6b6"
+      "bytes": 12065805,
+      "sha256": "bcc8162b5f0ea9a2820bfa9f280153126158beba19e3630cdba7d6b6e50b9911"
     },
     "nonabelian-cores.csv.gz": {
-      "bytes": 267039,
-      "sha256": "32e27b577931c244dfac617f863c39ccccd698c0b25474eb36d8562d3734efb2"
+      "bytes": 284831,
+      "sha256": "0305bc065a6c262a1c3ab5b252862b4af4f4a5b5cf59325c559fcb3f4587c79f"
     },
     "semisimple-algebras.csv.gz": {
-      "bytes": 41503,
-      "sha256": "4de2d5abf63693f3d0ba18443169cf9045790df4dc9738118399d5895499eac3"
+      "bytes": 44245,
+      "sha256": "776a892ae9f1aeb33fe12c2d078f083e7052ba172f71a73c02eb3f25ac8f51aa"
     }
   }
 }
