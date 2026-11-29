@@ -130,3 +130,86 @@ available writer locks. A repair uses the exact metadata names, requires a uniqu
 complete match of surnames and initials, and rechecks the same source hashes,
 paper metadata and quotations. It never repairs citation gaps or guesses missing
 authors. Original responses and receipts remain in the local audit history.
+
+## Browsing Terra research
+
+`terra-browsing-attribution-research-1` records a single browsing research pass,
+without an independent verification pass. It uses the same exact-inventory and
+source-bound credit rules as the review store. It preserves whether each date is
+an initial submission, publication, or inspected version date, along with the
+sections actually read. A documented matching use alone does not create an
+original-proposer link. The interface labels these records **Browsing attribution
+research** rather than independent review.
+
+The 100-entry pilot yielded 12 supported proposals, promoted to the local atlas
+on 2026-11-28. Original responses and previous assessments are retained; literal
+PDF/TeX excerpt transcriptions have a separate audit record. The remaining queue
+contains 2,318 unresolved/rejected local entries, including 88 open pilot cases.
+Its frozen manifest and entry checkpoints are under
+`output/attribution-terra/browsing-full-20261128/`.
+
+```sh
+python3 -B scripts/browse_attributions.py \
+  output/attribution-terra/browsing-full-20261128 --workers 8 --detach
+```
+
+Each entry receives an isolated, ephemeral `gpt-6.1-terra` context with live web
+search enabled. Shell execution and account/app tools remain disabled. Native
+web-search actions are saved in per-entry receipts; a turn with no actual
+browsing is not accepted. The coordinator uses the existing ChatGPT login,
+checkpoints after each entry, skips completed work, and stops dispatch after
+three consecutive transport failures. `status.json` records progress and
+`launch.json` records the owned background process. An explicit `--retry-failed`
+requeues failed jobs. This command researches the frozen queue; it never changes
+canonical author credits or publishes the website. Supported results can be
+imported with the source-binding helper in `bsm_atlas.attribution_browsing`; no
+second model assessment is required. A saved primary-read attestation preserves
+the source URL, sections read, authors, proposal date and date basis from the
+research pass. If local text was retained, its hash is checked. A web-read source
+without a retained copy never receives an invented text hash or an additional
+verbatim-check claim. Read-source dates and URLs remain separate from the
+proposal dates and canonical publication links.
+
+
+On 2026-11-29, the next 162 supported results were imported with 441 author
+links. Their frozen selection and import receipt are under
+`output/attribution-terra/browsing-full-20261128/imports/20261129-supported-162/`.
+The first 883 failed outputs are frozen under `recovery-20261129/`: 841 can be
+recovered by moving matching uses out of proposer fields or shortening only
+literal quotation prefixes. Original receipts are archived by content hash.
+Identity, source-binding, author/date and scientific decisions are never repaired
+by guessing. The other 42 require a fresh browsing retry. Recovery itself does
+not import additional proposer credits.
+
+```sh
+python3 -B scripts/import_browsing_attributions.py RUN_DIRECTORY \
+  --selection SELECTION_JSON --write
+python3 -B scripts/recover_browsing_attributions.py RUN_DIRECTORY --write
+python3 -B scripts/browse_attributions.py RUN_DIRECTORY \
+  --workers 8 --retry-failed --detach
+```
+
+The retry output schema constrains the entry ID, fingerprint and model explicitly,
+and has a separate `documented_uses` array. Safe output normalization is also
+applied before new results are accepted; it never changes the research decision.
+
+
+The 139 additional supported findings were imported on 2026-11-29 with 364
+further author links. The local atlas now has 3,809 credited entries out of
+5,826. A new origin follow-up pass targets the remaining 2,017 entries: 1,200
+matching uses with unresolved priority, 775 evidence gaps and 42 rejected source
+attributions. The prior pass and all original responses remain intact.
+
+```sh
+python3 -B scripts/prepare_browsing_followups.py \
+  --previous-run output/attribution-terra/browsing-full-20261128 \
+  --output output/attribution-terra/browsing-followup-20261129
+python3 -B scripts/browse_attributions.py \
+  output/attribution-terra/browsing-followup-20261129 --workers 8 --detach
+```
+
+The follow-up packets include each previous result and its next concrete leads.
+The frozen selection excludes credited entries and binds the source catalogue
+and previous result hashes. A declared retained-text hash mismatch is an access
+gap to resolve through primary-source retrieval; those bytes are not reused as
+verified text. There is no independent positive-attribution verification pass.

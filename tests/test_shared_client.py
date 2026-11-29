@@ -20,7 +20,7 @@ class ClientTests(unittest.TestCase):
             if method=='turn/start':
                 t=params['threadId'];q=client.inboxes[t]
                 q.put(('thread/tokenUsage/updated',{'tokenUsage':{'total':{'inputTokens':11,'outputTokens':2}}}))
-                if tool:q.put(('item/completed',{'item':{'type':'commandExecution'}}))
+                if tool:q.put(('item/completed',{'item':{'type':tool if isinstance(tool,str) else 'commandExecution','action':{'type':'search','query':'primary paper'}}}))
                 q.put(('item/completed',{'item':{'type':'agentMessage','phase':'final_answer','text':json.dumps(response or {'paper':t})}}))
                 q.put(('turn/completed',{'turn':{'status':'completed'}}))
                 return {'turn':{'id':t+'-turn'}}
@@ -58,6 +58,18 @@ class ClientTests(unittest.TestCase):
         for call in client.request.call_args_list:
             if call.args[0] in ('thread/start', 'turn/start'):
                 self.assertEqual(call.args[1]['model'], 'gpt-6.1-terra')
+
+    def test_live_browsing_is_opt_in_and_preserves_tool_receipts(self):
+        self.assertEqual(server_config()['web_search'],'disabled')
+        config=server_config(model='gpt-6.1-terra',browsing=True)
+        self.assertEqual(config['web_search'],'live')
+        self.assertFalse(config['features.shell_tool'])
+        client=self.client(tool='webSearch');client.browsing=True;log=[]
+        client.extract('Research',{},tool_log=log)
+        self.assertEqual(log[0]['action']['query'],'primary paper')
+        with self.assertRaises(ClientError):self.client(tool='webSearch').extract('Research',{})
+        client=self.client(tool='commandExecution');client.browsing=True
+        with self.assertRaises(ClientError):client.extract('Research',{})
 
 
 if __name__ == '__main__':

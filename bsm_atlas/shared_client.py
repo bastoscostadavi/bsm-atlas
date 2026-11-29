@@ -20,23 +20,24 @@ class ClientError(RuntimeError):
     pass
 
 
-def server_config(reasoning="medium", *, model=MODEL):
+def server_config(reasoning="medium", *, model=MODEL, browsing=False):
     if reasoning not in ("low", "medium", "high"):
         raise ValueError("Unsupported reasoning effort")
     if not isinstance(model, str) or not model.strip():
         raise ValueError('An explicit nonempty model identifier is required')
     return {'model': model, 'model_reasoning_effort': reasoning,
             'model_context_window': 500000, 'model_auto_compact_token_limit': 475000,
-            'web_search': 'disabled', 'approval_policy': 'never',
+            'web_search': 'live' if browsing else 'disabled', 'approval_policy': 'never',
             'sandbox_mode': 'read-only', 'forced_login_method': 'chatgpt',
             'thread_unload_delay_secs': 0,
             **{'features.'+feature: False for feature in FEATURES}}
 
 
 class SharedClient:
-    def __init__(self, executable, *, reasoning="medium", model=MODEL):
+    def __init__(self, executable, *, reasoning="medium", model=MODEL, browsing=False):
         self.reasoning = reasoning
         self.model = model
+        self.browsing = browsing
         self.temporary = tempfile.TemporaryDirectory(prefix='atlas-shared-client-', dir='/private/tmp')
         self.home = Path(self.temporary.name)
         self.home.chmod(0o700)
@@ -57,7 +58,7 @@ class SharedClient:
             for key in ('OPENAI_API_KEY', 'CODEX_API_KEY'):
                 env.pop(key, None)
             command = [str(executable), 'app-server']
-            for key, value in server_config(reasoning, model=model).items():
+            for key, value in server_config(reasoning, model=model, browsing=browsing).items():
                 command += ['-c', key+'='+json.dumps(value)]
             self.process = subprocess.Popen(command, cwd=self.home, env=env,
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
@@ -132,7 +133,7 @@ class SharedClient:
                 for inbox in self.inboxes.values():
                     inbox.put(('connection_failed', {'message': self.failure}))
 
-    def extract(self, message, schema, *, timeout=900):
+    def extract(self, message, schema, *, timeout=900, tool_log=None):
         model = getattr(self, 'model', MODEL)
         thread_id = None
         turn_id = None
@@ -171,6 +172,9 @@ class SharedClient:
                     if item.get('type') == 'agentMessage':
                         if item.get('phase') in (None, 'final_answer'):
                             texts.append(item.get('text', ''))
+                    elif item.get('type') == 'webSearch' and getattr(self, 'browsing', False):
+                        if tool_log is not None:
+                            tool_log.append(item)
                     elif item.get('type') not in ('userMessage', 'reasoning', 'contextCompaction'):
                         raise ClientError('Unexpected tool or non-text item: '+str(item.get('type')))
                 elif method == 'error':

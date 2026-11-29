@@ -17,6 +17,7 @@ STORE = ROOT / 'atlas/attribution_reviews.json'
 OUTPUT = ROOT / 'output/attribution-terra'
 SCHEMA = 'bsm-atlas-attribution-reviews-1'
 PROTOCOL = 'terra-independent-attribution-review-1'
+BROWSING_PROTOCOL = 'terra-browsing-attribution-research-1'
 MODEL = 'gpt-6.1-terra'
 MAX_HOPS = 3
 MAX_PAPERS = 8
@@ -281,7 +282,7 @@ def load_reviews(path=STORE):
         if key in records: raise ValueError('Duplicate review entry')
         import re
         if record.get('decision') not in {'confirmed','corrected','rejected','needs_evidence'}: raise ValueError('Invalid review decision')
-        if record.get('protocol') != PROTOCOL or record.get('model') != MODEL: raise ValueError('Invalid review protocol')
+        if record.get('protocol') not in {PROTOCOL, BROWSING_PROTOCOL} or record.get('model') != MODEL: raise ValueError('Invalid review protocol')
         for field in ('fingerprint','luna_sha256','source_sha256','initial_source_sha256','method_sha256'):
             if not re.fullmatch(r'[0-9a-f]{64}', record.get(field,'')): raise ValueError('Invalid review digest: '+field)
         sources = record.get('sources')
