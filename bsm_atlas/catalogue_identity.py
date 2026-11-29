@@ -13,6 +13,8 @@ from .scalar_conventions import real_scalar, orient_reps, is_scalar
 from .json_memo import memoized_specification
 
 SCHEMA = 'field-content-2'
+LEGACY_EXHAUSTIVE_CHOICES = 4096
+MAX_CANONICAL_CHOICES = 65536
 
 
 @memoized_specification(maxsize=8192)
@@ -52,7 +54,7 @@ def normalize_spec(spec):
     return result
 
 
-def _canonicalize_with_trace(spec, observer=None):
+def _canonicalize_with_trace(spec, observer=None, *, symmetry_tags=None):
     normalized = normalize_spec(spec)
     factors,fields = normalized['gauge_factors'],normalized['matter']
     groups = defaultdict(list)
@@ -60,13 +62,24 @@ def _canonicalize_with_trace(spec, observer=None):
     groups = [groups[k] for k in sorted(groups,key=lambda k:(k[0]=='U1',k[0],-k[1]))]
     bound = 2 ** sum(a['family']=='U1' for a in factors)
     for group in groups: bound *= factorial(len(group))
-    if bound > 4096:
+    plans = None
+    sign_domains = None
+    # Existing small orbits retain their exact exhaustive representation. For
+    # larger ones, remove only actions proved to fix the entire inventory and,
+    # during a provenance trace, all its assumption marks as well.
+    if (bound > LEGACY_EXHAUSTIVE_CHOICES and len(factors) <= 16 and len(fields) <= 256
+            and (observer is None or symmetry_tags is not None)):
+        from .factor_orbits import stabilizer_plan, representative_orders
+        plans, sign_domains, bound = stabilizer_plan(factors,fields,groups,symmetry_tags)
+    if bound > MAX_CANONICAL_CHOICES:
         raise IncompleteContent('Factor-permutation/sign search exceeds safe bound; reconcile manually')
+    orderings = [representative_orders(plan) for plan in plans] if plans is not None else [permutations(group) for group in groups]
     best = None
-    for choices in product(*(permutations(g) for g in groups)):
+    for choices in product(*orderings):
         order = [a for group in choices for a in group]
         abelian = [a for a in order if a['family']=='U1']
-        for signs in product((-1,1),repeat=len(abelian)):
+        domains = [sign_domains[a['id']] for a in abelian] if sign_domains is not None else [(-1,1)]*len(abelian)
+        for signs in product(*domains):
             orientation = {a['id']:s for a,s in zip(abelian,signs)}
             merged = defaultdict(int)
             row_keys = []

@@ -118,7 +118,11 @@ def from_specification(spec, parts):
         normalized=normalize_parameterized(spec)
         symbolic_trace(json.dumps(normalized,sort_keys=True,separators=(',',':')),observe)
     else:
-        numerical_trace(specialize(spec,{}) if spec.get('schema_version')=='field-content-3' else spec,observe)
+        tags={'factors':set(parts['gauge_factors']),
+              'rows':[{'whole':source in whole,
+                       'cells':{factor for row,factor in cells if row==source}} for source in origins]}
+        numerical_trace(specialize(spec,{}) if spec.get('schema_version')=='field-content-3' else spec,
+                        observe,symmetry_tags=tags)
     if answer is None:raise IncompleteContent('Could not map assumed parts to the exact canonical inventory')
     return answer
 

@@ -162,6 +162,10 @@ def _charge_zero_status(polynomial, atoms):
                     or (op == '<' and value <= 0) or (op == '<=' and value < 0)
                     or (op == '!=' and value == 0)):
                 proved.add('nonzero')
+    if not proved:
+        from .scalar_domain import excludes_zero
+        if excludes_zero(polynomial, atoms):
+            return 'nonzero'
     return next(iter(proved)) if len(proved) == 1 else 'unknown'
 
 
