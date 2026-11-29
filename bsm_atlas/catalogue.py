@@ -73,7 +73,7 @@ def normalize(spec):
             return normalize_spec(specialize(spec,{}))
         result=canonicalize_family(spec)['normalized_entry']
         for row in result['matter']:
-            if is_scalar(row['lorentz']): uniform_scalar(row,result['gauge_factors'],result['parameters'])
+            if is_scalar(row['lorentz']): uniform_scalar(row,result['gauge_factors'],result['parameters'],result.get('constraints', []))
         return result
     return normalize_spec(spec)
 

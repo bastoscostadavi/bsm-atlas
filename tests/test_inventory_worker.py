@@ -163,5 +163,25 @@ class InventoryWorkerTests(unittest.TestCase):
         self.assertEqual(retained['detached_models'], receipt['detached_models'])
 
 
+    def test_invalid_paid_candidate_survives_compaction_without_being_accepted(self):
+        self.job.parent.parent.mkdir(parents=True)
+        write_json(self.job.parent.parent/'response.schema.json', inventory.response_schema())
+        invalid = deepcopy(self.result)
+        invalid['entries'][0]['specification_json'] = '{}'
+        def launch(command, **kwargs):
+            write_json(self.job/'result.json', invalid)
+            return Mock(returncode=0)
+        with patch.object(inventory.subprocess, 'Popen', side_effect=launch):
+            row = inventory.run_worker(self.job, self.paper, 'Paper source.', {}, inventory.context(),
+                {'model': 'gpt-6.1-terra', 'reasoning': 'medium', 'executable': 'fake', 'timeout': 900})
+        self.assertEqual(row['state'], 'invalid')
+        self.assertNotIn('entries', row)
+        joint.compact(self.job)
+        saved = joint.read(self.job/'validation-failure.json')
+        self.assertEqual(saved['result'], invalid)
+        self.assertEqual(saved['error'], row['reason'])
+        self.assertFalse((self.job/'result.json').exists())
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -30,7 +30,7 @@ def factors(spec):
 def matrix(spec):
     columns=factors(spec); rows=[]; symbolic=spec['schema_version']=='field-content-3'
     for source in spec['matter']:
-        f=uniform_scalar(source,spec['gauge_factors'],spec['parameters']) if symbolic and is_scalar(source['lorentz']) else source
+        f=uniform_scalar(source,spec['gauge_factors'],spec['parameters'],spec.get('constraints', [])) if symbolic and is_scalar(source['lorentz']) else source
         l=f['lorentz']; d=l['dimension']; w=l['irreps']
         component='S' if is_scalar(l) else 'F' if d==4 and w==[['1/2','0']] else 'matter'
         label=' ⊕ '.join('('+', '.join(x)+')' for x in w) if d==4 else ' ⊕ '.join('['+','.join(map(str,x))+']' for x in w)

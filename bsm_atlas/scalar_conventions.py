@@ -128,9 +128,47 @@ def is_scalar(lorentz):
     return irreps == [['0','0']] if d == 4 else len(irreps) == 1 and not any(irreps[0])
 
 
-def uniform_scalar(row, factors, parameters):
+def _proportional_polynomials(left, right):
+    """Exact nonzero proportionality; no numerical sampling or domain guessing."""
+    left = {powers: value for powers, value in left.items() if value}
+    right = {powers: value for powers, value in right.items() if value}
+    if not left or set(left) != set(right):
+        return False
+    key = next(iter(left))
+    return all(left[powers] * right[key] == right[powers] * left[key] for powers in left)
+
+
+def _charge_zero_status(polynomial, atoms):
+    if not polynomial.symbols:
+        return 'nonzero' if polynomial.terms else 'zero'
+    proved = set()
+    reverse = {'<': '>', '<=': '>=', '>': '<', '>=': '<=', '==': '==', '!=': '!='}
+    for left, symbol, right, _ in atoms:
+        difference = dict(left.terms)
+        for powers, value in right.terms.items():
+            difference[powers] = difference.get(powers, 0) - value
+        if _proportional_polynomials(polynomial.terms, difference):
+            if symbol == '==':
+                proved.add('zero')
+            elif symbol in ('!=', '<', '>'):
+                proved.add('nonzero')
+        for expression, op, constant in ((left, symbol, right), (right, reverse[symbol], left)):
+            if constant.symbols or not _proportional_polynomials(polynomial.terms, expression.terms):
+                continue
+            value = constant.evaluate({})
+            if op == '==':
+                proved.add('nonzero' if value else 'zero')
+            elif ((op == '>' and value >= 0) or (op == '>=' and value > 0)
+                    or (op == '<' and value <= 0) or (op == '<=' and value < 0)
+                    or (op == '!=' and value == 0)):
+                proved.add('nonzero')
+    return next(iter(proved)) if len(proved) == 1 else 'unknown'
+
+
+def uniform_scalar(row, factors, parameters, constraints=()):
     """Require a uniform real-module count, without inventing a family member."""
-    from .charge_expressions import parse_charge
+    from .charge_expressions import parse_charge, parse_constraints
+    atoms = parse_constraints(list(constraints), tuple(parameters))
     probe=deepcopy(row); polynomials={}
     for a in factors:
         if a['family']=='U1':
@@ -139,7 +177,15 @@ def uniform_scalar(row, factors, parameters):
             probe['gauge_representations'][a['id']]['charge']='0' if p.symbols else p.render()
     projected,kind=real_scalar(probe,factors,row['reality'])
     if any(p.symbols for p in polynomials.values()) and kind=='real':
-        raise ValueError('Scalar real-module count changes on charge loci; split into uniform families')
+        statuses = [_charge_zero_status(p, atoms) for p in polynomials.values()]
+        if 'nonzero' in statuses:
+            if row['reality'] == 'real':
+                raise ValueError('An ordinary real scalar condition requires a real-type full gauge irrep')
+            # A source-complex scalar is one irreducible real module everywhere
+            # on this explicitly constrained nonzero-charge domain.
+            projected['copies'] = row['copies']
+        elif not all(status == 'zero' for status in statuses):
+            raise ValueError('Scalar real-module count changes on charge loci; split into uniform families')
     flip=any(not p.symbols and int(p.render())!=0 and int(projected['gauge_representations'][key]['charge'])==-int(p.render()) for key,p in polynomials.items())
     for key,p in polynomials.items():
         projected['gauge_representations'][key]['charge']=parse_charge('-('+p.render()+')' if flip else p.render(),tuple(parameters)).render()

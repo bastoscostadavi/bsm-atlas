@@ -26,6 +26,35 @@ quotations for application claims. Identify source sections/equations/tables
 in the inventory locators. Medium/low confidence requires a concrete reason
 about the model inventory. Unread model assignments require retry rather than guessed facts. Genuine Abelian charge freedom and an omitted SM Higgs sector may use the explicit, marked completion policy. Do not invent new-sector fields, multiplicities, non-Abelian representations or scalar reality.
 
+RESOLUTION PASS: avoid repeating formal encoding failures.
+- Read the exact full source again. Only source-supported complete inventories
+  and the existing explicitly marked completion conventions are eligible.
+  Do not invent missing multiplicities, representations or scalar reality;
+  retain retry when the paper cannot establish those facts. A repeated attempt
+  is not permission to weaken validation or the original admission criteria.
+- Lorentz dimension is spacetime dimension. For d=4 use scheme jL_jR with exact
+  rational spins. For d!=4 use B<d//2>_Dynkin (odd d) or D<d//2>_Dynkin (even d),
+  integer highest weights of that rank, and the actual source-selected field
+  representation. Scalars have the all-zero weight. Never encode a higher-
+  dimensional spinor using 4D spins, and never guess its chirality or a missing
+  compactification branch. The trusted 5D UED example uses B2 spinor [0,1].
+- Source-complex scalars with parameter-dependent Abelian charges can have
+  different real-module counts where all charges vanish. Preserve the full
+  source domain: if necessary return separate exhaustive zero/nonzero branches
+  with explicit constraints and unique IDs; do not drop a branch or choose an
+  arbitrary benchmark. Use equality constraints for the zero branch and a
+  strict bound or !=0 for a nonzero branch when supported by that domain. Code
+  now verifies such explicit constraints; it still rejects unsplit families
+  whose scalar count can change. Source reality and source copy counts stay
+  unchanged; canonical realification is performed by the validator.
+- Charge syntax uses declared integer parameters, integer constants, +, -, *,
+  ** and parentheses. Constraints use ==, !=, <, <=, >, >= in separate list
+  items joined by AND. Do not use LaTeX, ^, Unicode comparison symbols, division
+  or interaction parameters as charge expressions. Use unique URL-slug IDs.
+- Revisit explicit SM/MSSM inheritance and permitted neutral-sector spectator,
+  minimal-Higgs and genuinely free-Abelian completions before concluding that
+  inventory data are missing. Preserve exact assumed_parts on all added pieces.
+
 When the paper explicitly inherits the SM or MSSM with the same gauge algebra,
 use specification_json encoding {"reference_spectrum":"R_SM","additions":[...]}
 or {"reference_spectrum":"R_MSSM","additions":[...]} instead of retranscribing
@@ -144,6 +173,9 @@ def run_worker(job, paper, body, provenance, instructions, config):
         try:
             entries = validate_response(paper, result)
         except (ValueError, TypeError, KeyError, IndexError, AttributeError) as error:
+            # Preserve the paid structured candidate for a later mechanical
+            # repair; it is not accepted or applied until validation succeeds.
+            write_json(job/'validation-failure.json', {'error': str(error), 'result': result})
             row = {'state': 'invalid', 'reason': str(error), 'paper': paper, 'infrastructure': False}
             row['quality'] = assessment(row, result)
             return row
