@@ -17,8 +17,9 @@ Each card includes an Open entries link; model-name lists stay hidden.
 
 Entries display perturbative anomaly results, renormalizable operator counts and physical parameter counts
 in a compact Properties summary. When a physical count is unavailable, the
-summary gives a brief reason. An expandable gauge-factor schematic shows
-the cubic coefficients, structural zeros and mixed gravitational coefficients.
+summary gives a brief reason. The shaded Properties panel also shows the
+anomaly equations directly, including cubic coefficients, structural zeros
+and mixed gravitational coefficients.
 Global anomaly classification is outside the explorer's scope. A shared Properties
 page (`#properties`) explains calculation methods, assumptions and coverage.
 Full properties travel with the entry body and share its bounded cache. Compact

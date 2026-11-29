@@ -155,9 +155,9 @@
      equations.push(equation(ids,coefficients.get(key(ids))??'0'));
    }
    for(const check of checks)if(check.kind==='gravitational_u1')equations.push(equation(check.factors,check.coefficient,true));
-   return '<details class="anomaly-equations"><summary>Anomaly equations</summary>'+
+   return '<section class="anomaly-equations" aria-label="Anomaly equations"><h3>Anomaly equations</h3>'+
      (legend.length?'<p class="anomaly-factor-key">'+legend.join(' · ')+'</p>':'')+
-     '<div class="anomaly-equation-grid">'+equations.join('')+'</div></details>';
+     '<div class="anomaly-equation-grid">'+equations.join('')+'</div></section>';
  }
 
  function physicalParameterMessage(parameters){
@@ -192,8 +192,8 @@
    if(parameters.physical.status==='certified'&&parameters.physical.value!=null)metrics.push('<div><dt>Physical parameters</dt><dd>'+esc(parameters.physical.value)+'</dd></div>');
    else {const message=physicalParameterMessage(parameters);metrics.push('<div><dt>Physical parameters</dt><dd class="property-count-message" title="'+esc(message.reason)+'">'+esc(message.label)+'</dd></div>');}
    if(!metrics.length)return '';
-   return '<section class="entry-properties" id="properties-'+esc(entry.id)+'" aria-label="Properties">'+
-     '<dl class="property-summary">'+metrics.join('')+'</dl>'+
+   return '<section class="entry-detail entry-properties" id="properties-'+esc(entry.id)+'" aria-label="Properties">'+
+     '<div class="detail-heading"><h2>Properties</h2></div><dl class="property-summary">'+metrics.join('')+'</dl>'+
      anomalyEquations(entry)+'<a class="property-method-link" href="#conventions/properties">Calculation methods ↗</a></section>';
  }
 

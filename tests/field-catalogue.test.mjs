@@ -265,7 +265,9 @@ for(const [reason,label] of [
 }
 assert(!results().includes('Not computed'));
 assert(!results().includes('<dt>Global anomalies</dt>'));
-assert(results().includes('<summary>Anomaly equations</summary>'));
+assert(results().includes('class="entry-detail entry-properties"'));
+assert(results().includes('<h3>Anomaly equations</h3>'));
+assert(!results().includes('<details class="anomaly-equations"'));
 assert(results().includes('href="#conventions/properties">Calculation methods'));
 assert(!results().includes('Details and assumptions'));
 assert(!results().includes('canonical matter kinetic terms'));

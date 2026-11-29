@@ -436,7 +436,7 @@ a,button{transition:color .15s ease,background .15s ease}
 .semisimple-toggle{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .semisimple-toggle input{width:15px;height:15px;margin:0;accent-color:var(--accent);cursor:pointer}
 .semisimple-toggle:has(input:checked){color:var(--ink)}
-.entry-properties{margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+.entry-properties .property-summary{margin-top:20px}
 .property-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px 28px;margin:0 0 12px;max-width:840px}
 .property-summary dt{font-size:12px;color:var(--muted);margin-bottom:4px}
 .property-summary dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums}
@@ -451,9 +451,8 @@ a,button{transition:color .15s ease,background .15s ease}
 .property-reference-table th:first-child{text-align:left;font-weight:400}
 .property-reference-table thead th{font-size:12px;font-weight:500;color:var(--muted)}
 .property-reference-table th:last-child,.property-reference-table td:last-child{padding-right:0}
-.anomaly-equations{display:inline-block;vertical-align:top;margin:0 24px 0 0;font-size:12px}
-.anomaly-equations>summary{cursor:pointer;color:var(--muted);width:fit-content}
-.anomaly-equations[open]{display:block;margin:0 0 14px}
+.anomaly-equations{margin:20px 0}
+.anomaly-equations>h3{font-size:12px;font-weight:500;color:var(--muted);margin:0}
 .anomaly-equation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 48px;max-width:960px;margin-top:16px}
 .anomaly-equation{display:grid;grid-template-columns:max-content 12px minmax(20px,1fr);gap:8px;align-items:baseline;font-size:14px}
 .anomaly-equation[data-nonzero] .anomaly-coefficient{color:var(--warning)}
