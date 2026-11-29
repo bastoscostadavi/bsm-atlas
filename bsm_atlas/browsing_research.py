@@ -147,6 +147,7 @@ def run(directory, *, workers=8, timeout=900, limit=None, entry_ids=None, retry_
             try:
                 protocol=(directory/'PROTOCOL.md').read_text()
                 matching=(directory/'matching-guidance.txt').read_text()
+                chain_mode=manifest.get('research_mode')=='citation_chain'
                 def work(entry):
                     id=entry['entry_id'];packet=json.loads((directory/entry['pack']).read_bytes())
                     local,gaps=retained_sources(packet,directory/'sources'/id)
@@ -177,16 +178,23 @@ def run(directory, *, workers=8, timeout=900, limit=None, entry_ids=None, retry_
                       +json.dumps(local,ensure_ascii=False)+'\nLOCAL ACCESS GAPS:\n'+json.dumps(gaps))
                     if len(prompt)>1_200_000:raise ValueError('Research prompt exceeds complete-source limit; requires manual browsing assignment')
                     tools=[]
-                    schema=deepcopy(RESPONSE)
+                    if chain_mode:
+                        from .citation_chains import response_schema
+                        schema=response_schema(RESPONSE)
+                    else:schema=deepcopy(RESPONSE)
                     for field,value in (('entry_id',id),('fingerprint',entry['fingerprint']),('model',MODEL)):
                         schema['properties'][field]={'type':'string','enum':[value]}
                     result,usage,raw=with_client.extract(prompt,schema,timeout=timeout,tool_log=tools)
                     receipt={'entry_id':id,'model':MODEL,'web_search':'live','independent_verification':False,
+                        'research_mode':manifest.get('research_mode','browsing'),
                         'request_sha256':sha256(prompt.encode()).hexdigest(),'result':result,'usage':usage,
                         'transport_browsing_log':tools,'completed_at':utc()}
                     write_json(directory/'receipts'/(id+'.json'),receipt)
                     from .browsing_recovery import recover_result
                     result,repairs=recover_result(result,entry,tools)
+                    if chain_mode:
+                        from .citation_chains import validate_chain
+                        validate_chain(result)
                     if repairs:
                         result['output_repairs']={'policy':'browsing-output-recovery-1','actions':repairs,
                             'original_receipt_sha256':sha256((directory/'receipts'/(id+'.json')).read_bytes()).hexdigest()}

@@ -73,6 +73,8 @@ class BrowsingImportTests(unittest.TestCase):
         self.assertEqual(again,record)
 
     def test_saved_web_read_preserves_dates_and_does_not_invent_text_hash(self):
+        self.result['citation_chain']=[{'source_id':'paper','status':'proposes_here','locator':'Section 2'}]
+        self.result['terminal_reason']='Proposing primary reached'
         self.result['sources'] = [{**self.proposal, 'primary':True, 'access':'full_text',
             'read_scope':'relevant_sections','date':'2020-01-05',
             'url':'https://arxiv.org/pdf/2001.00001v2','sections_checked':['Section 2']}]
@@ -85,6 +87,8 @@ class BrowsingImportTests(unittest.TestCase):
         self.assertEqual(source['provenance']['recorded_source_date'],'2020-01-05')
         self.assertEqual(source['provenance']['access_url'],'https://arxiv.org/pdf/2001.00001v2')
         self.assertFalse(record['independent_verification'])
+        self.assertEqual(record['citation_chain'],self.result['citation_chain'])
+        self.assertEqual(record['terminal_reason'],'Proposing primary reached')
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'reviews.json'
             path.write_text(json.dumps({'schema_version':SCHEMA,'entries':[record]}))

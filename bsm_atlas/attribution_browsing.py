@@ -82,6 +82,8 @@ def promoted_saved_record(entry, first_pass, previous, result, *, protocol_text,
               'notes':result['priority_explanation']}
     if transport_log: record['transport_browsing_log'] = deepcopy(transport_log)
     if receipt_sha256: record['browsing_receipt_sha256'] = receipt_sha256
+    for key in ('citation_chain','terminal_reason','model_scope','known_prior_comparisons'):
+        if key in result:record[key]=deepcopy(result[key])
     if previous: record['history'] = [deepcopy(previous)]
     return record
 

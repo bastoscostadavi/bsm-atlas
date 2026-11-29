@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from bsm_atlas.attribution_research import load_attributions, matching_context, utc
+from bsm_atlas.attribution_research import load_attributions, matching_context, utc, paper_order
 from bsm_atlas.attribution_review import load_reviews, digest, MODEL
 from bsm_atlas.authorship import credited_proposal
 from bsm_atlas.catalogue import SOURCE, source_lock, write_json
@@ -29,7 +29,7 @@ Keep the result useful even when no defensible original proposer can be establis
 '''
 
 
-def prepare(previous, output):
+def prepare(previous, output, *, citation_chain=False):
     previous=Path(previous).resolve();output=Path(output).resolve()
     if (output/'manifest.json').exists():raise ValueError('Output already contains a frozen run; resume it instead')
     previous_manifest=json.loads((previous/'manifest.json').read_bytes())
@@ -51,10 +51,17 @@ def prepare(previous, output):
     pending.sort(key=lambda e:(priority.get(prior[e['id']]['decision'],4),sha256(('origin-followup-2|'+e['id']).encode()).hexdigest()))
     for d in ('entries','results','sources','receipts','errors'):(output/d).mkdir(parents=True,exist_ok=True)
     frozen=[]
+    papers={paper['id']:paper for paper in source['papers']}
     for entry in pending:
         id=entry['id'];old=old_entries[id];packet=json.loads((previous/old['pack']).read_bytes())
         packet['entry']={k:entry[k] for k in ('id','name','specification','completion_assumed') if k in entry}
         packet.pop('source_helper',None)
+        linked=sorted((papers[ref['paper_id']] for ref in entry['references']),key=paper_order)
+        references={ref['paper_id']:ref for ref in entry['references']}
+        packet['linked_papers']=[{**paper,'reference':references[paper['id']]} for paper in linked[:50]]
+        packet['reference_count']=len(linked)
+        packet['linked_papers_provided']=min(50,len(linked))
+        packet['linked_papers_note']='The earliest 50 linked papers, in submission chronology, are provided; this is not a claim to have read every link.'
         packet['prior_browsing_result']=prior[id]
         packet['prior_browsing_result_path']=str(previous/'results'/(id+'.json'))
         packet['prior_browsing_result_sha256']=sha256((previous/'results'/(id+'.json')).read_bytes()).hexdigest()
@@ -79,8 +86,13 @@ def prepare(previous, output):
         'previous_run':str(previous),'previous_manifest_sha256':sha256((previous/'manifest.json').read_bytes()).hexdigest(),
         'credited_entries_excluded':len(credited),'prior_decisions':dict(Counter(e['baseline_decision'] for e in frozen)),
         'entries':frozen}
+    protocol=PROTOCOL
+    if citation_chain:
+        from bsm_atlas.citation_chains import PROTOCOL as chain_protocol
+        manifest['research_mode']='citation_chain'
+        protocol=chain_protocol
     write_json(output/'manifest.json',manifest)
-    (output/'PROTOCOL.md').write_text(PROTOCOL);(output/'matching-guidance.txt').write_text(matching_context())
+    (output/'PROTOCOL.md').write_text(protocol);(output/'matching-guidance.txt').write_text(matching_context())
     status={'state':'prepared','model':MODEL,'web_search':'live','independent_verification':False,
         'queued':len(frozen),'completed':0,'failed':0,'remaining':len(frozen),'active_entry_ids':[],
         'credited_entries_excluded':len(credited),'prior_decisions':manifest['prior_decisions'],'updated_at':utc()}
@@ -89,7 +101,8 @@ def prepare(previous, output):
 
 def main():
     p=ArgumentParser(description=__doc__);p.add_argument('--previous-run',required=True,type=Path);p.add_argument('--output',required=True,type=Path)
-    a=p.parse_args();print(json.dumps(prepare(a.previous_run,a.output),indent=2))
+    p.add_argument('--citation-chain',action='store_true',help='Require explicit origin citation traces and follow protocol 3')
+    a=p.parse_args();print(json.dumps(prepare(a.previous_run,a.output,citation_chain=a.citation_chain),indent=2))
 
 
 if __name__=='__main__':main()

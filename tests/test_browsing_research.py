@@ -79,3 +79,32 @@ class ResearchTests(unittest.TestCase):
             self.assertEqual(status['state'],'stopped');self.assertEqual(status['failed'],3)
             self.assertEqual(list((p/'results').glob('*.json')),[])
             self.assertFalse((p/'errors/four.json').exists())
+
+    def test_chain_mode_requires_trace_and_records_it(self):
+        class Client:
+            def __init__(self,*args,**kwargs):pass
+            def extract(self,prompt,schema,timeout,tool_log):
+                if 'citation_chain' not in schema['required']:
+                    raise AssertionError('Origin trace missing from response contract')
+                packet=json.loads(prompt.split('ENTRY PACKET:\n')[1].split('\nRETAINED LOCAL')[0])
+                id=packet['entry']['id'];r=result(id)
+                tool_log.append({'type':'webSearch'})
+                if id=='valid':
+                    r.update(sources=[{'source_id':'p'}],terminal_reason='Primary copy inaccessible',
+                        citation_chain=[dict(source_id='p',url='https://example.org/p',title='Primary',
+                            status='unavailable',relation='linked_start',next_source_id='',
+                            next_citation='',next_url='',locator='Archive landing page',
+                            origin_summary='The full text could not be read.')])
+                return r,{},'{}'
+            def close(self):pass
+        with tempfile.TemporaryDirectory() as temp:
+            p,source=self.prepare(temp,['valid','missing'])
+            manifest=json.loads((p/'manifest.json').read_text());manifest['research_mode']='citation_chain'
+            (p/'manifest.json').write_text(json.dumps(manifest))
+            with patch('bsm_atlas.browsing_research.SOURCE',source),patch('bsm_atlas.browsing_research.SharedClient',Client),patch('bsm_atlas.browsing_research.shutil.which',return_value='/codex'):
+                run(p,workers=1)
+            saved=json.loads((p/'results/valid.json').read_text())
+            self.assertEqual(saved['citation_chain'][0]['source_id'],'p')
+            self.assertFalse((p/'results/missing.json').exists())
+            self.assertIn('citation_chain',json.loads((p/'errors/missing.json').read_text())['error'])
+            self.assertEqual(json.loads((p/'receipts/valid.json').read_text())['research_mode'],'citation_chain')

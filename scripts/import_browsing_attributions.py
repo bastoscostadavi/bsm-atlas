@@ -40,6 +40,8 @@ def import_selected(directory, selection, *, write=False):
     chosen=json.loads(selection.read_bytes())
     if len({r['entry_id'] for r in chosen})!=len(chosen):raise ValueError('Duplicate selection')
     protocol=(directory/'PROTOCOL.md').read_text()
+    manifest_path=directory/'manifest.json'
+    chain_mode=manifest_path.exists() and json.loads(manifest_path.read_bytes()).get('research_mode')=='citation_chain'
     with source_lock(SOURCE), exclusive_lock(OUTPUT/'review.lock'), exclusive_lock(ROOT/'output/attribution-research/research.lock'):
         before=STORE.read_bytes();reviews=load_reviews();first=load_attributions()
         entries={e['id']:e for e in json.loads(SOURCE.read_bytes())['entries']}
@@ -52,10 +54,15 @@ def import_selected(directory, selection, *, write=False):
             if receipt_path.exists():
                 receipt_raw=receipt_path.read_bytes();receipt=json.loads(receipt_raw)
                 receipt_sha=sha256(receipt_raw).hexdigest()
+                if chain_mode and receipt.get('research_mode')!='citation_chain':
+                    raise ValueError('Citation-chain run requires a matching native receipt mode')
                 tools=checked_transport_log(result,receipt,
                     {'entry_id':id,'fingerprint':first[id]['fingerprint']},receipt_sha)
             result,repairs=recover_result(result, {'entry_id':id,'fingerprint':first[id]['fingerprint']},
                                          tools or result.get('browsing_log',[]))
+            if chain_mode:
+                from bsm_atlas.citation_chains import validate_chain
+                validate_chain(result)
             reviews[id]=promoted_saved_record(entries[id],first[id],reviews.get(id),result,
                 protocol_text=protocol,result_sha256=row['result_sha256'],transport_log=tools,receipt_sha256=receipt_sha)
             if repairs:reviews[id]['import_output_repairs']=repairs
