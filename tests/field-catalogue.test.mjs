@@ -42,7 +42,8 @@ assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');
 // and explicit when a historical addition date is unknown.
 const unknownAttribution=context.FieldCatalogue.attributionPanel({});
 assert(unknownAttribution.includes('Original proposers and proposal date not yet established.'));
-assert(unknownAttribution.includes('Historical addition date and contributor are not recorded.'));
+assert(!unknownAttribution.includes('Historical addition date and contributor are not recorded.'));
+assert(!unknownAttribution.includes('<details'));
 const attributionMarkup=context.FieldCatalogue.attributionPanel({attribution:{status:'researched',
  original_proposal:{authors:['<Author>','Second Author'],title:'Original paper',date:'1973',url:'javascript:alert(1)',evidence:[{url:'https://example.org/paper',locator:'Introduction',quote:'<quoted text>'}]},
  earliest_linked_papers:[{authors:'Later author',date:'2000-01',arxiv:'0001.00001v1',title:'Linked paper'}]},
@@ -55,9 +56,15 @@ assert(attributionMarkup.includes('AI: openai / example-model'));
 assert(attributionMarkup.includes('&lt;quoted text&gt;'));
 assert(!attributionMarkup.includes('href="javascript:'));
 assert(!attributionMarkup.includes('<note>'));
-assert(attributionMarkup.startsWith('<details class="entry-attribution"><summary>Attribution and atlas history</summary>'));
-assert(attributionMarkup.includes('<details class="attribution-sources"><summary>Sources and attribution review</summary>'));
-assert(attributionMarkup.includes('<details class="attribution-history"><summary>Atlas history</summary>'));
+assert(attributionMarkup.startsWith('<section class="entry-detail entry-attribution"'));
+assert(attributionMarkup.includes('<h2>Attribution</h2>'));
+assert(attributionMarkup.includes('<details class="attribution-sources"><summary>Research notes</summary>'));
+assert(attributionMarkup.includes('<h3>Atlas history</h3>'));
+const attributionSummary=attributionMarkup.split('<details')[0];
+assert(attributionSummary.includes('&lt;Author&gt;, Second Author'));
+assert(attributionSummary.includes('Original paper'));
+assert(attributionSummary.includes('review pending'));
+for(const hidden of ['&lt;quoted text&gt;','Later author','example-model','Atlas history'])assert(!attributionSummary.includes(hidden));
 const reviewedAttribution=context.FieldCatalogue.attributionPanel({
  attribution:{status:'researched',notes:'First-pass note',original_proposal:{authors:['Earlier candidate'],title:'Earlier candidate paper',date:'2000',url:'https://example.org/earlier',evidence:[]}},
  attribution_review:{decision:'corrected',model:'review-model',reviewed_at:'2026-11-28',proposals:[{authors:['Reviewed proposer'],title:'Reviewed paper',date:'1999',url:'https://example.org/reviewed',evidence:[]}],sources:[],evidence:[]}});
@@ -72,7 +79,7 @@ assert(unresolvedMarkup.includes('Research evidence'));
 assert(unresolvedMarkup.includes('This source has an incomplete history.'));
 const documentedMarkup=context.FieldCatalogue.attributionPanel({attribution:{status:'researched',original_proposal:{
  claim:'documented_proposal',authors:['Proposing Author'],title:'New model',date:'2001',url:'https://example.org/model',evidence:[]}}});
-assert(documentedMarkup.includes('<h3>Documented proposal</h3>'));
+assert(documentedMarkup.includes('class="attribution-status">Documented proposal'));
 assert(documentedMarkup.includes('original priority has not been established'));
 assert(!documentedMarkup.includes('<h3>Original proposal</h3>'));
 const flaggedMarkup=context.FieldCatalogue.attributionPanel({attribution:{protocol:'oldest-paper-priority-1',status:'needs_investigation',
@@ -84,11 +91,12 @@ assert(flaggedMarkup.includes('This model was proposed earlier.'));
 assert(!flaggedMarkup.includes('Wrong credit'));
 const oldestProposalMarkup=context.FieldCatalogue.attributionPanel({attribution:{protocol:'oldest-paper-priority-1',status:'researched',
  priority_check:{decision:'self_proposed',earlier_proposals:[]},original_proposal:{authors:['Paper Author'],title:'Oldest paper',date:'2000-11',url:'https://example.org/paper',evidence:[]}}});
-assert(oldestProposalMarkup.includes('<h3>Proposed in oldest linked paper</h3>'));
+assert(oldestProposalMarkup.includes('class="attribution-status">Proposed in oldest linked paper · review pending</p>'));
+assert(oldestProposalMarkup.includes('datetime="2000-11">Nov 2000</time>'));
 assert(oldestProposalMarkup.includes('Paper Author'));
 const v2Record={protocol:'oldest-paper-priority-2',status:'researched',priority_check:{decision:'self_proposed'},
  original_proposal:{authors:['V2 Author'],title:'Oldest paper',date:'2000-11',url:'https://example.org/paper',evidence:[]}};
-assert(context.FieldCatalogue.attributionPanel({attribution:v2Record}).includes('<h3>Proposed in oldest linked paper</h3>'));
+assert(context.FieldCatalogue.attributionPanel({attribution:v2Record}).includes('class="attribution-status">Proposed in oldest linked paper'));
 v2Record.status='needs_investigation';v2Record.priority_check.decision='cites_earlier';
 const v2FlaggedMarkup=context.FieldCatalogue.attributionPanel({attribution:v2Record});
 assert(v2FlaggedMarkup.includes('Earlier proposal cited — needs investigation'));
@@ -482,6 +490,18 @@ uiNodes.get('view-content').events.get('click')(modelClick('nmssm-matter'));
 assert.equal(disclosure.state.open,'nmssm-matter');
 assert.equal(disclosure.state.panel,'overview');
 assert(uiNodes.get('model-entries').innerHTML.includes('representation-matrix'));
+assert(!uiNodes.get('model-entries').innerHTML.includes('class="entry-detail entry-attribution"'));
+const attributionClick={target:{closest(selector){return selector==='[data-attribution]'?{dataset:{attribution:'nmssm-matter'}}:null;}}};
+uiNodes.get('view-content').events.get('click')(attributionClick);
+assert.equal(disclosure.state.panel,'attribution');
+assert(uiNodes.get('model-entries').innerHTML.includes('<h2>Attribution</h2>'));
+assert(!uiNodes.get('model-entries').innerHTML.includes('class="reference-list"'));
+assert(context.location.hash.includes('panel=attribution'));
+const attributionRoute=create(data,uiDocument);attributionRoute.route();
+assert.equal(attributionRoute.state.panel,'attribution');
+uiNodes.get('view-content').events.get('click')(attributionClick);
+assert.equal(disclosure.state.panel,'overview');
+assert(!uiNodes.get('model-entries').innerHTML.includes('class="entry-detail entry-attribution"'));
 assert(!uiNodes.get('model-entries').innerHTML.includes('class="reference-list"'));
 assert(context.location.hash.includes('#entry/nmssm-matter'));
 const referenceClick={target:{closest(selector){return selector==='[data-open]'?{dataset:{open:'nmssm-matter'}}:null;}}};

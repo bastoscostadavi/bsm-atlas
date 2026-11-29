@@ -92,7 +92,8 @@ the cache. GitHub retains the latest pending deployment.
 ## Interface
 
 **Conventions** (`#conventions`) combines the Notation and Model properties
-sections. In-page links use `#conventions/notation` and
+sections in one column, with shared text width, typography and heading spacing.
+In-page links use `#conventions/notation` and
 `#conventions/properties`; the old `#notation` and `#properties` links still
 open the corresponding section. Entry calculation-method links point directly
 to Model properties. The main navigation has a single Conventions link.
@@ -136,13 +137,14 @@ Routes include `#catalogue`, `#full-algebras`, `#algebra/<id>`, `#full-algebra/<
 
 A direct entry link loads the first visible model page and the selected entry, without loading every intervening model.
 
-Each entry also has an **Attribution and atlas history** disclosure. Literature
-research inspects only the oldest associated paper. A positive result is labeled
-**Proposed in oldest linked paper**. If that paper attributes the proposal to
-earlier work, the disclosure shows **Earlier proposal cited — needs investigation**
-with citation, locator and quotation; its authors receive no proposer credit.
-Uncertain or unavailable oldest sources also remain flagged. Literature dates
-and atlas contribution timestamps stay separate. The Download menu includes
+Each entry has an **Attribution** button alongside its other panels. The shaded
+panel shows authors, the proposal date, the paper and a brief attribution status.
+**Research notes** keeps quotations, research and review details, earlier leads
+and recorded atlas history collapsed. Unknown catalogue history is omitted.
+Literature research based only on the oldest linked paper remains explicitly
+labeled; unresolved earlier leads receive no proposer credit. Literature dates
+and atlas contribution timestamps stay separate. Direct links can use
+`#entry/ID?panel=attribution`. The Download menu includes
 **Authors · CSV** and **Entry authors · CSV** alongside the SQLite database.
 
 Each full entry has one References toggle showing the number of linked papers. It opens the linked titles, authors and arXiv URLs in oldest-first order, 20 references per page. Paper IDs remain internal keys, not visible labels. The paper browser and filters use the same chronological order.

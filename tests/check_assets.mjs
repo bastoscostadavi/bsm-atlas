@@ -25,8 +25,8 @@ for(const link of data.entry_authors){assert(authorIds.has(link.author_id));asse
 const html=read('index.html');
 for(const file of fs.readdirSync(website))assert(!/\.py$|\.test\.mjs$/.test(file),'Python modules and test suites must live outside the published site: '+file);
 const css=read('field-catalogue.css');
-assert(css.includes('.notation-grid p .math{font:inherit}'));
-assert(css.includes('.notation-grid p sub{font-size:.75em;line-height:0}'));
+assert(css.includes('.conventions-view p .math{font:inherit}'));
+assert(css.includes('.conventions-view p sub{font-size:.75em;line-height:0}'));
 assert(html.includes('href="#problems"'));
 assert(!html.includes('src="problem-data.js?'));
 assert(html.includes('src="atlas-bootstrap.js?'));
