@@ -59,6 +59,35 @@ GitHub Actions restores and verifies those exact sources, builds, runs the check
 
 The [synthetic scale test](../benchmarks/README.md) exercises 100,000 papers, a large catalogue, and a model with thousands of references. It tests delivery and indexing; it does not measure scientific extraction quality or browser rendering speed.
 
+## Deployment speed
+
+The Pages workflow caches checked catalogue results after a successful full
+build and check. Its exact key covers all tracked non-website inputs, including
+the pinned snapshot, catalogue definitions, backend modules, build/check
+scripts, Python tests and fixtures, dependencies and workflow policy, plus the
+calculation environment. HTML, CSS,
+JavaScript and JavaScript tests do not change that key; their checks run on
+every deployment.
+
+On a cache hit, `scripts/site_pipeline.py build` verifies every cached file and
+source checksum, restores the pinned inputs, and regenerates the current web
+bundle and downloads from the checked results. It never restores runtime code
+or an old HTML page. `scripts/check.py --website` checks those results against
+the cache, verifies regenerated exports, runs the build/cache regression tests,
+and runs every JavaScript interface suite. It does not repeat numerical
+property calculations or the already-passed full Python suite.
+
+A missing, damaged or incompatible cache uses the normal full build and
+`scripts/check.py --save-cache .build/validated-catalogue`. The cache is saved
+only after every full check succeeds; website-only checks cannot certify new
+results. The first deployment and changes to scientific inputs still take the
+full path. A manual workflow run can select **full_check** to force it.
+Existing working ingestion sources are never overwritten by cache restoration.
+
+Deployments finish in order rather than cancelling a running full validation,
+so a series of small pushes cannot keep discarding the work needed to seed
+the cache. GitHub retains the latest pending deployment.
+
 ## Interface
 
 **Conventions** (`#conventions`) combines the Notation and Model properties

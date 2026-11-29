@@ -76,7 +76,7 @@ const construction=paragraphs.find(p=>p.includes('href="#problems"'));
 assert(construction);
 assert(construction.includes('href="#mechanisms"'));
 assert(!construction.includes('href="#problems?about=layer"'));
-for(const [view,title] of [['sources','Papers'],['notation','Notation']]){
+for(const [view,title] of [['sources','Papers'],['conventions','Conventions'],['notation','Conventions'],['properties','Conventions']]){
  context.location.hash='#'+view;app.route();app.render();
  assert.equal(nodes.get('page-title').textContent,title);
 }
