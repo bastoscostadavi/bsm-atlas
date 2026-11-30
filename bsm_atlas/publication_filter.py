@@ -7,10 +7,22 @@ from .literature import bind_luna_receipt
 
 
 
+def source_exclusion(record, paper):
+    """A current, exact-paper Terra source judgment supersedes older approvals."""
+    if (record and record.get('model') == 'gpt-6.1-terra'
+            and record.get('paper', {}).get('arxiv') == paper['arxiv']):
+        decision = (record.get('source_adjudication') or {}).get('decision')
+        if decision in ('source_underspecified', 'source_conflict'):
+            return decision
+    return None
+
+
 def publication_support(record, paper, fingerprint):
     """Return the actual current or preserved approval for one exact inventory."""
     from hashlib import sha256
     import json
+    if source_exclusion(record, paper):
+        return None
     def terra(row):
         return bool(row and row.get('applied') and row.get('state') in ('agreement','disagreement','recovered')
             and row.get('model')=='gpt-6.1-terra' and row.get('paper',{}).get('arxiv')==paper['arxiv']
@@ -104,6 +116,8 @@ def reviewed_luna_snapshot(data, links, registry):
     report = {'policy': 'Luna-origin model references require a completed Terra inventory review; use Terra corrections',
               'before': {'entries': len(data['entries']), 'papers': len(data['papers'])},
               'after': {'entries': len(retained), 'papers': len(result['papers'])},
+              'source_excluded_papers': [{'paper_id': pid, 'arxiv': papers[pid]['arxiv'], 'decision': source_exclusion(record, papers[pid])}
+                  for pid, record in records.items() if pid in papers and source_exclusion(record, papers[pid])],
               'retained_terra_reviewed_entries': len(approved_entries),
               'retained_other_supported_entries': len(retained)-len(approved_entries),
               'removed_luna_only_entry_ids': sorted(removed_entries),

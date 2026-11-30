@@ -138,6 +138,26 @@ class PublicationFilterTests(unittest.TestCase):
         unresolved['manual_exclusions'] = [{'fingerprint': fingerprint}]
         self.assertEqual(reviewed_luna_snapshot(self.data, self.links, self.registry)[0]['entries'], [])
 
+    def test_latest_source_exclusion_supersedes_prior_same_paper_approval(self):
+        fingerprint = identity(self.entry['specification'])['fingerprint']
+        proof = {'kind': 'terra', **self.record([fingerprint])}
+        for decision in ('source_underspecified', 'source_conflict'):
+            self.registry['papers']['luna'] = self.record([], state='unresolved', applied=False,
+                source_adjudication={'decision': decision}, prior_publication_support=[proof])
+            data, _, report = reviewed_luna_snapshot(self.data, self.links, self.registry)
+            self.assertEqual(data['entries'], [])
+            self.assertEqual(report['source_excluded_papers'], [
+                {'paper_id': 'luna', 'arxiv': self.luna['arxiv'], 'decision': decision}])
+
+    def test_source_exclusion_does_not_remove_independently_reviewed_other_paper(self):
+        fingerprint = identity(self.entry['specification'])['fingerprint']
+        self.entry['references'].append({'paper_id': 'other'})
+        self.registry['papers']['luna'] = self.record([], state='unresolved', applied=False,
+            source_adjudication={'decision': 'source_conflict'})
+        self.registry['papers']['other'] = self.record([fingerprint], paper=self.other)
+        data, _, _ = reviewed_luna_snapshot(self.data, self.links, self.registry)
+        self.assertEqual(data['entries'][0]['references'], [{'paper_id': 'other'}])
+
     def test_missing_review_registry_cannot_be_used_as_publication_approval(self):
         with self.assertRaises(ValueError):
             reviewed_luna_snapshot(self.data, self.links, {})
