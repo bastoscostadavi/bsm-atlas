@@ -43,6 +43,53 @@ def credited_proposal(attribution, review=None):
     return attribution.get('original_proposal')
 
 
+def attach_associated_paper_credit(entry, papers):
+    """Fallback bibliography credit; it makes no model or priority assertion.
+
+    Select from the actual linked papers, rather than a research packet's
+    possibly incomplete list. Recompute on every build so a supported proposal
+    or a changed association supersedes the fallback automatically.
+    """
+    from .attribution_research import paper_order, arxiv_month
+    entry.pop('associated_paper_credit', None)
+    if credited_proposal(entry.get('attribution'), entry.get('attribution_review')):
+        return
+    linked = [papers[ref['paper_id']] for ref in entry.get('references', [])]
+    if not linked:
+        return
+    paper = min(linked, key=paper_order)
+    raw = paper['authors']
+    # Some legacy arXiv records appended page-count metadata to the author
+    # field. It is not a person; retain the raw field in the audit record.
+    author_text = re.sub(r'\s+Pages\s*,?\s*:\s*,?\s*\d+\s+pages\s*$', '', raw, flags=re.I)
+    # Catalogue arXiv metadata joins author names with commas; older curated
+    # records also use "and". Preserve suffixes that belong to the prior name.
+    names = []
+    for part in re.split(r'\s*(?:,|;|\band\b|&)\s*', author_text):
+        part = part.strip()
+        if not part:
+            continue
+        if names and re.fullmatch(r'(?:Jr\.?|Sr\.?|II|III|IV)', part):
+            names[-1] += ', ' + part
+        else:
+            names.append(part)
+    if not names:
+        raise ValueError('Earliest associated paper has no authors: ' + paper['id'])
+    url = 'https://arxiv.org/abs/' + paper['arxiv']
+    entry['associated_paper_credit'] = {
+        'policy': 'earliest-associated-paper-1', 'paper_id': paper['id'],
+        'arxiv': paper['arxiv'], 'title': paper['title'], 'url': url,
+        'authors': names, 'authors_metadata': raw,
+        'date': arxiv_month(paper['arxiv']), 'date_precision': 'month',
+        'date_basis': 'arxiv_submission_month',
+        'evidence': [{'paper_id': paper['id'], 'url': url,
+                      'locator': 'Catalogue paper metadata',
+                      'note': 'Authors of the earliest associated paper; original proposal and exact model match are not established by this credit.'}],
+    }
+    if author_text != raw:
+        entry['associated_paper_credit']['metadata_note'] = 'Removed trailing page-count text from the legacy author field.'
+
+
 def authorship_data(entries):
     authors, links = {}, {}
 
@@ -95,6 +142,12 @@ def authorship_data(entries):
                     link(entry['id'], identifier, role, proposal['date'],
                          proposal['date_precision'], None, proposal['evidence'],
                          (review.get('repaired_at') or review.get('reviewed_at')) if review.get('decision') in {'confirmed', 'corrected'} else attribution.get('investigated_at'))
+        fallback = entry.get('associated_paper_credit') if not proposal else None
+        if fallback:
+            for name in fallback['authors']:
+                identifier = author({'kind': 'human', 'name': name}, fallback['url'])
+                link(entry['id'], identifier, 'earliest_paper_author', fallback['date'],
+                     fallback['date_precision'], None, fallback['evidence'], None)
         for event in entry.get('contributions', []):
             identifier = author(event['actor'], 'atlas')
             role = {'proposed': 'atlas_proposer', 'added': 'atlas_adder',

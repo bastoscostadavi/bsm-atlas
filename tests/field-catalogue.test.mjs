@@ -42,6 +42,14 @@ assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');
 // and explicit when a historical addition date is unknown.
 const unknownAttribution=context.FieldCatalogue.attributionPanel({});
 assert(unknownAttribution.includes('Original proposers and proposal date not yet established.'));
+const fallbackMarkup=context.FieldCatalogue.attributionPanel({
+ associated_paper_credit:{authors:['<Oldest Author>'],date:'2000-11',title:'<Oldest linked paper>',url:'https://arxiv.org/abs/hep-ph/0011335v3'},
+ attribution:{status:'needs_investigation'},attribution_review:{decision:'rejected',sources:[],evidence:[],proposals:[],notes:'Inventory mismatch'}});
+assert(fallbackMarkup.includes('class="attribution-status">Earliest associated paper</p>'));
+assert(fallbackMarkup.includes('&lt;Oldest Author&gt;'));
+assert(fallbackMarkup.includes('Original proposal and exact model match remain unverified'));
+assert(fallbackMarkup.includes('Inventory mismatch'));
+assert(!fallbackMarkup.includes('Original proposers and proposal date not yet established.'));
 assert(!unknownAttribution.includes('Historical addition date and contributor are not recorded.'));
 assert(!unknownAttribution.includes('<details'));
 const attributionMarkup=context.FieldCatalogue.attributionPanel({attribution:{status:'researched',

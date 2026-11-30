@@ -21,12 +21,15 @@ def directory(data):
                      else [entry.get('attribution', {}).get('original_proposal')])
         proposal = next((p for p in proposals if p and p.get('evidence') == link.get('evidence')
                          and p.get('date') == link.get('date')), {}) if literature else {}
+        fallback = link['role'] == 'earliest_paper_author'
+        if fallback:
+            proposal = entry.get('associated_paper_credit', {})
         credits[identifier].append({
             'entry_id': entry['id'], 'entry_name': entry['name'], 'role': link['role'],
             'date': link.get('date'), 'date_precision': link.get('date_precision'),
             'recorded_at': link.get('recorded_at'), 'author_id': link['author_id'],
             'source': {k: proposal[k] for k in ('title', 'url') if k in proposal},
-            'assessment': ('terra_reviewed' if review.get('decision') in {'confirmed', 'corrected'}
+            'assessment': 'associated_paper' if fallback else ('terra_reviewed' if review.get('decision') in {'confirmed', 'corrected'}
                            else 'first_pass') if literature else 'recorded_event'})
     summaries = []
     for identifier, author in groups.items():

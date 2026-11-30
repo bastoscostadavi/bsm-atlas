@@ -116,8 +116,15 @@ class AttributionExports(unittest.TestCase):
         record = deepcopy(self.record)
         record['original_proposal'] = None; record['status'] = 'unresolved'
         data = self.build(record)
-        self.assertEqual([link['role'] for link in data['entry_authors']], ['atlas_adder'])
-        self.assertEqual([author['name'] for author in data['authors']], ['Atlas assistant'])
+        self.assertEqual({link['role'] for link in data['entry_authors']}, {'atlas_adder','earliest_paper_author'})
+        self.assertEqual({author['name'] for author in data['authors']}, {'Atlas assistant','Later Author'})
+        row = next(csv.DictReader(io.StringIO(entry_csv(data))))
+        self.assertEqual((row['original_authors'],row['proposal_authors']),('',''))
+        self.assertEqual((row['credited_authors'],row['credit_role'],row['credit_date']),
+                         ('Later Author','earliest_paper_author','2000-11'))
+        path=Path(self.directory.name)/'fallback.sqlite';database(path,data)
+        with sqlite3.connect(path) as connection:
+            self.assertEqual(connection.execute("SELECT count(*) FROM entry_authors WHERE role='earliest_paper_author'").fetchone()[0],1)
 
     def test_documented_proposal_does_not_fill_original_priority_columns(self):
         record = deepcopy(self.record)
@@ -146,7 +153,7 @@ class AttributionExports(unittest.TestCase):
         self.assertEqual(row['checked_arxiv'], 'hep-ph/0011335v3')
         self.assertEqual(json.loads(row['earlier_proposals_json']), record['priority_check']['earlier_proposals'])
         self.assertEqual((row['original_authors'], row['proposal_authors'], row['proposal_date']), ('', '', ''))
-        self.assertEqual({link['role'] for link in data['entry_authors']}, {'atlas_adder'})
+        self.assertEqual({link['role'] for link in data['entry_authors']}, {'atlas_adder','earliest_paper_author'})
         path = Path(self.directory.name) / 'flagged.sqlite'
         database(path, data)
         with sqlite3.connect(path) as connection:

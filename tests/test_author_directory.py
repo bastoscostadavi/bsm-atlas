@@ -1,11 +1,23 @@
 from copy import deepcopy
 import unittest
 
-from bsm_atlas.authorship import authorship_data
+from bsm_atlas.authorship import authorship_data, attach_associated_paper_credit
 from bsm_atlas.author_directory import directory
 
 
 class AuthorDirectoryTests(unittest.TestCase):
+    def test_earliest_paper_credit_keeps_source_and_separate_assessment(self):
+        entry={'id':'e','name':'Entry','references':[{'paper_id':'p'}],
+               'attribution_review':{'decision':'rejected'}}
+        attach_associated_paper_credit(entry,{'p':{'id':'p','arxiv':'9901.00001v1',
+            'title':'Linked paper','authors':'A. Author'}})
+        index,credits=directory({'entries':[entry],**authorship_data([entry])})
+        row=credits[index[0]['id']][0]
+        self.assertEqual(row['role'],'earliest_paper_author')
+        self.assertEqual(row['assessment'],'associated_paper')
+        self.assertEqual(row['source']['title'],'Linked paper')
+        self.assertEqual(index[0]['paperCount'],1)
+
     def test_names_group_for_display_without_merging_source_identities(self):
         entries = []
         for i in range(2):

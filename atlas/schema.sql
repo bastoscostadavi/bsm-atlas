@@ -46,7 +46,7 @@ CREATE TABLE entry_contributions (entry_id TEXT NOT NULL REFERENCES entries,
   PRIMARY KEY(entry_id,contribution_id)) STRICT;
 CREATE TABLE entry_authors (link_id TEXT PRIMARY KEY, entry_id TEXT NOT NULL REFERENCES entries,
   author_id TEXT NOT NULL REFERENCES authors,
-  role TEXT NOT NULL CHECK(role IN ('original_proposer','literature_proposer','atlas_proposer','atlas_adder','reviewer')),
+  role TEXT NOT NULL CHECK(role IN ('original_proposer','literature_proposer','earliest_paper_author','atlas_proposer','atlas_adder','reviewer')),
   date TEXT, date_precision TEXT CHECK(date_precision IN ('year','month','day','timestamp')),
   event_id TEXT, evidence_json TEXT NOT NULL CHECK(json_valid(evidence_json)), recorded_at TEXT,
   CHECK((date IS NULL)=(date_precision IS NULL)),

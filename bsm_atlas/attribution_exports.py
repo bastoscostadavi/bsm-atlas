@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .catalogue import ROOT, SOURCE
 from .attribution_research import STORE, load_attributions
-from .authorship import authorship_data, attach_review
+from .authorship import authorship_data, attach_review, attach_associated_paper_credit
 from .attribution_review import load_reviews
 
 
@@ -54,6 +54,7 @@ def cached_data(source_path=SOURCE, export_dir=None, attribution_path=STORE, rev
         if record and record['fingerprint'] == entry['identity']['fingerprint']:
             entry['attribution'] = record
         attach_review(entry, reviews)
+        attach_associated_paper_credit(entry, papers)
     data.update(authorship_data(data['entries']))
     data['version'] = VERSION
     return data

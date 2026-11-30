@@ -17,20 +17,21 @@ from .completion_provenance import display as completion_display
 from .field_conventions import REPRESENTATION_CONVENTION
 from .properties import assess as assess_properties, summary as property_summary
 
-VERSION='gauge-matter-20'
+VERSION='gauge-matter-21'
 
 def encoded(value):
     return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'))
 
 def main_data(source=None, *, include_properties=True, _specification_cache=None, attribution_source=None, review_source=None):
     from .attribution_research import load_attributions
-    from .authorship import authorship_data, attach_review
+    from .authorship import authorship_data, attach_review, attach_associated_paper_credit
     from .attribution_review import load_reviews
     use_working_source=source is None
     source=load() if use_working_source else validate(source, _specification_cache=_specification_cache)
     attributions=load_attributions(attribution_source) if attribution_source is not None else (load_attributions() if use_working_source else {})
     review_path=review_source if review_source is not None else (ROOT/'atlas/attribution_reviews.json' if use_working_source else None)
     reviews=load_reviews(review_path) if review_path is not None else {}
+    source_papers={p['id']:p for p in source['papers']}
     entries=[]
     for item in source['entries']:
         entry=deepcopy(item); spec=entry['specification']; key=identity(spec)
@@ -39,6 +40,7 @@ def main_data(source=None, *, include_properties=True, _specification_cache=None
         if attribution and attribution['fingerprint']==key['fingerprint']:
             entry['attribution']=deepcopy(attribution)
         attach_review(entry, reviews)
+        attach_associated_paper_credit(entry, source_papers)
         if include_properties:
             entry['properties']=assess_properties(spec,key['fingerprint'])
         entry['paperIds']=[ref['paper_id'] for ref in entry['references']]
@@ -190,6 +192,7 @@ def entry_csv(data):
             priority=attribution.get('priority_check') or {}
             proposals=review.get('proposals',[]) if review.get('decision') in {'confirmed','corrected'} else ([proposal] if proposal else [])
             original=proposal if proposal.get('claim')!='documented_proposal' else {}
+            fallback=e.get('associated_paper_credit') or {}
             yield [e['id'],e['name'],e['algebraExpanded'],';'.join(e['paperIds']),e['identity']['fingerprint'],encoded(e['specification']),
                 e['properties']['anomalies']['perturbative']['status'],e['properties']['anomalies']['global']['status'],
                 e['properties']['parameters']['total']['value'],e['properties']['parameters']['physical']['value'],encoded(e['properties']),
@@ -201,11 +204,15 @@ def entry_csv(data):
                 proposal.get('claim','original_proposal') if proposal else '',
                 'true' if attribution.get('status')=='needs_investigation' else 'false',
                 priority.get('decision',''),priority.get('checked_paper_id',''),priority.get('checked_arxiv',''),
-                encoded(priority.get('earlier_proposals',[])),review.get('decision','pending'),encoded(e.get('attribution_review'))]
+                encoded(priority.get('earlier_proposals',[])),review.get('decision','pending'),encoded(e.get('attribution_review')),
+                '; '.join(name for item in proposals for name in item.get('authors',[])) or '; '.join(fallback.get('authors',[])),
+                'earliest_paper_author' if fallback else ('literature_proposer' if proposal.get('claim')=='documented_proposal' else 'original_proposer') if proposal else '',
+                proposal.get('date','') or fallback.get('date',''), proposal.get('url','') or fallback.get('url',''),encoded(e.get('associated_paper_credit'))]
     return csv_text(['entry_id','name','gauge_algebra','paper_ids','fingerprint','specification_json',
         'perturbative_anomalies','global_cover_checks','total_parameters','physical_parameters','properties_json','completion_assumed','assumed_parts_json',
         'attribution_status','original_authors','original_proposal_date','attribution_json','contributions_json','proposal_authors','proposal_date','proposal_claim',
-        'needs_investigation','priority_decision','checked_paper_id','checked_arxiv','earlier_proposals_json','review_status','review_json'],rows())
+        'needs_investigation','priority_decision','checked_paper_id','checked_arxiv','earlier_proposals_json','review_status','review_json',
+        'credited_authors','credit_role','credit_date','credit_source_url','associated_paper_credit_json'],rows())
 
 
 def write_outputs(data,check=False):

@@ -1,9 +1,50 @@
 import unittest
 
-from bsm_atlas.authorship import authorship_data
+from bsm_atlas.authorship import authorship_data, attach_associated_paper_credit
 
 
 class AuthorshipTests(unittest.TestCase):
+    def test_fallback_uses_actual_oldest_link_and_preserves_uncertainty(self):
+        papers = {'old': {'id':'old','arxiv':'hep-ph/9901001v3','title':'Old paper',
+                          'authors':'A. Author, B. Writer and C. Scientist'},
+                  'new': {'id':'new','arxiv':'0101.00001v1','title':'New paper','authors':'Later Author'}}
+        entry = {'id':'uncertain','references':[{'paper_id':'new'},{'paper_id':'old'}],
+                 'attribution_review':{'decision':'rejected','notes':'Source inventory mismatch'}}
+        attach_associated_paper_credit(entry,papers)
+        fallback=entry['associated_paper_credit']
+        self.assertEqual(fallback['paper_id'],'old')
+        self.assertEqual(fallback['authors'],['A. Author','B. Writer','C. Scientist'])
+        self.assertEqual((fallback['date'],fallback['date_precision']),('1999-01','month'))
+        data=authorship_data([entry])
+        self.assertEqual({link['role'] for link in data['entry_authors']},{'earliest_paper_author'})
+        self.assertEqual(entry['attribution_review']['notes'],'Source inventory mismatch')
+        self.assertTrue(all(link['recorded_at'] is None for link in data['entry_authors']))
+        entry['references']=[{'paper_id':'new'}]
+        attach_associated_paper_credit(entry,papers)
+        self.assertEqual(entry['associated_paper_credit']['paper_id'],'new')
+
+    def test_supported_proposal_supersedes_fallback(self):
+        entry={'id':'one','associated_paper_credit':{'authors':['Old fallback']},
+               'attribution':{'original_proposal':self.proposal()}}
+        attach_associated_paper_credit(entry,{})
+        self.assertNotIn('associated_paper_credit',entry)
+        self.assertEqual({link['role'] for link in authorship_data([entry])['entry_authors']},{'original_proposer'})
+
+    def test_metadata_name_suffix_is_preserved(self):
+        entry={'id':'one','references':[{'paper_id':'p'}]}
+        attach_associated_paper_credit(entry,{'p':{'id':'p','arxiv':'hep-ph/9901001v1',
+            'title':'Paper','authors':'A. Author, Jr., B. Writer'}})
+        self.assertEqual(entry['associated_paper_credit']['authors'],['A. Author, Jr.','B. Writer'])
+
+    def test_legacy_author_field_keeps_apostrophes_and_excludes_page_count(self):
+        entry={'id':'one','references':[{'paper_id':'p'}]}
+        paper={'id':'p','arxiv':'hep-ph/9409240v3','title':'Paper',
+               'authors':"A. Author', B. Writer Pages, :, 19 pages"}
+        attach_associated_paper_credit(entry,{'p':paper})
+        self.assertEqual(entry['associated_paper_credit']['authors'],["A. Author'",'B. Writer'])
+        self.assertEqual(entry['associated_paper_credit']['authors_metadata'],paper['authors'])
+        self.assertIn('metadata_note',entry['associated_paper_credit'])
+
     def proposal(self, url='https://arxiv.org/abs/1234.56789'):
         return {'authors': ['A. Researcher', 'B. Scientist'], 'date': '1982',
                 'date_precision': 'year', 'url': url,

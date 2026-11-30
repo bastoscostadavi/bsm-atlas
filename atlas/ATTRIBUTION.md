@@ -52,11 +52,24 @@ provisional; quote checks verify grounding, not the historical interpretation.
 
 ## Atlas contributions and exports
 
+Entries without a supported proposer credit use the authors of their earliest
+currently associated paper as a bibliography fallback (policy
+`earliest-associated-paper-1`, relation `earliest_paper_author`). This includes
+entries with unresolved priority, inaccessible sources and inventory mismatches.
+The fallback is labelled **Earliest associated paper** and does not assert that
+the paper proposes or even matches the exact model. Research assessments remain
+unchanged. Builds select the earliest actual reference by arXiv submission
+chronology and preserve the metadata author names, paper URL and submission
+month; they do not invent a submission day or an atlas addition date. A supported
+proposal automatically supersedes the fallback. Entry CSVs expose general
+`credited_authors`, `credit_role`, `credit_date` and `credit_source_url` separately
+from the original-proposer fields.
+
 Historical atlas addition dates and contributors remain unknown unless separate
 contribution events establish them. Literature dates never fill atlas addition
 dates. `authors` and `entry_authors` normalize supported proposer and contributor
-identities, roles, dates, evidence and recording times; bibliography leads do not
-create those links. Human homonyms are scoped to their source publication unless
+identities, roles, dates, evidence and recording times, including the explicitly
+labelled earliest-paper fallback. Human homonyms are scoped to their source publication unless
 an established ORCID identifies the person. AI identities preserve provider and
 model. The CSV entry export includes investigation status, priority decision,
 checked paper and earlier-proposal evidence. Separate author CSVs and SQLite
