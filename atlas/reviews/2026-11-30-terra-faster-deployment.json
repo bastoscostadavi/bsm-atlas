@@ -1,0 +1,27 @@
+{
+  "schema_version": "atlas-terra-deployment-1",
+  "date": "2026-11-30",
+  "release_tag": "atlas-8ff1b900238e-4c8355b8-gauge-matter-22-entry-review-90ba496dae3c",
+  "source_sha256": {
+    "catalogue.json": "8ff1b900238e03818fdea437029cbe8d4087e3334d328d7ea170a716c7f62ebf",
+    "literature_links.json": "4c8355b8928252695ee8a76277ae789c442ab7adfa3faf7536554b2301362a67",
+    "extraction_reviews.json": "90ba496dae3cd0a808d9742a79e03c1a223e874f9906a1e06d12a8bccf9ae145"
+  },
+  "entries": 8227,
+  "papers": 147555,
+  "inventory_unchanged_from_prior_terra_publication": true,
+  "optimization_commit": "7f4e7f4ea565991b2c824138d27e710118f54a3e",
+  "property_calculations_per_full_deployment": 1,
+  "tests": {
+    "python": 838,
+    "website_suites": 6,
+    "passed": true
+  },
+  "source_excluded_papers_verified_absent": 1499,
+  "unverified_references_verified_absent": 2669,
+  "previous_review_audit": "2026-11-30-terra-inventory-publication.json",
+  "publication_uses_committed_bibliographic_credit_policy": true,
+  "retired_attribution_sources_omitted_from_new_release": true,
+  "live_research_stores_unchanged": true,
+  "display_updates_queue_behind_catalogue_deployments": true
+}

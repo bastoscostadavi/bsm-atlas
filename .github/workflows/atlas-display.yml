@@ -15,7 +15,8 @@ permissions:
 
 concurrency:
   group: atlas-pages
-  cancel-in-progress: true
+  # Queue display updates behind a catalogue publication instead of cancelling it.
+  cancel-in-progress: false
 
 jobs:
   display:
