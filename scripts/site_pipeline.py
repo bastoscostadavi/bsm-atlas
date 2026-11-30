@@ -3,7 +3,9 @@
 
 The cache excludes HTML, CSS, JavaScript, manifests and data chunks. Its key
 covers the pinned sources, backend, Python tests, build/check scripts and Python
-environment. Only scripts/check.py's successful full-check path saves a cache.
+environment. A fresh build records input/output hashes so the full check can
+verify its exports without repeating property calculations. Only a successful
+full check saves a reusable validation cache.
 """
 import argparse
 from hashlib import sha256
@@ -21,6 +23,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 SCHEMA = 'atlas-validated-catalogue-1'
+CALCULATION_SCHEMA = 'atlas-calculated-catalogue-1'
 EXPORTS = ('website/field-catalogue.json', 'website/problem-data.js',
            'website/mechanism-data.js')
 DEFAULT_CACHE = ROOT / '.build/validated-catalogue'
@@ -167,12 +170,76 @@ def check_cached_build(cache=DEFAULT_CACHE, root=ROOT):
     refresh_exports(root, check=True)
 
 
-def save_cache(cache=DEFAULT_CACHE, root=ROOT):
+def calculation_receipt(root=ROOT):
+    return Path(root) / '.build/calculated-catalogue.json'
+
+
+def record_calculation(root=ROOT, *, expected_key):
+    """Bind a successful fresh calculation to its exact inputs and outputs.
+
+    This receipt is local to the build, not a reusable validation certificate.
+    The complete scientific and interface test suites must still pass before
+    these results can be saved to the validated cache or deployed.
+    """
+    from bsm_atlas.snapshot import verify
+    root = Path(root)
+    descriptor = verify(root)
+    files = {name: checksum(root / name) for name in cached_paths(root)}
+    for name, pinned in descriptor['sources'].items():
+        if files['atlas/' + name] != {key: pinned[key] for key in ('bytes', 'sha256')}:
+            raise ValueError('Pinned source changed during calculation: ' + name)
+    if cache_key(root) != expected_key:
+        raise ValueError('Catalogue inputs or calculation environment changed during build')
+    receipt = calculation_receipt(root)
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode='w', dir=receipt.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        json.dump({'schema_version': CALCULATION_SCHEMA, 'key': expected_key, 'files': files},
+                  handle, sort_keys=True, indent=2)
+        handle.write('\n')
+        handle.flush()
+        os.fsync(handle.fileno())
+    temporary.replace(receipt)
+
+
+def validate_calculation(root=ROOT):
+    """Reject missing, stale or changed fresh-build results before reusing them."""
+    from bsm_atlas.snapshot import verify
+    root = Path(root)
+    try:
+        receipt = calculation_receipt(root)
+        if receipt.is_symlink():
+            raise ValueError('Calculation receipt must be a regular file')
+        manifest = json.loads(receipt.read_text())
+        if manifest['schema_version'] != CALCULATION_SCHEMA or manifest['key'] != cache_key(root):
+            raise ValueError('Calculation inputs or environment changed; rebuild the catalogue')
+        if set(manifest['files']) != set(cached_paths(root)):
+            raise ValueError('Incomplete calculation receipt')
+        verify(root)
+        for name, expected in manifest['files'].items():
+            path = root / name
+            if path.is_symlink() or checksum(path) != expected:
+                raise ValueError('Calculated source or export changed: ' + name)
+        return manifest
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        raise ValueError('Fresh calculation unavailable or invalid: ' + str(error)) from error
+
+
+def check_calculated_build(root=ROOT):
+    """Verify every generated export using the freshly calculated properties."""
+    manifest = validate_calculation(root)
+    refresh_exports(root, check=True)
+    return manifest
+
+
+def save_cache(cache=DEFAULT_CACHE, root=ROOT, *, expected_key=None):
     """Called only after the full check command has succeeded."""
     from bsm_atlas.snapshot import verify
     root, cache = Path(root), Path(cache)
     verify(root)
     key = cache_key(root)
+    if expected_key is not None and key != expected_key:
+        raise ValueError('Inputs changed since the full checks; refusing to certify results')
     files = {name: checksum(root / name) for name in cached_paths(root)}
     from bsm_atlas.snapshot import read_descriptor
     for name, pinned in read_descriptor(root)['sources'].items():
@@ -186,6 +253,8 @@ def save_cache(cache=DEFAULT_CACHE, root=ROOT):
         shutil.copyfile(root / name, destination)
         if checksum(destination) != files[name]:
             raise ValueError('Cache copy changed: ' + name)
+    if cache_key(root) != key:
+        raise ValueError('Inputs changed while saving the validated cache')
     manifest = {'schema_version': SCHEMA, 'key': key, 'files': files}
     # A partial save has no validation marker and cannot be reused.
     with tempfile.NamedTemporaryFile(mode='w', dir=cache, delete=False) as handle:
@@ -216,9 +285,13 @@ def build_site(cache=DEFAULT_CACHE, root=ROOT, *, full=False):
 
 
 def full_build(root=ROOT):
+    # A failed or interrupted build must never leave a reusable old receipt.
+    calculation_receipt(root).unlink(missing_ok=True)
+    expected_key = cache_key(root)
     subprocess.run([sys.executable, '-B', 'scripts/data_snapshot.py', 'restore'], cwd=root, check=True)
     subprocess.run([sys.executable, '-B', 'scripts/data_snapshot.py', 'verify'], cwd=root, check=True)
     subprocess.run(['make', 'build', 'PYTHON=' + sys.executable], cwd=root, check=True)
+    record_calculation(root, expected_key=expected_key)
 
 
 def main(argv=None):

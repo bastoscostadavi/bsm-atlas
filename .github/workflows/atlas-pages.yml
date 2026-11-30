@@ -60,7 +60,7 @@ jobs:
       - name: Check complete catalogue and source
         if: steps.build.outputs.mode == 'full'
         run: |
-          python3 -B scripts/check.py --save-cache .build/validated-catalogue
+          python3 -B scripts/check.py --built --save-cache .build/validated-catalogue
       - name: Save successfully checked catalogue results
         if: steps.build.outputs.mode == 'full' && steps.catalogue-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4

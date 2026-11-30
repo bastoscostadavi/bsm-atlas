@@ -12,7 +12,10 @@ sys.path.insert(0, str(ROOT))
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--website', action='store_true',
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--built', action='store_true',
+                        help='Check a fresh site_pipeline build without repeating its property calculations')
+    mode.add_argument('--website', action='store_true',
                         help='Check current website against a fully validated catalogue cache')
     parser.add_argument('--cache', type=Path, default=ROOT / '.build/validated-catalogue')
     parser.add_argument('--save-cache', type=Path,
@@ -23,6 +26,10 @@ def main(argv=None):
     if args.website:
         from scripts.site_pipeline import check_cached_build
         check_cached_build(args.cache)
+    calculation = None
+    if args.built:
+        from scripts.site_pipeline import check_calculated_build
+        calculation = check_calculated_build()
     python = [sys.executable, '-B']
     commands = [['node', '--check', str(p.relative_to(ROOT))]
                 for p in sorted((ROOT / 'website').glob('*.js'))
@@ -31,9 +38,10 @@ def main(argv=None):
         commands += [
             python + ['scripts/build_problem_preview.py', '--check'],
             python + ['scripts/build_mechanism_preview.py', '--check'],
-            python + ['-m', 'bsm_atlas', 'build', '--check'],
-            python + ['-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'],
         ]
+        if not args.built:
+            commands.append(python + ['-m', 'bsm_atlas', 'build', '--check'])
+        commands.append(python + ['-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'])
     else:
         commands += [python + ['-m', 'unittest', 'discover', '-s', 'tests', '-p', pattern]
                      for pattern in ('test_site_pipeline.py', 'test_build_assets.py')]
@@ -49,9 +57,15 @@ def main(argv=None):
     for command in commands:
         print('> ' + ' '.join(command), flush=True)
         subprocess.run(command, cwd=ROOT, env=env, check=True)
+    if args.built:
+        from scripts.site_pipeline import validate_calculation
+        validate_calculation()
     if args.save_cache:
         from scripts.site_pipeline import save_cache
-        save_cache(args.save_cache)
+        if calculation is None:
+            save_cache(args.save_cache)
+        else:
+            save_cache(args.save_cache, expected_key=calculation['key'])
     print('All website checks passed (checked catalogue reused).' if args.website else 'All catalogue checks passed.')
 
 

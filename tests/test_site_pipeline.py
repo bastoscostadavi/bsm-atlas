@@ -211,9 +211,14 @@ class CacheTests(unittest.TestCase):
         restore.assert_not_called()
 
     def test_full_build_restores_and_verifies_sources_before_building(self):
-        with patch.object(pipeline.subprocess, 'run') as run:
+        real_run = subprocess.run
+        def run_command(command, **kwargs):
+            if command[0] == 'git':
+                return real_run(command, **kwargs)
+            return subprocess.CompletedProcess(command, 0)
+        with patch.object(pipeline.subprocess, 'run', side_effect=run_command) as run:
             pipeline.full_build(self.root)
-        commands = [call.args[0] for call in run.call_args_list]
+        commands = [call.args[0] for call in run.call_args_list if call.args[0][0] != 'git']
         self.assertEqual(len(commands), 3)
         self.assertEqual(commands[0][-2:], ['scripts/data_snapshot.py', 'restore'])
         self.assertEqual(commands[1][-2:], ['scripts/data_snapshot.py', 'verify'])
@@ -256,6 +261,80 @@ class CacheTests(unittest.TestCase):
         calculate.assert_not_called()
 
 
+class FreshCalculationTests(unittest.TestCase):
+    setUp = CacheTests.setUp
+    # Exercise the same realistic source/working-tree fixture as cache tests.
+    def record(self):
+        pipeline.record_calculation(self.root, expected_key=pipeline.cache_key(self.root))
+
+    def test_fresh_receipt_is_not_a_validated_cache(self):
+        self.record()
+        pipeline.validate_calculation(self.root)
+        self.assertFalse((self.cache / 'validation.json').exists())
+        with self.assertRaises(pipeline.CacheMiss):
+            pipeline.validate_cache(self.cache, self.root)
+
+    def test_fresh_check_requires_successful_build_and_unchanged_properties(self):
+        with self.assertRaisesRegex(ValueError, 'Fresh calculation unavailable'):
+            pipeline.check_calculated_build(self.root)
+        self.record()
+        with patch.object(pipeline, 'refresh_exports') as refresh:
+            pipeline.check_calculated_build(self.root)
+        refresh.assert_called_once_with(self.root, check=True)
+        path = self.root / 'website/field-catalogue.json'
+        path.write_text('{"entries":[{"properties":{"wrong":true}}]}')
+        with patch.object(pipeline, 'refresh_exports') as refresh:
+            with self.assertRaisesRegex(ValueError, 'Calculated source or export changed'):
+                pipeline.check_calculated_build(self.root)
+        refresh.assert_not_called()
+
+    def test_changed_source_calculator_environment_and_check_policy_reject_reuse(self):
+        self.record()
+        for name in ('atlas/catalogue.json', 'atlas/snapshot.json', 'bsm_atlas/physics.py',
+                     'tests/test_physics.py', 'scripts/check.py'):
+            path = self.root / name
+            before = path.read_bytes()
+            with self.subTest(name=name):
+                path.write_bytes(before + b'\nChanged\n')
+                with self.assertRaises(ValueError):
+                    pipeline.validate_calculation(self.root)
+                path.write_bytes(before)
+        with patch.object(pipeline, 'environment', return_value={'python': 'changed'}):
+            with self.assertRaisesRegex(ValueError, 'inputs or environment changed'):
+                pipeline.validate_calculation(self.root)
+
+    def test_failed_rebuild_removes_old_receipt(self):
+        self.record()
+        with patch.object(pipeline.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, ['make'])):
+            with self.assertRaises(subprocess.CalledProcessError):
+                pipeline.full_build(self.root)
+        self.assertFalse(pipeline.calculation_receipt(self.root).exists())
+
+    def test_mid_build_input_change_cannot_be_recorded(self):
+        key = pipeline.cache_key(self.root)
+        put(self.root, 'bsm_atlas/physics.py', 'changed = True\n')
+        with self.assertRaisesRegex(ValueError, 'changed during build'):
+            pipeline.record_calculation(self.root, expected_key=key)
+        self.assertFalse(pipeline.calculation_receipt(self.root).exists())
+
+    def test_incomplete_receipt_cannot_skip_result_checks(self):
+        self.record()
+        path = pipeline.calculation_receipt(self.root)
+        manifest = json.loads(path.read_text())
+        manifest['files'].pop('website/field-catalogue.json')
+        path.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, 'Incomplete calculation receipt'):
+            pipeline.validate_calculation(self.root)
+
+    def test_changed_inputs_cannot_be_saved_as_checked(self):
+        self.record()
+        key = pipeline.cache_key(self.root)
+        put(self.root, 'bsm_atlas/physics.py', 'changed = True\n')
+        with self.assertRaisesRegex(ValueError, 'refusing to certify'):
+            pipeline.save_cache(self.cache, self.root, expected_key=key)
+        self.assertFalse((self.cache / 'validation.json').exists())
+
+
 class CheckCommandTests(unittest.TestCase):
     def test_full_checks_save_cache_only_after_success(self):
         with patch.object(check.subprocess, 'run') as run, \
@@ -290,9 +369,55 @@ class CheckCommandTests(unittest.TestCase):
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             check.main(['--website', '--save-cache', '/tmp/fixture-cache'])
 
+    def test_fresh_build_checks_run_full_suite_without_recalculating(self):
+        with patch.object(check.subprocess, 'run') as run, \
+             patch.object(pipeline, 'check_calculated_build', return_value={'key': 'fresh-key'}) as verify, \
+             patch.object(pipeline, 'validate_calculation') as reverify, \
+             patch.object(pipeline, 'save_cache') as save, redirect_stdout(io.StringIO()):
+            check.main(['--built', '--save-cache', '/tmp/fixture-cache'])
+        verify.assert_called_once_with()
+        reverify.assert_called_once_with()
+        save.assert_called_once_with(Path('/tmp/fixture-cache'), expected_key='fresh-key')
+        commands = [call.args[0] for call in run.call_args_list]
+        self.assertFalse(any('-m' in command and 'bsm_atlas' in command for command in commands))
+        self.assertTrue(any('test_*.py' in command for command in commands))
+        self.assertTrue(any('scripts/build_problem_preview.py' in command for command in commands))
+        self.assertTrue(any('scripts/build_mechanism_preview.py' in command for command in commands))
+        self.assertEqual(sum(command[0] == 'node' and command[1] != '--check' for command in commands), 6)
+
+    def test_failed_full_suite_cannot_certify_a_fresh_build(self):
+        with patch.object(pipeline, 'check_calculated_build', return_value={'key': 'fresh-key'}), \
+             patch.object(check.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, ['check'])), \
+             patch.object(pipeline, 'save_cache') as save, redirect_stdout(io.StringIO()):
+            with self.assertRaises(subprocess.CalledProcessError):
+                check.main(['--built', '--save-cache', '/tmp/fixture-cache'])
+        save.assert_not_called()
+
+    def test_results_changed_during_tests_cannot_be_certified(self):
+        with patch.object(pipeline, 'check_calculated_build', return_value={'key': 'fresh-key'}), \
+             patch.object(check.subprocess, 'run'), \
+             patch.object(pipeline, 'validate_calculation', side_effect=ValueError('changed during tests')), \
+             patch.object(pipeline, 'save_cache') as save, redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(ValueError, 'changed during tests'):
+                check.main(['--built', '--save-cache', '/tmp/fixture-cache'])
+        save.assert_not_called()
+
+    def test_missing_receipt_fails_before_any_checks_or_cache_save(self):
+        with patch.object(pipeline, 'check_calculated_build', side_effect=ValueError('missing receipt')), \
+             patch.object(check.subprocess, 'run') as run, \
+             patch.object(pipeline, 'save_cache') as save:
+            with self.assertRaisesRegex(ValueError, 'missing receipt'):
+                check.main(['--built', '--save-cache', '/tmp/fixture-cache'])
+        run.assert_not_called()
+        save.assert_not_called()
+
+    def test_built_and_website_modes_are_exclusive(self):
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            check.main(['--built', '--website'])
+
 
 class ExportIntegrationTests(unittest.TestCase):
-    def test_warm_build_refreshes_real_bundle_downloads_and_tokens_without_physics(self):
+    def test_cold_and_warm_builds_verify_real_exports_without_repeating_physics(self):
         repository = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temporary, redirect_stdout(io.StringIO()):
             root = Path(temporary)
@@ -318,13 +443,30 @@ class ExportIntegrationTests(unittest.TestCase):
                 put(root, 'website/' + filename, 'window.' + variable + ' = ' + json.dumps(data) + ';\n')
             cache = root / '.build/validated-catalogue'
             with patch.object(build, 'ROOT', root):
-                data = build.main_data(source)
+                real_run = subprocess.run
+                def run_build(command, **kwargs):
+                    if command[0] == 'git':
+                        return real_run(command, **kwargs)
+                    if command[:2] == ['make', 'build']:
+                        build.write_outputs(build.main_data(source))
+                    return subprocess.CompletedProcess(command, 0)
+                # The actual SM calculation runs once in the cold build. Export
+                # validation must still detect corruption without assessing it again.
+                with patch.object(pipeline.subprocess, 'run', side_effect=run_build), \
+                     patch.object(build, 'assess_properties', wraps=build.assess_properties) as assess:
+                    pipeline.full_build(root)
+                self.assertEqual(assess.call_count, 1)
+                data = json.loads((root / 'website/field-catalogue.json').read_bytes())
                 self.assertEqual(data['entries'][0]['properties']['parameters']['physical']['value'], 19)
-                build.write_outputs(data)
-                # Independently recalculate and check the small scientific fixture
-                # before recording the same certificate that full CI produces.
-                build.write_outputs(build.main_data(source), check=True)
-                pipeline.save_cache(cache, root)
+                with patch.object(build, 'assess_properties', side_effect=AssertionError('repeated physics calculation')):
+                    receipt = pipeline.check_calculated_build(root)
+                    csv = root / 'website/downloads/field-catalogue.csv'
+                    original_csv = csv.read_bytes()
+                    csv.write_bytes(b'damaged export')
+                    with self.assertRaisesRegex(ValueError, 'Stale generated file'):
+                        pipeline.check_calculated_build(root)
+                    csv.write_bytes(original_csv)
+                pipeline.save_cache(cache, root, expected_key=receipt['key'])
                 original_boot = (root / 'website/atlas-bootstrap.js').read_bytes()
                 original_database = (root / 'website/downloads/field-catalogue.sqlite').read_bytes()
                 with (root / 'website/atlas-store.js').open('a') as target:
