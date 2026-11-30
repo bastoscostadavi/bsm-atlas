@@ -93,9 +93,6 @@ code{font:11px/1.5 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}
 .paper-pagination{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:20px;font-size:13px}
 .paper-pagination span{color:var(--muted)}
 #paper-results{scroll-margin-top:24px}
-.author-directory-note{max-width:760px;color:var(--muted);font-size:12px;margin:0 0 24px}
-.author-directory-note summary{width:fit-content}
-.author-directory-note p{margin:8px 0 0;line-height:1.6}
 .author-list{margin-bottom:24px}
 .author-item{display:flex;align-items:baseline;justify-content:space-between;gap:12px 28px;padding:18px 0;border-top:1px solid var(--line);min-width:0}
 .author-item>div{min-width:0}

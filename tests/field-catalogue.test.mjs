@@ -515,9 +515,10 @@ assert.equal(authorView.state.view,'authors');assert.equal(authorView.state.auth
 let authorHTML=uiNodes.get('view-content').innerHTML;
 assert(authorHTML.includes('&lt;Author&gt;'));assert(!authorHTML.includes('credits'));assert(!authorHTML.includes('paperCount'));assert(!authorHTML.includes('<Author>'));
 assert(authorHTML.includes('value="&lt;Name&gt;"'));assert(authorHTML.includes('href="#author/author-safe'));
+assert(authorHTML.includes('Authors of atlas entries.'));assert(authorHTML.includes('placeholder="Author name"'));assert(!authorHTML.includes('About entry authors'));
 authorStore.authorResults={author:authorRow,rows:[{entry_id:'model',entry_name:'<Entry>',role:'original_proposer',date:'2001',assessment:'first_pass',source:{url:'javascript:bad()',title:'<Paper>'}}],total:1,pages:1,page:1};
 context.location.hash='#author/author-safe';authorView.route();authorView.render();authorHTML=uiNodes.get('view-content').innerHTML;
-assert(authorHTML.includes('&lt;Entry&gt;'));assert(authorHTML.includes('&lt;Paper&gt;'));assert(!authorHTML.includes('First pass'));assert(authorHTML.includes('1 atlas entry'));assert(!authorHTML.includes('1 credit'));assert(authorHTML.includes('earliest paper linked to it'));
+assert(authorHTML.includes('&lt;Entry&gt;'));assert(authorHTML.includes('&lt;Paper&gt;'));assert(!authorHTML.includes('First pass'));assert(authorHTML.includes('1 atlas entry'));assert(!authorHTML.includes('1 credit'));assert(!authorHTML.includes('About entry authors'));assert(!authorHTML.includes('earliest paper linked to it'));
 assert(authorHTML.includes('datetime="2001"'));assert(!authorHTML.includes('href="javascript:'));
 assert.equal(uiNodes.get('page-title').textContent,'Authors');
 
