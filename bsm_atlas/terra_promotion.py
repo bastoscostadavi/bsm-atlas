@@ -147,6 +147,9 @@ def merge_catalogues(base, base_links, base_reviews, incoming, incoming_links, i
     registry=deepcopy(base_reviews)
     for pid,record in incoming_reviews['papers'].items():
         target_id=paper_map[pid];row=deepcopy(record);row['paper']['id']=target_id
+        for reviewed_entry in row.get('entries',[]):
+            target=groups.get(reviewed_entry.get('fingerprint'))
+            if target is not None:reviewed_entry['entry_id']=target['id']
         inherited=registry['papers'].get(target_id,{})
         exclusions=deepcopy(inherited.get('manual_exclusions',[]))
         for exclusion in row.get('manual_exclusions',[]):

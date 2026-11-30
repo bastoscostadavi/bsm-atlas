@@ -22,6 +22,9 @@ class PromotionTests(unittest.TestCase):
  def test_identical_inventory_retains_existing_ids_and_new_source_evidence(self):
   before=deepcopy((self.base,self.newcat));cat,links,reg,report=self.merge()
   self.assertEqual(cat['entries'][0]['id'],'stable-model');self.assertEqual(cat['entries'][0]['references'],[{'paper_id':'old-paper','locators':['New table']}]);self.assertIn({'id':'new-model','name':'New name'},cat['entries'][0]['aliases']);self.assertEqual(len(cat['papers']),1);self.assertEqual((self.base,self.newcat),before);self.assertEqual(reg['papers']['old-paper']['paper']['id'],'old-paper');validate(cat)
+ def test_review_entry_ids_follow_the_preserved_production_inventory(self):
+  registry=self.registry();fp=identity(self.spec)['fingerprint'];registry['papers']['new-paper']['entries']=[{'entry_id':'new-model','fingerprint':fp,'checked':True}]
+  _,_,reg,_=self.merge(new_reviews=registry);self.assertEqual(reg['papers']['old-paper']['entries'],[{'entry_id':'stable-model','fingerprint':fp,'checked':True}])
  def test_correction_removes_stale_support_but_preserves_other_paper(self):
   other={**self.paper,'id':'independent','arxiv':'2401.00002v1'};self.base['papers'].append(other);self.old['references'].append({'paper_id':'independent'});self.new['specification']['matter'][-1]['copies']+=1
   cat,_,_,_=self.merge(new_reviews=self.registry('disagreement'));old=next(e for e in cat['entries'] if e['id']=='stable-model');self.assertEqual(old['references'],[{'paper_id':'independent'}]);self.assertEqual(len(cat['entries']),2);validate(cat)
