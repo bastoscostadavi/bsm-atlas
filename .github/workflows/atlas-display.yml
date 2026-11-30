@@ -1,0 +1,55 @@
+name: Update published Atlas display
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Successful Publish BSM Atlas run whose published catalogue is retained
+        required: true
+        default: '46343047749'
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: atlas-pages
+  cancel-in-progress: true
+
+jobs:
+  display:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Validate and download the successful publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: |
+          python3 - <<'PY'
+          import json,os,re,subprocess
+          run=os.environ['SOURCE_RUN']
+          if not re.fullmatch(r'[0-9]+',run):raise SystemExit('Invalid run identifier')
+          repo=os.environ['GITHUB_REPOSITORY']
+          record=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/runs/{run}']))
+          if record['conclusion']!='success' or record['head_branch']!='main' or record['path']!='.github/workflows/atlas-pages.yml':
+              raise SystemExit('Only a successful main-branch catalogue publication can be reused')
+          subprocess.run(['gh','run','download',run,'--repo',repo,'--name','github-pages','--dir','previous-publication'],check=True)
+          PY
+      - name: Extract the published site
+        run: |
+          mkdir public-site
+          tar -xf previous-publication/artifact.tar -C public-site
+      - name: Apply and check display-only changes
+        run: python3 -B scripts/update_published_display.py public-site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public-site
+      - id: deployment
+        uses: actions/deploy-pages@v4

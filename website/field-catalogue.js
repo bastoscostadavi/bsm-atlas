@@ -32,7 +32,12 @@
  }
  const paperDate=p=>{const date=arxivDate(p);return date?'<time datetime="'+date.value+'">'+date.label+'</time>':'';};
  function attributionPanel(entry){
-   const credit=entry.author_credit;
+   // Older published snapshots can still contain the retired research record.
+   // Read only its bibliography until the clean snapshot replaces that data.
+   const paper=entry.attribution?.earliest_linked_papers?.[0];
+   const credit=entry.author_credit||entry.associated_paper_credit||(paper?{
+     authors:Array.isArray(paper.authors)?paper.authors:[paper.authors],
+     date:paper.date,title:paper.title,url:sourceURL(paper)}:null);
    if(!credit)return '';
    const safeURL=/^https:\/\/[^\s]+$/i.test(credit.url||'');
    const month=/^(\d{4})-(0[1-9]|1[0-2])$/.exec(credit.date||'');
