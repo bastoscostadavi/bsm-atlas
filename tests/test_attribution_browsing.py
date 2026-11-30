@@ -120,6 +120,21 @@ class BrowsingImportTests(unittest.TestCase):
         self.assertEqual(uncredited_saved_record(self.entry,self.first,record,result,
             protocol_text='Protocol',result_sha256='f'*64),record)
 
+    def test_uncredited_retention_failure_is_an_explicit_gap_without_a_fabricated_hash(self):
+        result = copy.deepcopy(self.result); result.update(decision='needs_evidence',proposals=[])
+        result['sources']=[{**self.proposal,'primary':True,'access':'full_text',
+                            'read_scope':'relevant_sections','local_text_path':'/missing/retained-primary.txt',
+                            'text_sha256':'a'*64}]
+        original=copy.deepcopy(result)
+        record=uncredited_saved_record(self.entry,self.first,None,result,
+            protocol_text='Protocol',result_sha256='f'*64)
+        self.assertEqual(result,original)
+        self.assertEqual(record['proposals'],[])
+        self.assertFalse(record['sources'][0]['complete'])
+        self.assertNotIn('text_sha256',record['sources'][0])
+        self.assertEqual(record['retained_source_gaps'],[{'source_id':'paper',
+                         'reason':'Declared retained text is unavailable'}])
+
     def test_uncredited_update_never_replaces_existing_credit_or_stale_inventory(self):
         result = copy.deepcopy(self.result); result.update(decision='needs_evidence',proposals=[])
         for previous in [self.promote(),None]:

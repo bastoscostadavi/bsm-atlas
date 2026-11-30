@@ -145,7 +145,7 @@ def uncredited_saved_record(entry, first_pass, previous, result, *, protocol_tex
         raise ValueError('Browsing finding does not match the current inventory')
     if (previous or {}).get('browsing_result_sha256') == result_sha256:
         return deepcopy(previous)
-    provenance = []
+    provenance, retention_gaps = [], []
     for source in result['sources']:
         item = {'source_id':source['source_id'], 'url':source['url'],
                 'complete':source.get('access') == 'full_text' and source.get('read_scope') in {'complete','relevant_sections'},
@@ -155,10 +155,22 @@ def uncredited_saved_record(entry, first_pass, previous, result, *, protocol_tex
                     'sections_checked':deepcopy(source.get('sections_checked', []))}}
         path, expected = source.get('local_text_path'), source.get('text_sha256')
         if path and expected:
-            if sha256(Path(path).read_bytes()).hexdigest() != expected:
-                raise ValueError('Retained primary text hash mismatch')
-            item['text_sha256'] = expected
-            item['provenance']['text_path'] = path
+            # A broken retained copy is itself an evidence gap. Preserve that
+            # gap for uncredited research, without inventing a valid text hash
+            # or weakening the stricter supported-proposal importer.
+            try:
+                raw = Path(path).read_bytes()
+            except OSError:
+                issue = 'Declared retained text is unavailable'
+            else:
+                issue = None if sha256(raw).hexdigest() == expected else 'Declared retained text hash does not match'
+            if issue:
+                item['complete'] = False
+                item['provenance']['retained_text_binding'] = 'unverified'
+                retention_gaps.append({'source_id':source['source_id'], 'reason':issue})
+            else:
+                item['text_sha256'] = expected
+                item['provenance']['text_path'] = path
         provenance.append(item)
     record = {'entry_id':entry['id'], 'fingerprint':fingerprint,
               'luna_sha256':digest(first_pass), 'initial_source_sha256':digest(provenance),
@@ -179,6 +191,7 @@ def uncredited_saved_record(entry, first_pass, previous, result, *, protocol_tex
               'decision':'rejected' if result['decision'] == 'rejected' else 'needs_evidence',
               'proposals':[], 'evidence':[], 'followups':[],
               'notes':result['priority_explanation'], 'research_notes':result.get('notes','')}
+    if retention_gaps:record['retained_source_gaps'] = retention_gaps
     if transport_log:record['transport_browsing_log'] = deepcopy(transport_log)
     if receipt_sha256:record['browsing_receipt_sha256'] = receipt_sha256
     for key in ('citation_chain','terminal_reason','model_scope','known_prior_comparisons'):
