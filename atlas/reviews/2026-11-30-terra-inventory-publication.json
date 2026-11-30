@@ -1,0 +1,85 @@
+{
+  "schema_version": "atlas-terra-inventory-publication-1",
+  "published_utc": "2026-11-30T15:48:34.773849+00:00",
+  "scope": "Model inventories; existing problem/mechanism assessments retain their original producers and exact-inventory bindings.",
+  "publication_policy": {
+    "luna_only_references": "Require a conclusive Terra agreement, correction or recovery for the exact paper version and mathematical inventory.",
+    "latest_source_defect": "source_underspecified, source_conflict and extraction_incomplete withdraw that paper support, including older same-paper approvals. Another qualifying paper may still support the model.",
+    "magnetic_charges": "No additional magnetic assignment or gauge factor is invented to fit a theory into the catalogue.",
+    "checked": "Clean matching inventories are checked; changed Terra inventories remain unchecked.",
+    "evidence": "Single-paper exact-version evidence; existing atlas completion policy retained."
+  },
+  "publication": {
+    "entries": 8227,
+    "papers": 147555,
+    "terra_supported_entries": 8029,
+    "other_supported_entries": 198,
+    "source_excluded_papers": 1499,
+    "source_excluded_decisions": {
+      "source_underspecified": 1348,
+      "source_conflict": 112,
+      "extraction_incomplete": 39
+    },
+    "removed_unverified_references": 2669
+  },
+  "broader_review_registry": {
+    "papers": 34169,
+    "recorded_states": {
+      "agreement": 20571,
+      "disagreement": 9547,
+      "unresolved": 2402,
+      "recovered": 1649
+    },
+    "incoming_batch_reviewed_papers": 31675,
+    "unresolved_without_structured_source_exclusion": 903,
+    "status_note": "Recorded unresolved states include historical attempts. They do not provide publication support; structured source exclusions are tracked separately from technical holds."
+  },
+  "latest_411_paper_retry": {
+    "papers": 411,
+    "outcomes": {
+      "disagreement": 46,
+      "unresolved": 333,
+      "agreement": 32
+    },
+    "source_or_encoding_excluded": 332,
+    "technical_citation_hold": 1,
+    "prior_attempts_preserved": true,
+    "coordinator_stopped": true
+  },
+  "promotion": {
+    "incoming_run": "gauge-matter-v4-luna-high-20261125",
+    "stable_existing_entry_ids_reused": 4203,
+    "raw_staged_sha256": {
+      "catalogue.json": "82663868423343fcaf44beac765f640b14b3de2aeabd565c622f99e4b2ca34ff",
+      "literature_links.json": "b49ec3b5084ee9965d12ef3fdce1f5ac8665a94bf731584f52250dc973fb6773",
+      "extraction_reviews.json": "8f29075fff26361c33c08f12b690e3d8e2b0e36dcc9aad26abb1dd0d7d2024b9"
+    },
+    "author_stores_modified": false
+  },
+  "release": {
+    "tag": "atlas-8ff1b900238e-4c8355b8-gauge-matter-21-authors-d5053009ab1f-review-d5d240c2fe36-entry-review-90ba496dae3c",
+    "code_commit": "30df87f68198e970e510383f3b2705ea4d0d04a2",
+    "source_sha256": {
+      "catalogue.json": "8ff1b900238e03818fdea437029cbe8d4087e3334d328d7ea170a716c7f62ebf",
+      "literature_links.json": "4c8355b8928252695ee8a76277ae789c442ab7adfa3faf7536554b2301362a67",
+      "attributions.json": "d5053009ab1f124b340bf04ac399b52fdf741d5e8478e4f2959cf5748fb2f7d4",
+      "attribution_reviews.json": "d5d240c2fe3690b51baa84938b337e51eec793b72731f60e3cdbe7bb12c58b80",
+      "extraction_reviews.json": "90ba496dae3cd0a808d9742a79e03c1a223e874f9906a1e06d12a8bccf9ae145"
+    }
+  },
+  "validation": {
+    "unit_tests_passed": 820,
+    "browser_and_asset_checks_passed": true,
+    "computed_model_properties": 8227,
+    "scalar_guard_equivalence": {
+      "entries": 8227,
+      "parameterized_entries": 686,
+      "symbolic_scalar_rows_verified_identical": 1815,
+      "new_guard_sha256": "ae92b7c090f95726886f5f57826b72013cbf5b5da355643c8def150a6e593b8d",
+      "checkpoint_sha256": "aeddb4fdf6f8339ed50b49d018f86822502b06b5eece6fbed78c22e1da91fd24",
+      "all_published_inputs_pass_new_guard": true
+    },
+    "deployment_gate": ".github/workflows/atlas-pages.yml"
+  },
+  "sol_agents_started": 0
+}
