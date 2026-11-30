@@ -37,6 +37,7 @@ def data(entries):
     for entry in entries:
         credit=entry['author_credit']
         for name in credit['authors']:
+            if not any(c.isalpha() for c in name):continue
             actor={'kind':'human','name':name,'provider':None,'model':None,'scope':credit['url']}
             identifier='author-'+_key(actor)
             authors.setdefault(identifier,{'id':identifier,'kind':'human','name':name,'orcid':None,'provider':None,'model':None})

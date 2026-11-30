@@ -19,6 +19,10 @@ class PaperAuthorshipTests(unittest.TestCase):
         self.assertEqual(author_names({'id':'p','author_names':['A. Author','.','...','—'],'authors':'A. Author, .'}),['A. Author'])
         self.assertEqual(author_names({'id':'p','authors':'李明, A. Author'}),['李明','A. Author'])
         with self.assertRaises(ValueError):author_names({'id':'p','authors':'.'})
+        out=data([{'id':'e','author_credit':{'authors':['A. Author','.'],'paper_id':'p',
+            'url':'https://example.org/p','date':'2000','date_precision':'year'}}])
+        self.assertEqual([a['name'] for a in out['authors']],['A. Author'])
+        self.assertEqual(len(out['entry_authors']),1)
 
     def source(self):
         spec=normalize(json.loads(Path('atlas/examples/two-higgs-doublets.json').read_text()))
