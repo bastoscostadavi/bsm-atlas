@@ -12,15 +12,12 @@ assert.equal(data.entries.length,source.entries.length);
 assert.equal(data.papers.length,source.papers.length);
 assert.equal(new Set(data.entries.map(e=>e.identity.fingerprint)).size,data.entries.length);
 assert.deepEqual(Object.keys(data).sort(),['version','schema_version','representationConvention','entries','papers','templates','cores','semisimpleAlgebras','fullAlgebras','counts','propertySummary','authors','entry_authors'].sort());
-const entryKeys=new Set(['id','name','specification','references','aliases','identity','paperIds','regime','algebraExpanded','algebraSignature','coreId','semisimpleId','fullAlgebraId','abelianRank','properties','completion_assumed','completionRegime','attribution','attribution_review','contributions','associated_paper_credit']);
+const entryKeys=new Set(['id','name','specification','references','aliases','identity','paperIds','regime','algebraExpanded','algebraSignature','coreId','semisimpleId','fullAlgebraId','abelianRank','properties','completion_assumed','completionRegime','contributions','author_credit']);
 for(const e of data.entries)for(const key of Object.keys(e))assert(entryKeys.has(key),key);
 const papersById=new Map(data.papers.map(p=>[p.id,p]));
-for(const e of data.entries)if(e.associated_paper_credit){
- const credit=e.associated_paper_credit,paper=papersById.get(credit.paper_id);
- assert.equal(credit.policy,'earliest-associated-paper-1');
+for(const e of data.entries){
+ const credit=e.author_credit,paper=papersById.get(credit.paper_id);
  assert(e.paperIds.includes(credit.paper_id));
- assert.equal(credit.arxiv,paper.arxiv);
- assert.equal(credit.authors_metadata,paper.authors);
  assert(Array.isArray(credit.authors)&&credit.authors.length>0);
 }
 for(const e of data.entries){

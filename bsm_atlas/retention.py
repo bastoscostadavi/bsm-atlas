@@ -137,7 +137,7 @@ def cleanup_run(directory, *, source=None, write=False, discard_uningested=False
     directory, info = run_info(directory)
     source = Path(source) if source else catalogue_source(directory, info)
     data = load(source)
-    known = {p['arxiv']: p for p in data['papers']}
+    known = {p['arxiv']: p for p in data['papers'] if p['arxiv']}
     by_id = {p['id']: p['arxiv'] for p in data['papers']}
     entry_papers = {e['id']: {by_id[r['paper_id']] for r in e['references']} for e in data['entries']}
     with exclusive_lock(directory / 'run.lock'):

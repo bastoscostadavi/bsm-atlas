@@ -116,7 +116,7 @@ class CatalogueTests(unittest.TestCase):
                 self.assertEqual(set(row),{'copies','components','lorentz'})
         for p in SOURCE['papers']:
             self.assertLessEqual({'id','arxiv','title','authors'},set(p))
-            self.assertLessEqual(set(p),{'id','arxiv','title','authors','extraction_status','extractor'})
+            self.assertLessEqual(set(p),{'id','arxiv','title','authors','extraction_status','extractor','url','date','date_precision','author_names'})
         self.assertFalse(next(p for p in DATA['papers'] if p['id']=='R01')['entryIds'])
         self.assertFalse(any(a['algebra']=='su(2)' for a in DATA['semisimpleAlgebras']))
 
@@ -279,7 +279,7 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(con.execute('PRAGMA integrity_check').fetchone()[0],'ok')
             self.assertEqual(con.execute('PRAGMA foreign_key_check').fetchall(),[])
             tables={r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            self.assertEqual(tables,{'metadata','papers','entries','aliases','entry_papers','gauge_factors','matter','matter_representations','entry_parameters','entry_constraints','semisimple_algebras','full_gauge_algebras','nonabelian_cores','entry_properties','entry_attributions','entry_attribution_reviews','entry_contributions','authors','entry_authors'})
+            self.assertEqual(tables,{'metadata','papers','publication_details','entries','aliases','entry_papers','gauge_factors','matter','matter_representations','entry_parameters','entry_constraints','semisimple_algebras','full_gauge_algebras','nonabelian_cores','entry_properties','entry_attributions','entry_attribution_reviews','entry_contributions','authors','entry_authors'})
             views={r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='view'")}
             self.assertEqual(views,{'entry_layers','entry_identity'})
             self.assertEqual([r[1] for r in con.execute('PRAGMA table_info(matter)')],['entry_id','row_id','lorentz_json','reality','copies'])

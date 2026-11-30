@@ -72,8 +72,11 @@ def reviewed_luna_snapshot(data, links, registry):
             record = records.get(paper_id)
             luna_origin = paper.get('extractor', {}).get('model') == 'gpt-6-luna' or record is not None
             support = publication_support(record,paper,fingerprint)
-            approved = bool(fingerprint not in excluded and support)
-            if approved and support['kind']=='terra':
+            witness=ref.get('inventory_witness',{})
+            source_witness=(witness.get('fingerprint')==fingerprint and witness.get('model')=='gpt-6.1-terra'
+                            and not source_exclusion(record,paper))
+            approved = bool(fingerprint not in excluded and (support or source_witness))
+            if approved and ((support or {}).get('kind')=='terra' or source_witness):
                 approved_entries.add(entry['id'])
             if fingerprint not in excluded and (not luna_origin or approved):
                 references.append(ref)

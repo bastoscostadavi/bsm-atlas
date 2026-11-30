@@ -12,6 +12,18 @@ from bsm_atlas.snapshot import restore, verify, REPOSITORY
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_bibliographic_policy_does_not_restore_retired_author_commentary(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);descriptor,compressed=self.fixture(root)
+            raw=json.dumps({'schema_version':'bsm-atlas-attributions-1','entries':[]}).encode();zipped=gzip.compress(raw)
+            descriptor['sources']['attributions.json']={'url':'https://example.org/attributions.json.gz','bytes':len(raw),'sha256':sha256(raw).hexdigest(),
+                'compressedBytes':len(zipped),'compressedSha256':sha256(zipped).hexdigest()}
+            (root/'atlas/snapshot.json').write_text(json.dumps(descriptor))
+            (root/'atlas/authorship-policy.json').write_text('{"schema_version":"atlas-authorship-policy-1","credit":"oldest_associated_paper"}')
+            with patch('bsm_atlas.snapshot.urllib.request.urlopen',side_effect=self.response(compressed)):
+                restore(root)
+            self.assertFalse((root/'atlas/attributions.json').exists())
+
     def test_optional_review_source_is_restored_and_verified(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); descriptor, compressed = self.fixture(root)

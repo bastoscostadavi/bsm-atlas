@@ -123,7 +123,7 @@ def reserve_batch(directory, count=1000, *, provider='claude', ranking='citation
         selected = select_population(directory, count, source=frozen_input, ranking=ranking,
             primary_only=True, client=client, exclude_ids=saved['reserved_base_ids'],
             **({'skip_ambiguous': True} if skip_ambiguous else {}))
-        current = {base_id(p['arxiv']) for p in load(source)['papers']}
+        current = {base_id(p['arxiv']) for p in load(source)['papers'] if p['arxiv']}
         chosen = {item['arxiv'] for item in selected['candidates']}
         if chosen.intersection(current):
             raise ValueError('Unreserved writer added a selected paper during allocation; inspect before dispatch')

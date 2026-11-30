@@ -96,7 +96,7 @@ const authorNodes=new Map(),authorDocument={getElementById(id){if(!authorNodes.h
 const authorApp=context.FieldCatalogue.create(authorStore.data,authorDocument);
 context.location.hash='#author/'+prolific.id+'?page=2';authorApp.route();await authorStore.prepare(authorApp.state);authorApp.render();
 assert.equal(authorApp.state.view,'authors');assert.equal(authorApp.state.authorPage,2);
-assert(authorNodes.get('view-content').innerHTML.includes('source papers'));
+assert(authorNodes.get('view-content').innerHTML.includes('oldest associated paper'));
 assert(authorNodes.get('view-content').innerHTML.includes('href="#entry/'));
 assert.equal(authorNodes.get('page-title').textContent,'Authors');
 context.location.hash='#authors?search=Ma&page=2';authorApp.route();

@@ -519,7 +519,7 @@ def run(manifest_path, directory, *, execute=False, resume=False, workers=16, re
                 if complete:intake(directory,complete,source)
                 if max_papers is not None and scheduled>=max_papers:stop_reason='Requested bounded pilot completed'
                 waiting_count=0;remaining=0
-                known={base_id(p['arxiv']) for p in load(source)['papers']}
+                known={base_id(p['arxiv']) for p in load(source)['papers'] if p['arxiv']}
                 if not stop_reason:
                     for item in papers:
                         if len(active)>=workers:break

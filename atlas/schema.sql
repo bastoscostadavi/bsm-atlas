@@ -7,13 +7,15 @@ CREATE TABLE authors (author_id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind 
   CHECK((kind='ai' AND provider IS NOT NULL AND length(trim(provider))>0 AND model IS NOT NULL AND length(trim(model))>0)
     OR (kind!='ai' AND provider IS NULL AND model IS NULL)),
   CHECK(orcid IS NULL OR (kind='human' AND length(trim(orcid))>0))) STRICT;
-CREATE TABLE papers (paper_id TEXT PRIMARY KEY, arxiv TEXT NOT NULL UNIQUE, title TEXT NOT NULL, authors TEXT NOT NULL,
+CREATE TABLE papers (paper_id TEXT PRIMARY KEY, arxiv TEXT UNIQUE, title TEXT NOT NULL, authors TEXT NOT NULL,
   extraction_status TEXT NOT NULL DEFAULT 'not_started' CHECK(extraction_status IN ('not_started','complete','unresolved')),
   extractor_provider TEXT CHECK(extractor_provider IN ('openai','anthropic')),
   extractor_model TEXT CHECK(extractor_model IS NULL OR length(trim(extractor_model))>0),
   extractor_reasoning TEXT CHECK(extractor_reasoning IN ('low','medium','high','xhigh','max')),
   CHECK((extractor_provider IS NULL)=(extractor_model IS NULL)),
   CHECK(extractor_reasoning IS NULL OR extractor_model IS NOT NULL)) STRICT;
+CREATE TABLE publication_details (paper_id TEXT PRIMARY KEY REFERENCES papers,
+  url TEXT NOT NULL, date TEXT, date_precision TEXT, author_names_json TEXT CHECK(json_valid(author_names_json))) STRICT;
 CREATE TABLE semisimple_algebras (semisimple_id TEXT PRIMARY KEY, algebra TEXT NOT NULL, canonical_json TEXT NOT NULL CHECK(json_valid(canonical_json))) STRICT;
 CREATE TABLE full_gauge_algebras (full_algebra_id TEXT PRIMARY KEY, algebra TEXT NOT NULL,
   semisimple_id TEXT NOT NULL REFERENCES semisimple_algebras, abelian_rank INTEGER NOT NULL CHECK(abelian_rank>=0),
@@ -46,7 +48,7 @@ CREATE TABLE entry_contributions (entry_id TEXT NOT NULL REFERENCES entries,
   PRIMARY KEY(entry_id,contribution_id)) STRICT;
 CREATE TABLE entry_authors (link_id TEXT PRIMARY KEY, entry_id TEXT NOT NULL REFERENCES entries,
   author_id TEXT NOT NULL REFERENCES authors,
-  role TEXT NOT NULL CHECK(role IN ('original_proposer','literature_proposer','earliest_paper_author','atlas_proposer','atlas_adder','reviewer')),
+  role TEXT NOT NULL CHECK(role IN ('paper_author','original_proposer','literature_proposer','earliest_paper_author','atlas_proposer','atlas_adder','reviewer')),
   date TEXT, date_precision TEXT CHECK(date_precision IN ('year','month','day','timestamp')),
   event_id TEXT, evidence_json TEXT NOT NULL CHECK(json_valid(evidence_json)), recorded_at TEXT,
   CHECK((date IS NULL)=(date_precision IS NULL)),

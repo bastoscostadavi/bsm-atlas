@@ -38,7 +38,7 @@ class AttributionExportCacheTests(unittest.TestCase):
         self.assertEqual(result['entries'][0]['properties'], self.data['entries'][0]['properties'])
         self.assertEqual(result['entries'][0]['specification'], self.entry['specification'])
         self.assertEqual([a['name'] for a in result['authors']], ['Author'])
-        self.assertEqual(result['entry_authors'][0]['role'], 'earliest_paper_author')
+        self.assertEqual(result['entry_authors'][0]['role'], 'paper_author')
 
     def test_source_change_requires_full_rebuild(self):
         self.source.write_text(self.source.read_text() + '\n')

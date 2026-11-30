@@ -92,19 +92,31 @@ def validate(data, *, _specification_cache=None):
         raise IncompleteContent('Papers and entries must be lists')
     papers, ids, fingerprints = set(), set(), set()
     for p in data['papers']:
-        object_keys(p, {'id', 'arxiv', 'title', 'authors'}, {'extraction_status', 'extractor'})
+        object_keys(p, {'id', 'arxiv', 'title', 'authors'}, {'extraction_status', 'extractor', 'url', 'date', 'date_precision', 'author_names'})
         if 'extractor' in p:
             from .extractors import validate_extractor
             validate_extractor(p['extractor'])
         for key, value in p.items():
-            if key != 'extractor':
+            if key not in {'extractor', 'author_names'} and not (key == 'arxiv' and value == ''):
                 text(value)
         if p.get('extraction_status', 'not_started') not in {'not_started', 'complete', 'unresolved'}:
             raise IncompleteContent('Invalid paper extraction status')
-        if p['id'] in papers or not re.fullmatch(r'(?:\d{4}\.\d{4,5}|[a-z-]+/\d{7})v[1-9]\d*', p['arxiv']):
+        if p['id'] in papers or (p['arxiv'] and not re.fullmatch(r'(?:\d{4}\.\d{4,5}|[a-z-]+/\d{7})v[1-9]\d*', p['arxiv'])):
             raise IncompleteContent('Use unique paper IDs and versioned arXiv identifiers')
+        if not p['arxiv'] and not all(p.get(k) for k in ('url', 'date', 'date_precision')):
+            raise IncompleteContent('Non-arXiv papers require a source URL and dated bibliography')
+        if 'url' in p and not re.fullmatch(r'https://[^\s]+', p['url']):
+            raise IncompleteContent('Paper URLs require HTTPS')
+        if 'date' in p or 'date_precision' in p:
+            from .attribution_research import validate_date
+            validate_date(p.get('date'), p.get('date_precision'))
+        if 'author_names' in p:
+            if not isinstance(p['author_names'], list) or not p['author_names']:
+                raise IncompleteContent('Paper author_names require individual names')
+            for name in p['author_names']:text(name)
         papers.add(p['id'])
-    if len({p['arxiv'] for p in data['papers']}) != len(papers):
+    arxiv_ids=[p['arxiv'] for p in data['papers'] if p['arxiv']]
+    if len(set(arxiv_ids)) != len(arxiv_ids):
         raise IncompleteContent('Repeated paper version')
     for e in data['entries']:
         object_keys(e, {'id', 'name', 'specification', 'references'}, {'aliases','completion_assumed','contributions'})
@@ -143,7 +155,11 @@ def validate(data, *, _specification_cache=None):
             raise IncompleteContent('Every entry needs a paper reference')
         linked=set()
         for ref in e['references']:
-            object_keys(ref, {'paper_id'}, {'locators','parameter_names','assumed_parts'})
+            object_keys(ref, {'paper_id'}, {'locators','parameter_names','assumed_parts','inventory_witness'})
+            if 'inventory_witness' in ref:
+                witness=ref['inventory_witness'];object_keys(witness,{'fingerprint','model'})
+                if witness['fingerprint']!=h or witness['model']!='gpt-6.1-terra':
+                    raise IncompleteContent('Source witness must bind this inventory and the recorded assessor')
             validate_assumptions(ref,s,h)
             if ref['paper_id'] not in papers or ref['paper_id'] in linked:
                 raise IncompleteContent('Unknown or repeated paper reference')

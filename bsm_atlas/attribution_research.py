@@ -105,10 +105,8 @@ def arxiv_month(arxiv):
 
 
 def paper_order(paper):
-    arxiv = paper['arxiv']
-    suffix = arxiv.split('/')[-1]
-    return (arxiv_month(arxiv), arxiv.split('/')[0] if '/' in arxiv else '',
-            int(re.sub(r'v\d+$', '', suffix).replace('.', '')[4:]), arxiv)
+    from .bibliography import paper_order as order
+    return order(paper)
 
 
 def load_attributions(path=STORE, source=None):

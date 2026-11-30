@@ -21,9 +21,9 @@ def directory(data):
                      else [entry.get('attribution', {}).get('original_proposal')])
         proposal = next((p for p in proposals if p and p.get('evidence') == link.get('evidence')
                          and p.get('date') == link.get('date')), {}) if literature else {}
-        fallback = link['role'] == 'earliest_paper_author'
+        fallback = link['role'] in {'earliest_paper_author','paper_author'}
         if fallback:
-            proposal = entry.get('associated_paper_credit', {})
+            proposal = entry.get('author_credit') or entry.get('associated_paper_credit', {})
         credits[identifier].append({
             'entry_id': entry['id'], 'entry_name': entry['name'], 'role': link['role'],
             'date': link.get('date'), 'date_precision': link.get('date_precision'),

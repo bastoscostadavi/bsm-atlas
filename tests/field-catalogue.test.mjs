@@ -38,106 +38,23 @@ assert(context.FieldCatalogue.matchesProperties({properties:{anomalies:{perturba
 assert(findEntries(data,{q:'singlet'}).length>0);
 assert(findEntries(data,{q:'vector-like'}).length>0);
 assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');
-// Literature priority and atlas contribution history remain distinct, escaped
-// and explicit when a historical addition date is unknown.
-const unknownAttribution=context.FieldCatalogue.attributionPanel({});
-assert(unknownAttribution.includes('Original proposers and proposal date not yet established.'));
-const fallbackMarkup=context.FieldCatalogue.attributionPanel({
- associated_paper_credit:{authors:['<Oldest Author>'],date:'2000-11',title:'<Oldest linked paper>',url:'https://arxiv.org/abs/hep-ph/0011335v3'},
- attribution:{status:'needs_investigation'},attribution_review:{decision:'rejected',sources:[],evidence:[],proposals:[],notes:'Inventory mismatch'}});
-assert(fallbackMarkup.includes('class="attribution-status">Earliest associated paper</p>'));
-assert(fallbackMarkup.includes('&lt;Oldest Author&gt;'));
-assert(fallbackMarkup.includes('Paper authorship only; original proposal unconfirmed.'));
-assert(fallbackMarkup.includes('Inventory mismatch'));
-assert(!fallbackMarkup.includes('Original proposers and proposal date not yet established.'));
-assert(!unknownAttribution.includes('Historical addition date and contributor are not recorded.'));
-assert(!unknownAttribution.includes('<details'));
-const attributionMarkup=context.FieldCatalogue.attributionPanel({attribution:{status:'researched',
- original_proposal:{authors:['<Author>','Second Author'],title:'Original paper',date:'1973',url:'javascript:alert(1)',evidence:[{url:'https://example.org/paper',locator:'Introduction',quote:'<quoted text>'}]},
- earliest_linked_papers:[{authors:'Later author',date:'2000-01',arxiv:'0001.00001v1',title:'Linked paper'}]},
- contributions:[{action:'added',at:'2026-11-27T12:00:00Z',actor:{kind:'ai',name:'Atlas assistant',provider:'openai',model:'example-model'},note:'<note>'}]});
-assert(attributionMarkup.includes('&lt;Author&gt;'));
-assert(attributionMarkup.includes('&lt;Author&gt;, Second Author'));
-assert(attributionMarkup.includes('datetime="1973"'));
-assert(!attributionMarkup.includes('Earliest linked literature'));
-assert(!attributionMarkup.includes('Later author'));
-assert(attributionMarkup.includes('AI: openai / example-model'));
-assert(attributionMarkup.includes('&lt;quoted text&gt;'));
-assert(!attributionMarkup.includes('href="javascript:'));
-assert(!attributionMarkup.includes('<note>'));
-assert(attributionMarkup.startsWith('<section class="entry-detail entry-attribution"'));
-assert(attributionMarkup.includes('<h2>Attribution</h2>'));
-assert(attributionMarkup.includes('<details class="attribution-sources"><summary>Evidence</summary>'));
-assert(attributionMarkup.includes('<summary>Atlas history</summary>'));
-const attributionSummary=attributionMarkup.split('<details')[0];
-assert(attributionSummary.includes('&lt;Author&gt;, Second Author'));
-assert(attributionSummary.includes('Original paper'));
-assert(!attributionMarkup.includes('review pending'));
-for(const hidden of ['&lt;quoted text&gt;','Later author','example-model','Atlas history'])assert(!attributionSummary.includes(hidden));
-const reviewedAttribution=context.FieldCatalogue.attributionPanel({
- attribution:{status:'researched',notes:'First-pass note',original_proposal:{authors:['Earlier candidate'],title:'Earlier candidate paper',date:'2000',url:'https://example.org/earlier',evidence:[]}},
- attribution_review:{decision:'corrected',model:'review-model',reviewed_at:'2026-11-28',proposals:[{authors:['Reviewed proposer'],title:'Reviewed paper',date:'1999',url:'https://example.org/reviewed',evidence:[]}],sources:[],evidence:[]}});
-assert(reviewedAttribution.includes('Reviewed proposer'));
-assert(!reviewedAttribution.includes('Earlier candidate paper'));
-assert(reviewedAttribution.includes('First-pass note'));
-assert(!reviewedAttribution.includes('<pre>'));
-const unresolvedMarkup=context.FieldCatalogue.attributionPanel({attribution:{status:'unresolved',original_proposal:null,
- evidence:[{url:'https://example.org/paper',locator:'Section 2',quote:'This source has an incomplete history.'}]}});
-assert(unresolvedMarkup.includes('unresolved after investigation'));
-assert(unresolvedMarkup.includes('<summary>Evidence</summary>'));
-assert(unresolvedMarkup.includes('This source has an incomplete history.'));
-const documentedMarkup=context.FieldCatalogue.attributionPanel({attribution:{status:'researched',original_proposal:{
- claim:'documented_proposal',authors:['Proposing Author'],title:'New model',date:'2001',url:'https://example.org/model',evidence:[]}}});
-assert(documentedMarkup.includes('class="attribution-status">Documented proposal'));
-assert(documentedMarkup.includes('Original priority unconfirmed.'));
-assert(!documentedMarkup.includes('<h3>Original proposal</h3>'));
-const flaggedMarkup=context.FieldCatalogue.attributionPanel({attribution:{protocol:'oldest-paper-priority-1',status:'needs_investigation',
- original_proposal:{authors:['Wrong credit'],title:'Stale proposal',date:'2000'},
- priority_check:{decision:'cites_earlier',earlier_proposals:[{citation:'[12]',authors:'Earlier Author',title:'Earlier work',date:'1970',url:'',locator:'Introduction, citation [12]',quote:'This model was proposed earlier.'}]}}});
-assert(flaggedMarkup.includes('Earlier proposal cited — needs investigation'));
-assert(flaggedMarkup.includes('Introduction, citation [12]'));
-assert(flaggedMarkup.includes('This model was proposed earlier.'));
-assert(!flaggedMarkup.includes('Wrong credit'));
-const oldestProposalMarkup=context.FieldCatalogue.attributionPanel({attribution:{protocol:'oldest-paper-priority-1',status:'researched',
- priority_check:{decision:'self_proposed',earlier_proposals:[]},original_proposal:{authors:['Paper Author'],title:'Oldest paper',date:'2000-11',url:'https://example.org/paper',evidence:[]}}});
-assert(oldestProposalMarkup.includes('class="attribution-status">Proposed in this paper</p>'));
-assert(oldestProposalMarkup.includes('datetime="2000-11">Nov 2000</time>'));
-assert(oldestProposalMarkup.includes('Paper Author'));
-const v2Record={protocol:'oldest-paper-priority-2',status:'researched',priority_check:{decision:'self_proposed'},
- original_proposal:{authors:['V2 Author'],title:'Oldest paper',date:'2000-11',url:'https://example.org/paper',evidence:[]}};
-assert(context.FieldCatalogue.attributionPanel({attribution:v2Record}).includes('class="attribution-status">Proposed in this paper'));
-v2Record.status='needs_investigation';v2Record.priority_check.decision='cites_earlier';
-const v2FlaggedMarkup=context.FieldCatalogue.attributionPanel({attribution:v2Record});
-assert(v2FlaggedMarkup.includes('Earlier proposal cited — needs investigation'));
-assert(!v2FlaggedMarkup.includes('V2 Author'));
-// The credited paper appears once. Quoted evidence and AI interpretation have
-// separate closed disclosures, with no perpetual independent-review warning.
-const tidyRecord={status:'researched',protocol:'oldest-paper-priority-2',priority_check:{decision:'self_proposed'},
- original_proposal:{authors:['Paper Author'],title:'One credited paper',date:'1993-08',url:'https://arxiv.org/abs/hep-ph/9308234v2',
- evidence:[{url:'https://arxiv.org/abs/hep-ph/9308234v2',locator:'main.tex:L133-L136',quote:'We add a real singlet.'}]},
- earliest_linked_papers:[{authors:'Paper Author',title:'One credited paper',arxiv:'hep-ph/9308234v2',date:'1993-08'}],
- notes:'The paper explicitly introduces this model.',investigator:{model:'gpt-6-luna'},investigated_at:'2026-11-27T19:10:23.935918+00:00'};
-const tidyMarkup=context.FieldCatalogue.attributionPanel({attribution:tidyRecord});
-assert.equal((tidyMarkup.match(/One credited paper/g)||[]).length,1);
-assert(tidyMarkup.includes('<summary>Evidence</summary>'));
-assert(tidyMarkup.includes('<summary>Model assessment</summary>'));
-assert(tidyMarkup.includes('AI-generated assessment · gpt-6-luna'));
-assert(tidyMarkup.includes('27 Nov 2026</time>'));
-for(const hidden of ['We add a real singlet.','The paper explicitly','gpt-6-luna'])assert(!tidyMarkup.split('<details')[0].includes(hidden));
-assert(!tidyMarkup.includes('<details open'));
-assert(!tidyMarkup.includes('Independent review pending'));
-assert(!tidyMarkup.includes('Earliest linked literature'));
-const duplicateEvidence=context.FieldCatalogue.attributionPanel({attribution:{status:'researched',
- original_proposal:{...tidyRecord.original_proposal,evidence:[...tidyRecord.original_proposal.evidence,...tidyRecord.original_proposal.evidence]}}});
-assert.equal((duplicateEvidence.match(/We add a real singlet\./g)||[]).length,1);
-const inheritedNotes=context.FieldCatalogue.attributionPanel({attribution:tidyRecord,
- attribution_review:{decision:'needs_evidence',model:'gpt-6.1-terra',reviewed_at:'2026-11-28',notes:'',proposals:[]}});
-assert(inheritedNotes.includes('AI-generated assessment · gpt-6-luna'));
-assert(!inheritedNotes.includes('AI-generated assessment · gpt-6.1-terra'));
-const zonedHistory=context.FieldCatalogue.attributionPanel({contributions:[
- {id:'later',action:'added',at:'2026-11-27T10:00:00-03:00',actor:{kind:'human',name:'Later contributor'}},
- {id:'earlier',action:'proposed',at:'2026-11-27T11:00:00Z',actor:{kind:'human',name:'Earlier contributor'}}]});
-assert(zonedHistory.indexOf('Earlier contributor')<zonedHistory.indexOf('Later contributor'));
+// Entry credit is just the oldest associated paper's bibliography.
+assert.equal(context.FieldCatalogue.attributionPanel({}),'');
+const cleanCredit={paper_id:'p',authors:['<Author>','Second Author'],date:'1993-08',
+ title:'<Source paper>',url:'https://example.org/paper'};
+const cleanMarkup=context.FieldCatalogue.attributionPanel({author_credit:cleanCredit,
+ attribution:{notes:'Discarded AI commentary'},attribution_review:{notes:'Discarded review'}});
+assert(cleanMarkup.includes('&lt;Author&gt;, Second Author'));
+assert(cleanMarkup.includes('Aug 1993</time>'));
+assert(cleanMarkup.includes('&lt;Source paper&gt;'));
+assert(!cleanMarkup.includes('Discarded'));
+assert(!cleanMarkup.includes('<details'));
+assert(!cleanMarkup.includes('review pending'));
+assert.equal((cleanMarkup.match(/&lt;Source paper&gt;/g)||[]).length,1);
+assert(!context.FieldCatalogue.attributionPanel({author_credit:{...cleanCredit,url:'javascript:bad()'}}).includes('href="javascript:'));
+const historicalPaper={id:'lee',arxiv:'',date:'1973-08-15',title:'Historical paper',url:'https://example.org/lee',authors:'T. D. Lee'};
+assert.equal(arxivDate(historicalPaper).year,1973);
+assert(comparePapers(historicalPaper,{arxiv:'hep-ph/9308234v2',title:'Later paper'})<0);
 // Gauge-factor equations preserve computed coefficients, combine repeated
 // factors into powers, and include the identically zero single-generator terms.
 const equationEntry={specification:{gauge_factors:[{id:'weak',family:'A',rank:1},{id:'x',family:'U1',rank:1},{id:'y',family:'U1',rank:1}]},

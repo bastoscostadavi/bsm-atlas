@@ -37,6 +37,9 @@ def route_hash(value):
 
 
 def paper_order(paper):
+    if not paper.get('arxiv'):
+        value=paper['date'].split('-')
+        return int(value[0]), int(value[1]) if len(value)>1 else 0, '', 0, paper['id']
     identifier = paper['arxiv'].split('v')[0]
     legacy = '/' in identifier
     suffix = identifier.split('/')[-1]
@@ -157,7 +160,7 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
         bodies[entry['id']] = {key: entry[key] for key in ('specification', 'regime')}
         if 'properties' in entry:
             bodies[entry['id']]['properties'] = entry['properties']
-        for key in ('attribution', 'contributions'):
+        for key in ('author_credit', 'attribution', 'contributions'):
             if key in entry:
                 bodies[entry['id']][key] = entry[key]
         if 'attribution_review' in entry:
@@ -231,7 +234,7 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
     # words without copying the bibliography into every model's search string.
     postings = defaultdict(lambda: {'p': set(), 'm': set()})
     for index, paper in enumerate(papers):
-        for word in tokens(' '.join([paper['title'], paper['authors'], paper['arxiv']])):
+        for word in tokens(' '.join([paper['title'], paper['authors'], paper['arxiv'], paper.get('date','')])):
             postings[word]['p'].add(index)
             postings[word]['m'].update(model_positions[entry] for entry in paper['entryIds'])
     for index, entry in enumerate(entries):

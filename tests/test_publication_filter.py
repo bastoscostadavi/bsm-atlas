@@ -8,6 +8,16 @@ from bsm_atlas.publication_filter import reviewed_luna_snapshot
 
 
 class PublicationFilterTests(unittest.TestCase):
+    def test_source_correction_witness_preserves_only_the_matching_association(self):
+        self.setUp()
+        fp=identity(self.entry['specification'])['fingerprint']
+        self.entry['references'][0]['inventory_witness']={'fingerprint':fp,'model':'gpt-6.1-terra'}
+        data,_,_=reviewed_luna_snapshot(self.data,self.links,self.registry)
+        self.assertEqual(len(data['entries']),1)
+        self.registry['papers']['luna']=self.record([],source_adjudication={'decision':'source_conflict'})
+        data,_,_=reviewed_luna_snapshot(self.data,self.links,self.registry)
+        self.assertEqual(data['entries'],[])
+
     def setUp(self):
         self.luna = {'id': 'luna', 'arxiv': '2401.00001v1', 'title': 'Paper', 'authors': 'A',
                      'extractor': {'provider': 'openai', 'model': 'gpt-6-luna', 'reasoning': 'medium'}}

@@ -213,7 +213,7 @@ def prepare_batch(path, directory, resume=False, source=SOURCE, client=None,
         expected['catalogue_source'] = str(Path(source).resolve())
         write_json(directory / 'run.json', expected)
         write_json(directory / 'result.schema.json', RESULT_SCHEMA)
-    known = {paper['arxiv']: paper for paper in load(source)['papers']}
+    known = {paper['arxiv']: paper for paper in load(source)['papers'] if paper['arxiv']}
     client = client or ArxivClient()
     # Serial preparation and the client delay keep fetches out of the worker pool.
     # The rolling coordinator owns this lock while its one fetch thread works.

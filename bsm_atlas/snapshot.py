@@ -26,7 +26,8 @@ OPTIONAL_DOWNLOAD_FILES = {'authors': 'authors.csv.gz', 'entry-authors': 'entry-
 
 
 def _source_names(root):
-    return [*SOURCES, *(name for name in OPTIONAL_SOURCES if (Path(root) / 'atlas' / name).exists())]
+    retired={'attributions.json','attribution_reviews.json'} if (Path(root)/'atlas/authorship-policy.json').exists() else set()
+    return [*SOURCES, *(name for name in OPTIONAL_SOURCES if name not in retired and (Path(root) / 'atlas' / name).exists())]
 
 
 def _publication_sources(raw):
@@ -97,6 +98,8 @@ def restore(root=ROOT):
     root = Path(root)
     descriptor = read_descriptor(root)
     names = descriptor['sources'] if descriptor else SOURCES
+    if (root/'atlas/authorship-policy.json').exists():
+        names=[name for name in names if name not in {'attributions.json','attribution_reviews.json'}]
     missing = [name for name in names if not (root / 'atlas' / name).exists()]
     if not missing:
         return

@@ -46,15 +46,9 @@ def cached_data(source_path=SOURCE, export_dir=None, attribution_path=STORE, rev
         built = papers.get(paper['id'])
         if built is None or {key: value for key, value in built.items() if key != 'entryIds'} != paper:
             return None
-    attributions = load_attributions(attribution_path)
-    reviews = load_reviews(review_path)
+    from .paper_authorship import attach, data as paper_authorship_data
     for entry in data['entries']:
-        entry.pop('attribution', None)
-        record = attributions.get(entry['id'])
-        if record and record['fingerprint'] == entry['identity']['fingerprint']:
-            entry['attribution'] = record
-        attach_review(entry, reviews)
-        attach_associated_paper_credit(entry, papers)
-    data.update(authorship_data(data['entries']))
+        attach(entry,papers)
+    data.update(paper_authorship_data(data['entries']))
     data['version'] = VERSION
     return data

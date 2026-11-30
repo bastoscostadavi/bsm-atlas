@@ -137,7 +137,7 @@ def select_population(directory, count=1000, *, source=CATALOGUE, client=None,
         client, arxiv_client = client or MetadataClient(0.5), arxiv_client or MetadataClient()
         source_bytes = source.read_bytes()
         excluded_ids = sorted({base_id(value) for value in exclude_ids})
-        known = {base_id(p['arxiv']) for p in load(source)['papers']} | set(excluded_ids)
+        known = {base_id(p['arxiv']) for p in load(source)['papers'] if p['arxiv']} | set(excluded_ids)
         metric = ('citations / mean citations in first-posting-year cohort'
                   if ranking == 'year-normalized' else 'citation_count including self citations')
         request = {'ranking': metric,

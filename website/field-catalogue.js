@@ -4,9 +4,15 @@
  const math=x=>esc(x).replace(/bar\(([^()]*)\)/g,(_,label)=>'<span class="rep-conjugate" aria-label="conjugate '+label+'">'+label+'</span>');
  const shorthand=x=>({'g_SM':'𝔤<sub>SM</sub>','R_SM':'R<sub>SM</sub>','F_SM':'F<sub>SM</sub>','H_SM':'H<sub>SM</sub>','R_MSSM':'R<sub>MSSM</sub>'}[x]||math(x));
  const notationModes={dimensions:'Dimensions',dynkin:'Dynkin labels',young:'Young diagrams',compare:'Compare notations'};
- const sourceURL=p=>'https://arxiv.org/abs/'+p.arxiv;
+ const sourceURL=p=>p.url||'https://arxiv.org/abs/'+p.arxiv;
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  function arxivDate(paper){
+   if(!paper.arxiv){
+     const m=/^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(paper.date||'');
+     if(!m)return null;
+     const year=Number(m[1]),month=Number(m[2]||0);
+     return {year,month,sequence:0,archive:'',value:paper.date,label:(m[3]?Number(m[3])+' ':'')+(month?months[month-1]+' ':'')+year};
+   }
    const id=paper.arxiv.replace(/v[1-9]\d*$/,'');
    const modern=/^(\d{2})(\d{2})\.(\d{4,5})$/.exec(id);
    const legacy=/^([a-z-]+)\/(\d{2})(\d{2})(\d{3})$/.exec(id);
@@ -22,62 +28,18 @@
    // Old-style sequences are comparable only within the same archive.
    return (x?.year??Infinity)-(y?.year??Infinity)||(x?.month??Infinity)-(y?.month??Infinity)||
      (x?.archive||'').localeCompare(y?.archive||'')||(x?.sequence??Infinity)-(y?.sequence??Infinity)||
-     a.arxiv.replace(/v[1-9]\d*$/,'').localeCompare(b.arxiv.replace(/v[1-9]\d*$/,''))||a.title.localeCompare(b.title);
+     (a.arxiv||a.url||'').replace(/v[1-9]\d*$/,'').localeCompare((b.arxiv||b.url||'').replace(/v[1-9]\d*$/,''))||a.title.localeCompare(b.title);
  }
  const paperDate=p=>{const date=arxivDate(p);return date?'<time datetime="'+date.value+'">'+date.label+'</time>':'';};
  function attributionPanel(entry){
-   const record=entry.attribution,priority=record?.priority_check,review=entry.attribution_review;
-   const flagged=record?.status==='needs_investigation';
-   const oldestProtocol=/^oldest-paper-priority-\d+$/.test(String(record?.protocol||''))||!!priority;
-   const priorProposal=!flagged&&(!oldestProtocol||(record?.status==='researched'&&priority?.decision==='self_proposed'))?record?.original_proposal:null;
-   const proposal=review?(['confirmed','corrected'].includes(review.decision)?review.proposals?.[0]:null):priorProposal;
-   const fallback=!proposal?entry.associated_paper_credit:null;
-   const documented=proposal?.claim==='documented_proposal';
-   const credit=proposal||fallback;
-   const authors=Array.isArray(credit?.authors)?credit.authors.join(', '):credit?.authors;
-   const link=(url,label)=>/^https:\/\/[^\s]+$/i.test(String(url||''))?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>':esc(label);
-   const date=value=>{
-     if(!value)return 'Date unknown';
-     const month=/^(\d{4})-(0[1-9]|1[0-2])$/.exec(value);
-     const day=/^(\d{4})-(0[1-9]|1[0-2])-(\d{2})(?:T.*)?$/.exec(value);
-     const label=month?months[Number(month[2])-1]+' '+month[1]:day?Number(day[3])+' '+months[Number(day[2])-1]+' '+day[1]:value;
-     return '<time datetime="'+esc(value)+'">'+esc(label)+'</time>';
-   };
-   const evidence=rows=>{
-     const seen=new Set();
-     return (rows||[]).map(row=>{
-       const url=row.url||(review?.sources||[]).find(source=>source.source_id===row.source_id)?.url;
-       const key=JSON.stringify([url,row.locator,row.quote]);
-       if(seen.has(key))return '';seen.add(key);
-       return '<li>'+link(url,row.locator||'Source passage')+(row.quote?'<blockquote>'+esc(row.quote)+'</blockquote>':'')+'</li>';
-     }).join('');
-   };
-   const original=credit?'<p>'+esc(authors)+' · '+date(credit.date)+'</p><p>'+link(credit.url,credit.title)+'</p>'+
-     (fallback?'<p class="attribution-note">Paper authorship only; original proposal unconfirmed.</p>':documented?'<p class="attribution-note">Original priority unconfirmed.</p>':''):
-     '<p>Original proposers and proposal date '+(record?.status==='unresolved'?'unresolved after investigation.':'not yet established.')+'</p>';
-   const resolvedReview=review&&['confirmed','corrected'].includes(review.decision);
-   const earlier=(!resolvedReview?priority?.earlier_proposals||[]:[]).map(p=>'<li><strong>'+esc(p.citation)+'</strong>'+([p.authors,p.title,p.date].some(Boolean)?'<p>'+esc([p.authors,p.title,p.date].filter(Boolean).join(' · '))+'</p>':'')+(p.url?'<p>'+link(p.url,'Cited source')+'</p>':'')+'<p>'+esc(p.locator)+'</p>'+(p.quote?'<blockquote>'+esc(p.quote)+'</blockquote>':'')+'</li>').join('');
-   const priorityHeading=fallback?'Earliest associated paper':documented?'Documented proposal':proposal?'Proposed in this paper':flagged&&priority?.decision==='cites_earlier'?'Earlier proposal cited — needs investigation':'Attribution unresolved';
-   const history=[...(entry.contributions||[])].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||String(a.id).localeCompare(String(b.id))).map(event=>{
-     const actor=event.actor,model=actor.kind==='ai'?' · AI: '+actor.provider+' / '+actor.model:'';
-     return '<li><strong>'+esc(({proposed:'Proposed',added:'Added',reviewed:'Reviewed'})[event.action]||event.action)+'</strong> '+date(event.at)+' · '+esc(actor.name+model)+(event.note?'<p>'+esc(event.note)+'</p>':'')+'</li>';
-   }).join('');
-   const reviewFollowups=(review?.followups||[]).map(item=>{const lead=item.followup||item.source||{};return '<li>'+esc(item.reason||'Follow-up')+(lead.citation?' · '+esc(lead.citation):'')+(lead.url?' · '+link(lead.url,lead.title||'Source'):'')+(lead.locator?' · '+esc(lead.locator):'')+(lead.quote?'<blockquote>'+esc(lead.quote)+'</blockquote>':'')+'</li>';}).join('');
-   const passages=evidence(proposal?.evidence?.length?proposal.evidence:review?.evidence?.length?review.evidence:record?.evidence);
-   const model=review?.notes?review.model:record?.investigator?.model;
-   const assessedAt=review?.notes?review.reviewed_at:record?.investigated_at;
-   const assessment=review?.notes||record?.notes;
-   const priorAssessments=[...(review?.history||[]),...(review&&record?.notes&&record.notes!==assessment?[{notes:record.notes,model:record.investigator?.model,reviewed_at:record.investigated_at}]:[])];
-   const previous=priorAssessments.length?'<details><summary>Previous assessments</summary><ol>'+priorAssessments.map(item=>'<li>'+esc(item.model||'AI assessment')+(item.reviewed_at?' · '+date(item.reviewed_at):'')+(item.notes?'<p>'+esc(item.notes)+'</p>':'')+'</li>').join('')+'</ol></details>':'';
-   const additional=(review?.proposals||[]).slice(1).map(p=>'<p>'+esc(p.authors.join(', '))+' · '+date(p.date)+' · '+link(p.url,p.title)+'</p>').join('');
-   const research=(assessment?'<p class="attribution-note">AI-generated assessment'+(model?' · '+esc(model):'')+(assessedAt?' · '+date(assessedAt):'')+'</p><p>'+esc(assessment)+'</p>':'')+
-     (earlier||reviewFollowups?'<h3>Open source questions</h3><ul>'+earlier+reviewFollowups+'</ul>':'')+additional+previous;
-   const status=credit||flagged||review?'<p class="attribution-status">'+esc(priorityHeading)+'</p>':'';
-   return '<section class="entry-detail entry-attribution" aria-label="Attribution"><div class="detail-heading"><h2>Attribution</h2></div><div class="attribution-content">'+
-     status+original+
-     (passages?'<details class="attribution-sources"><summary>Evidence</summary><ul class="attribution-evidence">'+passages+'</ul></details>':'')+
-     (research?'<details class="attribution-sources"><summary>Model assessment</summary><div class="attribution-research">'+research+'</div></details>':'')+
-     (history?'<details class="attribution-sources"><summary>Atlas history</summary><ol>'+history+'</ol></details>':'')+'</div></section>';
+   const credit=entry.author_credit;
+   if(!credit)return '';
+   const safeURL=/^https:\/\/[^\s]+$/i.test(credit.url||'');
+   const month=/^(\d{4})-(0[1-9]|1[0-2])$/.exec(credit.date||'');
+   const day=/^(\d{4})-(0[1-9]|1[0-2])-(\d{2})$/.exec(credit.date||'');
+   const date=month?months[Number(month[2])-1]+' '+month[1]:day?Number(day[3])+' '+months[Number(day[2])-1]+' '+day[1]:credit.date;
+   return '<section class="entry-detail entry-attribution" aria-label="Attribution"><div class="detail-heading"><h2>Attribution</h2></div><div class="attribution-content"><p>'+esc(credit.authors.join(', '))+' · <time datetime="'+esc(credit.date)+'">'+esc(date)+'</time></p><p>'+
+     (safeURL?'<a href="'+esc(credit.url)+'" target="_blank" rel="noopener noreferrer">'+esc(credit.title)+' ↗</a>':esc(credit.title))+'</p></div></section>';
  }
  const searchText=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();
  function findPapers(papers,{q='',year=''}={}){
@@ -382,7 +344,7 @@
      const references=data._store?all.slice((state.referencePage-1)*20,state.referencePage*20):all;
      const pagination=pages>1?'<nav class="paper-pagination" aria-label="Reference pages">'+(state.referencePage>1?'<button type="button" class="text-button" data-reference-page="'+(state.referencePage-1)+'">← Previous</button>':'<span></span>')+'<span>Page '+state.referencePage+' of '+pages+'</span>'+(state.referencePage<pages?'<button type="button" class="text-button" data-reference-page="'+(state.referencePage+1)+'">Next →</button>':'<span></span>')+'</nav>':'';
      return '<section class="entry-detail" id="detail-'+esc(e.id)+'"><div class="detail-heading"><h2>References</h2><button class="icon-button" data-close aria-label="Close references">×</button></div><ol class="reference-list"'+(data._store?' start="'+((state.referencePage-1)*20+1)+'"':'')+' aria-label="Papers in chronological order">'+
-       references.map(ref=>{const p=paperById.get(ref.paper_id),completion=completionDetails(e,ref);return '<li>'+paperDate(p)+'<div><a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a><p class="reference-meta">'+esc(p.authors)+'<br>arXiv:'+esc(p.arxiv)+'</p>'+completion+'</div></li>';}).join('')+'</ol>'+pagination+'</section>';
+       references.map(ref=>{const p=paperById.get(ref.paper_id),completion=completionDetails(e,ref);return '<li>'+paperDate(p)+'<div><a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a><p class="reference-meta">'+esc(p.authors)+(p.arxiv?'<br>arXiv:'+esc(p.arxiv):'')+'</p>'+completion+'</div></li>';}).join('')+'</ol>'+pagination+'</section>';
    }
    function gaugeHeading(c){
      if(c.sm)return c.label==='g_SM'?shorthand('g_SM'):'𝔤<sub>SM,'+esc(c.label.slice(5))+'</sub>';
@@ -571,7 +533,7 @@
          '<div class="results-bar"><span>'+count+(total?' · Oldest first':'')+'</span><a href="#sources">Clear search</a></div>'+
          (!total?'<p class="empty">No papers match your search. Try another title, author, arXiv identifier or year.</p>':
            '<div class="source-list">'+visible.map(p=>'<article class="paper-item"><h2 class="paper-title"><a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></h2>'+
-             '<p class="reference-meta">'+esc(p.authors)+'</p><p class="paper-meta">'+paperDate(p)+'<span>arXiv:'+esc(p.arxiv)+'</span></p>'+
+             '<p class="reference-meta">'+esc(p.authors)+'</p><p class="paper-meta">'+paperDate(p)+(p.arxiv?'<span>arXiv:'+esc(p.arxiv)+'</span>':'')+'</p>'+
              (p.entryIds.length?'<details class="paper-entries"><summary>'+p.entryIds.length+' atlas '+(p.entryIds.length===1?'entry':'entries')+'</summary><ul>'+orderedEntryIds(p.entryIds).map(id=>'<li><a href="#entry/'+esc(encodeURIComponent(id))+'">'+esc(entryById.get(id)?.name||id)+'</a></li>').join('')+'</ul></details>':'<p class="reference-meta">No linked atlas entries.</p>')+
              '</article>').join('')+'</div>'+pagination))+'</div></section>';
    }
@@ -591,17 +553,17 @@
      if(state.author){
        const a=result.author;
        if(!a)return '<section id="authors"><a href="'+esc(authorsLink(1,''))+'">← All authors</a><p class="empty">This author listing is not available in this snapshot.</p></section>';
-       const roles={original_proposer:'Literature proposer',literature_proposer:'Documented proposer',earliest_paper_author:'Earliest associated paper',atlas_proposer:'Proposed to atlas',atlas_adder:'Added to atlas',reviewer:'Atlas reviewer'};
+       const roles={paper_author:'Source paper',original_proposer:'Literature proposer',literature_proposer:'Documented proposer',earliest_paper_author:'Earliest associated paper',atlas_proposer:'Proposed to atlas',atlas_adder:'Added to atlas',reviewer:'Atlas reviewer'};
        const assessments={terra_reviewed:'Reviewed',first_pass:'First pass',associated_paper:'Paper authorship',recorded_event:''};
        const metadata=[kind(a),a.orcid?'<a href="https://orcid.org/'+esc(encodeURIComponent(a.orcid))+'">ORCID '+esc(a.orcid)+' ↗</a>':''].filter(Boolean).join(' · ');
        return '<section id="authors"><a class="author-back" href="'+esc(authorsLink(1,''))+'">← All authors</a><header class="author-heading"><h2>'+esc(a.name)+'</h2>'+(metadata?'<p class="reference-meta">'+metadata+'</p>':'')+'</header>'+
-         '<p class="section-note">'+a.entryCount+' atlas '+(a.entryCount===1?'entry':'entries')+' · '+a.creditCount+' '+(a.creditCount===1?'credit':'credits')+'</p><details class="author-directory-note"><summary>About these credits</summary><p>Credits retain their individual source papers; matching names can refer to different people. Paper dates and atlas addition dates are recorded separately. “First pass” credits have not had an independent review.</p></details>'+
+         '<p class="section-note">'+a.entryCount+' atlas '+(a.entryCount===1?'entry':'entries')+' · '+a.creditCount+' '+(a.creditCount===1?'credit':'credits')+'</p><details class="author-directory-note"><summary>About these credits</summary><p>Each entry credits its oldest associated paper. Matching names can refer to different people. Paper dates and atlas addition dates are recorded separately.</p></details>'+
          '<div id="author-results" tabindex="-1" role="region" aria-label="Author credits"><div class="author-credits">'+result.rows.map(row=>'<article class="author-credit"><h3><a href="#entry/'+esc(encodeURIComponent(row.entry_id))+'">'+esc(row.entry_name)+'</a></h3><p class="paper-meta"><span>'+esc(roles[row.role]||row.role)+'</span>'+(row.date?'<time datetime="'+esc(row.date)+'">'+esc(row.date)+'</time>':'<span>Date not recorded</span>')+'<span class="credit-assessment">'+esc(assessments[row.assessment]||'')+'</span></p>'+
            (row.source?.title?'<p class="author-source">'+sourceLink(row.source)+'</p>':'')+'</article>').join('')+'</div>'+pager+'</div></section>';
      }
      return '<section id="authors"><p class="section-note">Literature authors and atlas contributors.</p>'+
        '<form id="author-search-form" class="toolbar paper-search" role="search" aria-label="Author search"><label class="search-label"><span class="sr-only">Author name or AI model</span><input id="author-search" type="search" placeholder="Author name or AI model" value="'+esc(state.authorQuery)+'"></label><button type="submit" class="search-button">Search</button></form>'+
-       '<details class="author-directory-note"><summary>About these credits</summary><p>Identical recorded names share a listing; their source-specific credits stay separate. Entries without a supported proposer credit the authors of their earliest associated paper, labelled accordingly. Paper dates and atlas addition dates are recorded separately. “First pass” credits have not had an independent review.</p></details>'+
+       '<details class="author-directory-note"><summary>About these credits</summary><p>Each entry credits the authors of its oldest associated paper. Identical recorded names share a listing; their source-specific credits stay separate. Paper dates and atlas addition dates are recorded separately.</p></details>'+
        '<div id="author-results" tabindex="-1" role="region" aria-label="Author results"><div class="results-bar"><span>'+result.total+' recorded '+(result.total===1?'name':'names')+'</span>'+(state.authorQuery?'<a href="#authors">Clear search</a>':'')+'</div>'+
        (result.total?'<div class="author-list">'+result.rows.map(a=>'<article class="author-item"><div><h2><a href="'+esc(authorsLink(1,a.id))+'">'+esc(a.name)+'</a></h2>'+(kind(a)?'<p class="reference-meta">'+kind(a)+'</p>':'')+'</div><p class="paper-meta"><span>'+a.entryCount+' '+(a.entryCount===1?'entry':'entries')+'</span><span>'+a.paperCount+' '+(a.paperCount===1?'paper':'papers')+'</span></p></article>').join('')+'</div>'+pager:'<p class="empty">'+(state.authorQuery?'No authors match this search. Try another recorded name or initials.':'No supported author credits are available in this snapshot.')+'</p>')+'</div>'+
        '<p class="author-downloads"><a href="'+esc(downloadLink('authors'))+'" download>Authors · CSV ↘</a><a href="'+esc(downloadLink('entry-authors'))+'" download>Entry credits · CSV ↘</a></p></section>';

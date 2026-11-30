@@ -46,6 +46,7 @@ def enqueue(papers, directory=CORPUS, *, front=False):
         preferred=[]
         for paper in papers:
             identifier = paper['arxiv']
+            if not identifier:continue
             base = base_id(identifier)
             version = identifier[len(base):]
             paper_dir(directory, base, version)
