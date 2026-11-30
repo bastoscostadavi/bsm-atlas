@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -65,7 +66,9 @@ def refresh(site, source_path, snapshot_path):
         destination.write_bytes(value)
     (site / 'atlas-bootstrap.js').write_bytes(bootstrap)
     html = site / 'index.html'
-    html.write_text(version_script_assets(html.read_text(), {'atlas-bootstrap.js': bootstrap}))
+    text = re.sub(r'(<a data-download="(catalogue|field-catalogue)" href=")[^"]*(")',
+                  lambda match: match[1] + snapshot['downloads'].get(match[2], '') + match[3], html.read_text())
+    html.write_text(version_script_assets(text, {'atlas-bootstrap.js': bootstrap}))
     # Retain only content-addressed files reachable from the current manifest.
     reachable = {name}
     pending = [manifest]
