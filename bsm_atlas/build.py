@@ -18,34 +18,20 @@ from .field_conventions import REPRESENTATION_CONVENTION
 from .properties import assess as assess_properties, summary as property_summary
 
 VERSION='gauge-matter-22'
+EXPORT_SCHEMA='bsm-atlas-export-2'
 
 def encoded(value):
     return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'))
 
-def main_data(source=None, *, include_properties=True, _specification_cache=None, attribution_source=None, review_source=None):
-    from .attribution_research import load_attributions
-    from .authorship import authorship_data, attach_review, attach_associated_paper_credit
-    from .attribution_review import load_reviews
-    use_working_source=source is None
-    legacy=attribution_source is not None or review_source is not None
-    source=load() if use_working_source else validate(source, _specification_cache=_specification_cache)
-    attributions=load_attributions(attribution_source) if attribution_source is not None else {}
-    review_path=review_source
-    reviews=load_reviews(review_path) if review_path is not None else {}
+def main_data(source=None, *, include_properties=True, _specification_cache=None):
+    from .paper_authorship import attach, data as authorship_data
+    source=load() if source is None else validate(source, _specification_cache=_specification_cache)
     source_papers={p['id']:p for p in source['papers']}
     entries=[]
     for item in source['entries']:
         entry=deepcopy(item); spec=entry['specification']; key=identity(spec)
         entry['identity']={'fingerprint':key['fingerprint'],'canonical':json.loads(key['canonical_json'])}
-        attribution=attributions.get(entry['id'])
-        if attribution and attribution['fingerprint']==key['fingerprint']:
-            entry['attribution']=deepcopy(attribution)
-        attach_review(entry, reviews)
-        if legacy:
-            attach_associated_paper_credit(entry, source_papers)
-        else:
-            from .paper_authorship import attach
-            attach(entry,source_papers)
+        attach(entry,source_papers)
         if include_properties:
             entry['properties']=assess_properties(spec,key['fingerprint'])
         entry['paperIds']=[ref['paper_id'] for ref in entry['references']]
@@ -70,9 +56,7 @@ def main_data(source=None, *, include_properties=True, _specification_cache=None
         for paper_id in entry['paperIds']:
             paper_entries[paper_id].append(entry['id'])
     papers=[{**p,'entryIds':sorted(paper_entries[p['id']])} for p in source['papers']]
-    if not legacy:
-        from .paper_authorship import data as authorship_data
-    return {'version':VERSION,'schema_version':'bsm-atlas-export-1','representationConvention':REPRESENTATION_CONVENTION,
+    return {'version':VERSION,'schema_version':EXPORT_SCHEMA,'representationConvention':REPRESENTATION_CONVENTION,
         'entries':entries,'papers':papers,'templates':templates,'cores':cores,
         'semisimpleAlgebras':algebras,'fullAlgebras':full,**authorship_data(entries),
         **({'propertySummary':property_summary(entries)} if include_properties else {}),
@@ -89,19 +73,19 @@ def database(path,data):
         con.execute('PRAGMA foreign_keys=ON')
         con.executescript((ROOT/'atlas/schema.sql').read_text())
         con.execute('INSERT INTO metadata VALUES (?,?)',('convention',VERSION))
+        con.execute('INSERT INTO metadata VALUES (?,?)',('export_schema',EXPORT_SCHEMA))
         for author in data.get('authors',[]):
-            con.execute('INSERT INTO authors VALUES (?,?,?,?,?,?)',
-                (author['id'],author['kind'],author['name'],author.get('provider'),author.get('model'),author.get('orcid')))
+            con.execute('INSERT INTO authors VALUES (?,?,?)',
+                (author['id'],author['name'],author.get('orcid')))
         for p in data['papers']:
             extractor=p.get('extractor',{})
-            con.execute('INSERT INTO papers VALUES (?,?,?,?,?,?,?,?)',
+            from .bibliography import paper_date, paper_url
+            date,precision=paper_date(p)
+            con.execute('INSERT INTO papers VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
                 (p['id'],p['arxiv'] or None,p['title'],p['authors'],
                  p.get('extraction_status','not_started'),
-                 extractor.get('provider'),extractor.get('model'),extractor.get('reasoning')))
-            if p.get('url') or p.get('date') or p.get('author_names'):
-                from .bibliography import paper_url
-                con.execute('INSERT INTO publication_details VALUES (?,?,?,?,?)',
-                    (p['id'],paper_url(p),p.get('date'),p.get('date_precision'),encoded(p.get('author_names'))))
+                 extractor.get('provider'),extractor.get('model'),extractor.get('reasoning'),
+                 paper_url(p),date,precision,encoded(p['author_names']) if 'author_names' in p else None))
         for a in data['semisimpleAlgebras']:
             con.execute('INSERT INTO semisimple_algebras VALUES (?,?,?)',(a['id'],a['algebra'],encoded(a['canonical'])))
         for a in data['fullAlgebras']:
@@ -114,12 +98,6 @@ def database(path,data):
                 (e['id'],e['name'],s['schema_version'],encoded(s),e['identity']['fingerprint'],e['semisimpleId'],e['fullAlgebraId'],e['coreId'],None if 'completion_assumed' not in e else int(e['completion_assumed'])))
             con.execute('INSERT INTO entry_properties VALUES (?,?,?)',
                 (e['id'],e['identity']['fingerprint'],encoded(e['properties'])))
-            if 'attribution' in e:
-                con.execute('INSERT INTO entry_attributions VALUES (?,?,?,?)',
-                    (e['id'],e['identity']['fingerprint'],e['attribution']['status'],encoded(e['attribution'])))
-            if 'attribution_review' in e:
-                con.execute('INSERT INTO entry_attribution_reviews VALUES (?,?,?,?)',
-                    (e['id'],e['identity']['fingerprint'],e['attribution_review']['decision'],encoded(e['attribution_review'])))
             for contribution in e.get('contributions',[]):
                 actor=contribution['actor']
                 con.execute('INSERT INTO entry_contributions VALUES (?,?,?,?,?,?,?,?,?,?)',
@@ -143,9 +121,7 @@ def database(path,data):
                         (e['id'],i,a['id'],encoded(r['dynkin']) if 'dynkin' in r else None,
                          r.get('charge') if not symbolic else None,r.get('charge') if symbolic else None))
         for link in data.get('entry_authors',[]):
-            con.execute('INSERT INTO entry_authors VALUES (?,?,?,?,?,?,?,?,?)',
-                (link['id'],link['entry_id'],link['author_id'],link['role'],link.get('date'),
-                 link.get('date_precision'),link.get('event_id'),encoded(link.get('evidence',[])),link.get('recorded_at')))
+            con.execute('INSERT INTO entry_authors VALUES (?,?)',(link['entry_id'],link['author_id']))
         con.commit()
         if con.execute('PRAGMA integrity_check').fetchone()[0]!='ok' or con.execute('PRAGMA foreign_key_check').fetchall():
             raise ValueError('Invalid relational catalogue')
@@ -193,51 +169,18 @@ def version_script_assets(html,assets):
 
 
 def entry_csv(data):
-    from .authorship import credited_proposal
-
-    if data['entries'] and all(e.get('author_credit') for e in data['entries']):
-        def clean_rows():
-            for e in data['entries']:
-                credit=e['author_credit'];props=e['properties']
-                yield [e['id'],e['name'],e['algebraExpanded'],';'.join(e['paperIds']),e['identity']['fingerprint'],encoded(e['specification']),
-                    props['anomalies']['perturbative']['status'],props['anomalies']['global']['status'],
-                    props['parameters']['total']['value'],props['parameters']['physical']['value'],encoded(props),
-                    ('true' if e['completion_assumed'] else 'false') if 'completion_assumed' in e else '',
-                    encoded({ref['paper_id']:ref['assumed_parts'] for ref in e['references'] if 'assumed_parts' in ref}),
-                    '; '.join(credit['authors']),credit['paper_id'],credit['date'],credit['date_precision'],credit['url'],encoded(e.get('contributions',[]))]
-        return csv_text(['entry_id','name','gauge_algebra','paper_ids','fingerprint','specification_json',
-            'perturbative_anomalies','global_cover_checks','total_parameters','physical_parameters','properties_json','completion_assumed','assumed_parts_json',
-            'authors','author_paper_id','paper_date','paper_date_precision','paper_url','contributions_json'],clean_rows())
-
     def rows():
         for e in data['entries']:
-            attribution=e.get('attribution') or {}
-            review=e.get('attribution_review') or {}
-            proposal=credited_proposal(attribution, review) or {}
-            priority=attribution.get('priority_check') or {}
-            proposals=review.get('proposals',[]) if review.get('decision') in {'confirmed','corrected'} else ([proposal] if proposal else [])
-            original=proposal if proposal.get('claim')!='documented_proposal' else {}
-            fallback=e.get('author_credit') or e.get('associated_paper_credit') or {}
+            credit=e['author_credit'];props=e['properties']
             yield [e['id'],e['name'],e['algebraExpanded'],';'.join(e['paperIds']),e['identity']['fingerprint'],encoded(e['specification']),
-                e['properties']['anomalies']['perturbative']['status'],e['properties']['anomalies']['global']['status'],
-                e['properties']['parameters']['total']['value'],e['properties']['parameters']['physical']['value'],encoded(e['properties']),
+                props['anomalies']['perturbative']['status'],props['anomalies']['global']['status'],
+                props['parameters']['total']['value'],props['parameters']['physical']['value'],encoded(props),
                 ('true' if e['completion_assumed'] else 'false') if 'completion_assumed' in e else '',
                 encoded({ref['paper_id']:ref['assumed_parts'] for ref in e['references'] if 'assumed_parts' in ref}),
-                attribution.get('status','pending'),'; '.join(original.get('authors',[])),original.get('date',''),
-                encoded(e.get('attribution')),encoded(e.get('contributions',[])),
-                '; '.join(name for item in proposals for name in item.get('authors',[])),'; '.join(item.get('date','') for item in proposals),
-                proposal.get('claim','original_proposal') if proposal else '',
-                'true' if attribution.get('status')=='needs_investigation' else 'false',
-                priority.get('decision',''),priority.get('checked_paper_id',''),priority.get('checked_arxiv',''),
-                encoded(priority.get('earlier_proposals',[])),review.get('decision','pending'),encoded(e.get('attribution_review')),
-                '; '.join(name for item in proposals for name in item.get('authors',[])) or '; '.join(fallback.get('authors',[])),
-                'paper_author' if e.get('author_credit') else 'earliest_paper_author' if fallback else ('literature_proposer' if proposal.get('claim')=='documented_proposal' else 'original_proposer') if proposal else '',
-                proposal.get('date','') or fallback.get('date',''), proposal.get('url','') or fallback.get('url',''),encoded(e.get('author_credit') or e.get('associated_paper_credit'))]
+                '; '.join(credit['authors']),credit['paper_id'],credit['date'],credit['date_precision'],credit['url'],encoded(e.get('contributions',[]))]
     return csv_text(['entry_id','name','gauge_algebra','paper_ids','fingerprint','specification_json',
         'perturbative_anomalies','global_cover_checks','total_parameters','physical_parameters','properties_json','completion_assumed','assumed_parts_json',
-        'attribution_status','original_authors','original_proposal_date','attribution_json','contributions_json','proposal_authors','proposal_date','proposal_claim',
-        'needs_investigation','priority_decision','checked_paper_id','checked_arxiv','earlier_proposals_json','review_status','review_json',
-        'credited_authors','credit_role','credit_date','credit_source_url','associated_paper_credit_json'],rows())
+        'authors','author_paper_id','paper_date','paper_date_precision','paper_url','contributions_json'],rows())
 
 
 def write_outputs(data,check=False):
@@ -247,10 +190,10 @@ def write_outputs(data,check=False):
         'website/field-catalogue-data.js':'window.FIELD_CATALOGUE = '+payload.rstrip()+';\n',
         'website/entry.schema.json':(ROOT/'atlas/entry.schema.json').read_text(),
         'website/catalogue.schema.json':(ROOT/'atlas/catalogue.schema.json').read_text(),
-        'website/downloads/authors.csv':csv_text(['author_id','kind','name','provider','model','orcid'],
-            ([a['id'],a['kind'],a['name'],a.get('provider'),a.get('model'),a.get('orcid')] for a in data.get('authors',[]))),
-        'website/downloads/entry-authors.csv':csv_text(['link_id','entry_id','author_id','role','date','date_precision','event_id','evidence_json','recorded_at'],
-            ([a['id'],a['entry_id'],a['author_id'],a['role'],a.get('date'),a.get('date_precision'),a.get('event_id'),encoded(a.get('evidence',[])),a.get('recorded_at')] for a in data.get('entry_authors',[]))),
+        'website/downloads/authors.csv':csv_text(['author_id','name','orcid'],
+            ([a['id'],a['name'],a.get('orcid')] for a in data.get('authors',[]))),
+        'website/downloads/entry-authors.csv':csv_text(['entry_id','author_id'],
+            ([a['entry_id'],a['author_id']] for a in data.get('entry_authors',[]))),
         'website/downloads/field-catalogue.csv':entry_csv(data)}
     for kind,file in [('cores','nonabelian-cores'),('semisimpleAlgebras','semisimple-algebras'),('fullAlgebras','full-gauge-algebras')]:
         outputs['website/downloads/'+file+'.csv']=csv_text(['id','gauge_algebra','entry_ids','canonical_json'],

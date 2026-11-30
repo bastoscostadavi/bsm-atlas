@@ -64,6 +64,8 @@ class BuildAssets(unittest.TestCase):
             script=root/'website/field-catalogue.js';script.write_bytes(ASSETS['field-catalogue.js'])
             with patch.object(build,'ROOT',root):
                 build.write_outputs(data)
+                self.assertEqual((root/'website/downloads/authors.csv').read_text(),'author_id,name,orcid\n')
+                self.assertEqual((root/'website/downloads/entry-authors.csv').read_text(),'entry_id,author_id\n')
                 data_script=root/'website/field-catalogue-data.js'
                 self.assertIn('field-catalogue-data.js?v='+sha256(data_script.read_bytes()).hexdigest()[:16],index.read_text())
                 build.write_outputs(data,check=True)

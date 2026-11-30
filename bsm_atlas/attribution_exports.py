@@ -1,4 +1,4 @@
-"""Refresh provenance without repeating unchanged physics calculations.
+"""Refresh bibliographic authors without repeating unchanged physics calculations.
 
 The fast path requires an identical source snapshot and checks every source
 record against the compiled export. It never edits specifications or computed
@@ -8,13 +8,10 @@ import json
 from pathlib import Path
 
 from .catalogue import ROOT, SOURCE
-from .attribution_research import STORE, load_attributions
-from .authorship import authorship_data, attach_review, attach_associated_paper_credit
-from .attribution_review import load_reviews
 
 
-def cached_data(source_path=SOURCE, export_dir=None, attribution_path=STORE, review_path=ROOT / 'atlas/attribution_reviews.json'):
-    from .build import VERSION
+def cached_data(source_path=SOURCE, export_dir=None):
+    from .build import VERSION, EXPORT_SCHEMA
     export_dir = Path(export_dir or ROOT / 'website')
     raw_export = export_dir / 'catalogue.json'
     compiled = export_dir / 'field-catalogue.json'
@@ -25,7 +22,7 @@ def cached_data(source_path=SOURCE, export_dir=None, attribution_path=STORE, rev
         return None
     source = json.loads(raw)
     data = json.loads(compiled.read_bytes())
-    if data.get('schema_version') != 'bsm-atlas-export-1':
+    if data.get('schema_version') not in {'bsm-atlas-export-1', EXPORT_SCHEMA}:
         return None
     entries = {e['id']: e for e in data.get('entries', [])}
     papers = {p['id']: p for p in data.get('papers', [])}
@@ -51,4 +48,5 @@ def cached_data(source_path=SOURCE, export_dir=None, attribution_path=STORE, rev
         attach(entry,papers)
     data.update(paper_authorship_data(data['entries']))
     data['version'] = VERSION
+    data['schema_version'] = EXPORT_SCHEMA
     return data

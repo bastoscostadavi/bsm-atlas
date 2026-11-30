@@ -492,7 +492,7 @@ class HarvestTests(unittest.TestCase):
                 harvest.ingest_batch(self.directory, self.source, True)
         self.assertEqual(self.source.read_bytes(), before)
 
-    def test_rebuild_keeps_bound_review_and_corrected_author_credits(self):
+    def test_rebuild_ignores_retired_author_research_files(self):
         from bsm_atlas.attribution_review import digest, MODEL, PROTOCOL
         from bsm_atlas.catalogue import identity, normalize
         self.prepare(); self.set_result()
@@ -515,8 +515,10 @@ class HarvestTests(unittest.TestCase):
              patch('bsm_atlas.build.write_outputs') as exports:
             harvest.ingest_batch(self.directory,self.source,True,rebuild=True)
         data=exports.call_args.args[0]
-        self.assertEqual(data['entries'][0]['attribution_review'],review)
-        self.assertEqual([a['name'] for a in data['authors']],['Verified Author'])
+        self.assertNotIn('attribution',data['entries'][0])
+        self.assertNotIn('attribution_review',data['entries'][0])
+        self.assertEqual([a['name'] for a in data['authors']],['Test Author'])
+        self.assertEqual(set(data['entry_authors'][0]),{'entry_id','author_id'})
 
     def test_ignored_jobs_do_not_rebuild_unchanged_catalogue(self):
         self.prepare()

@@ -20,11 +20,19 @@ inferred.
 
 The generated `author_credit` contains only `paper_id`, `authors`, `date`,
 `date_precision`, `title` and `url`. Normalized `authors` and `entry_authors`
-exports use the role `paper_author`. There is one author record per normalized
+exports contain only literature authors. There is one author record per normalized
 recorded name, shared across papers, and one link per author–entry pair. Unicode
 and whitespace are normalized; initials, spelling variants and homonyms are not
 resolved automatically. The source paper is evidence on the link, not part of
 the author identity. Existing public author profile URLs remain stable.
+
+The SQLite tables are `authors(author_id, name, orcid)` and
+`entry_authors(entry_id, author_id)`, with the latter pair as its primary key.
+JSON author records use `id` instead of `author_id`. The export schema is
+`bsm-atlas-export-2`; CSV uses the corresponding SQLite column names. Source
+dates and URLs are stored on `papers`, not repeated on each author link.
+There are no legacy `entry_attributions`, `entry_attribution_reviews` or
+`publication_details` tables; publication metadata lives directly in `papers`.
 
 Atlas contributors are excluded from these two tables and the Authors page.
 Immutable `entry.contributions` events and the SQLite `entry_contributions`

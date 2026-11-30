@@ -39,7 +39,7 @@ class PaperAuthorshipTests(unittest.TestCase):
         self.assertNotIn('attribution',e);self.assertNotIn('attribution_review',e)
         self.assertEqual(e['author_credit']['paper_id'],'old')
         self.assertEqual(e['author_credit']['authors'],['A. Author','B. Author'])
-        out=data([e]);self.assertEqual({l['role'] for l in out['entry_authors']},{'paper_author'})
+        out=data([e]);self.assertTrue(all(set(link)=={'entry_id','author_id'} for link in out['entry_authors']))
         e['name']='Model';index,credits=directory({'entries':[e],**out})
         self.assertEqual(credits[index[0]['id']][0]['source']['title'],'Earlier paper')
 
@@ -53,9 +53,9 @@ class PaperAuthorshipTests(unittest.TestCase):
         e['author_credit'].update(paper_id='older',url='https://example.org/older',date='1990')
         second=data([e])
         self.assertEqual(first['authors'],second['authors'])
-        self.assertEqual(first['entry_authors'][0]['id'],second['entry_authors'][0]['id'])
+        self.assertEqual(first['entry_authors'],second['entry_authors'])
         self.assertEqual(e['contributions'],before['contributions'])
-        self.assertEqual(second['entry_authors'][0]['date'],'1990')
+        self.assertNotIn('date',second['entry_authors'][0])
 
     def test_sqlite_keeps_agent_history_out_of_authors(self):
         source=self.source()
@@ -88,7 +88,9 @@ class PaperAuthorshipTests(unittest.TestCase):
             path=Path(tmp)/'data.sqlite';database(path,out)
             with sqlite3.connect(path) as con:
                 self.assertEqual(con.execute('SELECT count(*) FROM papers WHERE arxiv IS NULL').fetchone()[0],2)
-                self.assertEqual(con.execute('SELECT count(*) FROM entry_attributions').fetchone()[0],0)
+                self.assertEqual(con.execute("SELECT count(*) FROM sqlite_master WHERE name IN ('entry_attributions','entry_attribution_reviews','publication_details')").fetchone()[0],0)
+                self.assertEqual(con.execute("SELECT url,date,date_precision,author_names_json FROM papers WHERE paper_id='old'").fetchone(),
+                    ('https://example.org/1973','1973-08-15','day','["A. Author","B. Author"]'))
 
     def test_witness_is_bound_to_the_exact_inventory(self):
         source=self.source();ref=source['entries'][0]['references'][1]

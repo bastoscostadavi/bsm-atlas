@@ -41,7 +41,6 @@ def attach(entry, papers):
 
 
 def data(entries):
-    from .authorship import _key
     # Contributors are stored in entry.contributions / entry_contributions only.
     authors, links = {}, {}
     for entry in entries:
@@ -50,11 +49,7 @@ def data(entries):
             if not any(c.isalpha() for c in name):continue
             name=normalized_name(name)
             identifier=author_id(name)
-            authors.setdefault(identifier,{'id':identifier,'kind':'human','name':name,'orcid':None,'provider':None,'model':None})
-            link={'entry_id':entry['id'],'author_id':identifier,'role':'paper_author',
-                'date':credit['date'],'date_precision':credit['date_precision'],'event_id':None,
-                'evidence':[{'paper_id':credit['paper_id'],'url':credit['url']}],'recorded_at':None}
-            link['id']='entry-author-'+_key({'entry_id':entry['id'],'author_id':identifier})
-            links[link['id']]=link
+            authors.setdefault(identifier,{'id':identifier,'name':name,'orcid':None})
+            links[(entry['id'],identifier)]={'entry_id':entry['id'],'author_id':identifier}
     return {'authors':sorted(authors.values(),key=lambda a:a['id']),
-            'entry_authors':sorted(links.values(),key=lambda a:a['id'])}
+            'entry_authors':[links[key] for key in sorted(links)]}

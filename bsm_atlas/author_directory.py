@@ -12,20 +12,20 @@ def directory(data):
     # Legacy exports may contain contribution links or source-scoped author IDs.
     # They never create contributor profiles or duplicate entries in this view.
     links = sorted(data.get('entry_authors', []), key=lambda link: (
-        link.get('date') or '9999', link['entry_id'], link['author_id'], link.get('id', '')))
+        link['entry_id'], link['author_id']))
     for link in links:
-        if link['role'] not in {'paper_author', 'earliest_paper_author', 'original_proposer', 'literature_proposer'}:
+        if link.get('role', 'paper_author') not in {'paper_author', 'earliest_paper_author', 'original_proposer', 'literature_proposer'}:
             continue
         author, entry = authors[link['author_id']], entries[link['entry_id']]
-        if author.get('kind') != 'human' or not any(c.isalpha() for c in author['name']):
+        if author.get('kind', 'human') != 'human' or not any(c.isalpha() for c in author['name']):
             continue
         name = normalized_name(author['name'])
         identifier = author_id(name)
-        groups.setdefault(identifier, {**author, 'id': identifier, 'name': name})
+        groups.setdefault(identifier, {'id': identifier, 'name': name, 'orcid': author.get('orcid')})
         source = entry.get('author_credit') or entry.get('associated_paper_credit') or {}
         rows[identifier].setdefault(entry['id'], {
             'entry_id': entry['id'], 'entry_name': entry['name'],
-            'date': link.get('date'), 'date_precision': link.get('date_precision'),
+            'date': source.get('date'), 'date_precision': source.get('date_precision'),
             'source': {k: source[k] for k in ('title', 'url') if k in source}})
     summaries, entries_by_author = [], {}
     for identifier, author in groups.items():

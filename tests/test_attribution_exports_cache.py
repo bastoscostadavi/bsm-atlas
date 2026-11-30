@@ -30,7 +30,7 @@ class AttributionExportCacheTests(unittest.TestCase):
         (self.export / 'field-catalogue.json').write_text(json.dumps(self.data))
 
     def read(self):
-        return cached_data(self.source, self.export, self.attributions)
+        return cached_data(self.source, self.export)
 
     def test_replaces_only_provenance_and_preserves_physics(self):
         result = self.read()
@@ -38,7 +38,9 @@ class AttributionExportCacheTests(unittest.TestCase):
         self.assertEqual(result['entries'][0]['properties'], self.data['entries'][0]['properties'])
         self.assertEqual(result['entries'][0]['specification'], self.entry['specification'])
         self.assertEqual([a['name'] for a in result['authors']], ['Author'])
-        self.assertEqual(result['entry_authors'][0]['role'], 'paper_author')
+        self.assertEqual(set(result['entry_authors'][0]), {'entry_id','author_id'})
+        self.assertEqual(set(result['authors'][0]), {'id','name','orcid'})
+        self.assertEqual(result['schema_version'],'bsm-atlas-export-2')
 
     def test_source_change_requires_full_rebuild(self):
         self.source.write_text(self.source.read_text() + '\n')

@@ -4,7 +4,7 @@ const website=new URL('../website/',import.meta.url),read=p=>fs.readFileSync(new
 const data=JSON.parse(read('field-catalogue.json'));
 const source=JSON.parse(read('../atlas/catalogue.json'));
 assert.equal(read('catalogue.json'),read('../atlas/catalogue.json'));
-assert.equal(data.schema_version,'bsm-atlas-export-1');
+assert.equal(data.schema_version,'bsm-atlas-export-2');
 assert.equal(read('entry.schema.json'),read('../atlas/entry.schema.json'));
 assert.equal(read('catalogue.schema.json'),read('../atlas/catalogue.schema.json'));
 assert.equal(read('field-catalogue-data.js'),'window.FIELD_CATALOGUE = '+read('field-catalogue.json').trimEnd()+';\n');
@@ -27,7 +27,9 @@ for(const e of data.entries){
 }
 const authorIds=new Set(data.authors.map(a=>a.id)),entryIds=new Set(data.entries.map(e=>e.id));
 assert.equal(authorIds.size,data.authors.length);
-for(const link of data.entry_authors){assert(authorIds.has(link.author_id));assert(entryIds.has(link.entry_id));}
+for(const author of data.authors)assert.deepEqual(Object.keys(author).sort(),['id','name','orcid']);
+for(const link of data.entry_authors){assert.deepEqual(Object.keys(link).sort(),['author_id','entry_id']);assert(authorIds.has(link.author_id));assert(entryIds.has(link.entry_id));}
+assert.equal(new Set(data.entry_authors.map(link=>JSON.stringify([link.entry_id,link.author_id]))).size,data.entry_authors.length);
 const html=read('index.html');
 for(const file of fs.readdirSync(website))assert(!/\.py$|\.test\.mjs$/.test(file),'Python modules and test suites must live outside the published site: '+file);
 const css=read('field-catalogue.css');

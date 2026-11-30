@@ -1,21 +1,19 @@
--- Generated SQLite projects the catalogue and its separate attribution records.
+-- Generated SQLite projects the catalogue and its separate contribution history.
 -- Exact specifications are authoritative; the three grouping tables are caches.
 PRAGMA foreign_keys=ON;
 CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;
-CREATE TABLE authors (author_id TEXT PRIMARY KEY, kind TEXT NOT NULL CHECK(kind IN ('human','ai','import')),
-  name TEXT NOT NULL CHECK(length(trim(name))>0), provider TEXT, model TEXT, orcid TEXT UNIQUE,
-  CHECK((kind='ai' AND provider IS NOT NULL AND length(trim(provider))>0 AND model IS NOT NULL AND length(trim(model))>0)
-    OR (kind!='ai' AND provider IS NULL AND model IS NULL)),
-  CHECK(orcid IS NULL OR (kind='human' AND length(trim(orcid))>0))) STRICT;
+CREATE TABLE authors (author_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL CHECK(length(trim(name))>0), orcid TEXT UNIQUE,
+  CHECK(orcid IS NULL OR length(trim(orcid))>0)) STRICT;
 CREATE TABLE papers (paper_id TEXT PRIMARY KEY, arxiv TEXT UNIQUE, title TEXT NOT NULL, authors TEXT NOT NULL,
   extraction_status TEXT NOT NULL DEFAULT 'not_started' CHECK(extraction_status IN ('not_started','complete','unresolved')),
   extractor_provider TEXT CHECK(extractor_provider IN ('openai','anthropic')),
   extractor_model TEXT CHECK(extractor_model IS NULL OR length(trim(extractor_model))>0),
   extractor_reasoning TEXT CHECK(extractor_reasoning IN ('low','medium','high','xhigh','max')),
+  url TEXT NOT NULL, date TEXT NOT NULL, date_precision TEXT NOT NULL CHECK(date_precision IN ('year','month','day')),
+  author_names_json TEXT CHECK(author_names_json IS NULL OR (json_valid(author_names_json) AND json_type(author_names_json)='array')),
   CHECK((extractor_provider IS NULL)=(extractor_model IS NULL)),
   CHECK(extractor_reasoning IS NULL OR extractor_model IS NOT NULL)) STRICT;
-CREATE TABLE publication_details (paper_id TEXT PRIMARY KEY REFERENCES papers,
-  url TEXT NOT NULL, date TEXT, date_precision TEXT, author_names_json TEXT CHECK(json_valid(author_names_json))) STRICT;
 CREATE TABLE semisimple_algebras (semisimple_id TEXT PRIMARY KEY, algebra TEXT NOT NULL, canonical_json TEXT NOT NULL CHECK(json_valid(canonical_json))) STRICT;
 CREATE TABLE full_gauge_algebras (full_algebra_id TEXT PRIMARY KEY, algebra TEXT NOT NULL,
   semisimple_id TEXT NOT NULL REFERENCES semisimple_algebras, abelian_rank INTEGER NOT NULL CHECK(abelian_rank>=0),
@@ -34,27 +32,16 @@ CREATE TABLE entry_papers (entry_id TEXT NOT NULL REFERENCES entries, paper_id T
   PRIMARY KEY(entry_id,paper_id)) STRICT;
 CREATE TABLE entry_properties (entry_id TEXT PRIMARY KEY REFERENCES entries,
   fingerprint TEXT NOT NULL, properties_json TEXT NOT NULL CHECK(json_valid(properties_json))) STRICT;
--- Historical literature attribution is independent of atlas contributions.
-CREATE TABLE entry_attributions (entry_id TEXT PRIMARY KEY REFERENCES entries,
-  fingerprint TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('pending','researched','unresolved','needs_investigation')),
-  attribution_json TEXT NOT NULL CHECK(json_valid(attribution_json))) STRICT;
-CREATE TABLE entry_attribution_reviews (entry_id TEXT PRIMARY KEY REFERENCES entries,
-  fingerprint TEXT NOT NULL, status TEXT NOT NULL, review_json TEXT NOT NULL CHECK(json_valid(review_json))) STRICT;
+-- Atlas activity is separate from scientific authorship.
 CREATE TABLE entry_contributions (entry_id TEXT NOT NULL REFERENCES entries,
   contribution_id TEXT NOT NULL, action TEXT NOT NULL CHECK(action IN ('proposed','added','reviewed')),
   occurred_at TEXT NOT NULL, actor_kind TEXT NOT NULL CHECK(actor_kind IN ('human','ai','import')),
   actor_name TEXT NOT NULL, provider TEXT, model TEXT, note TEXT,
   contribution_json TEXT NOT NULL CHECK(json_valid(contribution_json)),
   PRIMARY KEY(entry_id,contribution_id)) STRICT;
-CREATE TABLE entry_authors (link_id TEXT PRIMARY KEY, entry_id TEXT NOT NULL REFERENCES entries,
-  author_id TEXT NOT NULL REFERENCES authors,
-  role TEXT NOT NULL CHECK(role IN ('paper_author','original_proposer','literature_proposer','earliest_paper_author','atlas_proposer','atlas_adder','reviewer')),
-  date TEXT, date_precision TEXT CHECK(date_precision IN ('year','month','day','timestamp')),
-  event_id TEXT, evidence_json TEXT NOT NULL CHECK(json_valid(evidence_json)), recorded_at TEXT,
-  CHECK((date IS NULL)=(date_precision IS NULL)),
-  CHECK(date IS NULL OR length(trim(date))>0)) STRICT;
+CREATE TABLE entry_authors (entry_id TEXT NOT NULL REFERENCES entries,
+  author_id TEXT NOT NULL REFERENCES authors, PRIMARY KEY(entry_id,author_id)) STRICT, WITHOUT ROWID;
 CREATE TABLE aliases (alias_id TEXT PRIMARY KEY, entry_id TEXT NOT NULL REFERENCES entries, name TEXT NOT NULL) STRICT;
-CREATE UNIQUE INDEX paper_author_entry ON entry_authors(entry_id,author_id) WHERE role='paper_author';
 CREATE TABLE gauge_factors (entry_id TEXT NOT NULL REFERENCES entries, factor_id TEXT NOT NULL, position INTEGER NOT NULL CHECK(position>=0),
   family TEXT NOT NULL CHECK(family IN ('A','B','C','D','E','F','G','U1')), rank INTEGER NOT NULL,
   CHECK((family='A' AND rank>=1) OR (family='B' AND rank>=3) OR (family='C' AND rank>=2)
