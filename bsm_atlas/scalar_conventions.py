@@ -162,6 +162,8 @@ def _charge_zero_status(polynomial, atoms):
                     or (op == '<' and value <= 0) or (op == '<=' and value < 0)
                     or (op == '!=' and value == 0)):
                 proved.add('nonzero')
+    if len(proved) > 1:
+        raise ValueError('Contradictory constraints cannot establish a uniform scalar charge type')
     if not proved:
         from .scalar_domain import excludes_zero
         if excludes_zero(polynomial, atoms):

@@ -23,6 +23,9 @@ class Tests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'changes on charge loci'):uniform_scalar(self.row(),self.factors(),('p','q'))
   row=self.row();row['reality']='real'
   with self.assertRaises(ValueError):uniform_scalar(row,self.factors(),('p','q'),['p**2+q**2 != 0'])
+ def test_contradictory_charge_proofs_cannot_be_masked_by_another_nonzero_charge(self):
+  with self.assertRaisesRegex(ValueError,'Contradictory'):
+   uniform_scalar(self.row(),self.factors(),('p','q'),['p == 0','p != 0','q != 0'])
  def test_integer_zero_obstruction_unchanged(self):
   v,a=self.vector(charges=('2*p+1','q'));self.assertTrue(excludes_joint_zero(v,a));self.assertTrue(excludes_zero(v[0],a))
 if __name__=='__main__':unittest.main()
