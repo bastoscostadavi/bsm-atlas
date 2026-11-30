@@ -141,7 +141,7 @@ class PublicationFilterTests(unittest.TestCase):
     def test_latest_source_exclusion_supersedes_prior_same_paper_approval(self):
         fingerprint = identity(self.entry['specification'])['fingerprint']
         proof = {'kind': 'terra', **self.record([fingerprint])}
-        for decision in ('source_underspecified', 'source_conflict'):
+        for decision in ('source_underspecified', 'source_conflict', 'extraction_incomplete'):
             self.registry['papers']['luna'] = self.record([], state='unresolved', applied=False,
                 source_adjudication={'decision': decision}, prior_publication_support=[proof])
             data, _, report = reviewed_luna_snapshot(self.data, self.links, self.registry)

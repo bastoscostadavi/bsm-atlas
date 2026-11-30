@@ -12,7 +12,7 @@ def source_exclusion(record, paper):
     if (record and record.get('model') == 'gpt-6.1-terra'
             and record.get('paper', {}).get('arxiv') == paper['arxiv']):
         decision = (record.get('source_adjudication') or {}).get('decision')
-        if decision in ('source_underspecified', 'source_conflict'):
+        if decision in ('source_underspecified', 'source_conflict', 'extraction_incomplete'):
             return decision
     return None
 
