@@ -1,4 +1,7 @@
 import copy
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
 from bsm_atlas.browsing_recovery import recover_result
@@ -21,6 +24,59 @@ def fixture(decision='supported_proposal'):
 
 
 class RecoveryTests(unittest.TestCase):
+    def test_explicit_citation_label_repair_preserves_scientific_outcome(self):
+        source = fixture('needs_evidence'); source['proposals'] = []
+        source['sources'].append({'source_id': 'older'})
+        def hop(id, status, relation, target=''):
+            return dict(source_id=id, url='https://example.com/'+id, title=id,
+                        status=status, relation=relation, next_source_id=target,
+                        next_citation=target, next_url='', locator='p. 1', origin_summary='Recorded assessment')
+        source['citation_chain'] = [hop('s', 'cites_earlier', 'linked_start', 'older'),
+                                    hop('older', 'unavailable', 'background_comparison')]
+        source['terminal_reason'] = 'The cited original remains unavailable.'
+        original = copy.deepcopy(source)
+        repaired, actions = recover_result(source, ENTRY, LOG)
+        self.assertEqual(source, original)
+        self.assertEqual(repaired['citation_chain'][1]['relation'], 'origin_citation')
+        self.assertEqual(repaired['decision'], source['decision'])
+        self.assertEqual(repaired['proposals'], [])
+        self.assertEqual(actions, [{'action':'bind_explicit_origin_citation',
+                                   'source_id':'older', 'original_relation':'background_comparison'}])
+        source['decision'] = 'supported_proposal'; source['proposals'] = fixture()['proposals']
+        source['citation_chain'][0]['status'] = 'proposes_here'
+        source['citation_chain'][1]['relation'] = 'origin_citation'
+        with self.assertRaisesRegex(ValueError, 'unresolved cited origin'):
+            recover_result(source, ENTRY, LOG)
+
+    def test_uncited_comparison_is_not_relabelled(self):
+        source = fixture('needs_evidence'); source['proposals'] = []
+        source['citation_chain'] = [dict(source_id='s', url='https://example.com/s',
+            title='s', status='no_exact_model', relation='known_earlier_primary',
+            next_source_id='', next_citation='', next_url='', locator='p. 1', origin_summary='Different model')]
+        source['terminal_reason'] = 'Different model'
+        repaired, actions = recover_result(source, ENTRY, LOG)
+        self.assertEqual(repaired, source)
+        self.assertEqual(actions, [])
+
+    def test_saved_recovery_enforces_citation_mode_without_changing_receipts(self):
+        from scripts.recover_browsing_attributions import recover
+        with tempfile.TemporaryDirectory() as temporary:
+            run = Path(temporary)
+            for folder in ('results', 'receipts', 'errors'):
+                (run/folder).mkdir()
+            (run/'manifest.json').write_text(json.dumps({'research_mode':'citation_chain',
+                                                        'entries':[ENTRY]}))
+            (run/'status.json').write_text('{}')
+            original = json.dumps({'result':fixture(), 'transport_browsing_log':LOG}).encode()
+            (run/'receipts/one.json').write_bytes(original)
+            (run/'errors/one.json').write_text(json.dumps({'error':'citation_chain missing'}))
+            report = recover(run, write=True)
+            self.assertEqual(report['repaired'], 0)
+            self.assertEqual(report['retry_required'], 1)
+            self.assertFalse((run/'results/one.json').exists())
+            self.assertEqual((run/'receipts/one.json').read_bytes(), original)
+            self.assertTrue((run/'errors/one.json').exists())
+
     def test_documented_use_never_promotes_and_preserves_input(self):
         source = fixture('documented_use'); original = copy.deepcopy(source)
         repaired, actions = recover_result(source, ENTRY, LOG)

@@ -16,7 +16,13 @@ from bsm_atlas.attribution_research import utc
 
 def recover(directory, *, write=False):
     directory=Path(directory).resolve();out=directory/'recovery-20261129';out.mkdir(exist_ok=True)
-    manifest={e['entry_id']:e for e in json.loads((directory/'manifest.json').read_bytes())['entries']}
+    run_manifest=json.loads((directory/'manifest.json').read_bytes())
+    chain_mode=run_manifest.get('research_mode')=='citation_chain'
+    manifest={e['entry_id']:e for e in run_manifest['entries']}
+    def validate_mode(result):
+        if chain_mode:
+            from bsm_atlas.citation_chains import validate_chain
+            validate_chain(result)
     with exclusive_lock(directory/'research.lock'):
         selection_path=out/'failed-selection.json'
         if selection_path.exists():selection=json.loads(selection_path.read_bytes())
@@ -38,6 +44,7 @@ def recover(directory, *, write=False):
                 if result_path.exists():
                     current=json.loads(result_path.read_bytes());receipt=json.loads(receipt_path.read_bytes())
                     validate_result(current,manifest[id],receipt.get('transport_browsing_log',[]))
+                    validate_mode(current)
                     retried.append(id);audit.append({'entry_id':id,'state':'retry_completed','decision':current['decision']})
                 else:
                     retry.append(id);audit.append({'entry_id':id,'state':'missing_error'})
@@ -59,6 +66,7 @@ def recover(directory, *, write=False):
                 result['output_repairs']={'policy':'browsing-output-recovery-1',
                     'original_receipt_sha256':sha256(receipt_raw).hexdigest(),'actions':actions}
                 validate_result(result,entry,tools)
+                validate_mode(result)
             except (ValueError,KeyError,TypeError) as error:
                 row.update(state='retry_required',reason=str(error));retry.append(id)
             else:

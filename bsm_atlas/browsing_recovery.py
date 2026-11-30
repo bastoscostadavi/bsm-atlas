@@ -16,6 +16,20 @@ def recover_result(result, entry, tool_log):
     # Check identity and the transport receipt before any normalization.
     if not tool_log or any(repaired.get(k) != entry.get(k) for k in ('entry_id', 'fingerprint')):
         raise ValueError('Missing browsing receipt or result identity mismatch')
+    # An explicit cites_earlier edge already records the citation relationship.
+    # Normalize only a uniquely identified target's label, never invent an edge
+    # or change the model, source access, decision or priority assessment.
+    chain = repaired.get('citation_chain', [])
+    if isinstance(chain, list):
+        targets = {h.get('next_source_id') for h in chain if isinstance(h, dict)
+                   and h.get('status') == 'cites_earlier' and h.get('next_source_id')}
+        for target in sorted(targets):
+            hops = [h for h in chain if isinstance(h, dict) and h.get('source_id') == target]
+            if len(hops) == 1 and hops[0].get('relation') in {'background_comparison', 'known_earlier_primary'}:
+                original = hops[0]['relation']
+                hops[0]['relation'] = 'origin_citation'
+                actions.append({'action': 'bind_explicit_origin_citation',
+                                'source_id': target, 'original_relation': original})
     if repaired.get('decision') == 'documented_use' and repaired.get('proposals'):
         proposals = repaired['proposals']
         existing = repaired.get('documented_uses', [])
@@ -63,4 +77,7 @@ def recover_result(result, entry, tool_log):
         validate_result(repaired, entry, tool_log)
     except (KeyError, TypeError, AttributeError) as exc:
         raise ValueError('Malformed browsing result') from exc
+    if 'citation_chain' in repaired:
+        from .citation_chains import validate_chain
+        validate_chain(repaired)
     return repaired, actions
