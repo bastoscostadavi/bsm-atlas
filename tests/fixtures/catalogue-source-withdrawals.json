@@ -1,0 +1,20 @@
+{
+  "P26": {
+    "arxiv": "2003.01100v4",
+    "terra_decision": "extraction_incomplete",
+    "baseline_entries": [
+      "dfsz-matter",
+      "ksvz-neutral-triplet"
+    ],
+    "reason": "The latest exact-paper Terra review does not establish a complete reconciled inventory; this paper cannot support a published model link."
+  },
+  "P28": {
+    "arxiv": "hep-ph/9212278v1",
+    "terra_decision": "source_underspecified",
+    "baseline_entries": [
+      "nmssm-matter",
+      "lns-two-singlet-quarks"
+    ],
+    "reason": "The paper does not establish the full supersymmetric gauge\u2013matter baseline required by the proposed inventories."
+  }
+}

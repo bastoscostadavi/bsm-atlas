@@ -1,5 +1,6 @@
 """Offline regressions for the Luna/Terra review and deferred Sol queue."""
 from copy import deepcopy
+import json
 from pathlib import Path
 import os
 import tempfile
@@ -8,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from bsm_atlas import entry_review as review
-from bsm_atlas.catalogue import ROOT, identity, load, write_json
+from bsm_atlas.catalogue import ROOT, identity, load, write_json, normalize
 from bsm_atlas.extraction_quality import assessment
 from bsm_atlas.literature import load_links, path_for, preview
 
@@ -16,8 +17,10 @@ from bsm_atlas.literature import load_links, path_for, preview
 class EntryReviewTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        data = review.read(ROOT/'atlas/catalogue.json')
-        cls.template = deepcopy(next(e for e in data['entries'] if e['id'] == 'two-higgs-doublets'))
+        # Fixed scientific input; live publication provenance is not a mock Luna receipt.
+        cls.template = {'id':'two-higgs-doublets','name':'Two-Higgs-doublet model',
+            'specification':normalize(json.loads((ROOT/'atlas/examples/two-higgs-doublets.json').read_text())),
+            'references':[]}
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

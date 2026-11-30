@@ -20,7 +20,24 @@ SOURCE=load()
 DATA=json.loads((ROOT/'website/field-catalogue.json').read_text())
 ENTRIES={e['id']:e for e in SOURCE['entries']}
 DATABASE=ROOT/'website/downloads/field-catalogue.sqlite'
-NEW_COPIES=sum(f['copies'] for e in SOURCE['entries'] for f in e['specification']['matter'])+1
+def intake_source():
+    """Use a mixed small catalogue for functional intake tests, not the live corpus."""
+    entries=[deepcopy(ENTRIES[key]) for key in ('two-higgs-doublets','real-singlet-z2','u1-ybl-charge-family')]
+    paper_ids={ref['paper_id'] for entry in entries for ref in entry['references']} | {'P15'}
+    return {'schema_version':SOURCE['schema_version'],'entries':entries,
+            'papers':[deepcopy(p) for p in SOURCE['papers'] if p['id'] in paper_ids]}
+
+
+def intake_candidate(entry):
+    """Synthetic inventory changes must not inherit old completion witnesses or credits."""
+    result=deepcopy(entry)
+    result.pop('completion_assumed',None)
+    result.pop('contributions',None)
+    for ref in result['references']:ref.pop('assumed_parts',None)
+    return result
+
+
+NEW_COPIES=sum(f['copies'] for e in intake_source()['entries'] for f in e['specification']['matter'])+1
 
 
 class CatalogueTests(unittest.TestCase):
@@ -40,9 +57,10 @@ class CatalogueTests(unittest.TestCase):
                 self.assertIn(alias, {item['id'] for item in ENTRIES[target].get('aliases', [])})
                 self.assertTrue(any(factor['family'] == 'A' and factor['rank'] == 2
                                     for factor in ENTRIES[target]['specification']['gauge_factors']))
-        # Terra retained the complete singlet-neutrino inventories for this
-        # paper and withdrew Luna's incomplete left-right attribution.
-        self.assertEqual(set(papers['1112.6419v3']['entryIds']), {'numsm', 'sm-six-singlet-weyl-fermions'})
+        # The broader Terra review also recovers the explicitly specified
+        # scalar-triplet and minimal left-right inventories in this paper.
+        self.assertEqual(set(papers['1112.6419v3']['entryIds']),
+                         {'numsm','sm-six-singlet-weyl-fermions','sm-complex-scalar-triplet','lr-triplet-matter'})
         for entry_id, copies in [('numsm', 3), ('sm-six-singlet-weyl-fermions', 6)]:
             spec = ENTRIES[entry_id]['specification']
             singlets = [row for row in spec['matter'] if row['lorentz']['irreps'] == [['1/2', '0']]
@@ -67,11 +85,18 @@ class CatalogueTests(unittest.TestCase):
     def test_catalogue_identities_references_and_view_memberships(self):
         baseline=json.loads((ROOT/'tests/fixtures/catalogue-identities.json').read_text())
         current={e['id']:e for e in DATA['entries']}
+        withdrawn=json.loads((ROOT/'tests/fixtures/catalogue-source-withdrawals.json').read_text())
+        papers={p['id']:p for p in DATA['papers']}
+        for pid,decision in withdrawn.items():
+            self.assertEqual(papers[pid]['arxiv'],decision['arxiv'])
+            self.assertEqual(papers[pid]['entryIds'],[])
         for key,expected in baseline.items():
             actual=current[key]
             self.assertEqual(actual['identity']['fingerprint'],expected['fingerprint'])
             for layer in ['coreId','semisimpleId','fullAlgebraId']:self.assertEqual(actual[layer],expected[layer])
-            self.assertLessEqual(set(expected['paperIds']),set(actual['paperIds']))
+            removed={pid for pid,decision in withdrawn.items() if key in decision['baseline_entries']}
+            self.assertFalse(removed & set(actual['paperIds']))
+            self.assertLessEqual(set(expected['paperIds'])-removed,set(actual['paperIds']))
         self.assertGreaterEqual(len(current),len(baseline))
         self.assertEqual(DATA['counts'],dict(entries=len(DATA['entries']),papers=len(DATA['papers']),
             linkedPapers=sum(bool(p['entryIds']) for p in DATA['papers']),cores=len(DATA['cores']),
@@ -157,44 +182,47 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(len(normalize_spec(source)['matter']),2)
 
     def test_ingestion_normalizes_and_merges_instead_of_duplicating(self):
-        candidate=deepcopy(ENTRIES['two-higgs-doublets']);candidate['id']='another-two-higgs-name'
+        source=intake_source()
+        candidate=intake_candidate(ENTRIES['two-higgs-doublets']);candidate['id']='another-two-higgs-name'
         candidate['references']=[{'paper_id':'P15','locators':['Table 1']}]
         s=candidate['specification']
         q=next(a['id'] for a in s['gauge_factors'] if a['family']=='U1')
         for f in s['matter']:f['gauge_representations'][q]['charge']=str(2*int(f['gauge_representations'][q]['charge']))
-        before=deepcopy(SOURCE);after,target=ingest(SOURCE,candidate)
-        self.assertEqual(SOURCE,before);self.assertEqual(len(after['entries']),len(SOURCE['entries']))
+        before=deepcopy(source);after,target=ingest(source,candidate)
+        self.assertEqual(source,before);self.assertEqual(len(after['entries']),len(source['entries']))
         self.assertEqual(target,'two-higgs-doublets')
         entry=next(e for e in after['entries'] if e['id']==target)
         self.assertIn({'paper_id':'P15','locators':['Table 1']},entry['references'])
         self.assertIn({'id':'another-two-higgs-name','name':candidate['name']},entry['aliases'])
         for extra in ['interactions','claims']:
             bad=deepcopy(candidate);bad[extra]=[]
-            with self.assertRaises(ValueError):ingest(SOURCE,bad)
+            with self.assertRaises(ValueError):ingest(source,bad)
         bad=deepcopy(candidate);bad['references'][0]['claims']=[]
-        with self.assertRaises(ValueError):ingest(SOURCE,bad)
+        with self.assertRaises(ValueError):ingest(source,bad)
 
     def test_ingestion_new_entry_and_empty_family(self):
-        candidate=deepcopy(ENTRIES['two-higgs-doublets']);candidate['id']='three-extra-higgs-benchmark'
+        source=intake_source()
+        candidate=intake_candidate(ENTRIES['two-higgs-doublets']);candidate['id']='three-extra-higgs-benchmark'
         candidate.pop('aliases',None)  # Navigation aliases belong to the original identity.
         candidate['specification']['matter'][-1]['copies']+=NEW_COPIES
-        after,target=ingest(SOURCE,candidate)
-        self.assertEqual(len(after['entries']),len(SOURCE['entries'])+1);self.assertEqual(target,candidate['id'])
-        numeric=deepcopy(ENTRIES['two-higgs-doublets'])
+        after,target=ingest(source,candidate)
+        self.assertEqual(len(after['entries']),len(source['entries'])+1);self.assertEqual(target,candidate['id'])
+        numeric=intake_candidate(ENTRIES['two-higgs-doublets'])
         numeric['specification'].update(schema_version='field-content-3',parameters={},constraints=[])
-        after,target=ingest(SOURCE,numeric)
-        self.assertEqual(target,'two-higgs-doublets');self.assertEqual(len(after['entries']),len(SOURCE['entries']))
+        after,target=ingest(source,numeric)
+        self.assertEqual(target,'two-higgs-doublets');self.assertEqual(len(after['entries']),len(source['entries']))
 
     def test_ingestion_cli_is_dry_by_default_and_atomic_on_validation_failure(self):
         with tempfile.TemporaryDirectory() as directory:
-            p=Path(directory)/'source.json';p.write_text(json.dumps(SOURCE))
-            candidate=Path(directory)/'candidate.json';c=deepcopy(ENTRIES['two-higgs-doublets'])
+            source=intake_source()
+            p=Path(directory)/'source.json';p.write_text(json.dumps(source))
+            candidate=Path(directory)/'candidate.json';c=intake_candidate(ENTRIES['two-higgs-doublets'])
             c.pop('aliases',None)
             c['specification']['matter'][-1]['copies']+=NEW_COPIES;c['id']='a-new-higgs-model'
             candidate.write_text(json.dumps(c));before=p.read_bytes()
             command=[sys.executable,'-B','-m','bsm_atlas','add',str(candidate),'--source',str(p)]
             run=subprocess.run(command,cwd=ROOT,capture_output=True,text=True);self.assertEqual(run.returncode,0,run.stderr);self.assertEqual(p.read_bytes(),before)
-            run=subprocess.run([*command,'--write'],cwd=ROOT,capture_output=True,text=True);self.assertEqual(run.returncode,0,run.stderr);self.assertEqual(len(load(p)['entries']),len(SOURCE['entries'])+1)
+            run=subprocess.run([*command,'--write'],cwd=ROOT,capture_output=True,text=True);self.assertEqual(run.returncode,0,run.stderr);self.assertEqual(len(load(p)['entries']),len(source['entries'])+1)
             before=p.read_bytes();c['references'][0]['paper_id']='missing';candidate.write_text(json.dumps(c))
             run=subprocess.run([*command,'--write'],cwd=ROOT,capture_output=True,text=True);self.assertEqual(run.returncode,2);self.assertEqual(p.read_bytes(),before)
 
@@ -211,7 +239,7 @@ class CatalogueTests(unittest.TestCase):
         paper_ids={ref['paper_id'] for entry in sample for ref in entry['references']}
         baseline={'schema_version':SOURCE['schema_version'],'entries':sample,
                   'papers':[p for p in SOURCE['papers'] if p['id'] in paper_ids]}
-        candidate=deepcopy(sample[0]);candidate['id']='growth-test-model'
+        candidate=intake_candidate(sample[0]);candidate['id']='growth-test-model'
         candidate.pop('aliases',None)
         candidate['specification']['matter'][-1]['copies']+=1
         source,target=ingest(baseline,candidate)
