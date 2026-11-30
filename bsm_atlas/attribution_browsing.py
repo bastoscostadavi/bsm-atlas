@@ -128,6 +128,65 @@ def promoted_saved_record(entry, first_pass, previous, result, *, protocol_text,
     return record
 
 
+
+def uncredited_saved_record(entry, first_pass, previous, result, *, protocol_text,
+                             result_sha256, transport_log=None, receipt_sha256=None):
+    """Publish a continued investigation without assigning or clearing authors."""
+    from .authorship import credited_proposal
+    from .browsing_research import validate_result
+    validate_result(result, {'entry_id':entry['id'], 'fingerprint':first_pass['fingerprint']},
+                    transport_log or result.get('browsing_log', []))
+    if result['decision'] == 'supported_proposal' or result.get('proposals'):
+        raise ValueError('Uncredited research cannot carry proposer credits')
+    if credited_proposal(first_pass, previous):
+        raise ValueError('Uncredited research cannot replace an existing proposer credit')
+    fingerprint = identity(entry['specification'])['fingerprint']
+    if fingerprint != first_pass['fingerprint'] or fingerprint != result['fingerprint']:
+        raise ValueError('Browsing finding does not match the current inventory')
+    if (previous or {}).get('browsing_result_sha256') == result_sha256:
+        return deepcopy(previous)
+    provenance = []
+    for source in result['sources']:
+        item = {'source_id':source['source_id'], 'url':source['url'],
+                'complete':source.get('access') == 'full_text' and source.get('read_scope') in {'complete','relevant_sections'},
+                'metadata':{k:deepcopy(source.get(k)) for k in ('title','authors','date','date_precision')},
+                'provenance':{'kind':'browsing_research_access_record',
+                    'access':source.get('access'), 'read_scope':source.get('read_scope'),
+                    'sections_checked':deepcopy(source.get('sections_checked', []))}}
+        path, expected = source.get('local_text_path'), source.get('text_sha256')
+        if path and expected:
+            if sha256(Path(path).read_bytes()).hexdigest() != expected:
+                raise ValueError('Retained primary text hash mismatch')
+            item['text_sha256'] = expected
+            item['provenance']['text_path'] = path
+        provenance.append(item)
+    record = {'entry_id':entry['id'], 'fingerprint':fingerprint,
+              'luna_sha256':digest(first_pass), 'initial_source_sha256':digest(provenance),
+              'source_sha256':digest(provenance), 'sources':provenance,
+              'method_sha256':digest({'protocol':BROWSING_PROTOCOL,
+                  'instructions_sha256':sha256(protocol_text.encode()).hexdigest(),
+                  'model':MODEL, 'independent_verification':False,
+                  'import_policy':'uncredited-research-update-1'}),
+              'protocol':BROWSING_PROTOCOL, 'model':MODEL, 'route':route(first_pass),
+              'reviewed_at':result['completed_at'], 'imported_at':utc(),
+              'independent_verification':False, 'browsing_result_sha256':result_sha256,
+              'browsing_sources':deepcopy(result['sources']),
+              'remaining_leads':deepcopy(result.get('remaining_leads', [])),
+              'documented_uses':deepcopy(result.get('documented_uses', [])),
+              'inventory_match':deepcopy(result['inventory_match']),
+              'browsing_log':deepcopy(result['browsing_log']),
+              'research_decision':result['decision'],
+              'decision':'rejected' if result['decision'] == 'rejected' else 'needs_evidence',
+              'proposals':[], 'evidence':[], 'followups':[],
+              'notes':result['priority_explanation'], 'research_notes':result.get('notes','')}
+    if transport_log:record['transport_browsing_log'] = deepcopy(transport_log)
+    if receipt_sha256:record['browsing_receipt_sha256'] = receipt_sha256
+    for key in ('citation_chain','terminal_reason','model_scope','known_prior_comparisons'):
+        if key in result:record[key] = deepcopy(result[key])
+    if previous:record['history'] = [deepcopy(previous)]
+    return record
+
+
 def promoted_record(entry, first_pass, previous, result, sources, *, protocol_text,
                     result_sha256, transcriptions=None):
     """Bind an already researched positive to the current inventory and sources.

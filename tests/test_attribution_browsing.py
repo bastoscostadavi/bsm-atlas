@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from bsm_atlas.attribution_browsing import promoted_record, promoted_saved_record
+from bsm_atlas.attribution_browsing import promoted_record, promoted_saved_record, uncredited_saved_record
 from bsm_atlas.attribution_review import BROWSING_PROTOCOL, SCHEMA, load_reviews
 from bsm_atlas.authorship import attach_review, authorship_data
 from bsm_atlas.catalogue import identity
@@ -93,6 +93,47 @@ class BrowsingImportTests(unittest.TestCase):
             path=Path(temp)/'reviews.json'
             path.write_text(json.dumps({'schema_version':SCHEMA,'entries':[record]}))
             self.assertEqual(load_reviews(path)['entry'],record)
+
+    def test_uncredited_update_keeps_matching_uses_out_of_author_links(self):
+        result = copy.deepcopy(self.result)
+        result.update(decision='documented_use', proposals=[], documented_uses=[self.proposal],
+                      sources=[{**self.proposal,'primary':True,'access':'full_text',
+                                'read_scope':'relevant_sections','sections_checked':['Section 2']}],
+                      remaining_leads=[{'citation':'An earlier source','url':'','reason':'Check origin'}],
+                      terminal_reason='Earlier primary still unavailable')
+        previous = {'decision':'needs_evidence','notes':'Prior investigation'}
+        record = uncredited_saved_record(self.entry,self.first,previous,result,
+            protocol_text='Protocol',result_sha256='f'*64)
+        self.assertEqual(record['decision'],'needs_evidence')
+        self.assertEqual(record['research_decision'],'documented_use')
+        self.assertEqual(record['proposals'],[])
+        self.assertEqual(record['documented_uses'],[self.proposal])
+        self.assertEqual(record['terminal_reason'],result['terminal_reason'])
+        self.assertEqual(record['history'],[previous])
+        with tempfile.TemporaryDirectory() as temporary:
+            path=Path(temporary)/'reviews.json'
+            path.write_text(json.dumps({'schema_version':SCHEMA,'entries':[record]}))
+            reviews=load_reviews(path)
+        entry={'id':'entry','identity':{'fingerprint':self.fingerprint},'attribution':self.first}
+        attach_review(entry,reviews)
+        self.assertEqual(authorship_data([entry])['entry_authors'],[])
+        self.assertEqual(uncredited_saved_record(self.entry,self.first,record,result,
+            protocol_text='Protocol',result_sha256='f'*64),record)
+
+    def test_uncredited_update_never_replaces_existing_credit_or_stale_inventory(self):
+        result = copy.deepcopy(self.result); result.update(decision='needs_evidence',proposals=[])
+        for previous in [self.promote(),None]:
+            first = self.first if previous else {**self.first,'status':'researched','original_proposal':self.proposal}
+            with self.assertRaisesRegex(ValueError,'existing proposer credit'):
+                uncredited_saved_record(self.entry,first,previous,result,
+                    protocol_text='Protocol',result_sha256='e'*64)
+        with self.assertRaises(ValueError):
+            uncredited_saved_record(self.entry,self.first,None,self.result,
+                protocol_text='Protocol',result_sha256='e'*64)
+        result['fingerprint']='0'*64
+        with self.assertRaises(ValueError):
+            uncredited_saved_record(self.entry,self.first,None,result,
+                protocol_text='Protocol',result_sha256='e'*64)
 
     def test_saved_web_import_refuses_abstracts_and_mismatched_authors(self):
         self.result['sources'] = [{**self.proposal,'primary':True,'access':'abstract',
