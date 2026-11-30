@@ -59,6 +59,18 @@ class LiteratureInventoryReviewTests(unittest.TestCase):
         write_json(path_for(self.source), {'schema_version': 'atlas-literature-links-1', 'papers': {}})
         with self.assertRaisesRegex(ValueError, 'paper reference'):
             preview('problems', self.source, baseline)
+        before = baseline.read_bytes()
+        registry = {'schema_version': 'luna-terra-entry-review-1', 'papers': {
+            self.paper['id']: {'model': 'gpt-6.1-terra', 'paper': self.paper,
+                'source_adjudication': {'decision': 'source_conflict'}}}}
+        write_json(self.root/'extraction_reviews.json', registry)
+        published = preview('problems', self.source, baseline)
+        self.assertEqual(published['links']['original']['dark_matter'], [{'paperId': self.other['id']}])
+        self.assertEqual(baseline.read_bytes(), before)
+        registry['papers'][self.paper['id']]['paper'] = {**self.paper, 'arxiv': '2401.00001v2'}
+        write_json(self.root/'extraction_reviews.json', registry)
+        with self.assertRaisesRegex(ValueError, 'paper reference'):
+            preview('problems', self.source, baseline)
 
     def test_terra_annotations_cannot_be_relabelled_as_luna(self):
         receipt = deepcopy(self.receipt)

@@ -23,13 +23,25 @@ def preview(kind, source=SOURCE, baseline=BASELINE):
     if frozen.get('schema_version') != 'atlas-literature-baseline-1':
         raise ValueError('Unsupported literature baseline')
     raw = Path(source).read_bytes()
-    entries = {entry['id']: entry for entry in json.loads(raw)['entries']}
+    catalogue = json.loads(raw)
+    entries = {entry['id']: entry for entry in catalogue['entries']}
     # A newer paper review replaces that paper's frozen associations, including
     # explicit removals. Other papers' baseline evidence remains authoritative.
     reviewed = {key for key, receipt in load_links(path_for(source))['papers'].items()
                 if receipt.get('review')}
     inventory_only = {key for key, receipt in load_links(path_for(source))['papers'].items()
                       if receipt.get('inventory_review_scope') == 'entries'}
+    # Source exclusions also withdraw baseline associations when no later Luna
+    # annotation receipt exists. Keep the historical baseline file untouched.
+    registry_path = Path(source).with_name('extraction_reviews.json')
+    if registry_path.exists():
+        from .publication_filter import source_exclusion
+        registry = json.loads(registry_path.read_bytes())
+        if registry.get('schema_version') != 'luna-terra-entry-review-1' or not isinstance(registry.get('papers'), dict):
+            raise ValueError('Invalid inventory review registry')
+        papers = {paper['id']: paper for paper in catalogue['papers']}
+        inventory_only.update(pid for pid, record in registry['papers'].items()
+                              if pid in papers and source_exclusion(record, papers[pid]))
     result = deepcopy(frozen[kind])
     result['assessed'] = [key for key in result['assessed'] if key in entries]
     result['links'] = {key: value for key, value in result['links'].items() if key in entries}
