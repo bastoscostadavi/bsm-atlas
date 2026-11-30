@@ -60,3 +60,21 @@ def public_attribution_sources(luna_dict, reviews_dict=None):
     for original, public in zip(reviews_dict['entries'], clean_reviews['entries']):
         bind(original, public, original['entry_id'])
     return clean_luna, clean_reviews
+
+
+def public_inventory_reviews(wrapper):
+    """Export entry-review decisions without native jobs or copied paper text."""
+    if wrapper.get('schema_version')!='luna-terra-entry-review-1' or not isinstance(wrapper.get('papers'),dict):
+        raise ValueError('Unsupported inventory review registry')
+    def clean(value):
+        if isinstance(value,dict):
+            return {k:clean(v) for k,v in value.items() if k not in
+                    {'job','previous_jobs','source_job','image_path','local_text_path','text_path'}}
+        if isinstance(value,list):return [clean(v) for v in value]
+        return value
+    result=clean(_public(wrapper))
+    for record in result['papers'].values():
+        adjudication=record.get('source_adjudication',{})
+        for evidence in adjudication.get('evidence',[]):evidence.pop('text',None)
+    result['publication_only']=True
+    return result

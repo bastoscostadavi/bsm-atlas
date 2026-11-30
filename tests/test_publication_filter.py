@@ -123,6 +123,21 @@ class PublicationFilterTests(unittest.TestCase):
         data, _, _ = reviewed_luna_snapshot(self.data, self.links, self.registry)
         self.assertEqual(data['entries'], [])
 
+    def test_preserved_approval_requires_exact_version_inventory_and_no_withdrawal(self):
+        fingerprint = identity(self.entry['specification'])['fingerprint']
+        proof = {'kind': 'terra', **self.record([fingerprint])}
+        unresolved = self.record([], state='unresolved', applied=False,
+                                 prior_publication_support=[proof])
+        self.registry['papers']['luna'] = unresolved
+        self.assertEqual(reviewed_luna_snapshot(self.data, self.links, self.registry)[0]['entries'], [self.entry])
+        for changes in ({'paper': {**self.luna, 'arxiv': '2401.00001v2'}},
+                        {'terra': {'fingerprints': ['different']}}, {'applied': False}):
+            unresolved['prior_publication_support'] = [{**proof, **changes}]
+            self.assertEqual(reviewed_luna_snapshot(self.data, self.links, self.registry)[0]['entries'], [])
+        unresolved['prior_publication_support'] = [proof]
+        unresolved['manual_exclusions'] = [{'fingerprint': fingerprint}]
+        self.assertEqual(reviewed_luna_snapshot(self.data, self.links, self.registry)[0]['entries'], [])
+
     def test_missing_review_registry_cannot_be_used_as_publication_approval(self):
         with self.assertRaises(ValueError):
             reviewed_luna_snapshot(self.data, self.links, {})

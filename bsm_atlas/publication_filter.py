@@ -6,6 +6,32 @@ from .completion_provenance import refresh_flag
 from .literature import bind_luna_receipt
 
 
+
+def publication_support(record, paper, fingerprint):
+    """Return the actual current or preserved approval for one exact inventory."""
+    from hashlib import sha256
+    import json
+    def terra(row):
+        return bool(row and row.get('applied') and row.get('state') in ('agreement','disagreement','recovered')
+            and row.get('model')=='gpt-6.1-terra' and row.get('paper',{}).get('arxiv')==paper['arxiv']
+            and fingerprint in (row.get('terra') or {}).get('fingerprints',[]))
+    if terra(record):
+        return {'kind':'terra','paper':{'arxiv':paper['arxiv']},'model':record['model'],
+                'state':record['state'],'applied':True,'terra':{'fingerprints':[fingerprint]},
+                'source_job':record.get('job'),'source_record_sha256':sha256(json.dumps(record,sort_keys=True,ensure_ascii=False).encode()).hexdigest()}
+    for prior in (record or {}).get('prior_publication_support',[]):
+        if prior.get('paper',{}).get('arxiv')!=paper['arxiv']:continue
+        if prior.get('kind')=='terra' and terra(prior):
+            result=deepcopy(prior);result['terra']['fingerprints']=[fingerprint];return result
+        if (prior.get('kind')=='independent' and (prior.get('extractor') or {}).get('model')!='gpt-6-luna'
+                and fingerprint in prior.get('fingerprints',[])):
+            result=deepcopy(prior);result['fingerprints']=[fingerprint];return result
+    if record is None and paper.get('extractor',{}).get('model')!='gpt-6-luna':
+        return {'kind':'independent','paper':{'arxiv':paper['arxiv']},
+                'extractor':deepcopy(paper.get('extractor')),'fingerprints':[fingerprint]}
+    return None
+
+
 def reviewed_luna_snapshot(data, links, registry):
     """Filter a publication copy; leave ingestion records and bibliography intact.
 
@@ -33,12 +59,9 @@ def reviewed_luna_snapshot(data, links, registry):
             paper = papers[paper_id]
             record = records.get(paper_id)
             luna_origin = paper.get('extractor', {}).get('model') == 'gpt-6-luna' or record is not None
-            approved = bool(fingerprint not in excluded and record and record.get('applied')
-                and record.get('state') in ('agreement', 'disagreement', 'recovered')
-                and record.get('model') == 'gpt-6.1-terra'
-                and record.get('paper', {}).get('arxiv') == paper['arxiv']
-                and fingerprint in (record.get('terra') or {}).get('fingerprints', []))
-            if approved:
+            support = publication_support(record,paper,fingerprint)
+            approved = bool(fingerprint not in excluded and support)
+            if approved and support['kind']=='terra':
                 approved_entries.add(entry['id'])
             if fingerprint not in excluded and (not luna_origin or approved):
                 references.append(ref)

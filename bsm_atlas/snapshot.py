@@ -15,13 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 DESCRIPTOR = ROOT / 'atlas/snapshot.json'
 REPOSITORY = 'bastoscostadavi/bsm-atlas'
 SOURCES = ['catalogue.json', 'literature_links.json']
-OPTIONAL_SOURCES = ['attributions.json', 'attribution_reviews.json']
+OPTIONAL_SOURCES = ['attributions.json', 'attribution_reviews.json', 'extraction_reviews.json']
 DOWNLOAD_FILES = {'catalogue': 'catalogue.json.gz', 'sqlite': 'field-catalogue.sqlite.gz',
                   'field-catalogue': 'field-catalogue.csv.gz', 'nonabelian-cores': 'nonabelian-cores.csv.gz',
                   'semisimple-algebras': 'semisimple-algebras.csv.gz', 'full-gauge-algebras': 'full-gauge-algebras.csv.gz'}
 OPTIONAL_DOWNLOAD_FILES = {'authors': 'authors.csv.gz', 'entry-authors': 'entry-authors.csv.gz',
                            'attributions': 'attributions.json.gz',
-                           'attribution-reviews': 'attribution_reviews.json.gz'}
+                           'attribution-reviews': 'attribution_reviews.json.gz',
+                           'entry-reviews':'extraction_reviews.json.gz'}
 
 
 def _source_names(root):
@@ -30,13 +31,16 @@ def _source_names(root):
 
 def _publication_sources(raw):
     """Project captured research records before building any public exports."""
-    from .publication_provenance import public_attribution_sources
+    from .publication_provenance import public_attribution_sources, public_inventory_reviews
     if not any(name in raw for name in OPTIONAL_SOURCES):
         return dict(raw)
+    public = dict(raw)
+    if 'extraction_reviews.json' in raw:
+        original=json.loads(raw['extraction_reviews.json']);cleaned=public_inventory_reviews(original)
+        if cleaned!=original:public['extraction_reviews.json']=(json.dumps(cleaned,indent=2,ensure_ascii=False)+'\n').encode()
     luna = json.loads(raw['attributions.json']) if 'attributions.json' in raw else {'entries': []}
     reviews = json.loads(raw['attribution_reviews.json']) if 'attribution_reviews.json' in raw else None
     clean_luna, clean_reviews = public_attribution_sources(luna, reviews)
-    public = dict(raw)
     for name, original, cleaned in [('attributions.json', luna, clean_luna),
                                      ('attribution_reviews.json', reviews, clean_reviews)]:
         if name in raw and original is not None and cleaned != original:
@@ -129,6 +133,10 @@ def restore(root=ROOT):
             if name == 'catalogue.json':
                 from .catalogue import validate
                 validate(parsed)
+            elif name == 'extraction_reviews.json':
+                from .publication_provenance import public_inventory_reviews
+                if public_inventory_reviews(parsed)!=parsed:
+                    raise ValueError('Inventory review snapshot contains private working artifacts')
             elif name == 'attributions.json':
                 if parsed.get('schema_version') != 'bsm-atlas-attributions-1' or not isinstance(parsed.get('entries'), list):
                     raise ValueError('Invalid attribution snapshot')
@@ -254,9 +262,11 @@ def prepare(root=ROOT, output=None, *, freeze=False, target=None, terra_reviewed
         tag += '-authors-' + sha256(sources['attributions.json']).hexdigest()[:12]
     if 'attribution_reviews.json' in sources:
         tag += '-review-' + sha256(sources['attribution_reviews.json']).hexdigest()[:12]
+    if 'extraction_reviews.json' in sources:
+        tag += '-entry-review-' + sha256(sources['extraction_reviews.json']).hexdigest()[:12]
     downloads = dict(DOWNLOAD_FILES)
     for key, filename in OPTIONAL_DOWNLOAD_FILES.items():
-        source_downloads = {'attributions': 'attributions.json', 'attribution-reviews': 'attribution_reviews.json'}
+        source_downloads = {'attributions': 'attributions.json', 'attribution-reviews': 'attribution_reviews.json', 'entry-reviews':'extraction_reviews.json'}
         if ((key in source_downloads and source_downloads[key] in sources) or
                 (key not in source_downloads and (root / 'website/downloads' / filename.removesuffix('.gz')).exists())):
             downloads[key] = filename

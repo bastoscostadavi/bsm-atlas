@@ -39,6 +39,24 @@ class PromotionTests(unittest.TestCase):
    cat,links,reg,_=self.merge(new_reviews=self.registry(state,applied));filtered,_,_=reviewed_luna_snapshot(cat,links,reg);self.assertEqual(len(filtered['entries']),expected)
  def test_versions_are_not_merged(self):
   self.newpaper['arxiv']='2401.00001v2';cat,_,_,_=self.merge();self.assertEqual(len(cat['papers']),2);self.assertEqual(len(cat['entries']),1);self.assertEqual(len(cat['entries'][0]['references']),2);validate(cat)
+ def old_approval(self):
+  fp=identity(self.spec)['fingerprint']
+  return {'schema_version':'luna-terra-entry-review-1','papers':{'old-paper':{'paper':self.paper,'model':'gpt-6.1-terra','state':'agreement','applied':True,'terra':{'fingerprints':[fp]},'job':'old-saved-review'}}}
+ def test_inconclusive_new_review_preserves_earlier_exact_approval_only(self):
+  self.new['specification']['matter'][-1]['copies']+=1
+  cat,links,reg,_=self.merge(base_reviews=self.old_approval(),new_reviews=self.registry('unresolved',False));filtered,_,_=reviewed_luna_snapshot(cat,links,reg)
+  self.assertEqual([e['id'] for e in filtered['entries']],['stable-model']);self.assertEqual(reg['papers']['old-paper']['state'],'unresolved');self.assertTrue(reg['papers']['old-paper']['prior_publication_support'])
+ def test_valid_correction_supersedes_the_actual_prior_luna_target(self):
+  old=self.old_approval();fp=identity(self.spec)['fingerprint'];self.new['specification']['matter'][-1]['copies']+=1;registry=self.registry('disagreement');registry['papers']['new-paper']['baseline']={'fingerprints':[fp]}
+  cat,links,reg,_=self.merge(base_reviews=old,new_reviews=registry);filtered,_,_=reviewed_luna_snapshot(cat,links,reg);self.assertEqual([e['id'] for e in filtered['entries']],['new-model']);self.assertNotIn('prior_publication_support',reg['papers']['old-paper'])
+ def test_unrelated_earlier_approved_inventory_is_not_deleted_by_targeted_review(self):
+  old=self.old_approval();self.new['specification']['matter'][-1]['copies']+=1;registry=self.registry('agreement');registry['papers']['new-paper']['baseline']={'fingerprints':[identity(self.new['specification'])['fingerprint']]}
+  cat,links,reg,_=self.merge(base_reviews=old,new_reviews=registry);filtered,_,_=reviewed_luna_snapshot(cat,links,reg);self.assertEqual({e['id'] for e in filtered['entries']},{'stable-model','new-model'})
+ def test_preserved_luna_associations_survive_new_inconclusive_target(self):
+  old=self.old_approval();self.new['specification']['matter'][-1]['copies']+=1
+  old_links={'schema_version':'atlas-literature-links-1','papers':{'old-paper':{'arxiv':self.paper['arxiv'],'extractor':self.paper['extractor'],'models':[{'entry_id':'stable-model','problems':[{'term_id':'dm','rationale':'Existing Luna claim','evidence':[],'reviewReasons':[]}],'mechanisms':[]}]}}}
+  new_links={'schema_version':'atlas-literature-links-1','papers':{'new-paper':{'arxiv':self.paper['arxiv'],'extractor':self.paper['extractor'],'models':[]}}}
+  _,links,_,_=self.merge(base_links=old_links,base_reviews=old,new_links=new_links,new_reviews=self.registry('unresolved',False));models=links['papers']['old-paper']['models'];self.assertEqual(models[0]['entry_id'],'stable-model');self.assertEqual(models[0]['problems'][0]['rationale'],'Existing Luna claim')
  def test_independent_annotation_producer_is_not_relabelled_luna(self):
   producer={'provider':'openai','model':'gpt-6.1-sol','reasoning':'medium'};oldlinks={'schema_version':'atlas-literature-links-1','papers':{'old-paper':{'arxiv':self.paper['arxiv'],'extractor':producer,'models':[{'entry_id':'stable-model','problems':[],'mechanisms':[]}]}}}
   self.new['specification']['matter'][-1]['copies']+=1

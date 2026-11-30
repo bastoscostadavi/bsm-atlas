@@ -7,7 +7,7 @@ import unittest
 from bsm_atlas.attribution_review import MODEL, PROTOCOL, digest, load_reviews
 from bsm_atlas.attribution_research import load_attributions
 from bsm_atlas.authorship import attach_review
-from bsm_atlas.publication_provenance import public_attribution_sources
+from bsm_atlas.publication_provenance import public_attribution_sources, public_inventory_reviews
 
 
 class PublicationProvenanceTests(unittest.TestCase):
@@ -68,6 +68,28 @@ class PublicationProvenanceTests(unittest.TestCase):
             (p / 'review.json').write_text(json.dumps(reviews))
             self.assertEqual(load_attributions(p / 'luna.json')['e'], luna['entries'][0])
             self.assertEqual(load_reviews(p / 'review.json')['e'], record)
+
+    def test_inventory_export_preserves_decisions_without_native_artifacts(self):
+        original = {'schema_version': 'luna-terra-entry-review-1', 'papers': {'p': {
+            'state': 'disagreement', 'checked': False, 'applied': True,
+            'terra': {'fingerprints': ['a' * 64]}, 'job': '/tmp/native-job',
+            'previous_jobs': ['/tmp/previous'], 'prior_publication_support': [
+                {'kind': 'terra', 'source_job': '/tmp/prior', 'source_record_sha256': 'b' * 64}],
+            'source_adjudication': {'evidence': [{'text': 'Copied paper passage',
+                'start_line': 10, 'end_line': 20, 'source_sha256': 'c' * 64,
+                'image_path': '/tmp/image.png'}]}}}}
+        before = copy.deepcopy(original)
+        public = public_inventory_reviews(original)
+        self.assertEqual(original, before)
+        self.assertEqual(public_inventory_reviews(public), public)
+        record = public['papers']['p']
+        self.assertEqual((record['state'], record['checked'], record['applied']), ('disagreement', False, True))
+        self.assertEqual(record['terra'], original['papers']['p']['terra'])
+        self.assertEqual(record['source_adjudication']['evidence'],
+                         [{'start_line': 10, 'end_line': 20, 'source_sha256': 'c' * 64}])
+        self.assertTrue(public['publication_only'])
+        for value in ('Copied paper passage', 'source_job', 'previous_jobs', 'image_path', '/tmp/'):
+            self.assertNotIn(value, json.dumps(public))
 
     def test_stale_review_does_not_gain_credit(self):
         self.reviews['entries'][0]['luna_sha256'] = 'e' * 64

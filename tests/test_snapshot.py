@@ -28,6 +28,26 @@ class SnapshotTests(unittest.TestCase):
             self.assertEqual((root / 'atlas/attribution_reviews.json').read_bytes(), raw)
             self.assertEqual(verify(root), descriptor)
 
+    def test_inventory_review_source_is_projected_restored_and_verified(self):
+        from bsm_atlas.snapshot import _publication_sources
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); descriptor, compressed = self.fixture(root)
+            native = {'schema_version': 'luna-terra-entry-review-1', 'papers': {'p': {
+                'state': 'agreement', 'checked': True, 'job': '/tmp/private'}}}
+            raw = _publication_sources({'extraction_reviews.json': json.dumps(native).encode()})['extraction_reviews.json']
+            self.assertTrue(json.loads(raw)['publication_only'])
+            zipped = gzip.compress(raw, mtime=0)
+            compressed['extraction_reviews.json'] = zipped
+            descriptor['sources']['extraction_reviews.json'] = {
+                'url': 'https://github.com/' + REPOSITORY + '/releases/download/fixture/extraction_reviews.json.gz',
+                'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
+                'compressedBytes': len(zipped), 'compressedSha256': sha256(zipped).hexdigest()}
+            (root / 'atlas/snapshot.json').write_text(json.dumps(descriptor))
+            with patch('bsm_atlas.snapshot.urllib.request.urlopen', side_effect=self.response(compressed)):
+                restore(root)
+            self.assertEqual((root / 'atlas/extraction_reviews.json').read_bytes(), raw)
+            self.assertEqual(verify(root), descriptor)
+
     def fixture(self, root):
         (root / 'atlas').mkdir()
         records = {'catalogue.json': {'schema_version': 'bsm-atlas-1', 'papers': [], 'entries': []},
