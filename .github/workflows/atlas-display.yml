@@ -6,6 +6,10 @@ on:
       source_run:
         description: Successful Publish BSM Atlas run whose published catalogue is retained
         required: true
+      refresh_authors:
+        description: Rebuild author identities and entry links from the same pinned catalogue
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,6 +63,26 @@ jobs:
           tar -xf previous-publication/artifact.tar -C public-site
       - name: Apply and check display-only changes
         run: python3 -B scripts/update_published_display.py public-site
+      - name: Refresh author records from the same published catalogue
+        if: inputs.refresh_authors
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import gzip,json,subprocess
+          from hashlib import sha256
+          from pathlib import Path
+          snapshot=json.loads(Path('atlas/snapshot.json').read_bytes())
+          source=snapshot['sources']['catalogue.json']
+          prefix='https://github.com/'+snapshot['repository']+'/releases/download/'
+          if not source['url'].startswith(prefix):raise SystemExit('Unexpected catalogue source')
+          tag,asset=source['url'][len(prefix):].split('/',1)
+          subprocess.run(['gh','release','download',tag,'--repo',snapshot['repository'],'--pattern',asset,'--dir','author-source'],check=True)
+          raw=gzip.decompress((Path('author-source')/asset).read_bytes())
+          if len(raw)!=source['bytes'] or sha256(raw).hexdigest()!=source['sha256']:raise SystemExit('Catalogue checksum mismatch')
+          Path('author-source/catalogue.json').write_bytes(raw)
+          PY
+          python3 -B scripts/refresh_published_authors.py public-site author-source/catalogue.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

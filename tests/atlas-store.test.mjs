@@ -68,7 +68,7 @@ await overviewStore.prepare({...overview,open:''});
 assert.equal(requests.length,afterOverview);
 
 // Authors load their own directory and bounded credit pages, never the full
-// bibliography or field bodies. Shared names retain distinct source identities.
+// bibliography or field bodies. Each author has one row per linked entry.
 assert(!initial.includes(store.manifest.authors));
 const authorStore=await open(),authorState={...state,view:'authors',author:'',authorQuery:'',authorPage:1};
 await authorStore.prepare(authorState);
@@ -82,10 +82,10 @@ await authorStore.prepare({...authorState,authorQuery:accented.name.normalize('N
 assert(authorStore.authorResults.rows.some(a=>a.id===accented.id));
 await authorStore.prepare({...authorState,authorQuery:'zzzzNoRecordedAuthorzzzz'});
 assert.equal(authorStore.authorResults.total,0);
-const prolific=authorIndex.find(a=>a.creditCount>20);assert(prolific);
+const prolific=authorIndex.find(a=>a.entryCount>20);assert(prolific);
 await authorStore.prepare({...authorState,author:prolific.id});
 assert.equal(authorStore.authorResults.rows.length,20);
-assert.equal(authorStore.authorResults.total,prolific.creditCount);
+assert.equal(authorStore.authorResults.total,prolific.entryCount);
 await authorStore.prepare({...authorState,author:prolific.id,authorPage:2});
 assert(authorStore.authorResults.rows.length<=20);
 assert.equal(authorStore.authorResults.page,2);
@@ -96,7 +96,7 @@ const authorNodes=new Map(),authorDocument={getElementById(id){if(!authorNodes.h
 const authorApp=context.FieldCatalogue.create(authorStore.data,authorDocument);
 context.location.hash='#author/'+prolific.id+'?page=2';authorApp.route();await authorStore.prepare(authorApp.state);authorApp.render();
 assert.equal(authorApp.state.view,'authors');assert.equal(authorApp.state.authorPage,2);
-assert(authorNodes.get('view-content').innerHTML.includes('oldest associated paper'));
+assert(authorNodes.get('view-content').innerHTML.includes('earliest paper linked to it'));
 assert(authorNodes.get('view-content').innerHTML.includes('href="#entry/'));
 assert.equal(authorNodes.get('page-title').textContent,'Authors');
 context.location.hash='#authors?search=Ma&page=2';authorApp.route();

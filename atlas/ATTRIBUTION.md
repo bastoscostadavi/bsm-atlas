@@ -20,10 +20,21 @@ inferred.
 
 The generated `author_credit` contains only `paper_id`, `authors`, `date`,
 `date_precision`, `title` and `url`. Normalized `authors` and `entry_authors`
-exports use the role `paper_author`. Separate contribution events can still
-record who proposed, added or reviewed an entry in the atlas.
+exports use the role `paper_author`. There is one author record per normalized
+recorded name, shared across papers, and one link per author–entry pair. Unicode
+and whitespace are normalized; initials, spelling variants and homonyms are not
+resolved automatically. The source paper is evidence on the link, not part of
+the author identity. Existing public author profile URLs remain stable.
 
-The website displays the authors, paper date and source link once. There are no
+Atlas contributors are excluded from these two tables and the Authors page.
+Immutable `entry.contributions` events and the SQLite `entry_contributions`
+table separately record who proposed, added or reviewed an atlas record. An AI
+event stores its provider, exact model, action timestamp and recording timestamp.
+New measured harvesting calls record this automatically. Missing historical
+actors or times are left unknown, never inferred from a paper's date.
+
+The Authors page counts distinct atlas entries only. Each entry displays the
+authors, paper date and source link once. There are no
 model-assessment paragraphs, review-status labels or origin-trail panels.
 The entry CSV exposes `authors`, `author_paper_id`, `paper_date`,
 `paper_date_precision` and `paper_url`.

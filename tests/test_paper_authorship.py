@@ -43,6 +43,35 @@ class PaperAuthorshipTests(unittest.TestCase):
         e['name']='Model';index,credits=directory({'entries':[e],**out})
         self.assertEqual(credits[index[0]['id']][0]['source']['title'],'Earlier paper')
 
+    def test_author_identity_and_link_do_not_depend_on_paper_or_activity(self):
+        e={'id':'one','author_credit':{'authors':['A. Author',' A.  Author '],
+            'paper_id':'p','url':'https://example.org/p','date':'2000','date_precision':'year'},
+            'contributions':[{'id':'event','action':'added','at':'2026-11-27T12:00:00Z',
+                'actor':{'kind':'ai','name':'Agent','provider':'openai','model':'model'}}]}
+        before=deepcopy(e);first=data([e])
+        self.assertEqual(len(first['authors']),1);self.assertEqual(len(first['entry_authors']),1)
+        e['author_credit'].update(paper_id='older',url='https://example.org/older',date='1990')
+        second=data([e])
+        self.assertEqual(first['authors'],second['authors'])
+        self.assertEqual(first['entry_authors'][0]['id'],second['entry_authors'][0]['id'])
+        self.assertEqual(e['contributions'],before['contributions'])
+        self.assertEqual(second['entry_authors'][0]['date'],'1990')
+
+    def test_sqlite_keeps_agent_history_out_of_authors(self):
+        source=self.source()
+        event={'id':'event','action':'added','at':'2026-11-27T12:00:00Z',
+            'actor':{'kind':'ai','name':'Agent','provider':'openai','model':'model'}}
+        source['entries'][0]['contributions']=[event]
+        out=main_data(source,include_properties=False)
+        out['entries'][0]['properties']={}
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'data.sqlite';database(path,out)
+            with sqlite3.connect(path) as con:
+                self.assertEqual(con.execute('SELECT name FROM authors ORDER BY name').fetchall(),[('A. Author',),('B. Author',)])
+                self.assertEqual(con.execute('SELECT count(*) FROM entry_authors').fetchone()[0],2)
+                self.assertEqual(json.loads(con.execute('SELECT contribution_json FROM entry_contributions').fetchone()[0]),event)
+                self.assertEqual(con.execute('PRAGMA foreign_key_check').fetchall(),[])
+
     def test_multiple_external_papers_round_trip_sqlite_and_clean_csv(self):
         source=self.source();source['papers'].append({**source['papers'][1],'id':'other','url':'https://example.org/other'})
         out=main_data(source,include_properties=False)

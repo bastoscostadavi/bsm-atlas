@@ -27,15 +27,13 @@ Run `make build` after source changes and `make check` before publication. Do no
 
 ## Authors, proposals and history
 
-Authorship is independent of mathematical identity. The derived JSON and SQLite
-exports contain `authors` and the many-to-many `entry_authors` relation. Each link
-has a role (`original_proposer`, legacy `literature_proposer`, `atlas_proposer`,
-`atlas_adder` or `reviewer`), a
-date with its precision, evidence, and the time the attribution was recorded.
-Human authors may have an ORCID; AI authors retain their provider and exact model
-identifier. Unidentified literature authors are scoped to their source paper;
-matching names in different papers are not automatically merged into one person.
-The build also writes `authors.csv` and `entry-authors.csv`.
+Authorship is independent of mathematical identity. Each entry credits the
+individual authors of its oldest associated paper. The derived JSON, CSV and
+SQLite exports contain one `authors` record per normalized recorded name and one
+`entry_authors` link per author–entry pair. The paper supplies the date and source
+citation; it is not part of the author identity. The Authors page counts distinct
+atlas entries. Atlas addition and review events stay in `contributions` and the
+separate `entry_contributions` table, never in the authors directory.
 
 Accepted entries can carry immutable `contributions` events. Use `add` with
 `--contributor '{"kind":"human","name":"Your name"}'`, or an AI actor including
@@ -57,12 +55,9 @@ Acceptance uses the ordinary normalization and duplicate reconciliation rules an
 requires references to known catalogue papers. The proposal author and reviewer
 retain separate credits. Proposals are not included among accepted models.
 
-The separate `attributions.json` layer binds literature investigations to the
-exact entry fingerprint. Workers inspect only the oldest associated paper. They
-credit its authors when it proposes the exact inventory without attributing the
-proposal to earlier work. A cited earlier proposal instead produces an explicit
-`needs_investigation` flag with citation evidence and no proposer credit. See [the research protocol](ATTRIBUTION.md)
-for the per-entry worker command and resumable receipts. A changed specification
-does not inherit an old attribution.
+Earlier supported constructions become ordinary entry–paper associations and
+therefore update the oldest-paper credit automatically. Retired author-run
+commentary is not entry metadata. See [entry authors](ATTRIBUTION.md) for the
+credit rule, author identities and separate activity history.
 
 The [batch coordinator](../HARVESTING.md) records bibliography, extraction progress and validated model entries through one serialized writer. It does not require a second agent or an approval step. Local worker responses, usage and import receipts remain separate from the authoritative catalogue and its relational schema.

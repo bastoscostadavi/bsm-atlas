@@ -61,10 +61,10 @@ All catalogue operations use `python3 -m bsm_atlas`. Use `validate` to check the
 
 For batches, the [paper-harvesting coordinator](HARVESTING.md) retrieves pinned full texts and assigns one paper to each isolated worker. Code normalizes, validates and automatically writes the extracted entries, merging canonical duplicates and their references. Source-supported extraction is admitted automatically; paperless speculative suggestions have a separate proposal inbox. The existing paper records store an informational `extraction_status`; normal expansion skips every recorded arXiv version before retrieval or agent dispatch, including old failures. Retries require an explicit follow-up. Run files stay private and do not add tables to the atlas.
 
-The [authorship layer](atlas/ATTRIBUTION.md) records literature proposers separately
-from atlas contributors, with source evidence, date precision and review history.
-The website's Authors page links recorded names to their entry credits. Normalized
-`authors` and `entry_authors` tables are available in JSON, CSV and SQLite exports.
+Each entry [credits the authors of its oldest linked paper](atlas/ATTRIBUTION.md).
+One author record links directly to that author's atlas entries. Additions and
+reviews are separate activity history. The Authors page counts atlas entries;
+`authors` and `entry_authors` are available in JSON, CSV and SQLite exports.
 
 The [extraction pilot](experiments/extraction-pilot/README.md) documents the 20-paper model comparisons, including frozen prompts, per-paper outcomes, measured tokens and runtime, illustrative costs, and the limits of the comparison. It is separate from the catalogue and makes no arXiv-wide accuracy claim. The [manuscript](paper/main.tex) includes the same results. New extraction batches default to GPT-6.1 Sol with medium reasoning.
 

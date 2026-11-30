@@ -54,6 +54,7 @@ CREATE TABLE entry_authors (link_id TEXT PRIMARY KEY, entry_id TEXT NOT NULL REF
   CHECK((date IS NULL)=(date_precision IS NULL)),
   CHECK(date IS NULL OR length(trim(date))>0)) STRICT;
 CREATE TABLE aliases (alias_id TEXT PRIMARY KEY, entry_id TEXT NOT NULL REFERENCES entries, name TEXT NOT NULL) STRICT;
+CREATE UNIQUE INDEX paper_author_entry ON entry_authors(entry_id,author_id) WHERE role='paper_author';
 CREATE TABLE gauge_factors (entry_id TEXT NOT NULL REFERENCES entries, factor_id TEXT NOT NULL, position INTEGER NOT NULL CHECK(position>=0),
   family TEXT NOT NULL CHECK(family IN ('A','B','C','D','E','F','G','U1')), rank INTEGER NOT NULL,
   CHECK((family='A' AND rank>=1) OR (family='B' AND rank>=3) OR (family='C' AND rank>=2)

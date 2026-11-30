@@ -506,18 +506,18 @@ uiNodes.get('view-content').events.get('submit')({target:{id:'paper-search-form'
 assert.equal(context.location.hash,'#sources');
 assert(!uiNodes.get('view-content').innerHTML.includes('class="paper-item"'));
 
-const authorRow={id:'author-safe',name:'<Author>',kind:'ai',provider:'<Provider>',model:'Test model',entryCount:1,paperCount:1,creditCount:1};
+const authorRow={id:'author-safe',name:'<Author>',kind:'human',entryCount:1};
 const authorStore={papers:new Map(),ensure(){return null;},authorResults:{rows:[authorRow],total:1,page:1,pages:1}};
 const authorData={...data,_store:authorStore};
 const authorView=create(authorData,uiDocument);
 context.location.hash='#authors?search=%3CName%3E&page=2';authorView.route();authorView.render();
 assert.equal(authorView.state.view,'authors');assert.equal(authorView.state.authorQuery,'<Name>');
 let authorHTML=uiNodes.get('view-content').innerHTML;
-assert(authorHTML.includes('&lt;Author&gt;'));assert(authorHTML.includes('&lt;Provider&gt;'));assert(!authorHTML.includes('<Author>'));
+assert(authorHTML.includes('&lt;Author&gt;'));assert(!authorHTML.includes('credits'));assert(!authorHTML.includes('paperCount'));assert(!authorHTML.includes('<Author>'));
 assert(authorHTML.includes('value="&lt;Name&gt;"'));assert(authorHTML.includes('href="#author/author-safe'));
 authorStore.authorResults={author:authorRow,rows:[{entry_id:'model',entry_name:'<Entry>',role:'original_proposer',date:'2001',assessment:'first_pass',source:{url:'javascript:bad()',title:'<Paper>'}}],total:1,pages:1,page:1};
 context.location.hash='#author/author-safe';authorView.route();authorView.render();authorHTML=uiNodes.get('view-content').innerHTML;
-assert(authorHTML.includes('&lt;Entry&gt;'));assert(authorHTML.includes('&lt;Paper&gt;'));assert(authorHTML.includes('First pass'));
+assert(authorHTML.includes('&lt;Entry&gt;'));assert(authorHTML.includes('&lt;Paper&gt;'));assert(!authorHTML.includes('First pass'));assert(authorHTML.includes('1 atlas entry'));assert(!authorHTML.includes('1 credit'));assert(authorHTML.includes('earliest paper linked to it'));
 assert(authorHTML.includes('datetime="2001"'));assert(!authorHTML.includes('href="javascript:'));
 assert.equal(uiNodes.get('page-title').textContent,'Authors');
 

@@ -1,6 +1,17 @@
 """Entry authorship is the bibliography of its oldest associated paper."""
 import re
+import unicodedata
 from .bibliography import paper_order, paper_date, paper_url
+
+
+def normalized_name(name):
+    return unicodedata.normalize('NFC', ' '.join(name.split()))
+
+
+def author_id(name):
+    from .authorship import _key
+    # Keep existing public profile URLs, but use this identity in the tables too.
+    return 'name-' + _key(['human', normalized_name(name), None, None, None])
 
 
 def author_names(paper):
@@ -30,22 +41,20 @@ def attach(entry, papers):
 
 
 def data(entries):
-    from .authorship import _key, authorship_data
-    # Atlas contribution events remain separate from literature authors.
-    output=authorship_data([{'id':e['id'],'contributions':e.get('contributions',[])} for e in entries])
-    authors={a['id']:a for a in output['authors']}
+    from .authorship import _key
+    # Contributors are stored in entry.contributions / entry_contributions only.
+    authors, links = {}, {}
     for entry in entries:
         credit=entry['author_credit']
         for name in credit['authors']:
             if not any(c.isalpha() for c in name):continue
-            actor={'kind':'human','name':name,'provider':None,'model':None,'scope':credit['url']}
-            identifier='author-'+_key(actor)
+            name=normalized_name(name)
+            identifier=author_id(name)
             authors.setdefault(identifier,{'id':identifier,'kind':'human','name':name,'orcid':None,'provider':None,'model':None})
             link={'entry_id':entry['id'],'author_id':identifier,'role':'paper_author',
                 'date':credit['date'],'date_precision':credit['date_precision'],'event_id':None,
                 'evidence':[{'paper_id':credit['paper_id'],'url':credit['url']}],'recorded_at':None}
-            link['id']='entry-author-'+_key(link)
-            output['entry_authors'].append(link)
-    output['authors']=sorted(authors.values(),key=lambda a:a['id'])
-    output['entry_authors']=sorted({a['id']:a for a in output['entry_authors']}.values(),key=lambda a:a['id'])
-    return output
+            link['id']='entry-author-'+_key({'entry_id':entry['id'],'author_id':identifier})
+            links[link['id']]=link
+    return {'authors':sorted(authors.values(),key=lambda a:a['id']),
+            'entry_authors':sorted(links.values(),key=lambda a:a['id'])}

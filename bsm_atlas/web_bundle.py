@@ -196,7 +196,7 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
         for number, rows in enumerate(chunks, 1):
             author_pages[author['id'] + '\n' + str(number)] = {
                 'author': author, 'rows': rows, 'page': number,
-                'pages': len(chunks), 'total': author['creditCount']}
+                'pages': len(chunks), 'total': author['entryCount']}
     routes['author_credits'] = bundle.shards(author_pages)
     annotation_urls = {}
     for kind in ['problems', 'mechanisms']:
