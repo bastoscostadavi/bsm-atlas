@@ -33,34 +33,51 @@
    const proposal=review?(['confirmed','corrected'].includes(review.decision)?review.proposals?.[0]:null):priorProposal;
    const fallback=!proposal?entry.associated_paper_credit:null;
    const documented=proposal?.claim==='documented_proposal';
-   const authors=Array.isArray(proposal?.authors)?proposal.authors.join(', '):proposal?.authors;
+   const credit=proposal||fallback;
+   const authors=Array.isArray(credit?.authors)?credit.authors.join(', '):credit?.authors;
    const link=(url,label)=>/^https:\/\/[^\s]+$/i.test(String(url||''))?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>':esc(label);
    const date=value=>{
      if(!value)return 'Date unknown';
      const month=/^(\d{4})-(0[1-9]|1[0-2])$/.exec(value);
-     const label=month?months[Number(month[2])-1]+' '+month[1]:value;
+     const day=/^(\d{4})-(0[1-9]|1[0-2])-(\d{2})(?:T.*)?$/.exec(value);
+     const label=month?months[Number(month[2])-1]+' '+month[1]:day?Number(day[3])+' '+months[Number(day[2])-1]+' '+day[1]:value;
      return '<time datetime="'+esc(value)+'">'+esc(label)+'</time>';
    };
-   const evidence=rows=>(rows||[]).map(row=>'<li>'+link(row.url||(review?.sources||[]).find(source=>source.source_id===row.source_id)?.url,row.locator||'Source')+(row.quote?'<blockquote>'+esc(row.quote)+'</blockquote>':'')+'</li>').join('');
-   const original=proposal?'<p>'+esc(authors)+' · '+date(proposal.date)+'</p><p>'+link(proposal.url,proposal.title)+'</p>'+(documented?'<p class="attribution-note">This paper documents a proposal for this inventory; original priority has not been established.</p>':''):fallback?'<p>'+esc(fallback.authors.join(', '))+' · '+date(fallback.date)+'</p><p>'+link(fallback.url,fallback.title)+'</p><p class="attribution-note">Credit uses the authors of the oldest associated paper. Its date is the arXiv submission month. Original proposal and exact model match remain unverified; see the research notes.</p>':'<p>Original proposers and proposal date '+(record?.status==='unresolved'?'unresolved after investigation.':'not yet established.')+'</p>';
-   const earliest=(record?.earliest_linked_papers||[]).map(p=>'<li>'+esc(p.authors)+' · '+date(p.date)+'<br>'+link(sourceURL(p),p.title)+'</li>').join('');
-   const earlier=(priority?.earlier_proposals||[]).map(p=>'<li><strong>'+esc(p.citation)+'</strong>'+([p.authors,p.title,p.date].some(Boolean)?'<p>'+esc([p.authors,p.title,p.date].filter(Boolean).join(' · '))+'</p>':'')+(p.url?'<p>'+link(p.url,'Cited source')+'</p>':'')+'<p>'+esc(p.locator)+'</p><blockquote>'+esc(p.quote)+'</blockquote></li>').join('');
-   const priorityHeading=fallback?'Earliest associated paper':review?(['confirmed','corrected'].includes(review.decision)?'Reviewed proposal':'Attribution awaiting evidence'):flagged?(priority?.decision==='cites_earlier'?'Earlier proposal cited — needs investigation':'Proposal attribution needs investigation'):oldestProtocol&&proposal?'Proposed in oldest linked paper':documented?'Documented proposal':'Original proposal';
-   const priorityMessage=flagged?'<p class="attribution-note">'+(priority?.decision==='cites_earlier'?'The oldest linked paper attributes the proposal to earlier work. Its authors receive no proposer credit while that attribution awaits investigation.':priority?.decision==='source_unavailable'?'The oldest linked paper source is unavailable. Its authors receive no proposer credit.':'The oldest linked paper does not establish the proposal clearly enough to assign proposer credit.')+'</p>':'';
+   const evidence=rows=>{
+     const seen=new Set();
+     return (rows||[]).map(row=>{
+       const url=row.url||(review?.sources||[]).find(source=>source.source_id===row.source_id)?.url;
+       const key=JSON.stringify([url,row.locator,row.quote]);
+       if(seen.has(key))return '';seen.add(key);
+       return '<li>'+link(url,row.locator||'Source passage')+(row.quote?'<blockquote>'+esc(row.quote)+'</blockquote>':'')+'</li>';
+     }).join('');
+   };
+   const original=credit?'<p>'+esc(authors)+' · '+date(credit.date)+'</p><p>'+link(credit.url,credit.title)+'</p>'+
+     (fallback?'<p class="attribution-note">Paper authorship only; original proposal unconfirmed.</p>':documented?'<p class="attribution-note">Original priority unconfirmed.</p>':''):
+     '<p>Original proposers and proposal date '+(record?.status==='unresolved'?'unresolved after investigation.':'not yet established.')+'</p>';
+   const resolvedReview=review&&['confirmed','corrected'].includes(review.decision);
+   const earlier=(!resolvedReview?priority?.earlier_proposals||[]:[]).map(p=>'<li><strong>'+esc(p.citation)+'</strong>'+([p.authors,p.title,p.date].some(Boolean)?'<p>'+esc([p.authors,p.title,p.date].filter(Boolean).join(' · '))+'</p>':'')+(p.url?'<p>'+link(p.url,'Cited source')+'</p>':'')+'<p>'+esc(p.locator)+'</p>'+(p.quote?'<blockquote>'+esc(p.quote)+'</blockquote>':'')+'</li>').join('');
+   const priorityHeading=fallback?'Earliest associated paper':documented?'Documented proposal':proposal?'Proposed in this paper':flagged&&priority?.decision==='cites_earlier'?'Earlier proposal cited — needs investigation':'Attribution unresolved';
    const history=[...(entry.contributions||[])].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||String(a.id).localeCompare(String(b.id))).map(event=>{
      const actor=event.actor,model=actor.kind==='ai'?' · AI: '+actor.provider+' / '+actor.model:'';
      return '<li><strong>'+esc(({proposed:'Proposed',added:'Added',reviewed:'Reviewed'})[event.action]||event.action)+'</strong> '+date(event.at)+' · '+esc(actor.name+model)+(event.note?'<p>'+esc(event.note)+'</p>':'')+'</li>';
    }).join('');
-   const reviewEvidence=(review?.evidence||[]).map(item=>{const source=(review.sources||[]).find(s=>s.source_id===item.source_id);return '<li>'+link(source?.url,item.locator||item.source_id)+(item.quote?'<blockquote>'+esc(item.quote)+'</blockquote>':'')+'</li>';}).join('');
    const reviewFollowups=(review?.followups||[]).map(item=>{const lead=item.followup||item.source||{};return '<li>'+esc(item.reason||'Follow-up')+(lead.citation?' · '+esc(lead.citation):'')+(lead.url?' · '+link(lead.url,lead.title||'Source'):'')+(lead.locator?' · '+esc(lead.locator):'')+(lead.quote?'<blockquote>'+esc(lead.quote)+'</blockquote>':'')+'</li>';}).join('');
-   const reviewPanel=review?'<h3>'+(review.protocol==='terra-browsing-attribution-research-1'?'Browsing attribution research':'Independent attribution review')+'</h3><p>'+esc(review.decision.replaceAll('_',' '))+' · '+esc(review.model||'')+' · '+date(review.reviewed_at)+'</p>'+(review.notes?'<p>'+esc(review.notes)+'</p>':'')+(reviewEvidence?'<ul>'+reviewEvidence+'</ul>':'')+(reviewFollowups?'<h4>Outstanding follow-ups</h4><ul>'+reviewFollowups+'</ul>':'')+(review.proposals||[]).slice(1).map(p=>'<p>'+esc(p.authors.join(', '))+' · '+date(p.date)+' · '+link(p.url,p.title)+'</p>').join('')+((review.history||[]).length?'<details><summary>Previous independent reviews</summary><ol>'+review.history.map(item=>'<li>'+esc((item.decision||'').replaceAll('_',' '))+' · '+esc(item.model||'')+' · '+date(item.reviewed_at)+(item.notes?'<p>'+esc(item.notes)+'</p>':'')+(item.evidence?.length?'<ul>'+evidence(item.evidence)+'</ul>':'')+'</li>').join('')+'</ol></details>':'')+(record?'<details><summary>Original first-pass attribution</summary><p>'+esc(record.status?.replaceAll('_',' ')||'Status not recorded')+'</p>'+(record.original_proposal?'<p>'+esc(Array.isArray(record.original_proposal.authors)?record.original_proposal.authors.join(', '):record.original_proposal.authors)+' · '+date(record.original_proposal.date)+'</p><p>'+link(record.original_proposal.url,record.original_proposal.title)+'</p>':'')+(record.notes?'<p>'+esc(record.notes)+'</p>':'')+(record.original_proposal?.evidence?.length?'<ul>'+evidence(record.original_proposal.evidence)+'</ul>':'')+'</details>':''):'<p class="attribution-note">Independent review pending; any prior credit is provisional.</p>';
-   const investigation=record?.investigator?'<p class="attribution-note">Investigated by '+esc(record.investigator.name)+(record.investigator.model?' · '+esc(record.investigator.model):'')+(record.investigated_at?' · '+date(record.investigated_at):'')+'</p>':'';
-   const sources=(proposal?.evidence?.length?'<ul class="attribution-evidence">'+evidence(proposal.evidence)+'</ul>':'')+(earlier?'<ul class="attribution-evidence earlier-proposals">'+earlier+'</ul>':'')+(record?.notes?'<p class="attribution-note">'+esc(record.notes)+'</p>':'')+(earliest?'<h3>Earliest linked literature</h3><p class="attribution-note">'+(oldestProtocol?'Only the oldest associated paper is inspected. Earlier references cited there remain leads for investigation.':'These are the earliest papers currently linked to this specification; this does not establish priority.')+'</p><ul>'+earliest+'</ul>':'')+(record?.evidence?.length?'<h3>Research evidence</h3><ul class="attribution-evidence">'+evidence(record.evidence)+'</ul>':'')+investigation+reviewPanel;
-   const research=(record||review?sources:'')+(history?'<h3>Atlas history</h3><ol>'+history+'</ol>':'');
-   const status=proposal||fallback||flagged||review?'<p class="attribution-status">'+esc(priorityHeading)+(proposal&&!review?' · review pending':'')+'</p>':'';
+   const passages=evidence(proposal?.evidence?.length?proposal.evidence:review?.evidence?.length?review.evidence:record?.evidence);
+   const model=review?.notes?review.model:record?.investigator?.model;
+   const assessedAt=review?.notes?review.reviewed_at:record?.investigated_at;
+   const assessment=review?.notes||record?.notes;
+   const priorAssessments=[...(review?.history||[]),...(review&&record?.notes&&record.notes!==assessment?[{notes:record.notes,model:record.investigator?.model,reviewed_at:record.investigated_at}]:[])];
+   const previous=priorAssessments.length?'<details><summary>Previous assessments</summary><ol>'+priorAssessments.map(item=>'<li>'+esc(item.model||'AI assessment')+(item.reviewed_at?' · '+date(item.reviewed_at):'')+(item.notes?'<p>'+esc(item.notes)+'</p>':'')+'</li>').join('')+'</ol></details>':'';
+   const additional=(review?.proposals||[]).slice(1).map(p=>'<p>'+esc(p.authors.join(', '))+' · '+date(p.date)+' · '+link(p.url,p.title)+'</p>').join('');
+   const research=(assessment?'<p class="attribution-note">AI-generated assessment'+(model?' · '+esc(model):'')+(assessedAt?' · '+date(assessedAt):'')+'</p><p>'+esc(assessment)+'</p>':'')+
+     (earlier||reviewFollowups?'<h3>Open source questions</h3><ul>'+earlier+reviewFollowups+'</ul>':'')+additional+previous;
+   const status=credit||flagged||review?'<p class="attribution-status">'+esc(priorityHeading)+'</p>':'';
    return '<section class="entry-detail entry-attribution" aria-label="Attribution"><div class="detail-heading"><h2>Attribution</h2></div><div class="attribution-content">'+
-     status+(review||fallback?'':priorityMessage)+((!flagged||review||fallback)?original:'')+
-     (research?'<details class="attribution-sources"><summary>Research notes</summary><div class="attribution-research">'+research+'</div></details>':'')+'</div></section>';
+     status+original+
+     (passages?'<details class="attribution-sources"><summary>Evidence</summary><ul class="attribution-evidence">'+passages+'</ul></details>':'')+
+     (research?'<details class="attribution-sources"><summary>Model assessment</summary><div class="attribution-research">'+research+'</div></details>':'')+
+     (history?'<details class="attribution-sources"><summary>Atlas history</summary><ol>'+history+'</ol></details>':'')+'</div></section>';
  }
  const searchText=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();
  function findPapers(papers,{q='',year=''}={}){
