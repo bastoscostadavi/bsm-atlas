@@ -120,14 +120,34 @@ def _linear_inconsistent(inequalities, count):
 
 def excludes_zero(polynomial, atoms):
     """True only when exact necessary conditions refute charge==0."""
-    count = len(polynomial.names)
-    affine = _affine(polynomial.terms, count)
-    if affine is None:
+    return excludes_joint_zero([polynomial], atoms)
+
+
+def excludes_joint_zero(polynomials, atoms):
+    """Refute simultaneous charge zeros by exact affine substitution only.
+
+    Each affine zero equation is necessary for the full charge vector to vanish.
+    Ignoring non-affine zero equations only weakens the proof, so uncertainty
+    returns False and can never certify a changing scalar count.
+    """
+    polynomials = list(polynomials)
+    if not polynomials:
         return False
-    coefficients = [abs(int(v)) for v in affine[:-1] if v]
-    if coefficients and int(affine[-1]) % reduce(gcd,coefficients):
-        return True  # No integer solution to this affine zero equation.
-    equalities = [affine]
+    names = polynomials[0].names
+    if any(p.names != names for p in polynomials):
+        return False
+    count = len(names)
+    equalities = []
+    for polynomial in polynomials:
+        affine = _affine(polynomial.terms, count)
+        if affine is None:
+            continue
+        coefficients = [abs(int(v)) for v in affine[:-1] if v]
+        if coefficients and int(affine[-1]) % reduce(gcd, coefficients):
+            return True
+        equalities.append(affine)
+    if not equalities:
+        return False
     for left,op,right,_ in atoms:
         if op=='==':
             row = _affine(_difference(left,right), count)

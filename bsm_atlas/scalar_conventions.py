@@ -182,7 +182,8 @@ def uniform_scalar(row, factors, parameters, constraints=()):
     projected,kind=real_scalar(probe,factors,row['reality'])
     if any(p.symbols for p in polynomials.values()) and kind=='real':
         statuses = [_charge_zero_status(p, atoms) for p in polynomials.values()]
-        if 'nonzero' in statuses:
+        from .scalar_domain import excludes_joint_zero
+        if 'nonzero' in statuses or excludes_joint_zero(polynomials.values(), atoms):
             if row['reality'] == 'real':
                 raise ValueError('An ordinary real scalar condition requires a real-type full gauge irrep')
             # A source-complex scalar is one irreducible real module everywhere

@@ -69,7 +69,7 @@ def _syntax(text):
         tree = ast.parse(text.strip(), mode='eval')
     except (SyntaxError, RecursionError, ValueError) as error:
         raise IncompleteContent('Invalid charge/constraint expression syntax') from error
-    if sum(1 for _ in ast.walk(tree)) > 128:
+    if sum(1 for _ in ast.walk(tree)) > 512:
         raise IncompleteContent('Charge/constraint expression exceeds safe syntax limit')
     return tree.body
 

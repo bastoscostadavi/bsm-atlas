@@ -34,7 +34,7 @@ def reviewed_luna_snapshot(data, links, registry):
             record = records.get(paper_id)
             luna_origin = paper.get('extractor', {}).get('model') == 'gpt-6-luna' or record is not None
             approved = bool(fingerprint not in excluded and record and record.get('applied')
-                and record.get('state') in ('agreement', 'disagreement')
+                and record.get('state') in ('agreement', 'disagreement', 'recovered')
                 and record.get('model') == 'gpt-6.1-terra'
                 and record.get('paper', {}).get('arxiv') == paper['arxiv']
                 and fingerprint in (record.get('terra') or {}).get('fingerprints', []))

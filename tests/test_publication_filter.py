@@ -47,6 +47,18 @@ class PublicationFilterTests(unittest.TestCase):
         self.assertEqual(report['retained_terra_reviewed_entries'], 1)
         validate(data)
 
+    def test_conclusive_recovery_publishes_without_claiming_luna_agreement(self):
+        fp = identity(self.entry['specification'])['fingerprint']
+        record = self.record([fp], state='recovered', inventory_agrees=None,
+                             comparison_available=False, needs_sol=False)
+        self.registry['papers']['luna'] = record
+        data, _, report = reviewed_luna_snapshot(self.data,self.links,self.registry)
+        self.assertEqual(data['entries'],[self.entry])
+        self.assertFalse(record['checked'])
+        self.assertIsNone(record['inventory_agrees'])
+        self.assertFalse(record['needs_sol'])
+        self.assertEqual(report['retained_terra_reviewed_entries'],1)
+
     def test_disagreement_publishes_exact_terra_specification_and_preserves_luna_layer(self):
         corrected = deepcopy(self.entry)
         corrected['id'] = 'corrected'
