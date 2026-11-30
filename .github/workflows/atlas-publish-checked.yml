@@ -1,0 +1,95 @@
+name: Publish checked Atlas artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run:
+        description: Atlas run whose build, full validation and upload succeeded
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: atlas-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Restore the fully checked website
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: |
+          python3 - <<'PY'
+          import io,json,os,re,shutil,subprocess,tarfile,zipfile
+          from pathlib import Path
+          run=os.environ['SOURCE_RUN']
+          if not re.fullmatch(r'[0-9]+',run):raise SystemExit('Invalid run identifier')
+          repo=os.environ['GITHUB_REPOSITORY']
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/{path}']))
+          record=api(f'actions/runs/{run}')
+          if record['head_branch']!='main' or record['path']!='.github/workflows/atlas-pages.yml' or record['event'] not in {'push','workflow_dispatch'}:
+              raise SystemExit('Only a main-branch Atlas publication can be recovered')
+          jobs=api(f'actions/runs/{run}/jobs?filter=all&per_page=100')['jobs']
+          required={'Build current website','Check complete catalogue and source','Upload website'}
+          if not any(required<={s['name'] for s in job['steps'] if s['conclusion']=='success'} for job in jobs):
+              raise SystemExit('The source run did not pass its complete catalogue checks and upload')
+          artifacts=api(f'actions/runs/{run}/artifacts?per_page=100')['artifacts']
+          artifacts=[a for a in artifacts if a['name']=='github-pages' and not a['expired']]
+          if not artifacts:raise SystemExit('No checked publication artifact remains')
+          artifact=max(artifacts,key=lambda a:a['id'])
+          # Preserve the checked files exactly; only the artifact name changes.
+          raw=subprocess.check_output(['gh','api',f"repos/{repo}/actions/artifacts/{artifact['id']}/zip"])
+          site=Path(os.environ.get('RECOVERY_SITE','public-site'))
+          site.mkdir(parents=True,exist_ok=False)
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              with tarfile.open(fileobj=io.BytesIO(archive.read('artifact.tar'))) as source:
+                  for member in source.getmembers():
+                      path=Path(member.name)
+                      if path.is_absolute() or '..' in path.parts or not (member.isfile() or member.isdir()):
+                          raise SystemExit('Unexpected publication archive member')
+                  source.extractall(site,filter='data')
+          boot=(site/'atlas-bootstrap.js').read_text()
+          manifest_path=json.loads(boot.split(' = ',1)[1].strip().removesuffix(';'))
+          manifest=json.loads((site/manifest_path).read_text())
+          pinned=json.loads(Path('atlas/snapshot.json').read_text())
+          if manifest['sourceSha256']!=pinned['sources']['catalogue.json']['sha256']:
+              raise SystemExit('Refusing to publish an older or different catalogue')
+          for key in ('entries','papers'):
+              if manifest['counts'][key]!=pinned['counts'][key]:raise SystemExit('Publication counts differ from pinned source')
+          print('Recovered checked artifact',artifact['id'],'with',manifest['counts']['entries'],'models; source',manifest['sourceSha256'])
+          PY
+      - uses: actions/configure-pages@v5
+      - name: Upload checked website with a unique name
+        uses: actions/upload-pages-artifact@v4
+        with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: public-site
+      - name: Allow artifact metadata to become visible
+        run: sleep 10
+      - name: Publish checked website
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait before retrying artifact discovery
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 15
+      - name: Retry publishing the same checked artifact
+        if: steps.deployment.outcome == 'failure'
+        id: retry
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
