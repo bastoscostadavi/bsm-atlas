@@ -6,7 +6,6 @@ on:
       source_run:
         description: Successful Publish BSM Atlas run whose published catalogue is retained
         required: true
-        default: '46343047749'
 
 permissions:
   contents: read
@@ -39,6 +38,8 @@ jobs:
           record=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/runs/{run}']))
           if record['conclusion']!='success' or record['head_branch']!='main' or record['path']!='.github/workflows/atlas-pages.yml':
               raise SystemExit('Only a successful main-branch catalogue publication can be reused')
+          latest=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/workflows/atlas-pages.yml/runs?status=success&branch=main&per_page=1']))['workflow_runs'][0]
+          if str(latest['id'])!=run:raise SystemExit('Refusing to replace a newer published catalogue with an older artifact')
           subprocess.run(['gh','run','download',run,'--repo',repo,'--name','github-pages','--dir','previous-publication'],check=True)
           PY
       - name: Extract the published site
