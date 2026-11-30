@@ -3,11 +3,43 @@ from collections import Counter
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
+import re
 
 from .attribution_research import exact_quote, utc
 from .attribution_review import (BROWSING_PROTOCOL, MODEL, digest, route,
                                  source_provenance, validate_response)
 from .catalogue import identity
+
+
+def component_metadata(proposal, source):
+    """Recognize a named chapter only from its retained heading and byline.
+
+    A report title is not a chapter title, and report contributors are not
+    automatically the chapter authors. No fuzzy name matching is used here.
+    """
+    path, expected = source.get('local_text_path'), source.get('text_sha256')
+    if not path or not expected:
+        return None
+    raw = Path(path).read_bytes()
+    if sha256(raw).hexdigest() != expected:
+        raise ValueError('Retained primary text hash mismatch')
+    text = raw.decode('utf-8')
+    heading = re.compile(r'\\(?:chapter|section|subsection)\s*\{'+re.escape(proposal['title'])+r'\}')
+    matches = list(heading.finditer(text))
+    if len(matches) != 1:
+        return None
+    match = matches[0]
+    byline = re.match(r'\s*(?:\\label\s*\{[^{}]*\}\s*)*\{\s*\\it\s+([^{}]+)\}',
+                      text[match.end():match.end()+2000])
+    if not byline:
+        return None
+    names = [' '.join(name.split()) for name in
+             re.split(r'\s*,\s*|\s+and\s+', byline[1].replace('~', ' '))]
+    if names != proposal['authors']:
+        return None
+    return {'container_title': source['title'], 'component_title': proposal['title'],
+            'component_heading_line': text[:match.start()].count('\n')+1,
+            'author_binding': 'exact retained component heading and immediate byline'}
 
 
 def recorded_browsing_sources(result):
@@ -24,8 +56,13 @@ def recorded_browsing_sources(result):
         if not (source.get('primary') and source.get('access') == 'full_text'
                 and source.get('read_scope') in {'complete', 'relevant_sections'}):
             raise ValueError('Proposal lacks recorded primary full-text reading')
-        if any(source.get(k) != proposal.get(k) for k in ('authors', 'title')):
+        if source.get('authors') != proposal.get('authors'):
             raise ValueError('Proposal author/title differs from its recorded primary source')
+        component = None
+        if source.get('title') != proposal.get('title'):
+            component = component_metadata(proposal, source)
+            if component is None:
+                raise ValueError('Proposal author/title differs from its recorded primary source')
         metadata = {k:proposal[k] for k in ('title','date','date_precision','date_basis')}
         metadata.update(authors='; '.join(proposal['authors']), metadata_verified=True,
                         metadata_basis='Terra single-pass primary-paper research; no independent verification')
@@ -35,6 +72,9 @@ def recorded_browsing_sources(result):
                       'recorded_source_date':source.get('date'),
                       'recorded_source_date_precision':source.get('date_precision'),
                       'quotation_validation':'recorded research excerpt; no additional verbatim check'}
+        if component:
+            metadata.update(container_title=component['container_title'])
+            provenance['component_authorship'] = component
         item = {'source_id':proposal['source_id'], 'url':proposal['url'],
                 'complete':True, 'metadata':metadata, 'provenance':provenance}
         path = source.get('local_text_path')
