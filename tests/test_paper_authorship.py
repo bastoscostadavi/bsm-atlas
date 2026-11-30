@@ -2,7 +2,7 @@ import csv
 from copy import deepcopy
 import io
 import unittest
-from bsm_atlas.paper_authorship import attach,data
+from bsm_atlas.paper_authorship import attach,data,author_names
 from bsm_atlas.author_directory import directory
 from bsm_atlas.build import main_data,entry_csv,database
 from bsm_atlas.catalogue import validate,identity,normalize
@@ -14,6 +14,12 @@ import tempfile
 
 
 class PaperAuthorshipTests(unittest.TestCase):
+    def test_punctuation_is_not_an_author(self):
+        self.assertEqual(author_names({'id':'p','authors':'A. Author, B. Writer, .'}),['A. Author','B. Writer'])
+        self.assertEqual(author_names({'id':'p','author_names':['A. Author','.','...','—'],'authors':'A. Author, .'}),['A. Author'])
+        self.assertEqual(author_names({'id':'p','authors':'李明, A. Author'}),['李明','A. Author'])
+        with self.assertRaises(ValueError):author_names({'id':'p','authors':'.'})
+
     def source(self):
         spec=normalize(json.loads(Path('atlas/examples/two-higgs-doublets.json').read_text()))
         return {'schema_version':'bsm-atlas-1','papers':[

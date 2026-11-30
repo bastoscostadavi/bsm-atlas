@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const context={URL,fetch:async()=>{throw new Error('No network expected');}};
+vm.runInNewContext(fs.readFileSync(new URL('../website/atlas-store.js',import.meta.url),'utf8'),context);
+const store=context.AtlasStore.searchEngine({authors:'authors.json'},'https://example.org/',[]);
+store.json=async()=>[{id:'dot',name:'.',pageCount:1},{id:'ellipsis',name:'...',pageCount:1},{id:'real',name:'李明',pageCount:1}];
+await store.prepare({view:'authors',author:'',authorQuery:'',authorPage:1});
+assert.equal(store.authorResults.total,1);
+assert.equal(store.authorResults.rows[0].id,'real');
+await store.prepare({view:'authors',author:'dot',authorPage:1});
+assert.equal(store.authorResults.author,null);
+console.log('Punctuation-only author records are excluded from listings and direct author routes.');

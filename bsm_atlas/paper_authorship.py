@@ -5,12 +5,14 @@ from .bibliography import paper_order, paper_date, paper_url
 
 def author_names(paper):
     if paper.get('author_names'):
-        return list(paper['author_names'])
+        names=[name.strip() for name in paper['author_names'] if any(c.isalpha() for c in name)]
+        if not names:raise ValueError('Paper has no valid authors: '+paper['id'])
+        return names
     text = re.sub(r'\s+Pages\s*,?\s*:\s*,?\s*\d+\s+pages\s*$', '', paper['authors'], flags=re.I)
     names=[]
     for name in re.split(r'\s*(?:,|;|\band\b|&)\s*', text):
         name=name.strip()
-        if not name:continue
+        if not any(c.isalpha() for c in name):continue
         if names and re.fullmatch(r'(?:Jr\.?|Sr\.?|II|III|IV)',name):names[-1]+=', '+name
         else:names.append(name)
     if not names:raise ValueError('Paper has no authors: '+paper['id'])

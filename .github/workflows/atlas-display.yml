@@ -32,16 +32,26 @@ jobs:
           SOURCE_RUN: ${{ inputs.source_run }}
         run: |
           python3 - <<'PY'
-          import json,os,re,subprocess
+          import io,json,os,re,subprocess,zipfile
+          from pathlib import Path
           run=os.environ['SOURCE_RUN']
           if not re.fullmatch(r'[0-9]+',run):raise SystemExit('Invalid run identifier')
           repo=os.environ['GITHUB_REPOSITORY']
           record=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/runs/{run}']))
-          if record['conclusion']!='success' or record['head_branch']!='main' or record['path']!='.github/workflows/atlas-pages.yml':
+          allowed={'.github/workflows/atlas-pages.yml','.github/workflows/atlas-publish-checked.yml'}
+          if record['conclusion']!='success' or record['head_branch']!='main' or record['path'] not in allowed:
               raise SystemExit('Only a successful main-branch catalogue publication can be reused')
-          latest=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/workflows/atlas-pages.yml/runs?status=success&branch=main&per_page=1']))['workflow_runs'][0]
+          runs=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/runs?status=success&branch=main&per_page=50']))['workflow_runs']
+          latest=next(item for item in runs if item['path'] in allowed)
           if str(latest['id'])!=run:raise SystemExit('Refusing to replace a newer published catalogue with an older artifact')
-          subprocess.run(['gh','run','download',run,'--repo',repo,'--name','github-pages','--dir','previous-publication'],check=True)
+          artifacts=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/runs/{run}/artifacts?per_page=100']))['artifacts']
+          artifacts=[a for a in artifacts if not a['expired'] and (a['name']=='github-pages' or a['name'].startswith('github-pages-'))]
+          if not artifacts:raise SystemExit('No current publication artifact remains')
+          artifact=max(artifacts,key=lambda a:a['id'])
+          raw=subprocess.check_output(['gh','api',f"repos/{repo}/actions/artifacts/{artifact['id']}/zip"])
+          Path('previous-publication').mkdir()
+          with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+              Path('previous-publication/artifact.tar').write_bytes(archive.read('artifact.tar'))
           PY
       - name: Extract the published site
         run: |

@@ -6,6 +6,12 @@ from bsm_atlas.author_directory import directory
 
 
 class AuthorDirectoryTests(unittest.TestCase):
+    def test_punctuation_only_records_do_not_appear(self):
+        source={'entries':[{'id':'e','name':'Entry'}],
+                'authors':[{'id':'dot','kind':'human','name':'.'}],
+                'entry_authors':[{'entry_id':'e','author_id':'dot','role':'paper_author'}]}
+        self.assertEqual(directory(source),([],{}))
+
     def test_earliest_paper_credit_keeps_source_and_separate_assessment(self):
         entry={'id':'e','name':'Entry','references':[{'paper_id':'p'}],
                'attribution_review':{'decision':'rejected'}}

@@ -91,7 +91,7 @@
   ensure(state){this.select(state);if(state.q){const cached=this.searches.get('m\n'+normalize(state.q).trim());if(cached)this.entryQuery={query:state.q,ids:new Set(cached.map(i=>this.data.entries[i].id))};}if(this.ready(state))return null;const copy=JSON.parse(JSON.stringify(state));return this.prepare(copy);}
   async prepare(state){
    if(state.view==='authors'){
-    const index=this.manifest.authors?await this.json(this.manifest.authors):[];
+    const index=(this.manifest.authors?await this.json(this.manifest.authors):[]).filter(author=>/\p{L}/u.test(String(author.name||'')));
     let result;
     if(state.author){
      const author=index.find(a=>a.id===state.author);

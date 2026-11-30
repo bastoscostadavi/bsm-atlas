@@ -39,11 +39,12 @@
      authors:Array.isArray(paper.authors)?paper.authors:[paper.authors],
      date:paper.date,title:paper.title,url:sourceURL(paper)}:null);
    if(!credit)return '';
+   const names=(credit.authors||[]).filter(name=>/\p{L}/u.test(String(name))).map(name=>String(name).replace(/(?:,\s*\.)+\s*$/,''));
    const safeURL=/^https:\/\/[^\s]+$/i.test(credit.url||'');
    const month=/^(\d{4})-(0[1-9]|1[0-2])$/.exec(credit.date||'');
    const day=/^(\d{4})-(0[1-9]|1[0-2])-(\d{2})$/.exec(credit.date||'');
    const date=month?months[Number(month[2])-1]+' '+month[1]:day?Number(day[3])+' '+months[Number(day[2])-1]+' '+day[1]:credit.date;
-   return '<section class="entry-detail entry-attribution" aria-label="Attribution"><div class="detail-heading"><h2>Attribution</h2></div><div class="attribution-content"><p>'+esc(credit.authors.join(', '))+' · <time datetime="'+esc(credit.date)+'">'+esc(date)+'</time></p><p>'+
+   return '<section class="entry-detail entry-attribution" aria-label="Attribution"><div class="detail-heading"><h2>Attribution</h2></div><div class="attribution-content"><p>'+esc(names.join(', '))+' · <time datetime="'+esc(credit.date)+'">'+esc(date)+'</time></p><p>'+
      (safeURL?'<a href="'+esc(credit.url)+'" target="_blank" rel="noopener noreferrer">'+esc(credit.title)+' ↗</a>':esc(credit.title))+'</p></div></section>';
  }
  const searchText=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\s+/g,' ').trim();

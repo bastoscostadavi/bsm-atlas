@@ -11,6 +11,7 @@ def directory(data):
     groups, credits = {}, defaultdict(list)
     for link in data.get('entry_authors', []):
         author, entry = authors[link['author_id']], entries[link['entry_id']]
+        if not any(c.isalpha() for c in author['name']):continue
         name = unicodedata.normalize('NFC', author['name'])
         key = [author['kind'], name, author.get('orcid'), author.get('provider'), author.get('model')]
         identifier = 'name-' + sha256(json.dumps(key, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
