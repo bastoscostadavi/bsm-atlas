@@ -1,0 +1,1278 @@
+{
+  "schema_version": "atlas-unextended-sm-withdrawal-1",
+  "date": "2026-12-01",
+  "reason": "Unextended Standard Model gauge algebra and matter inventory, identical to R_SM; interaction or gravitational changes do not define another atlas inventory. This decision excludes the inventory, not its papers or their other models.",
+  "superseded_entries": [
+    {
+      "id": "conformal-sm-gravity",
+      "name": "Locally conformal Standard Model with quadratic gravity",
+      "specification": {
+        "gauge_factors": [
+          {
+            "family": "A",
+            "id": "colour",
+            "rank": 2
+          },
+          {
+            "family": "A",
+            "id": "weak_L",
+            "rank": 1
+          },
+          {
+            "family": "U1",
+            "id": "hypercharge",
+            "rank": 1
+          }
+        ],
+        "inventory_complete": true,
+        "matter": [
+          {
+            "copies": 3,
+            "gauge_representations": {
+              "colour": {
+                "dynkin": [
+                  1,
+                  0
+                ]
+              },
+              "hypercharge": {
+                "charge": "1"
+              },
+              "weak_L": {
+                "dynkin": [
+                  1
+                ]
+              }
+            },
+            "lorentz": {
+              "dimension": 4,
+              "scheme": "jL_jR",
+              "irreps": [
+                [
+                  "1/2",
+                  "0"
+                ]
+              ]
+            },
+            "reality": "none"
+          },
+          {
+            "copies": 3,
+            "gauge_representations": {
+              "colour": {
+                "dynkin": [
+                  0,
+                  1
+                ]
+              },
+              "hypercharge": {
+                "charge": "-4"
+              },
+              "weak_L": {
+                "dynkin": [
+                  0
+                ]
+              }
+            },
+            "lorentz": {
+              "dimension": 4,
+              "scheme": "jL_jR",
+              "irreps": [
+                [
+                  "1/2",
+                  "0"
+                ]
+              ]
+            },
+            "reality": "none"
+          },
+          {
+            "copies": 3,
+            "gauge_representations": {
+              "colour": {
+                "dynkin": [
+                  0,
+                  1
+                ]
+              },
+              "hypercharge": {
+                "charge": "2"
+              },
+              "weak_L": {
+                "dynkin": [
+                  0
+                ]
+              }
+            },
+            "lorentz": {
+              "dimension": 4,
+              "scheme": "jL_jR",
+              "irreps": [
+                [
+                  "1/2",
+                  "0"
+                ]
+              ]
+            },
+            "reality": "none"
+          },
+          {
+            "copies": 3,
+            "gauge_representations": {
+              "colour": {
+                "dynkin": [
+                  0,
+                  0
+                ]
+              },
+              "hypercharge": {
+                "charge": "-3"
+              },
+              "weak_L": {
+                "dynkin": [
+                  1
+                ]
+              }
+            },
+            "lorentz": {
+              "dimension": 4,
+              "scheme": "jL_jR",
+              "irreps": [
+                [
+                  "1/2",
+                  "0"
+                ]
+              ]
+            },
+            "reality": "none"
+          },
+          {
+            "copies": 3,
+            "gauge_representations": {
+              "colour": {
+                "dynkin": [
+                  0,
+                  0
+                ]
+              },
+              "hypercharge": {
+                "charge": "6"
+              },
+              "weak_L": {
+                "dynkin": [
+                  0
+                ]
+              }
+            },
+            "lorentz": {
+              "dimension": 4,
+              "scheme": "jL_jR",
+              "irreps": [
+                [
+                  "1/2",
+                  "0"
+                ]
+              ]
+            },
+            "reality": "none"
+          },
+          {
+            "copies": 1,
+            "gauge_representations": {
+              "colour": {
+                "dynkin": [
+                  0,
+                  0
+                ]
+              },
+              "hypercharge": {
+                "charge": "3"
+              },
+              "weak_L": {
+                "dynkin": [
+                  1
+                ]
+              }
+            },
+            "lorentz": {
+              "dimension": 4,
+              "scheme": "jL_jR",
+              "irreps": [
+                [
+                  "0",
+                  "0"
+                ]
+              ]
+            },
+            "reality": "real_module"
+          }
+        ],
+        "schema_version": "field-content-2"
+      },
+      "references": [
+        {
+          "paper_id": "arxiv-hep-ph-0205320v1",
+          "locators": [
+            "L000022-L000030",
+            "L000052-L000068",
+            "L000277-L000293"
+          ]
+        },
+        {
+          "paper_id": "arxiv-hep-ph-0412001v2",
+          "locators": [
+            "Section 2, lines 133–209; Eqs. (1)–(3)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-hep-ph-9511429v1",
+          "locators": [
+            "Sec. 1, lines 137–139; Sec. 2, lines 187–207, 217–246; lines 290–295"
+          ]
+        },
+        {
+          "paper_id": "arxiv-hep-ph-0301059v2",
+          "locators": [
+            "Section 3, Eqs. (kinlagrangian), (scalarpotential)",
+            "Section 3, lines 392-411; Appendix"
+          ]
+        },
+        {
+          "paper_id": "arxiv-hep-ph-0305003v2",
+          "locators": [
+            "Universal Extra Dimensions, lines 171–189, 214–225",
+            "lines 272–289; Conclusions, lines 1490–1501"
+          ]
+        },
+        {
+          "paper_id": "arxiv-hep-ph-0006337v1",
+          "locators": [
+            "Sec. 1, lines 519–526; Sec. 1, lines 537–555; Eqs. (1.17), (1.19)–(1.20)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-hep-ph-0702234v3",
+          "locators": [
+            "Sec. 4, lines 447–461, 533–542; Eqs. (wsma), quark embedding"
+          ]
+        },
+        {
+          "paper_id": "arxiv-0810-0609v2",
+          "locators": [
+            "Section II, lines 184–209; lines 285–295"
+          ]
+        },
+        {
+          "paper_id": "arxiv-0908-4317v1",
+          "locators": [
+            "Sec. 2, lines 70–80; Eq. (1)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1001-3950v3",
+          "locators": [
+            "Sec. 1, lines 164–165; Sec. 2, lines 169–181"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1101-0670v3",
+          "locators": [
+            "Sec. II, lines 353–365; Eqs. (2.6)–(2.9)",
+            "Sec. II, lines 455–471, Eq. (2.11)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-0712-1791v2",
+          "locators": [
+            "Introduction and Background, lines 129–136; lines 150–165"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1204-4579v1",
+          "locators": [
+            "Sec. 2, Eq. (1)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1302-7240v1",
+          "locators": [
+            "Sections describing the 6UED model, lines 58–65; SM zero modes at lines 59 and 64",
+            "6UED analysis and KK contributions, lines 67–70, 138–139, 229–230"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1303-5702v2",
+          "locators": [
+            "Sec. 2, lines 241–248, 271–273",
+            "Sec. 3, lines 316–345",
+            "Appendix B, lines 1705–1718"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1306-2642v3",
+          "locators": [
+            "Introduction, lines 199–218; Appendix Sec. The LWSM Spectrum, Eqs. (L002220–L002266), (L002552–L002567)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1410-2719v1",
+          "locators": [
+            "Introduction, lines 82–85; Eq. (1) and following discussion, lines 87–100; Table 1, lines 121–134"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1412-6468v1",
+          "locators": [
+            "Section 2, lines 355–382; Eqs. (2.2)–(2.4)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1508-01705v2",
+          "locators": [
+            "Sec. 2, lines 254–266; Sec. 2, lines 268–297; Sec. 5, lines 598–604; Sec. 5, lines 617–636"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1509-02539v2",
+          "locators": [
+            "Sec. 2, lines 431–437 (minimal RS gauge group and Higgs breaking)",
+            "Sec. 2, lines 451–460 (bulk gauge sector and Higgs doublet)",
+            "Sec. 2, lines 481–487 (three-generation quark sector)",
+            "Sec. 2, lines 764 (brane-localized Higgs focus)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1509-04643v2",
+          "locators": [
+            "Introduction, lines 205–207; bulk Higgs profile, Eq. (2) at lines 191–203",
+            "Minimal-model Higgs contributions, Eqs. (18)–(19) at lines 505–520"
+          ]
+        },
+        {
+          "paper_id": "arxiv-1702-08430v1",
+          "locators": [
+            "Sec. 3, lines 90–96"
+          ]
+        },
+        {
+          "paper_id": "arxiv-2201-06760v3",
+          "locators": [
+            "Introduction; Sec. “Sensitivity of PVES asymmetry to the dark photon,” Eq. (1) (L116-L123)",
+            "Eqs. (2)-(5) (L125-L161)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-hep-ph-0603160v1",
+          "locators": [
+            "Section 2, lines 148–158; lines 196–197; Section 3, lines 279–281"
+          ]
+        },
+        {
+          "paper_id": "arxiv-2302-05974v2",
+          "locators": [
+            "Introduction, lines 45–47; Sec. 3, Eqs. (3.1)–(3.2); Sec. 4, Eqs. (4.1)–(4.3)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-0711-2600v1",
+          "locators": [
+            "Introduction and UED models, L046-L051; Solving the problems, L067-L078"
+          ]
+        },
+        {
+          "paper_id": "arxiv-2307-10298v1",
+          "locators": [
+            "Sec. Cosmological Framework; L000514-L000516",
+            "Sec. Misalignment: Exact SM Copies; L000633-L000636",
+            "Sec. Kinetic Mixing as Intersector Interaction; L001185-L001192"
+          ]
+        },
+        {
+          "paper_id": "arxiv-2309-00586v1",
+          "locators": [
+            "§2, lines 113–117 (mUED baseline and SM fields in the extra dimension)",
+            "§3, lines 133–146 (fat-mUED bulk and matter construction)",
+            "§3, lines 193–195 (gravity-mediated decays and KK-parity breaking)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-hep-ph-0508279v2",
+          "locators": [
+            "Sec. II, lines 224–242; Sec. III, lines 554–569; Sec. VI, lines 174–181, 221–227",
+            "Sec. IV, Eqs. (22)–(24), lines 679–767; Sec. VI, lines 195–208"
+          ]
+        },
+        {
+          "paper_id": "arxiv-2404-00241v1",
+          "locators": [
+            "Sec. 2, lines 93–100; Sec. 2, lines 234–235"
+          ]
+        },
+        {
+          "paper_id": "arxiv-2503-21875v2",
+          "locators": [
+            "Sec. II, Eq. (1)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-2501-10504v2",
+          "locators": [
+            "Main text, Theoretical Framework, Eqs. (1)–(2); Appendix A, lines 314–318"
+          ]
+        },
+        {
+          "paper_id": "arxiv-hep-ph-9601204v2",
+          "locators": [
+            "Sec. I, lines 101–109; Sec. II, lines 235–247"
+          ]
+        },
+        {
+          "paper_id": "arxiv-2208-07867v2",
+          "locators": [
+            "Sec. 2, Eqs. (1)–(3)"
+          ]
+        },
+        {
+          "paper_id": "arxiv-hep-ph-9403303v1",
+          "locators": [
+            "Text before Eq. (3)",
+            "Eq. (5)"
+          ],
+          "inventory_witness": {
+            "fingerprint": "805a2d91b1c8b262ad3aae1534b2b3f7ec8b19be0323865289dd2fdc25078587",
+            "model": "gpt-6.1-terra"
+          }
+        }
+      ],
+      "aliases": [
+        {
+          "id": "standard-model-sphaleron-and-electroweak-strings",
+          "name": "Standard Model sphaleron and electroweak strings"
+        },
+        {
+          "id": "no-scale-sm-extension",
+          "name": "No-scale Standard Model"
+        },
+        {
+          "id": "sm-higgs-electroweak",
+          "name": "Standard Model electroweak Higgs model"
+        },
+        {
+          "id": "sm-no-scalar-mass-top-loop-breaking",
+          "name": "Standard Model with top-loop-induced symmetry breaking"
+        },
+        {
+          "id": "standard-model-kobayashi-maskawa",
+          "name": "Standard Model Kobayashi–Maskawa model"
+        },
+        {
+          "id": "standard-model",
+          "name": "Standard Model"
+        },
+        {
+          "id": "sm-one-higgs-planck-extrapolation",
+          "name": "Standard Model with one Higgs doublet (Planck-scale extrapolation)"
+        },
+        {
+          "id": "km-standard-model-three-families",
+          "name": "Three-family Standard Model with KM ansatz"
+        },
+        {
+          "id": "standard-model-electroweak-sphaleron-washout",
+          "name": "Standard Model"
+        },
+        {
+          "id": "lorentz-cpt-violating-standard-model-extension",
+          "name": "Lorentz- and CPT-violating Standard-Model extension"
+        },
+        {
+          "id": "standard-model-higgs-w-fusion",
+          "name": "Standard Model (Higgs production via W fusion)"
+        },
+        {
+          "id": "sm-sequential-fourth-quark-generation",
+          "name": "SM quark sector with sequential fourth generation"
+        },
+        {
+          "id": "gsw-standard-model",
+          "name": "Glashow–Salam–Weinberg Standard Model"
+        },
+        {
+          "id": "sm-extra-dimensional-gravitational-quark-masses",
+          "name": "Standard Model with gravitationally generated quark masses in a brane-world"
+        },
+        {
+          "id": "ksvz-axion-triplet",
+          "name": "KSVZ axion model with a color-triplet heavy quark"
+        },
+        {
+          "id": "sm",
+          "name": "Standard Model"
+        },
+        {
+          "id": "randall-sundrum-radion-sm",
+          "name": "Randall–Sundrum radion model with curvature–Higgs mixing (SM brane matter)"
+        },
+        {
+          "id": "q6-family-model",
+          "name": "Q6 family model"
+        },
+        {
+          "id": "sm-6d-real-projective-plane",
+          "name": "Standard Model on the real projective plane (6D)"
+        },
+        {
+          "id": "sm-6d-real-projective-plane-5d-limit",
+          "name": "5D limit of the real-projective-plane model"
+        },
+        {
+          "id": "sm-dark-photon-proca",
+          "name": "Standard Model with a massive kinetically mixed dark photon"
+        },
+        {
+          "id": "inelastic-dark-photon-dark-matter",
+          "name": "SM plus inelastic dark-photon-mediated dark matter"
+        },
+        {
+          "id": "noncommutative-standard-model",
+          "name": "Noncommutative Standard Model"
+        },
+        {
+          "id": "standard-model-radiative-neutrino-splitting",
+          "name": "Standard Model radiative neutrino splitting"
+        },
+        {
+          "id": "sm-fourth-generation-805a2d91b1c8",
+          "name": "Standard Model with a fourth fermion generation"
+        },
+        {
+          "id": "rs-sm-radion-higgs-mixing",
+          "name": "Randall–Sundrum SM with Higgs–radion mixing"
+        },
+        {
+          "id": "five-dimensional-universal-extra-dimensions",
+          "name": "Five-dimensional universal extra dimensions (one compact dimension)"
+        },
+        {
+          "id": "minimal-universal-extra-dimensions",
+          "name": "Minimal universal extra dimensions (S¹/Z₂)"
+        },
+        {
+          "id": "5d-sm-su2-bulk-u1-brane",
+          "name": "5D SM extension: SU(2)L bulk, U(1)Y brane"
+        },
+        {
+          "id": "5d-sm-su2-u1-bulk-brane-higgs",
+          "name": "5D SM extension: electroweak gauge bulk, brane Higgs"
+        },
+        {
+          "id": "5d-sm-su2-u1-bulk-bulk-higgs",
+          "name": "5D SM extension: electroweak gauge bulk, bulk Higgs"
+        },
+        {
+          "id": "5d-split-fermion-sm",
+          "name": "Five-dimensional split-fermion Standard Model"
+        },
+        {
+          "id": "supersymmetric-standard-model-805a2d91b1c8",
+          "name": "Supersymmetric Standard Model (SSM)"
+        },
+        {
+          "id": "5d-sm-bulk-higgs",
+          "name": "5D Standard Model with bulk electroweak gauge fields and Higgs"
+        },
+        {
+          "id": "sm-neutrino-radiative-corrections",
+          "name": "Standard Model"
+        },
+        {
+          "id": "universal-extra-dimensions",
+          "name": "Universal Extra Dimensions"
+        },
+        {
+          "id": "ued-sm-bulk",
+          "name": "Universal Extra Dimensions with Standard Model bulk fields"
+        },
+        {
+          "id": "topped-mac-extra-dimensions",
+          "name": "Topped MAC with extra dimensions"
+        },
+        {
+          "id": "standard-model-large-lepton-asymmetry",
+          "name": "Standard Model with large lepton asymmetry"
+        },
+        {
+          "id": "top-condensation-three-generation-two-doublet",
+          "name": "Three-generation top-condensation model with two composite Higgs doublets"
+        },
+        {
+          "id": "sm-neutrino-mixing-rge",
+          "name": "Standard Model neutrino-mixing RGE framework"
+        },
+        {
+          "id": "minimal-ued-sm-zero-modes",
+          "name": "Minimal Universal Extra Dimensions (SM zero modes)"
+        },
+        {
+          "id": "low-scale-gravity-sm-brane",
+          "name": "Standard Model on a brane with low-scale gravity"
+        },
+        {
+          "id": "cold-electroweak-baryogenesis-sm",
+          "name": "Cold Electroweak Baryogenesis (SM Higgs-gauge sector)"
+        },
+        {
+          "id": "warped-sm-ir-higgs",
+          "name": "Warped 5D SM-gauge model with IR-brane Higgs"
+        },
+        {
+          "id": "sm-two-universal-extra-dimensions-6d",
+          "name": "Standard Model with two universal extra dimensions (UED6)"
+        },
+        {
+          "id": "sm-with-bulk-higgs",
+          "name": "Standard Model with a bulk Higgs"
+        },
+        {
+          "id": "ued-sm",
+          "name": "Universal Extra Dimensions with Standard Model content"
+        },
+        {
+          "id": "two-universal-extra-dimensions",
+          "name": "Two Universal Extra Dimensions (2UED)"
+        },
+        {
+          "id": "acdelta-universal-extra-dimension",
+          "name": "Applequist–Cheng–Dobrescu universal extra dimension model"
+        },
+        {
+          "id": "little-randall-sundrum",
+          "name": "Little Randall–Sundrum model"
+        },
+        {
+          "id": "original-randall-sundrum",
+          "name": "Original Randall–Sundrum model"
+        },
+        {
+          "id": "minimal-ued-one-dimension",
+          "name": "Minimal Universal Extra Dimensions (one dimension)"
+        },
+        {
+          "id": "modified-standard-model-no-higgs",
+          "name": "Modified Standard Model without Higgs"
+        },
+        {
+          "id": "rs-warped-sm-bulk-fermions-brane-higgs",
+          "name": "Randall–Sundrum model with bulk SM fermions and gauge bosons and brane-localized Higgs"
+        },
+        {
+          "id": "mued",
+          "name": "Minimal universal extra dimension model"
+        },
+        {
+          "id": "sm-bulk-higgs-brane-localized-fermions",
+          "name": "SM with a bulk Higgs and brane-localized fermions (BLF)"
+        },
+        {
+          "id": "sm-bulk-higgs-bulk-fermions",
+          "name": "SM with bulk Higgs and bulk fermions (BF)"
+        },
+        {
+          "id": "split-ued",
+          "name": "Split universal extra dimensions (SM zero-mode spectrum)"
+        },
+        {
+          "id": "sm4-sequential-family",
+          "name": "Standard Model with a sequential fourth family (SM4)"
+        },
+        {
+          "id": "sm-plus-heavy-z-prime",
+          "name": "SM plus heavy U'(1)' Z'"
+        },
+        {
+          "id": "dirichlet-higgs-bulk-sm",
+          "name": "Five-dimensional Dirichlet Higgs Standard Model extension"
+        },
+        {
+          "id": "sm-higgs-inertial-cosmology",
+          "name": "Standard Model Higgs in the inertial cosmology scenario"
+        },
+        {
+          "id": "mued-sm-spectrum",
+          "name": "Minimal Universal Extra Dimension model (SM zero-mode spectrum)"
+        },
+        {
+          "id": "standard-model-in-tilted-randall-sundrum",
+          "name": "Standard Model in tilted Randall–Sundrum warped dimensions"
+        },
+        {
+          "id": "sm-on-real-projective-plane",
+          "name": "Standard Model on the real projective plane"
+        },
+        {
+          "id": "gow-lee-wick-sm",
+          "name": "Grinstein–O’Connell–Wise Lee–Wick Standard Model"
+        },
+        {
+          "id": "locally-scale-invariant-sm-weyl",
+          "name": "Locally scale invariant Standard Model with Weyl vector"
+        },
+        {
+          "id": "sm-ued-real-projective-plane",
+          "name": "Standard Model on the real projective plane (6D UED)"
+        },
+        {
+          "id": "rs-bulk-sm-warped",
+          "name": "Randall–Sundrum warped bulk Standard Model"
+        },
+        {
+          "id": "deformed-warped-sm",
+          "name": "Deformed-metric warped bulk Standard Model"
+        },
+        {
+          "id": "seiberg-witten-ncsm",
+          "name": "Seiberg–Witten expanded noncommutative Standard Model"
+        },
+        {
+          "id": "minimal-5d-sm-warped",
+          "name": "Minimal 5D Standard Model in warped geometry"
+        },
+        {
+          "id": "higgs-portal-hidden-scalar",
+          "name": "SM Higgs portal with hidden scalar"
+        },
+        {
+          "id": "sm-hot-vacuum-magnetization",
+          "name": "Standard Model (high-temperature vacuum magnetization)"
+        },
+        {
+          "id": "6ued-sm-zero-modes",
+          "name": "6UED Standard Model zero-mode description"
+        },
+        {
+          "id": "minimal-randall-sundrum",
+          "name": "Minimal Randall–Sundrum model"
+        },
+        {
+          "id": "lee-wick-standard-model-805a2d91b1c8",
+          "name": "Lee-Wick Standard Model"
+        },
+        {
+          "id": "minimal-higgs-inflation-sm",
+          "name": "Minimal Higgs Inflation with Standard Model matter"
+        },
+        {
+          "id": "standard-model-higgs-inflation",
+          "name": "Standard Model Higgs inflation"
+        },
+        {
+          "id": "universal-extra-dimension-5d",
+          "name": "Universal Extra Dimension (5D SM bulk)"
+        },
+        {
+          "id": "renormalizable-lorentz-violating-yukawa-sme",
+          "name": "Renormalizable Lorentz-violating Yukawa extension of the SM"
+        },
+        {
+          "id": "2ued-sm",
+          "name": "Two universal extra dimensions with SM matter"
+        },
+        {
+          "id": "nmued-standard-model-bulk",
+          "name": "Non-minimal universal extra dimensions with Standard Model bulk fields"
+        },
+        {
+          "id": "warped-5d-sm-bulk-higgs",
+          "name": "Warped 5D Standard Model with bulk Higgs"
+        },
+        {
+          "id": "brane-localized-matter-ued",
+          "name": "Brane-localized matter UED"
+        },
+        {
+          "id": "minimal-rs-sm",
+          "name": "Minimal Randall–Sundrum model with SM field content"
+        },
+        {
+          "id": "minimal-randall-sundrum-brane-higgs",
+          "name": "Minimal Randall–Sundrum model with brane-localized Higgs"
+        },
+        {
+          "id": "modified-rs-lhcb-anomalies",
+          "name": "Modified Randall–Sundrum model for LHCb anomalies"
+        },
+        {
+          "id": "minimal-rs-bulk-higgs",
+          "name": "Minimal Randall–Sundrum model with IR-localized bulk Higgs"
+        },
+        {
+          "id": "spherical-orbifold-s4-localised-fermions",
+          "name": "SM on S²/S₄ with localized fermions"
+        },
+        {
+          "id": "mued-nmued",
+          "name": "Minimal and non-minimal Universal Extra Dimension"
+        },
+        {
+          "id": "universal-extra-dimensions-sm",
+          "name": "Standard Model with universal extra dimensions (EDSM)"
+        },
+        {
+          "id": "sm-dirac-neutrinos-flavor-blind-principle",
+          "name": "Standard Model with Dirac neutrinos under the Flavor-Blind Principle"
+        },
+        {
+          "id": "smash-805a2d91b1c8",
+          "name": "SMASH"
+        },
+        {
+          "id": "sm-flavorspin",
+          "name": "Standard Model Flavorspin"
+        },
+        {
+          "id": "muqcd-fuzzy-dark-matter",
+          "name": "μ-QCD fuzzy dark matter model"
+        },
+        {
+          "id": "muqcd-sterile-neutrino-extension",
+          "name": "μ-QCD fuzzy dark matter model with sterile-neutrino sector"
+        },
+        {
+          "id": "crunching-dilaton-rs-sm",
+          "name": "Crunching dilaton RS model with SM"
+        },
+        {
+          "id": "sm-born-infeld-hypercharge",
+          "name": "Standard Model with Born–Infeld hypercharge"
+        },
+        {
+          "id": "kev-sterile-neutrino-dm-singlet-scalar-decay",
+          "name": "SM plus singlet scalar and sterile neutrinos for decay-produced keV sterile-neutrino dark matter"
+        },
+        {
+          "id": "dilaton-assisted-composite-higgs",
+          "name": "Dilaton-assisted composite Higgs model"
+        },
+        {
+          "id": "minimal-mirror-twin-higgs-805a2d91b1c8",
+          "name": "Minimal Mirror Twin Higgs"
+        },
+        {
+          "id": "gauged-lemu",
+          "name": "SM with gauged U(1)_{L_e-L_μ}"
+        },
+        {
+          "id": "gauged-leta",
+          "name": "SM with gauged U(1)_{L_e-L_τ}"
+        },
+        {
+          "id": "flavour-maximal-nmued",
+          "name": "Flavour-maximal non-minimal universal extra dimension"
+        },
+        {
+          "id": "sm-hypermagnetic-asymmetry-system",
+          "name": "Standard Model with weak sphalerons and hypermagnetic fields"
+        },
+        {
+          "id": "nonnminimal-universal-extra-dimensions",
+          "name": "Non-minimal Universal Extra Dimensions (5D)"
+        },
+        {
+          "id": "add-star-rose-sm",
+          "name": "ADD star/rose model with brane-localized Standard Model"
+        },
+        {
+          "id": "sm-hidden-photon-u1x",
+          "name": "SM with a massive kinetically mixed hidden photon"
+        },
+        {
+          "id": "continuum-linear-dilaton-sm",
+          "name": "Continuum Linear Dilaton Model with the Standard Model"
+        },
+        {
+          "id": "nonuniversal-5d-sm-bulk-bulk-brane-higgs",
+          "name": "Non-universal 5D SM extension: bulk-bulk gauge fields, brane Higgs"
+        },
+        {
+          "id": "nonuniversal-5d-sm-bulk-bulk-bulk-higgs",
+          "name": "Non-universal 5D SM extension: bulk-bulk gauge fields and bulk Higgs"
+        },
+        {
+          "id": "nonuniversal-5d-sm-bulk-brane",
+          "name": "Non-universal 5D SM extension: bulk-brane gauge fields, brane Higgs"
+        },
+        {
+          "id": "mirror-dirac-neutrino-doublet",
+          "name": "Mirror model with radiative Dirac neutrino masses and a second Higgs doublet"
+        },
+        {
+          "id": "sm-dark-photon-kinetic-mixing",
+          "name": "SM with a massive dark photon and hypercharge kinetic mixing"
+        },
+        {
+          "id": "dark-photon-vdm",
+          "name": "SM plus dark photon with kinetic mixing"
+        },
+        {
+          "id": "dark-zd-vector-portal",
+          "name": "SM plus dark U(1) vector portal"
+        },
+        {
+          "id": "acd-one-ued",
+          "name": "Appelquist–Cheng–Dobrescu model with one universal extra dimension"
+        },
+        {
+          "id": "ssm-gauge-mediation-misaligned-spurions",
+          "name": "SSM gauge mediation with misaligned SUSY-breaking and R-symmetry-breaking spurions"
+        },
+        {
+          "id": "ued-right-handed-neutrinos",
+          "name": "Minimal universal extra dimensions with right-handed neutrinos"
+        },
+        {
+          "id": "n-exact-sm-copies",
+          "name": "N exact Standard Model copies"
+        },
+        {
+          "id": "minimal-ued",
+          "name": "Minimal Universal Extra Dimensions (MUED)"
+        },
+        {
+          "id": "fat-brane-mued",
+          "name": "Fat-brane minimal Universal Extra Dimensions (fat-mUED)"
+        },
+        {
+          "id": "off-the-wall-higgs-rs",
+          "name": "Off-the-Wall Higgs in the Universal Randall–Sundrum Model"
+        },
+        {
+          "id": "gravity-induced-electroweak-breaking-rs",
+          "name": "Gravity-Induced Electroweak Symmetry Breaking in the Universal Randall–Sundrum Model"
+        },
+        {
+          "id": "kuzmin-mckeon-stueckelberg-higgs",
+          "name": "Kuzmin–McKeon Stueckelberg–Higgs electroweak model"
+        },
+        {
+          "id": "sm-u1x-kinetic-mixing-vector",
+          "name": "SM with a massive U(1)_X vector and kinetic mixing"
+        },
+        {
+          "id": "sm-anomalous-top-higgs-yukawa",
+          "name": "SM with anomalous top-Higgs Yukawa interactions"
+        },
+        {
+          "id": "minimal-dark-photon",
+          "name": "Minimal dark photon model"
+        },
+        {
+          "id": "higgs-inflation-sm",
+          "name": "Standard Model Higgs inflation"
+        },
+        {
+          "id": "sm-vector-like-quark-doublet-family",
+          "name": "SM plus n vector-like quark doublets"
+        },
+        {
+          "id": "dark-higgs-singlet",
+          "name": "Dark Higgs singlet extension"
+        },
+        {
+          "id": "sm-plus-neutrino-dark-matter-mediator-sector",
+          "name": "SM plus neutrino–ultralight scalar dark-matter sector"
+        },
+        {
+          "id": "dirac-triplet-higher-representation",
+          "name": "Dirac neutrino magnetic moment model (case d)"
+        },
+        {
+          "id": "dirac-triplet-discrete-symmetry",
+          "name": "Dirac neutrino magnetic moment model (case e)"
+        },
+        {
+          "id": "sm-dark-photon-805a2d91b1c8",
+          "name": "SM with massive dark photon"
+        },
+        {
+          "id": "nonminimal-universal-extra-dimensions",
+          "name": "Non-Minimal Universal Extra Dimensions (NMUED)"
+        },
+        {
+          "id": "minimal-sme-yukawa-sector",
+          "name": "Minimal Standard Model Extension Yukawa sector"
+        },
+        {
+          "id": "sm-mirror-world",
+          "name": "SM with isomorphic mirror sector"
+        },
+        {
+          "id": "sm-primordial-quark-pellets",
+          "name": "Standard Model primordial quark pellets"
+        },
+        {
+          "id": "sm-hidden-axion-sector",
+          "name": "Standard Model with hidden non-Abelian axion sector"
+        },
+        {
+          "id": "calmet-electroweak-dressing-no-propagating-higgs",
+          "name": "Electroweak interactions with non-propagating Higgs dressing field"
+        },
+        {
+          "id": "calmet-electroweak-dressing-propagating-higgs",
+          "name": "Electroweak interactions with propagating gauge-invariant Higgs"
+        },
+        {
+          "id": "dbrane-sp1-sm",
+          "name": "Minimal U(3) × Sp(1)L × U(1)c D-brane SM"
+        },
+        {
+          "id": "five-dimensional-ued-sm-spectrum",
+          "name": "Five-dimensional Universal Extra Dimension models with SM matter"
+        },
+        {
+          "id": "sm-plus-one-sterile-neutrino-3-plus-1",
+          "name": "SM plus one sterile neutrino (3+1)"
+        },
+        {
+          "id": "emergent-standard-model",
+          "name": "Emergent Standard Model"
+        },
+        {
+          "id": "gauged-lmu-ltau-805a2d91b1c8",
+          "name": "Gauged L_mu-L_tau symmetry extension"
+        },
+        {
+          "id": "mirror-u1-hypercharge",
+          "name": "Mirror-U(1)_Y model"
+        },
+        {
+          "id": "mirror-su2-left",
+          "name": "Mirror-SU(2)_L model"
+        },
+        {
+          "id": "sm-only-top-higgs-coupling",
+          "name": "Electroweak Standard Model with top-only Higgs Yukawa coupling"
+        },
+        {
+          "id": "sm-extra-chiral-generations",
+          "name": "Standard Model with extra chiral generations"
+        },
+        {
+          "id": "metastable-sm-higgs-inflation",
+          "name": "Metastable Standard Model Higgs inflation"
+        },
+        {
+          "id": "sm-alp-dirac-dark-matter",
+          "name": "SM with lepton-coupled ALP and Dirac dark matter"
+        },
+        {
+          "id": "sm-vector-like-singlet-quark-pair",
+          "name": "SM plus vector-like iso-singlet up- and down-type quark pair"
+        },
+        {
+          "id": "standard-model-elementary-higgs",
+          "name": "Standard Model with elementary Higgs"
+        },
+        {
+          "id": "standard-model-z-condensation-baryogenesis",
+          "name": "Standard Model with Z-condensation baryogenesis"
+        },
+        {
+          "id": "sm-ckm-cp-violation",
+          "name": "Standard Model (CKM CP violation)"
+        },
+        {
+          "id": "sm-exotic-b-quark-mixing-rb",
+          "name": "SM with exotic bottom-quark mixing sectors"
+        },
+        {
+          "id": "standard-model-extra-dimensions",
+          "name": "Standard Model in extra dimensions"
+        },
+        {
+          "id": "asymmetrical-large-extra-dimensions-sm",
+          "name": "Asymmetrical large extra dimensions with SM gauge and Higgs fields in a TeV dimension"
+        },
+        {
+          "id": "extra-dimensional-qcd-composite-higgs",
+          "name": "Extra-dimensional QCD model with composite Higgs"
+        },
+        {
+          "id": "sm-clockwork-majorana-singlets",
+          "name": "SM with Majorana clockwork singlet fermions"
+        },
+        {
+          "id": "electroweak-confinement-d-quark-model",
+          "name": "Electroweak confinement D-quark model"
+        }
+      ]
+    }
+  ],
+  "before": {
+    "entries": 9023,
+    "papers": 147721
+  },
+  "after": {
+    "entries": 9022,
+    "papers": 147721
+  },
+  "excluded_coordinate_fingerprints": [
+    "6b6ad7e8ccf0e81b77c8b1e9dba2727fa5d8b2fe217a548c7027dd61f174231f",
+    "805a2d91b1c8b262ad3aae1534b2b3f7ec8b19be0323865289dd2fdc25078587"
+  ],
+  "detached_annotation_models": [
+    {
+      "paper_id": "arxiv-hep-ph-0006337v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-hep-ph-0205320v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-hep-ph-0412001v2",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-hep-ph-9511429v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-hep-ph-0702234v3",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-0810-0609v2",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-0908-4317v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-1001-3950v3",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-1101-0670v3",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-1204-4579v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-1302-7240v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-1303-5702v2",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-1306-2642v3",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-1410-2719v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-1412-6468v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-1508-01705v2",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-1509-04643v2",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-hep-ph-0603160v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-2302-05974v2",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-0711-2600v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-2309-00586v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-2404-00241v1",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-2503-21875v2",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-2501-10504v2",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-hep-ph-9601204v2",
+      "entry_id": "conformal-sm-gravity"
+    },
+    {
+      "paper_id": "arxiv-2208-07867v2",
+      "entry_id": "conformal-sm-gravity"
+    }
+  ],
+  "updated_existing_review_records": [
+    "arxiv-0711-2600v1",
+    "arxiv-0712-1791v2",
+    "arxiv-0810-0609v2",
+    "arxiv-0908-4317v1",
+    "arxiv-1001-3950v3",
+    "arxiv-1101-0670v3",
+    "arxiv-1204-4579v1",
+    "arxiv-1302-7240v1",
+    "arxiv-1303-5702v2",
+    "arxiv-1306-2642v3",
+    "arxiv-1410-2719v1",
+    "arxiv-1412-6468v1",
+    "arxiv-1508-01705v2",
+    "arxiv-1509-02539v2",
+    "arxiv-1509-04643v2",
+    "arxiv-1702-08430v1",
+    "arxiv-2201-06760v3",
+    "arxiv-2208-07867v2",
+    "arxiv-2302-05974v2",
+    "arxiv-2307-10298v1",
+    "arxiv-2309-00586v1",
+    "arxiv-2404-00241v1",
+    "arxiv-2501-10504v2",
+    "arxiv-2503-21875v2",
+    "arxiv-hep-ph-0006337v1",
+    "arxiv-hep-ph-0205320v1",
+    "arxiv-hep-ph-0301059v2",
+    "arxiv-hep-ph-0305003v2",
+    "arxiv-hep-ph-0412001v2",
+    "arxiv-hep-ph-0508279v2",
+    "arxiv-hep-ph-0603160v1",
+    "arxiv-hep-ph-0702234v3",
+    "arxiv-hep-ph-9403303v1",
+    "arxiv-hep-ph-9511429v1",
+    "arxiv-hep-ph-9601204v2"
+  ],
+  "bibliography_and_other_inventory_links_preserved": true,
+  "input_sha256": {
+    "catalogue.json": "7cbfae56a7d9632dc0f9890fe2bc0a40a69fcd01892beadea9313924d2f0980a",
+    "literature_links.json": "850b856ec9ddff3ea1d58c333105ad5c2b3eac9561173b421c3e0076981845ef",
+    "extraction_reviews.json": "e1a878d5fcf072cb3d58bee077da657362ae81c91deb17d492e4e2a9c4637810",
+    "literature_baseline.json": "90f25ed4df9838b31f98983bc4df2ce9d79e3ba41aa0db385a6bcf0147de5de4"
+  },
+  "applied": true,
+  "at": "2026-12-01T10:59:09.240719+00:00",
+  "publication_before_entries": 8117,
+  "publication_after_entries": 8116,
+  "focused_tests_passed": 54
+}

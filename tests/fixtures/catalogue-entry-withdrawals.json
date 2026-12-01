@@ -274,5 +274,9 @@
   "su19-six-dimensional-bulk-four-weyl-171": {
     "fingerprint": "fd683bf25be133f155b10ca462c28060134838c031c1f756ea36f4279c4bfe43",
     "reason": "4D-only atlas scope"
+  },
+  "conformal-sm-gravity": {
+    "fingerprint": "805a2d91b1c8b262ad3aae1534b2b3f7ec8b19be0323865289dd2fdc25078587",
+    "reason": "Unextended Standard Model gauge and matter inventory, identical to R_SM"
   }
 }

@@ -10,6 +10,20 @@ Complete here means the gauge algebra, Lorentz and gauge representations, and mu
 
 The gauge–matter specification identifies a discrete field-content slot. Higher-dimensional operators and their Wilson coefficients are not stored as new entries and do not disqualify a fully specified inventory. SM-only operator EFTs add no BSM field content; an explicit matter extension or independent neutral sector can qualify even when its masses or phenomenology use effective operators. Do not infer missing UV fields from those operators or substitute broken-phase labels or nonlinear coordinates for unspecified linear gauge representations.
 
+## Unextended Standard Model exclusion
+
+The reference `R_SM` is a comparison and completion template, not a catalogue
+model entry. Reject any complete inventory equivalent to `R_SM`: the same
+internal gauge algebra, three SM fermion generations and one Higgs doublet.
+Changing interactions, gravitational terms, couplings or mass-generation
+mechanisms does not qualify an unchanged inventory. This applies equally to
+explicit field tables and empty `R_SM` recipes. Admission and the reviewed
+publication filter enforce the complete canonical inventory comparison,
+including equivalent global colour conventions. Genuine added fields or gauge
+factors remain eligible; a varying symbolic charge family is not rejected
+merely because one parameter choice reproduces the SM. Keep the source paper
+and any separately supported BSM inventories.
+
 ## Four-dimensional scope
 
 Atlas model entries are restricted to four spacetime dimensions. Every stored matter row must have Lorentz dimension 4. Five- or higher-dimensional bulk inventories, and lower-dimensional toy models, are out of scope even if their gauge and matter assignments are complete.

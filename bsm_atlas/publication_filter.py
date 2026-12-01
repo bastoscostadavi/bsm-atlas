@@ -2,7 +2,7 @@
 from copy import deepcopy
 
 from .catalogue import identity
-from .atlas_scope import four_dimensional, dimensions
+from .atlas_scope import four_dimensional, dimensions, standard_model_only
 from .completion_provenance import refresh_flag
 from .literature import bind_luna_receipt
 
@@ -64,6 +64,7 @@ def reviewed_luna_snapshot(data, links, registry):
     before_by_paper = {}
     approved_entries = set()
     scope_excluded = []
+    sm_only_excluded = []
     for original, entry in zip(data['entries'], result['entries']):
         fingerprint = identity(entry['specification'])['fingerprint']
         if not four_dimensional(entry['specification']):
@@ -71,6 +72,10 @@ def reviewed_luna_snapshot(data, links, registry):
             scope_excluded.append({'entry_id': entry['id'], 'fingerprint': fingerprint,
                                    'dimensions': dimensions(entry['specification']),
                                    'reason': 'Atlas entries are restricted to four dimensions'})
+        if standard_model_only(entry['specification'], fingerprint=fingerprint):
+            excluded.add(fingerprint)
+            sm_only_excluded.append({'entry_id': entry['id'], 'fingerprint': fingerprint,
+                                     'reason': 'Unextended Standard Model gauge and matter inventory'})
         references = []
         for ref in entry['references']:
             paper_id = ref['paper_id']
@@ -130,6 +135,7 @@ def reviewed_luna_snapshot(data, links, registry):
                   for pid, record in records.items() if pid in papers and source_exclusion(record, papers[pid])],
               'dimensional_scope': '4D only',
               'scope_excluded_entries': scope_excluded,
+              'sm_only_excluded_entries': sm_only_excluded,
               'retained_terra_reviewed_entries': len(approved_entries),
               'retained_other_supported_entries': len(retained)-len(approved_entries),
               'removed_luna_only_entry_ids': sorted(removed_entries),

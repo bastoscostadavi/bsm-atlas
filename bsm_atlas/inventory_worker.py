@@ -32,6 +32,9 @@ RESOLUTION PASS: avoid repeating formal encoding failures.
   Do not invent missing multiplicities, representations or scalar reality;
   retain retry when the paper cannot establish those facts. A repeated attempt
   is not permission to weaken validation or the original admission criteria.
+- The unextended SM inventory is excluded, even when its name, gravity or
+  interactions change. Both explicit SM tables and R_SM with no additions are
+  rejected automatically. Keep the paper and any genuine BSM inventories.
 - Atlas entries are four-dimensional only: use Lorentz dimension 4 and scheme
   jL_jR with exact rational spins. A higher-dimensional paper qualifies only
   through an explicitly source-specified, complete 4D effective inventory.

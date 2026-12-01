@@ -13,7 +13,11 @@ class AtlasScopeTests(unittest.TestCase):
         self.paper={'id':'p','arxiv':'2401.00001v1','title':'Paper','authors':'A',
                     'extractor':{'provider':'openai','model':'gpt-6.1-terra','reasoning':'high'}}
         self.sm=deepcopy(json.loads((ROOT/'atlas/reference_spectra.json').read_text())['R_SM']['specification'])
-        self.entry={'id':'sm','name':'SM','specification':self.sm,'references':[{'paper_id':'p'}]}
+        extension=deepcopy(self.sm)
+        extension['matter'].append({'lorentz':{'dimension':4,'scheme':'jL_jR','irreps':[['0','0']]},
+            'copies':1,'reality':'real_module','gauge_representations':{
+                'colour':{'dynkin':[0,0]},'weak_L':{'dynkin':[0]},'hypercharge':{'charge':'0'}}})
+        self.entry={'id':'extension','name':'SM plus singlet','specification':normalize(extension),'references':[{'paper_id':'p'}]}
         self.data={'schema_version':'bsm-atlas-1','entries':[self.entry],'papers':[self.paper]}
         self.higher={'schema_version':'field-content-2','inventory_complete':True,
             'gauge_factors':[{'id':'X','family':'U1','rank':1}],

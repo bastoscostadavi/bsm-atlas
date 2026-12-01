@@ -298,9 +298,9 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
     # Validate shape before duplicate reconciliation; reject unrelated extras.
     object_keys(candidate, {'id','name','specification','references'}, {'aliases','completion_assumed','contributions'})
     source_spec=candidate['specification']
-    from .atlas_scope import require_four_dimensions
+    from .atlas_scope import require_bsm_inventory
     candidate['specification']=normalize(source_spec)
-    require_four_dimensions(candidate['specification'])
+    require_bsm_inventory(candidate['specification'])
     normalize_references(candidate,source_spec)
     # A supplied flag is checked, not silently repaired. New source witnesses
     # derive their flag when the wrapper omits it.

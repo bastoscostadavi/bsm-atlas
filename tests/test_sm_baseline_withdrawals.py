@@ -68,7 +68,7 @@ class SMBaselineWithdrawalsTests(unittest.TestCase):
         data,links,registry,baseline,expected=self.fixture()
         _,_,records,_,_=review(data,links,registry,baseline,expected=expected)
         published,_,_=reviewed_luna_snapshot(data,links,records)
-        self.assertEqual([e['id'] for e in published['entries']],['full-sm','symbolic'])
+        self.assertEqual([e['id'] for e in published['entries']],['symbolic'])
 
     def test_changed_or_missing_inventory_refuses_the_transaction(self):
         data,links,registry,baseline,expected=self.fixture()
