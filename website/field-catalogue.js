@@ -197,7 +197,7 @@
  }
 
  function create(data,document){
-   const state={display:'',pin:'',q:'',algebra:'',paper:'',open:'',panel:'overview',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
+   const state={solo:false,display:'',pin:'',q:'',algebra:'',paper:'',open:'',panel:'overview',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
    Object.assign(state,Object.fromEntries(propertyFilterKeys.map(key=>[key,''])));
    Object.assign(state,{author:'',authorQuery:'',authorPage:1,conventionsSection:''});
    const problemExplorer=root.ProblemExplorer?.create(data,root.ATLAS_PROBLEMS);
@@ -288,7 +288,10 @@
      for(const key of ['q','algebra','paper','abelianRank'])state[key]=p.get(key)||'';
      state.anomalyFree=['1','0'].includes(p.get('anomalyFree'))?p.get('anomalyFree'):'';
      for(const key of propertyFilterKeys.slice(1))state[key]=countBound(p.get(key));
-     if(state.open&&!state.core)state.core=entryById.get(state.open)?.coreId||'';
+     // A direct entry link (#entry/<id> without drill-down context) shows that
+     // entry alone; entries sharing its matter are one link away.
+     state.solo=Boolean(state.open)&&/^(entry|model)\//.test(raw)&&!['core','fullAlgebra','semisimple'].some(key=>p.has(key));
+     if(state.open&&!state.core&&!state.solo)state.core=entryById.get(state.open)?.coreId||'';
      if(state.core)state.semisimple=coreById.get(state.core)?.semisimpleId||'';
      else if(state.open)state.semisimple=entryById.get(state.open)?.semisimpleId||'';
      else if(state.fullAlgebra)state.semisimple=fullAlgebraById.get(state.fullAlgebra)?.semisimpleId||'';
@@ -299,7 +302,12 @@
      state.connections.problems.forEach(id=>p.append('problem',id));
      state.connections.mechanisms.forEach(id=>p.append('mechanism',id));
    }
+   function related(entry){
+     const core=entry&&coreById.get(entry.coreId),n=core?.entryIds.length||0;
+     return n>1?'<p class="related-entries"><a href="'+esc(browseLink('core/'+encodeURIComponent(core.id)))+'">'+n+' entries share this matter →</a></p>':'';
+   }
    function currentEntries(){
+     if(state.solo&&entryById.has(state.open))return [entryById.get(state.open)];
      const entries=findEntries(data,state);
      return connectionExplorer?connectionExplorer.filterEntries(entries,state.connections):entries;
    }
@@ -471,7 +479,7 @@
        const problemLabel='Problems ('+(problemExplorer?.count(e.id)||0)+')';
        const propertiesContent=propertiesPanel(e),propertiesButton=propertiesContent?'<button class="text-button" data-properties="'+esc(e.id)+'" aria-label="Properties for '+esc(e.name)+'" aria-expanded="'+(state.open===e.id&&state.panel==='properties')+'">Properties '+(state.open===e.id&&state.panel==='properties'?'−':'+')+'</button>':'';
        return '<article class="model-entry model-disclosure is-expanded" id="model-'+esc(e.id)+'">'+heading+'<div class="model-content" id="content-'+esc(e.id)+'"><p class="entry-algebra"><span>Gauge algebra</span><span class="math">'+math(e.algebraExpanded)+'</span></p>'+matrix(e,r)+'<div class="entry-actions">'+propertiesButton+'<button class="text-button" data-open="'+esc(e.id)+'" aria-label="References for '+esc(e.name)+' ('+(e.referenceCount??e.references.length)+')" aria-expanded="'+refsOpen+'">References ('+(e.referenceCount??e.references.length)+') '+(refsOpen?'−':'+')+'</button>'+(problemExplorer?'<button class="text-button problem-entry-button" data-problems="'+esc(e.id)+'" aria-label="Problems for '+esc(e.name)+'" aria-expanded="'+problemsOpen+'">'+problemLabel+' '+(problemsOpen?'−':'+')+'</button>':'')+(mechanismExplorer?'<button class="text-button problem-entry-button" data-mechanisms="'+esc(e.id)+'" aria-label="Mechanisms for '+esc(e.name)+'" aria-expanded="'+mechanismsOpen+'">'+mechanismLabel+' '+(mechanismsOpen?'−':'+')+'</button>':'')+'<button class="text-button" data-attribution="'+esc(e.id)+'" aria-label="Attribution for '+esc(e.name)+'" aria-expanded="'+(state.panel==='attribution')+'">Attribution '+(state.panel==='attribution'?'−':'+')+'</button></div>'+(state.panel==='attribution'?attributionPanel(e):state.panel==='properties'?propertiesContent:state.panel==='problems'&&problemExplorer?problemExplorer.entry(e.id):state.panel==='mechanisms'&&mechanismExplorer?mechanismExplorer.entry(e.id):refsOpen?detail(e):'')+'</div></article>';
-     }).join('')+(entries.length>visible.length?'<button class="load-more" data-more>Show more models ('+(entries.length-visible.length)+' remaining)</button>':'')+(!entries.length?'<p class="empty">No entries match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
+     }).join('')+(state.solo?related(entries[0]):'')+(entries.length>visible.length?'<button class="load-more" data-more>Show more models ('+(entries.length-visible.length)+' remaining)</button>':'')+(!entries.length?'<p class="empty">No entries match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
    const conventionIds={notation:'notation',properties:'model-properties',authors:'entry-authors',problems:'problems-guide',mechanisms:'mechanisms-guide'};
@@ -804,7 +812,7 @@
        if(display){const value=display.dataset.display;if(state.display!==value){if(!value&&state.pin){state.open=state.pin;state.panel='overview';}state.display=value;state.pin='';url();render();}return;}
        if(e.target.closest('[data-reload-catalogue]')){root.location.reload();return;}
        const toggle=e.target.closest('[data-entry-toggle]');
-       if(toggle){state.open=state.open===toggle.dataset.entryToggle?'':toggle.dataset.entryToggle;state.panel='overview';state.referencePage=1;url();rows();document.querySelector?.('[data-entry-toggle="'+toggle.dataset.entryToggle+'"]')?.focus?.({preventScroll:true});return;}
+       if(toggle){state.open=state.open===toggle.dataset.entryToggle?'':toggle.dataset.entryToggle;if(!state.open)state.solo=false;state.panel='overview';state.referencePage=1;url();rows();document.querySelector?.('[data-entry-toggle="'+toggle.dataset.entryToggle+'"]')?.focus?.({preventScroll:true});return;}
        const referencePage=e.target.closest('[data-reference-page]');
        if(referencePage){state.referencePage=Number(referencePage.dataset.referencePage);rows();return;}
 

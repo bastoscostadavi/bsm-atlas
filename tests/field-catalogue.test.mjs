@@ -443,6 +443,14 @@ app.state.q='vector-like';app.url();app.route();
 assert.equal(app.state.core,core);assert.equal(app.state.fullAlgebra,smFull.id);assert.equal(app.state.q,'vector-like');
 context.location.hash='#entry/lns-single-singlet-quarks';app.route();assert.equal(app.state.open,'nmssm-matter');
 context.location.hash='#full-algebra/not-real';app.route();app.render();assert.equal(nodes.get('result-count').textContent,'0 entries');
+// A direct entry link shows that entry alone, with a link to entries sharing its matter.
+context.location.hash='#entry/nmssm-matter';app.route();app.render();
+assert.equal(app.state.solo,true);assert.equal(app.state.core,'');assert.equal(nodes.get('result-count').textContent,'1 entry');
+const nmssmCore=data.cores.find(c=>c.id===data.entries.find(e=>e.id==='nmssm-matter').coreId);
+assert.equal(nodes.get('model-entries').innerHTML.includes('entries share this matter →'),nmssmCore.entryIds.length>1);
+if(nmssmCore.entryIds.length>1)assert(nodes.get('model-entries').innerHTML.includes('href="#core/'+encodeURIComponent(nmssmCore.id)+'">'+nmssmCore.entryIds.length+' entries share this matter →'));
+// Inside a drilled-down list the context stays.
+context.location.hash='#entry/nmssm-matter?core='+encodeURIComponent(nmssmCore.id);app.route();assert.equal(app.state.solo,false);assert.equal(app.state.core,nmssmCore.id);
 context.location.hash='#about';app.route();assert.equal(app.state.view,'atlas');
 context.location.hash='#catalogue';
 // Direct navigation and semisimple toggles work alongside the entry controls.

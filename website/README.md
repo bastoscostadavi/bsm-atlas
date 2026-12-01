@@ -150,7 +150,9 @@ Matter cores and full entries use that algebra order, followed by the total real
 
 Routes include `#catalogue`, `#full-algebras`, `#algebra/<id>`, `#full-algebra/<id>`, `#cores`, `#core/<id>` and `#entry/<id>`. `#atlas`, `#notation` and `#sources` explain the catalogue, its conventions and its bibliography. Entry details show the papers studying that specification.
 
-A direct entry link loads the first visible model page and the selected entry, without loading every intervening model.
+A direct entry link (`#entry/<id>`, as used by the Authors and Papers pages)
+shows that entry alone, expanded, with a link to the entries sharing its
+semisimple matter; entry links inside a drilled-down list keep their context.
 
 Each entry has an **Attribution** button alongside its other panels. It shows
 its oldest linked paper's authors, the paper date and source link. Atlas addition
