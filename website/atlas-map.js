@@ -86,8 +86,10 @@
    // Semisimple views omit u(1) factors: the full-algebra ring merges into the
    // semisimple one, and matter cells become semisimple matter spectra.
    const matter=mode!=='forces',fullRing=!semisimpleOnly,byCore=matter&&semisimpleOnly,RA=fullRing?R1:[R1[0],R2[1]];
+   // Entries (spikes) belong to the full view; semisimple matter shows rings only.
+   const withSpikes=matter&&!byCore;
    const L=layout(data,firstYears,byCore),N=L.order.length,entries=data.entries;
-   const outer=matter?RS+LS:R2[1],BOX=box(outer);
+   const outer=withSpikes?RS+LS:matter?R3[1]:R2[1],BOX=box(outer);
    const lit=L.order.map(i=>!highlight||highlight.has(entries[i].id)),litBefore=[0];lit.forEach(x=>litBefore.push(litBefore[litBefore.length-1]+(x?1:0)));
    const litIn=x=>litBefore[x.end]-litBefore[x.start];
    // With a filter every ring is drawn faded, then re-lit exactly over the
@@ -110,16 +112,16 @@
    container.innerHTML='<figure class="atlas-map"><div class="map-stage"><canvas role="img" aria-label="Map of all atlas entries by gauge algebra, matter core and linked papers"></canvas>'+
      '<div class="map-tip" role="status" hidden></div><button type="button" class="map-reset text-button" hidden>Reset zoom</button></div>'+
      '<figcaption class="map-legend"><span class="map-key">'+RANK_LABELS.map(label=>'<span class="map-swatch" title="Rank '+label+'">'+label+'</span>').join('')+'<span>Rank</span></span>'+
-     (matter&&L.y0!=null?'<span class="map-key"><span class="map-year">'+(L.y0<y0?'≤':'')+y0+'</span><span class="map-gradient" style="background:'+gradient+'"></span><span class="map-year">'+L.y1+'</span><span>First paper</span></span>':'')+
+     (withSpikes&&L.y0!=null?'<span class="map-key"><span class="map-year">'+(L.y0<y0?'≤':'')+y0+'</span><span class="map-gradient" style="background:'+gradient+'"></span><span class="map-year">'+L.y1+'</span><span>First paper</span></span>':'')+
      (matter&&sized?'<span class="map-key"><span class="map-year">≤10²</span><span class="map-gradient map-size-gradient"></span><span class="map-year">≥10⁴</span><span>Matter dimension</span></span>':'')+
-     (matter?'<span class="map-key">Spike length · log papers</span>':'')+'<a class="map-download" href="#" download="bsm-atlas-map.svg">SVG</a>'+
+     (withSpikes?'<span class="map-key">Spike length · log papers</span>':'')+'<a class="map-download" href="#" download="bsm-atlas-map.svg">SVG</a>'+
      '<span class="map-note">'+fmt(N)+' entries, one wedge each. '+(byCore?'Rings: semisimple algebra · matter, u(1) factors omitted.':matter?'Rings: semisimple algebra · full algebra · matter up to u(1) charges.':fullRing?'Rings: semisimple algebra · full algebra.':'Ring: semisimple algebra.')+'</span></figcaption></figure>';
    const canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d'),tip=container.querySelector('.map-tip'),reset=container.querySelector('.map-reset');
    let cssW=0,cssH=0,dpr=1,vb=BOX,view={s:1,x:0,y:0},hover=null,colours=null,pinned=null;
    const position=new Map(L.order.map((i,p)=>[entries[i].id,p]));
    // A pinned model lights its whole chain — semisimple algebra, full algebra,
    // matter cell and its own spike — and fades the rest, over any filter.
-   function select(id){pinned=matter&&id!=null&&position.has(id)?{type:'entry',p:position.get(id)}:null;request();return pinned?.p??null;}
+   function select(id){pinned=withSpikes&&id!=null&&position.has(id)?{type:'entry',p:position.get(id)}:null;request();return pinned?.p??null;}
    function focus(){
      if(pinned){const p=pinned.p,whole=(arcs,k)=>k>=0?[[k,arcs[k].start,arcs[k].end]]:[];
        return {active:true,sem:whole(L.sems,semAt[p]),full:whole(L.fulls,fullAt[p]),cell:whole(L.cells,L.cellAt[p]),spike:q=>q===p};}
@@ -155,7 +157,7 @@
      ctx.lineWidth=px;ctx.font=font(10);ctx.textBaseline='middle';ctx.textAlign='left';
      const tiny=k<2?1e-4:0;
      const F=focus();
-     if(matter)for(let p=0;p<N;p++){ctx.fillStyle=(F.spike(p)?c.spikes.on:c.spikes.dim)[p];wedge(ctx,ang(p),ang(p+1)+tiny,RS,RS+spike(references(entries[L.order[p]])));ctx.fill();}
+     if(withSpikes)for(let p=0;p<N;p++){ctx.fillStyle=(F.spike(p)?c.spikes.on:c.spikes.dim)[p];wedge(ctx,ang(p),ang(p+1)+tiny,RS,RS+spike(references(entries[L.order[p]])));ctx.fill();}
      const ring=(arcs,colours,spans,r,pad)=>{arcs.forEach((x,i)=>{ctx.fillStyle=(F.active?colours.dim:colours.on)[i];wedge(ctx,ang(x.start),ang(x.end)+pad,r[0],r[1]);ctx.fill();});
        for(const [i,a,b] of spans){ctx.fillStyle=colours.on[i];wedge(ctx,ang(a),ang(b)+tiny,r[0],r[1]);ctx.fill();}};
      ring(L.sems,c.sem,F.sem,RA,0);
@@ -186,14 +188,14 @@
    function world(px,py){const k=scale();return[(px-view.x)/k+vb.x,(py-view.y)/k+vb.y];}
    function hit(px,py){
      const [x,y]=world(px,py),r=Math.hypot(x-CX,y-CY);
-     if(r<R1[0]||r>(matter?RS+LS+12:outer+2))return null;
+     if(r<R1[0]||r>(withSpikes?RS+LS+12:outer+5))return null;
      let a=Math.atan2(y-CY,x-CX)+Math.PI/2;if(a<0)a+=2*Math.PI;
      const p=Math.min(N-1,Math.floor(a/(2*Math.PI)*N)),cell=L.cells[L.cellAt[p]],full=cell.full==null?null:L.fulls[cell.full],sem=L.sems[cell.sem];
      if(r<=RA[1]+2)return{type:'sem',x:sem,r:RA};
      if(fullRing&&r<=R2[1]+2)return{type:'full',x:full,r:R2};
      if(!matter)return null;
      if(r<=R3[1]+5)return{type:'cell',x:cell,r:R3};
-     return{type:'entry',p};
+     return withSpikes?{type:'entry',p}:null;
    }
    const share=n=>(100*n/N).toFixed(n/N<.01?2:1)+'%';
    // With a filter, arcs report how many of their entries match.
@@ -226,7 +228,7 @@
      if(!canvas.isConnected){observer?.disconnect();themeObserver?.disconnect();return;}
      const width=Math.round(container.clientWidth||0);if(!width||width===cssW&&dpr===(root.devicePixelRatio||1))return;
      // Keep the zoomed view when the layout narrows, e.g. as a model is pinned.
-     const before=cssW;cssW=Math.min(width,matter?MAX_WIDTH:FORCES_WIDTH);vb=BOX;if(canvas.parentNode?.style)canvas.parentNode.style.width=cssW+'px';
+     const before=cssW;cssW=Math.min(width,withSpikes?MAX_WIDTH:FORCES_WIDTH);vb=BOX;if(canvas.parentNode?.style)canvas.parentNode.style.width=cssW+'px';
      cssH=Math.round(cssW*vb.h/vb.w);dpr=root.devicePixelRatio||1;
      canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
      if(before){const ratio=cssW/before;view.x*=ratio;view.y*=ratio;}else{view={s:1,x:0,y:0};reset.hidden=true;}draw();
@@ -257,7 +259,7 @@
      const path=(a0,a1,r0,r1)=>{const L1=a1-a0>Math.PI?1:0,p=(r,a)=>f(CX+r*Math.cos(a))+' '+f(CY+r*Math.sin(a));
        return 'M'+p(r1,a0)+'A'+r1+' '+r1+' 0 '+L1+' 1 '+p(r1,a1)+'L'+p(r0,a1)+'A'+r0+' '+r0+' 0 '+L1+' 0 '+p(r0,a0)+'Z';};
      out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[BOX.x,BOX.y,BOX.w,BOX.h].join(' ')+'"><rect x="'+BOX.x+'" y="'+BOX.y+'" width="'+BOX.w+'" height="'+BOX.h+'" fill="'+rgb(c.bg)+'"/>');
-     if(matter)for(let p=0;p<N;p++){const e=entries[L.order[p]];out.push('<path d="'+path(ang(p),ang(p+1),RS,RS+spike(references(e)))+'" fill="'+(F.spike(p)?c.spikes.on:c.spikes.dim)[p]+'"><title>'+esc(e.name)+'</title></path>');}
+     if(withSpikes)for(let p=0;p<N;p++){const e=entries[L.order[p]];out.push('<path d="'+path(ang(p),ang(p+1),RS,RS+spike(references(e)))+'" fill="'+(F.spike(p)?c.spikes.on:c.spikes.dim)[p]+'"><title>'+esc(e.name)+'</title></path>');}
      const lift=(spans,colours,r)=>spans.forEach(([i,a,b])=>out.push('<path d="'+path(ang(a),ang(b),r[0],r[1])+'" fill="'+colours.on[i]+'"/>'));
      L.sems.forEach((s,i)=>out.push('<path d="'+path(ang(s.start),ang(s.end),RA[0],RA[1])+'" fill="'+base(c.sem)[i]+'"><title>'+esc(s.group.algebra)+'</title></path>'));lift(F.sem,c.sem,RA);
      if(fullRing)L.fulls.forEach((x,i)=>out.push('<path d="'+path(ang(x.start),ang(x.end),R2[0],R2[1])+'" fill="'+base(c.full)[i]+'"><title>'+esc(x.group.algebra)+'</title></path>'));if(fullRing)lift(F.full,c.full,R2);

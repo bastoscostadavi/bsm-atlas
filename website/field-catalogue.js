@@ -693,6 +693,7 @@
      const holder=document.getElementById('model-entries');
      if(!root.AtlasMap){holder.innerHTML='<p class="empty">Map unavailable.</p>';return;}
      const store=data._store?.mapData||{};
+     if(level()!=='entries')state.pin='';  // only the full matter map draws entries
      holder.innerHTML='<div class="map-layout"><div id="map-figure"></div><aside id="map-entry" class="map-entry" aria-label="Pinned model" hidden></aside></div>';
      const figure=document.getElementById('map-figure')||holder;
      try{mapView=root.AtlasMap.mount(figure,{data,selected:entryById.get(state.pin)?.id||null,firstYears:store.firstYears||mapYears(),dimensions:store.dimensions||[],

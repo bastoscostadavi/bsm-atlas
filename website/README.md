@@ -185,7 +185,8 @@ the same angular order by semisimple algebra, full gauge algebra and
 (full algebra, matter core) cells, whose entries differ only in u(1) charges.
 Forces shows only the algebra rings. With **Semisimple part only**, u(1) factors
 are omitted on both pages: the semisimple ring absorbs the full-algebra band and,
-on Forces and Matter, matter cells are semisimple matter spectra; Forces and Matter adds the matter ring, shaded by the
+on Forces and Matter, matter cells are semisimple matter spectra and entry spikes
+are omitted; Forces and Matter adds the matter ring, shaded by the
 log of the real matter dimension over 10²–10⁴, and spikes whose length is the log
 of linked papers, coloured by the oldest paper's year. Rank colours use one
 sequential scale in both algebra rings.

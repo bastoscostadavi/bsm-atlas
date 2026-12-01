@@ -127,7 +127,10 @@ assert.equal(cores.point(177,.1).type,'sem');
 assert.equal(cores.view.target(cores.point(216,.1)),'#cores?core=c1');
 assert.match(cores.view.describe(cores.point(216,.1)),/Matter, u\(1\) factors omitted · dimension 242 · 3 entries/);
 assert(cores.holder.innerHTML.includes('Rings: semisimple algebra · matter, u(1) factors omitted.'));
-assert.equal((cores.view.toSVG().match(/<path /g)||[]).length,5+2+3);
+assert.equal((cores.view.toSVG().match(/<path /g)||[]).length,2+3,'Semisimple matter draws rings only, no entry spikes');
+assert.equal(cores.point(300,.1),null);assert.equal(cores.view.select('e1'),null);
+assert(!cores.holder.innerHTML.includes('Spike length')&&!cores.holder.innerHTML.includes('First paper'));
+assert(cores.holder.innerHTML.includes('Matter dimension'));
 // Pinning outlines one model; unknown ids and the Forces display pin nothing.
 assert.equal(filtered.view.select('e1'),2);assert.equal(filtered.view.select('missing'),null);assert.equal(forces.view.select('e1'),null);
 assert.equal(mounted({selected:'e5'}).view.select('e5'),4);
