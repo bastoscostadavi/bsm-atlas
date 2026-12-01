@@ -31,8 +31,11 @@ class WebBundleTests(unittest.TestCase):
     def test_map_years_use_oldest_linked_paper_in_entry_order(self):
         papers = [{'id': 'a', 'arxiv': '2101.00001v1'}, {'id': 'b', 'arxiv': 'hep-ph/9901001v1'},
                   {'id': 'c', 'arxiv': None, 'date': '1985-03'}]
-        entries = [{'paperIds': ['a', 'b']}, {'paperIds': ['a']}, {'paperIds': ['c', 'a']}, {'paperIds': []}]
-        self.assertEqual(map_data(entries, papers), {'schema_version': 'atlas-map-1', 'firstYears': [1999, 2021, 1985, None]})
+        doublet = {'gauge_factors': [{'family': 'A', 'rank': 1}], 'matter': [{'lorentz': {'dimension': 4, 'scheme': 'jL_jR', 'irreps': [['0', '0']]},
+                   'reality': 'real_module', 'copies': 1, 'gauge': [{'dynkin': [1]}]}]}
+        entries = [{'paperIds': ['a', 'b'], 'identity': {'canonical': doublet}}, {'paperIds': ['a']}, {'paperIds': ['c', 'a']}, {'paperIds': []}]
+        self.assertEqual(map_data(entries, papers), {'schema_version': 'atlas-map-2', 'firstYears': [1999, 2021, 1985, None],
+                                                     'dimensions': [4, None, None, None]})
 
     def test_search_normalization_and_paper_chronology(self):
         self.assertEqual(tokens('Néutrino SU(3) MÜLLER z1**2'), {'neutrino', 'su', '3', 'muller', 'z1', '2'})

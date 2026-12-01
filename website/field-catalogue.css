@@ -481,7 +481,7 @@ a,button{transition:color .15s ease,background .15s ease}
 .attribution-research details{margin-top:12px}
 .attribution-note{color:var(--muted)}
 .atlas-map{margin:0}
-.map-stage{position:relative}
+.map-stage{position:relative;margin:0 auto}
 .map-stage canvas{display:block;touch-action:pan-y}
 .map-tip{position:absolute;z-index:2;pointer-events:none;display:flex;flex-direction:column;gap:1px;max-width:320px;padding:8px 10px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:12px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
 .map-tip strong{font-weight:600}

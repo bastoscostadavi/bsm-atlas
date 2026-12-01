@@ -55,11 +55,13 @@ const root={document:{documentElement:{}},devicePixelRatio:1,requestAnimationFra
  getComputedStyle:()=>({getPropertyValue:name=>({'--bg':'#ffffff','--ink':'#1d1d1f','--muted':'#6e6e73','--line':'#e8e8ed'})[name]})};
 root.window=root;vm.runInNewContext(source.replace("typeof window==='undefined'?globalThis:window",'window'),root);
 const visited=[];
-const view=root.AtlasMap.mount(container,{data:fixture,firstYears:years,navigate:hash=>visited.push(hash)});
+const view=root.AtlasMap.mount(container,{data:fixture,firstYears:years,dimensions:[1000,188,242,242,50],navigate:hash=>visited.push(hash)});
+assert(container.innerHTML.includes('Matter dimension')&&container.innerHTML.includes('Spike length · log papers'));
+assert(!container.innerHTML.includes('su(5)</'),'Algebra names appear only on hover');
 assert(container.innerHTML.includes('>1995</span>')&&container.innerHTML.includes('>2020</span>'));
 assert.equal(container.innerHTML.split('5 entries').length,2,'The entry count appears once, in the caption');
-// World and screen coincide at 1560 px: CX=780, CY=600; wedges run clockwise from 12 o'clock.
-const at=(r,fraction)=>{const a=-Math.PI/2+2*Math.PI*fraction;return [780+r*Math.cos(a),600+r*Math.sin(a)];};
+// World radius r at a clockwise fraction from 12 o'clock (centre 600, 600), in screen pixels.
+const at=(r,fraction)=>{const a=-Math.PI/2+2*Math.PI*fraction;return view.screen(600+r*Math.cos(a),600+r*Math.sin(a));};
 const probe=(r,f)=>view.hit(...at(r,f));
 assert.equal(probe(100,.1),null);
 assert.equal(probe(138,.1).x.group.id,'A');
@@ -73,8 +75,8 @@ assert.equal(view.target(probe(177,.7)),'#full-algebra/A2');
 assert.equal(view.target(probe(216,.3)),'#core/c1?fullAlgebra=A1');
 assert.match(view.describe(probe(300,.7)),/E4 &lt;b&gt;/);
 assert.match(view.describe(probe(300,.1)),/9 papers · since 2010/);
-assert.match(view.describe(probe(216,.1)),/Matter up to u\(1\) charges · 2 entries/);
-assert.match(view.describe(probe(216,.5)),/Matter up to u\(1\) charges · 1 entry</);
+assert.match(view.describe(probe(216,.1)),/Matter up to u\(1\) charges · dimension 242 · 2 entries/);
+assert.match(view.describe(probe(216,.5)),/Matter up to u\(1\) charges · dimension 188 · 1 entry</);
 assert.match(view.describe(probe(138,.9)),/Rank 4 · 1 entry · 20\.0%/);
 assert.match(view.describe(probe(177,.7)),/Rank 5 · 1 entry · 20\.0%/);
 assert(container.innerHTML.includes("<span>Rank</span>"));
@@ -82,5 +84,7 @@ canvas.listeners.pointerdown({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1],pointe
 canvas.listeners.pointerup({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1]});
 assert.deepEqual(plain(visited),['#entry/e1']);
 const svg=view.toSVG();
+// Same scale in both themes: rank 3 deep blue, rank 5 lighter (YlGnBu, navy to pale).
+assert(svg.includes('fill="rgb(37,52,148)"')&&svg.includes('fill="rgb(29,145,192)"'));
 assert.equal((svg.match(/<path /g)||[]).length,5+2+3+4);
 console.log('Map partition, hit testing and links checks passed.');

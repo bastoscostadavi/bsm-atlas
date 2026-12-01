@@ -176,11 +176,12 @@ GitHub Actions restores the pinned input snapshot, builds and checks all exports
 `#map` draws every entry as one equal wedge, in a single canvas. Rings partition
 the same angular order by semisimple algebra, full gauge algebra and
 (full algebra, matter core) cells, whose entries differ only in u(1) charges.
-Spike length is log₁₀ of linked papers; colour is the year of the oldest linked
-paper. Clicking a ring or spike opens the matching catalogue view or entry.
+Spike length is the log of linked papers; the matter ring's grey shows the log
+of the real matter dimension over 10²–10⁴. Spike colour is the year of the oldest
+linked paper. Clicking a ring or spike opens the matching catalogue view or entry.
 `atlas-map.js` derives the partition from the bootstrap memberships; the build
-adds only a compact per-entry year list (`manifest.map`), fetched when the page
-opens. Pinch or ⌘/Ctrl-scroll zooms; double-click zooms in or resets.
+adds compact per-entry year and matter-dimension lists (`manifest.map`), fetched
+when the page opens. Pinch or ⌘/Ctrl-scroll zooms; double-click zooms in or resets.
 
 ## Problems and mechanisms
 

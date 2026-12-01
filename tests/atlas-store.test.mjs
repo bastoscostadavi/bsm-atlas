@@ -167,9 +167,12 @@ context.location.hash='#map';app.route();assert.equal(app.state.view,'map');
 const beforeMap=requests.length;await store.prepare(app.state);
 assert.deepEqual(requests.slice(beforeMap),[store.manifest.map]);
 assert.equal(store.mapData.firstYears.length,store.data.entries.length);
+assert.equal(store.mapData.dimensions.length,store.data.entries.length);
+// Entries with the same full algebra and core share their real matter dimension.
+const cellDimensions=new Map();store.data.entries.forEach((e,i)=>{const key=e.fullAlgebraId+'|'+e.coreId,d=store.mapData.dimensions[i];if(cellDimensions.has(key))assert.equal(d,cellDimensions.get(key));else cellDimensions.set(key,d);});
 const mounted=[];context.AtlasMap={mount:(_holder,options)=>mounted.push(options)};
 app.render();assert.equal(mounted.length,1);assert.equal(mounted[0].firstYears,store.mapData.firstYears);
-assert.equal(mounted[0].data,store.data);assert.equal(nodes.get('page-title').textContent,'Map');
+assert.equal(mounted[0].data,store.data);assert.equal(mounted[0].dimensions,store.mapData.dimensions);assert.equal(nodes.get('page-title').textContent,'Map');
 delete context.AtlasMap;
 
 // Evidence fetches no quotation or paper metadata before disclosure.

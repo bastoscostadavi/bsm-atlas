@@ -622,7 +622,7 @@
      const holder=document.getElementById('atlas-map');
      if(!holder)return;
      if(!root.AtlasMap){holder.innerHTML='<p class="empty">Map unavailable.</p>';return;}
-     try{root.AtlasMap.mount(holder,{data,firstYears:mapYears()});}
+     try{root.AtlasMap.mount(holder,{data,firstYears:mapYears(),dimensions:data._store?.mapData?.dimensions||[]});}
      catch(error){holder.innerHTML='<p class="empty" role="alert">'+esc(error.message)+'</p>';}
    }
    function render(){

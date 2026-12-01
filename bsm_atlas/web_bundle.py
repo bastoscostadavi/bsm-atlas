@@ -136,14 +136,23 @@ def public_review(record):
 
 
 def map_data(entries, papers):
-    """Year of each entry's oldest linked paper, in catalogue entry order.
+    """Per-entry values for the Map view, in catalogue entry order.
 
-    The Map view draws the full catalogue at once; this keeps it from loading
-    the bibliography. Years use the same arXiv chronology as the Papers page.
+    The Map draws the full catalogue at once; this keeps it from loading the
+    bibliography or field tables. Years use the same arXiv chronology as the
+    Papers page; dimensions are the real matter dimensions of browse order.
     """
+    from .matter_ordering import matter_dimension
     year = {paper['id']: paper_order(paper)[0] for paper in papers}
-    return {'schema_version': 'atlas-map-1',
-            'firstYears': [min((year[p] for p in entry['paperIds']), default=None) for entry in entries]}
+
+    def dimension(entry):
+        try:
+            return matter_dimension(entry['identity']['canonical'])
+        except (KeyError, ValueError):
+            return None  # e.g. symbolic families whose scalar counting varies
+    return {'schema_version': 'atlas-map-2',
+            'firstYears': [min((year[p] for p in entry['paperIds']), default=None) for entry in entries],
+            'dimensions': [dimension(entry) for entry in entries]}
 
 
 def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_source=None):
