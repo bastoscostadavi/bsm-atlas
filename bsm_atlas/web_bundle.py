@@ -173,6 +173,10 @@ def annotation_layers(bundle, annotations, paper_positions):
             for field in ['linkCounts', 'reviewCounts', 'pageCounts']:
                 compact[field][entry_id] = {}
             for term, rows in terms.items():
+                if original.get('method') == 'title-abstract-keywords-1':
+                    # The public interface needs bibliography links only.
+                    # Full matching inputs remain in the frozen metadata.
+                    rows = [{'paperId': row['paperId']} for row in rows]
                 # Membership alone is enough for catalogue intersections. It is
                 # never interpreted as evidence by the asynchronous renderer.
                 compact['links'][entry_id][term] = [{}]

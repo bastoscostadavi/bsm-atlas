@@ -30,13 +30,14 @@ assert.deepEqual(linkedOrder,data.entries.filter(e=>annotations.links[e.id]?.dar
 assert.equal(explorer.count('mssm-matter'),Object.keys(annotations.links['mssm-matter']||{}).length);
 const unassessed=data.entries.find(e=>!explorer.assessed(e.id));
 const zero=data.entries.find(e=>explorer.assessed(e.id)&&!explorer.count(e.id));
-assert(explorer.entry(unassessed.id).includes('Abstract coverage:'));
-assert(explorer.entry(zero.id).includes('No listed keywords found'));
+assert(!explorer.entry(unassessed.id).includes('Abstract coverage:'));
+assert(explorer.entry(zero.id).includes('No matching linked papers found'));
 assert(explorer.problem('qcd_mass_gap').includes('Problem not found'));
 assert(!explorer.entry('mssm-matter').includes('>Confinement</span>'));
 assert(explorer.problem('dark_matter','nuMSM').includes(darkMatterPaperLabel));
 assert(!explorer.problem('dark_matter','nuMSM').includes('<h3><a href="#entry/mssm-matter'));
-assert(explorer.entry('numsm').includes('Matched “'));
+assert(explorer.entry('numsm').includes('https://arxiv.org/abs/'));
+for(const removed of ['Matched “','<blockquote','problem-definition','problem-panel-note'])assert(!explorer.entry('numsm').includes(removed));
 assert(!explorer.entry('numsm').includes('Automated checks passed'));
 for(const model of Object.values(annotations.links))for(const rows of Object.values(model))for(const row of rows){
  assert.equal(row.method,'title-abstract-keywords-1');
@@ -45,9 +46,10 @@ for(const model of Object.values(annotations.links))for(const rows of Object.val
  assert(!('needsReview' in row));
 }
 // Source text is escaped even inside quotations and rationales.
-const unsafe=context.ProblemExplorer.create(data,{...annotations,links:{numsm:{dark_matter:[{paperId:data.papers[0].id,matches:[{alias:'<script>x</script>',field:'abstract'}],evidence:[{quote:'<img onerror="x">',locator:'<bad>'}]}]}}});
-assert(unsafe.entry('numsm').includes('&lt;script&gt;'));
+const unsafe=context.ProblemExplorer.create({...data,papers:[{...data.papers[0],title:'<img onerror="x">'}]},{...annotations,links:{numsm:{dark_matter:[{paperId:data.papers[0].id,matches:[{alias:'<script>x</script>',field:'abstract'}],evidence:[{quote:'Hidden abstract excerpt',locator:'Abstract'}]}]}}});
+assert(unsafe.entry('numsm').includes('&lt;img'));
 assert(!unsafe.entry('numsm').includes('<img'));
+assert(!unsafe.entry('numsm').includes('Hidden abstract excerpt'));
 const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);}};
 const app=context.FieldCatalogue.create(data,document);
 context.location.hash='#problems?about=layer';app.route();app.render();
@@ -69,7 +71,7 @@ assert.equal(app.state.view,'catalogue');assert.equal(app.state.browse,'entries'
 assert(context.location.hash.includes('problem=dark_matter'));
 context.location.hash='#entry/numsm?panel=problems';app.route();app.render();
 assert.equal(app.state.panel,'problems');
-assert(nodes.get('model-entries').innerHTML.includes('Problems mentioned in linked papers'));
+assert(nodes.get('model-entries').innerHTML.includes('<h2>Problems</h2>'));
 app.url();assert(context.location.hash.includes('panel=problems'));
 context.location.hash='#entry/numsm';app.route();app.render();
 assert.equal(app.state.panel,'overview');

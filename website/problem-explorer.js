@@ -34,7 +34,7 @@
    }
    function source(a,pagePapers){
      const p=pagePapers?.get?.(a.paperId)||papers.get(a.paperId);if(!p)return '';
-     return '<li class="problem-source"><a href="https://arxiv.org/abs/'+esc(p.arxiv)+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a><p class="reference-meta">arXiv:'+esc(p.arxiv)+'</p>'+(a.matches||[]).map(m=>'<p class="problem-rationale">Matched “'+esc(m.alias)+'” in the '+esc(m.field)+'.</p>').join('')+(a.evidence||[]).map(e=>'<blockquote>'+esc(e.quote)+'<cite>'+esc(e.locator)+'</cite></blockquote>').join('')+'</li>';
+     return '<li class="problem-source"><a href="https://arxiv.org/abs/'+esc(p.arxiv)+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></li>';
    }
    function evidence(id,problem){
      if(catalogue._store){
@@ -49,8 +49,7 @@
    }
    function entry(id){
      const terms=data.problems.filter(p=>links[id]?.[p.id]);
-     const coverage=data.coverage?.[id],incomplete=coverage&&coverage.complete<coverage.papers;
-     return '<section class="entry-detail problem-entry-panel"><div class="detail-heading"><h2>'+plural+' mentioned in linked papers</h2></div><p class="problem-panel-note">Keyword matches in titles and abstracts. These topics help navigate the atlas; they do not describe what this entry implements or explains.</p>'+(incomplete?'<p class="problem-empty">Abstract coverage: '+coverage.complete+' of '+coverage.papers+' linked papers. Available titles are also searched.</p>':'')+(!terms.length?'<p class="problem-empty">No listed keywords found'+(incomplete?' in the available titles and abstracts': ' in linked papers’ titles and abstracts')+'.</p>':'')+terms.map(p=>'<details class="problem-association"><summary><span>'+esc(p.label)+'</span><span class="problem-paper-count">'+associationCount(id,p.id)+' '+(associationCount(id,p.id)===1?'paper':'papers')+'</span></summary><p class="problem-definition">'+esc(p.include)+'</p>'+evidence(id,p.id)+'</details>').join('')+'<a class="problem-panel-link" href="#conventions/'+base+'">About '+plural+' →</a></section>';
+     return '<section class="entry-detail problem-entry-panel"><div class="detail-heading"><h2>'+plural+'</h2></div>'+(!terms.length?'<p class="problem-empty">No matching linked papers found.</p>':'')+terms.map(p=>'<details class="problem-association"><summary><span>'+esc(p.label)+'</span><span class="problem-paper-count">'+associationCount(id,p.id)+' '+(associationCount(id,p.id)===1?'paper':'papers')+'</span></summary>'+evidence(id,p.id)+'</details>').join('')+'<a class="problem-panel-link" href="#conventions/'+base+'">About '+plural+' →</a></section>';
    }
    function problem(id,q='',limit=20){
      const p=byProblem.get(id);
@@ -58,7 +57,7 @@
      const all=members(id),models=members(id,q),visible=models.slice(0,limit);
      return '<a class="problem-back" href="#problems">← All problems</a><div class="problem-focus-heading"><p class="problem-eyebrow">'+esc(categories.get(p.category_id)?.label)+'</p><h2>'+esc(p.label)+'</h2><p>'+esc(p.include)+'</p></div>'+
        '<div class="problem-result-toolbar">'+searchForm(q,'Search linked models')+'<span>'+number(models.length)+' model '+(models.length===1?'entry':'entries')+(q?' matching':'')+' · '+number(paperCount(id))+' supporting papers in total</span></div>'+
-       '<div class="problem-models">'+visible.map(e=>'<article class="problem-model"><div class="problem-model-heading"><h3><a href="'+esc(entryLink(e.id))+'">'+esc(e.name)+'</a></h3><a class="problem-entry-link" href="'+esc(entryLink(e.id))+'">View entry →</a></div><p class="problem-model-meta">'+associationCount(e.id,id)+' supporting '+(associationCount(e.id,id)===1?'paper':'papers')+'</p><details class="problem-model-evidence"><summary>Supporting papers & evidence</summary>'+evidence(e.id,id)+'</details></article>').join('')+'</div>'+(!models.length?'<p class="empty">'+(all.length?'No linked models match this search.':'No associations were detected for this problem in the assessed corpus.')+'</p>':'')+(models.length>limit?'<button class="load-more" data-problem-more>Show more models ('+(models.length-limit)+' remaining)</button>':'')+method();
+       '<div class="problem-models">'+visible.map(e=>'<article class="problem-model"><div class="problem-model-heading"><h3><a href="'+esc(entryLink(e.id))+'">'+esc(e.name)+'</a></h3><a class="problem-entry-link" href="'+esc(entryLink(e.id))+'">View entry →</a></div><p class="problem-model-meta">'+associationCount(e.id,id)+' supporting '+(associationCount(e.id,id)===1?'paper':'papers')+'</p><details class="problem-model-evidence"><summary>Linked papers</summary>'+evidence(e.id,id)+'</details></article>').join('')+'</div>'+(!models.length?'<p class="empty">'+(all.length?'No linked models match this search.':'No matching linked papers found for this topic.')+'</p>':'')+(models.length>limit?'<button class="load-more" data-problem-more>Show more models ('+(models.length-limit)+' remaining)</button>':'')+method();
    }
    return {overview,problem,entry,count,evidence,assessed:id=>assessed.has(id),problemLink};
  }

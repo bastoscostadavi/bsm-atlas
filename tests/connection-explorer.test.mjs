@@ -58,9 +58,9 @@ assert(!explorer.page(multipleProblems).includes('data-filter-layer="mechanisms"
 assert.equal((explorer.results({view:'mechanisms'}).match(/class="connection-result"/g)||[]).length,20);
 assert(explorer.page({view:'mechanisms',mechanisms:['<script>unsafe</script>']}).includes('&lt;script&gt;'));
 const panel=context.MechanismExplorer.create(data,mechanisms).entry('numsm');
-assert(panel.includes('Mechanisms mentioned in linked papers'));
+assert(panel.includes('<h2>Mechanisms</h2>'));
 assert(panel.includes('https://arxiv.org/abs/'));
-assert(panel.includes('Matched “'));
+for(const removed of ['Matched “','<blockquote','problem-definition','problem-panel-note'])assert(!panel.includes(removed));
 assert(!panel.includes('for review'));assert(!panel.includes('Automated checks passed'));
 
 const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,{events:new Map(),attributes:new Map(),setAttribute(k,v){this.attributes.set(k,v);},addEventListener(k,v){this.events.set(k,v);},contains(){return false;}});return nodes.get(id);},addEventListener(){},documentElement:{dataset:{}}};
@@ -88,7 +88,7 @@ render('#problems?problem=dark_matter&problem=neutrino_masses');
 assert.equal(nodes.get('page-title').textContent,'Forces and Matter');
 assert.equal(nodes.get('result-count').textContent,explorer.find(multipleProblems).length+' entries');
 render('#entry/numsm?panel=mechanisms');
-assert(nodes.get('model-entries').innerHTML.includes('Mechanisms mentioned in linked papers'));
+assert(nodes.get('model-entries').innerHTML.includes('<h2>Mechanisms</h2>'));
 app.url();assert(context.location.hash.includes('panel=mechanisms'));
 
 // Exercise delegated checkbox, removal, clear and pagination handlers.

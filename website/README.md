@@ -202,12 +202,13 @@ retains only entries linked to every selected term. The mechanism layer includes
 problem layer retains its 13 visible definitions, omitting the established-theory
 dynamics category from the original experiment.
 
-Entry panels show matched phrases, title/abstract excerpts and the linked papers.
-They make no implements/addresses claims and display no model-review flags.
-Matches are fetched only when their disclosure is opened and paginated by at
+Entry panels show the matching papers as title links, grouped by topic.
+Matching rules and keyword lists appear only in Conventions; entries show no
+matched-phrase reports, excerpts, interpretation claims or review flags.
+Paper references are fetched only when their disclosure is opened and paginated by at
 most 20 paper matches and a target byte budget per page. Entry details offer
-separate Problems and Mechanisms buttons. Missing abstracts are distinguished
-from a complete search finding no listed phrases. `#entry/<id>?panel=mechanisms` opens the mechanism
+separate Problems and Mechanisms buttons. Coverage remains recorded in the
+underlying metadata. `#entry/<id>?panel=mechanisms` opens the mechanism
 evidence directly; the existing Problems panel and old single-problem URLs remain
 supported. Bare `#problems` and `#mechanisms` links open their Conventions
 sections. Old links carrying selections open the same selections in Forces and
@@ -240,7 +241,7 @@ These tables are separate from the structural catalogue and its downloads.
 The local exports `problem-data.js` and `mechanism-data.js` are generated from
 `atlas/topic-keywords.json` and `atlas/topic-metadata.json.gz`. Historical
 Luna judgments remain archived and are not merged into these assets. The public
-site receives membership/count indexes and demand-loaded matching passages.
+site receives membership/count indexes and demand-loaded paper references.
 Refresh all website data with `make build`, or rebuild the topic tables with:
 
 ```sh

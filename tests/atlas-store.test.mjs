@@ -175,7 +175,7 @@ app.render();assert.equal(mounted.length,1);assert.equal(mounted[0].firstYears,s
 assert.equal(mounted[0].data,store.data);assert.equal(mounted[0].dimensions,store.mapData.dimensions);assert.equal(nodes.get('page-title').textContent,'Map');
 delete context.AtlasMap;
 
-// Evidence fetches no quotation or paper metadata before disclosure.
+// Paper links fetch no bibliography records before disclosure.
 const annotations=store.annotations.problems;
 const [model,term]=Object.entries(annotations.linkCounts).flatMap(([id,terms])=>Object.entries(terms).filter(([,count])=>count>20).map(([term])=>[id,term]))[0];
 const explorer=context.ProblemExplorer.create(store.data,annotations);
@@ -185,7 +185,9 @@ assert(explorer.evidence(model,term).includes('data-lazy-evidence'));
 assert.equal(requests.length,beforeEvidence);
 const page=await store.loadEvidence('problems',model,term);
 assert(page.rows.length<=20);assert(page.total>page.rows.length);
-assert(explorer.evidence(model,term).includes('<blockquote>'));
+assert(explorer.evidence(model,term).includes('https://arxiv.org/abs/'));
+assert(!explorer.evidence(model,term).includes('<blockquote>'));
+for(const row of page.rows)assert.deepEqual(Object.keys(row),['paperId']);
 assert(explorer.evidence(model,term).includes('data-evidence-page="2"'));
 const next=await store.loadEvidence('problems',model,term,2);assert.equal(next.offset,page.rows.length);
 assert.equal(store.annotations.problems.linkCounts[model][term],page.total);
@@ -268,15 +270,15 @@ context.ATLAS_PROBLEMS=store.annotations.problems;context.ATLAS_MECHANISMS=store
 const controlled=context.FieldCatalogue.create(store.data,controlDocument);controlled.start();
 const holder={dataset:{evidenceKind:'problems',evidenceEntry:model,evidenceTerm:term},isConnected:true,innerHTML:'',outerHTML:''};
 for(const listener of controls.get('view-content').events.get('toggle'))listener({target:{open:true,querySelectorAll(){return [holder];}}});
-for(let i=0;i<100&&!holder.outerHTML.includes('<blockquote>');i++)await new Promise(resolve=>setTimeout(resolve,1));
-assert(holder.outerHTML.includes('<blockquote>'));assert.equal(store.evidencePage('problems',model,term).page,1);
+for(let i=0;i<100&&!holder.outerHTML.includes('https://arxiv.org/abs/');i++)await new Promise(resolve=>setTimeout(resolve,1));
+assert(holder.outerHTML.includes('https://arxiv.org/abs/'));assert(!holder.outerHTML.includes('<blockquote>'));assert.equal(store.evidencePage('problems',model,term).page,1);
 const nextButton={dataset:{evidencePage:'2'},closest(selector){return selector==='[data-evidence-page]'?this:selector==='[data-lazy-evidence]'?holder:null;}};
 for(const listener of controls.get('view-content').events.get('click'))listener({target:nextButton,preventDefault(){}});
 for(let i=0;i<100&&store.evidencePage('problems',model,term).page!==2;i++)await new Promise(resolve=>setTimeout(resolve,1));
 assert.equal(store.evidencePage('problems',model,term).page,2);
 // Even simultaneous disclosures cannot lose metadata to the general LRU.
-store.papers.clear();assert(explorer.evidence(model,term).includes('<blockquote>'));
-assert(explorer.evidence(model,term).includes('arXiv:'));
+store.papers.clear();assert(explorer.evidence(model,term).includes('https://arxiv.org/abs/'));
+assert(!explorer.evidence(model,term).includes('Matched “'));
 console.log('Disclosure events, evidence page controls and pinned page metadata passed.');
 
 // Applying ranges, rejecting reversed bounds and resetting use the real controls.

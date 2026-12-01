@@ -59,6 +59,10 @@ class RefreshTests(unittest.TestCase):
             mechanisms = json.loads((site/result['annotations']['mechanisms']).read_bytes())
             self.assertIn('dark_matter', problems['links']['model'])
             self.assertIn('thermal_freeze_out', mechanisms['links']['model'])
+            for kind, term in [('problems', 'dark_matter'), ('mechanisms', 'thermal_freeze_out')]:
+                routes = json.loads((site/result['records']['evidence_'+kind]).read_bytes())
+                records = json.loads((site/routes['']).read_bytes())
+                self.assertEqual(records['model\n'+term+'\n1']['rows'], [{'paperId': 'p'}])
             before = {p.relative_to(site): p.read_bytes() for p in site.rglob('*') if p.is_file()}
             refresh(site, source, snapshot, root=root)
             self.assertEqual(before, {p.relative_to(site): p.read_bytes() for p in site.rglob('*') if p.is_file()})

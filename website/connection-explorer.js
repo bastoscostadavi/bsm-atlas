@@ -82,7 +82,7 @@
      return '<article class="connection-result"><div class="connection-result-heading"><h3><a href="#entry/'+encodeURIComponent(entry.id)+'">'+esc(entry.name)+'</a></h3><a class="problem-entry-link" href="#entry/'+encodeURIComponent(entry.id)+'">View entry →</a></div><p class="connection-result-algebra">'+esc(entry.algebraExpanded||'')+'</p>'+
        '<div class="connection-result-tags">'+relevant.map(a=>'<a class="connection-result-tag '+a.kind+'" href="'+esc(url({...state,view:a.kind,[a.kind]:[a.term.id],[a.kind==='problems'?'mechanisms':'problems']:[],q:''}))+'"><span>'+layers[a.kind].singular+'</span>'+esc(a.term.label)+'</a>').join('')+'</div>'+
        '<p class="connection-result-meta">'+(selected.length?matched+' of '+selected.length+' selected filters · ':'')+(catalogue._store?number(associationCount)+' paper–topic '+(associationCount===1?'match':'matches'):number(paperIds.size)+' supporting '+(paperIds.size===1?'paper':'papers'))+'</p>'+
-       '<details class="connection-evidence"><summary>Matching titles & abstracts</summary>'+relevant.map(a=>'<section class="connection-evidence-term"><h4>'+esc(a.term.label)+'</h4><p class="problem-definition">'+esc(a.term.main_idea||a.term.include)+'</p>'+layers[a.kind].renderer.evidence(entry.id,a.term.id)+'</section>').join('')+'</details></article>';
+       '<details class="connection-evidence"><summary>Linked papers</summary>'+relevant.map(a=>'<section class="connection-evidence-term"><h4>'+esc(a.term.label)+'</h4>'+layers[a.kind].renderer.evidence(entry.id,a.term.id)+'</section>').join('')+'</details></article>';
    }
    function results(state={}){
      state=normalize(state);const entries=find(state),selected=selections(state);
