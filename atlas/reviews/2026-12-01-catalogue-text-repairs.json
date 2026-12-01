@@ -1,0 +1,190 @@
+{
+  "schema_version": "atlas-catalogue-text-repair-1",
+  "source_snapshot": "atlas-d57909f44bac-ac0f3d67-gauge-matter-22-entry-review-f096b4a1d393",
+  "source_sha256": "d57909f44bacebc758b229eb55418293335c279e668a76947d3a76cca77ae15e",
+  "repaired_sha256": "7034a33ff6578d0812789022689c68d032bb31f2877fb52c7cc2ca32d0afe4f0",
+  "entry_count": 8116,
+  "paper_count": 147721,
+  "changed_fields": 21,
+  "scope": "Text only: specifications, IDs, references, scientific properties and publication membership are unchanged.",
+  "changes": [
+    {
+      "kind": "papers",
+      "id": "arxiv-1904-09155v3",
+      "field": "authors",
+      "alias_id": null,
+      "before": "E. Armengaud, D. Attie, S. Basso, P. Brun, N. Bykovskiy, J. M. Carmona, J. F. Castel, S. Cebri\u00e1n, M. Cicoli, M. Civitani, C. Cogollos, J. P. Conlon, D. Costa, T. Dafni, R. Daido, A. V. Derbin, M. A. Descalle, K. Desch, I. S. Dratchnev, B. D\u007f\u00f6brich, A. Dudarev, E. Ferrer-Ribas, I. Fleck, J. Gal\u00e1n, G. Galanti, L. Garrido, D. Gascon, L. Gastaldo, C. Germani, G. Ghisellini, M. Giannotti, I. Giomataris, S. Gninenko, N. Golubev, R. Graciani, I. G. Irastorza, K. Jakovcic, J. Kaminski, M. Krcmar, C. Krieger, B. Laki\u0107, T. Lasserre, P. Laurent, O. Limousin, A. Lindner, I. Lomskaya, B. Lubsandorzhiev, G. Luz\u00f3n, M. C. D. Marsh, C. Mergalejo, F. Mescia, M. Meyer, J. Miralda-Escud\u00e9, H. Mirallas, V. N. Muratova, X. F. Navick, C. Nones, A. Notari, A. Nozik, A. Ortiz de Sol\u00f3rzano, V. Pantuev, T. Papaevangelou, G. Pareschi, K. Perez, E. Picatoste, M. J. Pivovaroff, J. Redondo, A. Ringwald, M. Roncadelli, E. Ruiz-Ch\u00f3liz, J. Ruz, K. Saikawa, J. Salvad\u00f3, M. P. Samperiz, T. Schiffer, S. Schmidt, U. Schneekloth, M. Schott, H. Silva, G. Tagliaferri, F. Takahashi, F. Tavecchio, H. ten Kate, I. Tkachev, S. Troitsky, E. Unzhakov, P. Vedrine, J. K. Vogel, C. Weinsheimer, A. Weltman, W. Yin",
+      "after": "E. Armengaud, D. Attie, S. Basso, P. Brun, N. Bykovskiy, J. M. Carmona, J. F. Castel, S. Cebri\u00e1n, M. Cicoli, M. Civitani, C. Cogollos, J. P. Conlon, D. Costa, T. Dafni, R. Daido, A. V. Derbin, M. A. Descalle, K. Desch, I. S. Dratchnev, B. D\u00f6brich, A. Dudarev, E. Ferrer-Ribas, I. Fleck, J. Gal\u00e1n, G. Galanti, L. Garrido, D. Gascon, L. Gastaldo, C. Germani, G. Ghisellini, M. Giannotti, I. Giomataris, S. Gninenko, N. Golubev, R. Graciani, I. G. Irastorza, K. Jakovcic, J. Kaminski, M. Krcmar, C. Krieger, B. Laki\u0107, T. Lasserre, P. Laurent, O. Limousin, A. Lindner, I. Lomskaya, B. Lubsandorzhiev, G. Luz\u00f3n, M. C. D. Marsh, C. Mergalejo, F. Mescia, M. Meyer, J. Miralda-Escud\u00e9, H. Mirallas, V. N. Muratova, X. F. Navick, C. Nones, A. Notari, A. Nozik, A. Ortiz de Sol\u00f3rzano, V. Pantuev, T. Papaevangelou, G. Pareschi, K. Perez, E. Picatoste, M. J. Pivovaroff, J. Redondo, A. Ringwald, M. Roncadelli, E. Ruiz-Ch\u00f3liz, J. Ruz, K. Saikawa, J. Salvad\u00f3, M. P. Samperiz, T. Schiffer, S. Schmidt, U. Schneekloth, M. Schott, H. Silva, G. Tagliaferri, F. Takahashi, F. Tavecchio, H. ten Kate, I. Tkachev, S. Troitsky, E. Unzhakov, P. Vedrine, J. K. Vogel, C. Weinsheimer, A. Weltman, W. Yin"
+    },
+    {
+      "kind": "papers",
+      "id": "arxiv-1606-03107v4",
+      "field": "authors",
+      "alias_id": null,
+      "before": "Andrei V. Gritsan, Raoul \u007fR\u00f6ntsch, Markus Schulze, Meng Xiao",
+      "after": "Andrei V. Gritsan, Raoul R\u00f6ntsch, Markus Schulze, Meng Xiao"
+    },
+    {
+      "kind": "papers",
+      "id": "arxiv-1207-7315v1",
+      "field": "authors",
+      "alias_id": null,
+      "before": "O. Buchmueller, R. Cavanaugh, M. Citron, A. De Roeck, M. J. Dolan, J. R. Ellis, H. Fl\u007facher, S. Heinemeyer, G. Isidori, J. Marrouche, D. Martinez Santos, S. Nakach, K. A. Olive, S. Rogerson, F. J. Ronga, K. J. de Vries, G. Weiglein",
+      "after": "O. Buchmueller, R. Cavanaugh, M. Citron, A. De Roeck, M. J. Dolan, J. R. Ellis, H. Fl\u00e4cher, S. Heinemeyer, G. Isidori, J. Marrouche, D. Martinez Santos, S. Nakach, K. A. Olive, S. Rogerson, F. J. Ronga, K. J. de Vries, G. Weiglein"
+    },
+    {
+      "kind": "papers",
+      "id": "arxiv-1503-03306v3",
+      "field": "authors",
+      "alias_id": null,
+      "before": "Fredrik Bj\u007f\u00f6rkeroth, Francisco J. de Anda, Ivo de Medeiros Varzielas, Stephen F. King",
+      "after": "Fredrik Bj\u00f6rkeroth, Francisco J. de Anda, Ivo de Medeiros Varzielas, Stephen F. King"
+    },
+    {
+      "kind": "papers",
+      "id": "arxiv-1809-02615v1",
+      "field": "title",
+      "alias_id": null,
+      "before": "Measuring the Weizs\u007faecker-Williams distribution of linearly polarized gluons at an EIC through dijet azimuthal asymmetries",
+      "after": "Measuring the Weizs\u00e4cker-Williams distribution of linearly polarized gluons at an EIC through dijet azimuthal asymmetries"
+    },
+    {
+      "kind": "papers",
+      "id": "arxiv-1403-5651v2",
+      "field": "authors",
+      "alias_id": null,
+      "before": "Arkadiusz P. Trawi\u0144ski, Stanis\u0142aw D. G\u0142azek, Stanley J. Brodsky, Guy F. de T\u00e9ramond, Hans G\u007f\u00fcnter Dosch",
+      "after": "Arkadiusz P. Trawi\u0144ski, Stanis\u0142aw D. G\u0142azek, Stanley J. Brodsky, Guy F. de T\u00e9ramond, Hans G\u00fcnter Dosch"
+    },
+    {
+      "kind": "papers",
+      "id": "arxiv-1505-05504v2",
+      "field": "authors",
+      "alias_id": null,
+      "before": "Fredrik Bj\u007f\u00f6rkeroth, Francisco J. de Anda, Ivo de Medeiros Varzielas, Stephen F. King",
+      "after": "Fredrik Bj\u00f6rkeroth, Francisco J. de Anda, Ivo de Medeiros Varzielas, Stephen F. King"
+    },
+    {
+      "kind": "entries",
+      "id": "real-singlet-z2",
+      "field": "aliases.677.name",
+      "alias_id": "phi4-real-scalar-spectator",
+      "before": "Real scalar \u007f\u007f\u007f\u007f\u007f\u007f\u007fphi^4 model with SM spectators",
+      "after": "Real scalar \u03c6\u2074 model with SM spectators"
+    },
+    {
+      "kind": "entries",
+      "id": "real-singlet-z2",
+      "field": "aliases.712.name",
+      "alias_id": "phi4-real-singlet-spectator",
+      "before": "Real singlet scalar \u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+      "after": "Real singlet scalar \u03c6\u2074 model with SM spectators"
+    },
+    {
+      "kind": "entries",
+      "id": "real-singlet-z2",
+      "field": "aliases.715.name",
+      "alias_id": "frw-real-scalar-phi4",
+      "before": "Real scalar \u007fphi^4\u007f theory in FRW cosmology",
+      "after": "Real scalar \u03c6\u2074 theory in FRW cosmology"
+    },
+    {
+      "kind": "entries",
+      "id": "real-singlet-z2",
+      "field": "aliases.931.name",
+      "alias_id": "real-scalar-phi3-phi4-transport",
+      "before": "Real scalar \u0003\u03c6\u00b3/\u03c6\u2074 transport sector",
+      "after": "Real scalar \u03c6\u00b3/\u03c6\u2074 transport sector"
+    },
+    {
+      "kind": "entries",
+      "id": "real-singlet-z2",
+      "field": "aliases.941.name",
+      "alias_id": "classical-real-scalar-phi4",
+      "before": "Real scalar \u0006^4 theory with SM spectators",
+      "after": "Real scalar \u03c6\u2074 theory with SM spectators"
+    },
+    {
+      "kind": "entries",
+      "id": "real-singlet-z2",
+      "field": "aliases.968.name",
+      "alias_id": "real-singlet-phi4-sm-spectator",
+      "before": "Real singlet \u0004\u0004\u0004\u0004\u0004\u0004\u0004 extension (SM-spectator completion)",
+      "after": "Real singlet \u03c6\u2074 extension (SM-spectator completion)"
+    },
+    {
+      "kind": "entries",
+      "id": "real-singlet-z2",
+      "field": "aliases.1230.name",
+      "alias_id": "real-scalar-quartic-inflation-sector",
+      "before": "Real scalar \u001b[0m\u001b[0mquartic self-interaction sector",
+      "after": "Real scalar quartic self-interaction sector"
+    },
+    {
+      "kind": "entries",
+      "id": "real-singlet-z2",
+      "field": "aliases.1245.name",
+      "alias_id": "real-singlet-phi4",
+      "before": "Real-singlet scalar \u0003\u00034 theory",
+      "after": "Real-singlet scalar \u03c6\u2074 theory"
+    },
+    {
+      "kind": "entries",
+      "id": "real-singlet-z2",
+      "field": "aliases.1322.name",
+      "alias_id": "massive-real-phi4-sm-spectator",
+      "before": "Massive real scalar \u001b[phi]^4\u001b theory with SM spectators",
+      "after": "Massive real scalar \u03c6\u2074 theory with SM spectators"
+    },
+    {
+      "kind": "entries",
+      "id": "real-singlet-z2",
+      "field": "aliases.1465.name",
+      "alias_id": "one-component-phi4-scalar",
+      "before": "One-component scalar \u0006varphi^4\u0006 model",
+      "after": "One-component scalar \u03c6\u2074 model"
+    },
+    {
+      "kind": "entries",
+      "id": "sm-s1",
+      "field": "aliases.111.name",
+      "alias_id": "sm-diquark-triplet-phi",
+      "before": "SM plus scalar diquark \u007fphi (3,1,-1/3)",
+      "after": "SM plus scalar diquark \u03c6 (3,1,-1/3)"
+    },
+    {
+      "kind": "entries",
+      "id": "sm-majorana-singlet-dm-scalar-quark-doublet",
+      "field": "aliases.19.name",
+      "alias_id": "r2-tilde-scalar-leptoquark",
+      "before": "SM + \u007ftilde R\u2082 scalar leptoquark + sterile fermion",
+      "after": "SM + tilde R\u2082 scalar leptoquark + sterile fermion"
+    },
+    {
+      "kind": "entries",
+      "id": "minimal-331-eta-replication",
+      "field": "name",
+      "alias_id": null,
+      "before": "Minimal 3-3-1 model with \u001b[0meta_sep]eta'\u001b[0meta_sep] replication",
+      "after": "Minimal 3-3-1 model with \u03b7\u2032 replication"
+    },
+    {
+      "kind": "entries",
+      "id": "minimal-331-chi-replication",
+      "field": "name",
+      "alias_id": null,
+      "before": "Minimal 3-3-1 model with \u001b[0meta_sep]chi'\u001b[0meta_sep] replication",
+      "after": "Minimal 3-3-1 model with \u03c7\u2032 replication"
+    }
+  ],
+  "repaired_snapshot": "atlas-7034a33ff657-ac0f3d67-gauge-matter-22-entry-review-f096b4a1d393",
+  "validation": {
+    "specifications_and_membership_unchanged": true,
+    "source_validated": true,
+    "all_text_has_no_forbidden_controls": true,
+    "original_property_fingerprints_reused": 8116,
+    "exports_verified": true,
+    "interface_suites_passed": 7,
+    "build_and_snapshot_tests_passed": true
+  }
+}
