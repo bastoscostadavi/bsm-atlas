@@ -124,6 +124,16 @@ assert(!content().includes('Renormalizable operators'));
 for(const label of ['Anomaly-free','Physical parameters'])assert(content().includes('<span class="filter-label"'+(label==='Physical parameters'?' id="physical-range-label"':'')+'>'+label+'</span>'),label);
 assert(content().includes('<option value="" >Any</option>')||content().includes('<option value="">Any</option>'));
 assert(content().includes('<button type="submit" class="sr-only">Apply filters</button>'));
+// Matter notation is a text switch beside List · Map, not a toolbar select.
+assert(!content().includes('id="notation-select"'));
+assert(content().includes('aria-label="Matter representation notation">'));
+assert(content().includes('data-notation="dimensions" title="Dimensions" aria-pressed="true">Dimensions</button>'));
+context.location.hash='#entries?notation=young';app.route();app.render();
+assert(content().includes('data-notation="young" title="Young diagrams" aria-pressed="true">Young</button>'));
+context.location.hash='#full-algebras';app.route();app.render();
+assert(content().includes('aria-label="Matter representation notation" hidden>'),'Forces shows no matter tables');
+app.state.mode='dimensions';
+context.location.hash='#entries?anomalyFree=1&totalMin=0&physicalMin=34&physicalMax=56';app.route();app.render();
 assert(content().indexOf('id="semisimple-only"')>content().indexOf('id="property-filter-form"'));
 assert(content().includes('id="physicalMin" placeholder="Min" value="34"'));
 assert(content().includes('Filters · 2'));

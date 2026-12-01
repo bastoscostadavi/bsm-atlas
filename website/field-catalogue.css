@@ -498,7 +498,12 @@ a,button{transition:color .15s ease,background .15s ease}
 .map-gradient{width:88px;height:8px;margin:0 4px;border-radius:4px}
 .map-download{margin-left:auto}
 .map-note{flex-basis:100%}
-.display-toggle{display:inline-flex;gap:12px;margin-left:auto}
+.display-toggle{display:inline-flex;gap:12px}
+.notation-toggle{display:inline-flex;gap:12px;margin-left:auto;padding-right:14px;border-right:1px solid var(--line)}
+.notation-toggle[hidden]+.display-toggle{margin-left:auto}
+.notation-toggle .text-button{color:var(--muted)}
+.notation-toggle .text-button[aria-pressed=true]{color:var(--ink);text-decoration:none;cursor:default}
+@media(max-width:640px){.notation-toggle{order:5;flex-basis:100%;margin-left:0;padding:6px 0 0;border:0;gap:14px}}
 .display-toggle .text-button{color:var(--muted)}
 .display-toggle .text-button[aria-pressed=true]{color:var(--ink);text-decoration:none;cursor:default}
 .map-entry{max-width:760px;margin:28px auto 0;font-size:13px;scroll-margin-bottom:24px}
