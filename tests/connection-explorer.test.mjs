@@ -10,23 +10,17 @@ const problems=context.ATLAS_PROBLEMS,mechanisms=context.ATLAS_MECHANISMS;
 const explorer=context.ConnectionExplorer.create(data,problems,mechanisms);
 const ids=entries=>Array.from(entries,e=>e.id);
 assert.equal(mechanisms.mechanisms.length,31);
-const baseline=JSON.parse(fs.readFileSync(new URL('../atlas/literature_baseline.json',website))).mechanisms;
-let retainedBaseline=0;
-for(const [entry,terms] of Object.entries(baseline.links))for(const [term,rows] of Object.entries(terms)){
- const current=data.entries.find(e=>e.id===entry||e.aliases?.some(a=>a.id===entry));
- for(const row of rows)if(current?.paperIds.includes(row.paperId)){
-  assert(mechanisms.links[current.id]?.[term]?.some(actual=>JSON.stringify(actual)===JSON.stringify(row)));retainedBaseline++;
- }
-}
-assert(retainedBaseline>0);
+assert.equal(mechanisms.method,'title-abstract-keywords-1');
 for(const [id,terms] of Object.entries(mechanisms.links)){
  const entry=data.entries.find(e=>e.id===id);assert(entry);
- assert(mechanisms.assessed.includes(id));
+ assert(mechanisms.coverage[id]);
  for(const [term,rows] of Object.entries(terms)){
   assert(mechanisms.mechanisms.some(t=>t.id===term));assert(rows.length);
   for(const row of rows){
    assert(entry.paperIds.includes(row.paperId));assert(row.evidence.length);
-   assert.equal(row.needsReview,row.reviewReasons.length>0);
+   assert.equal(row.method,'title-abstract-keywords-1');
+   assert(row.matches.every(m=>['title','abstract'].includes(m.field)));
+   assert(!('needsReview' in row));
   }
  }
 }
@@ -64,10 +58,10 @@ assert(!explorer.page(multipleProblems).includes('data-filter-layer="mechanisms"
 assert.equal((explorer.results({view:'mechanisms'}).match(/class="connection-result"/g)||[]).length,20);
 assert(explorer.page({view:'mechanisms',mechanisms:['<script>unsafe</script>']}).includes('&lt;script&gt;'));
 const panel=context.MechanismExplorer.create(data,mechanisms).entry('numsm');
-assert(panel.includes('Mechanism associations'));assert(panel.includes('Leptogenesis'));
+assert(panel.includes('Mechanisms mentioned in linked papers'));
 assert(panel.includes('https://arxiv.org/abs/'));
-assert(panel.includes('Quote not found')||panel.includes('Quote not near cited lines'));
-assert(!panel.includes('Problem associations'));
+assert(panel.includes('Matched “'));
+assert(!panel.includes('for review'));assert(!panel.includes('Automated checks passed'));
 
 const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,{events:new Map(),attributes:new Map(),setAttribute(k,v){this.attributes.set(k,v);},addEventListener(k,v){this.events.set(k,v);},contains(){return false;}});return nodes.get(id);},addEventListener(){},documentElement:{dataset:{}}};
 const app=context.FieldCatalogue.create(data,document);
@@ -94,7 +88,7 @@ render('#problems?problem=dark_matter&problem=neutrino_masses');
 assert.equal(nodes.get('page-title').textContent,'Forces and Matter');
 assert.equal(nodes.get('result-count').textContent,explorer.find(multipleProblems).length+' entries');
 render('#entry/numsm?panel=mechanisms');
-assert(nodes.get('model-entries').innerHTML.includes('Mechanism associations'));
+assert(nodes.get('model-entries').innerHTML.includes('Mechanisms mentioned in linked papers'));
 app.url();assert(context.location.hash.includes('panel=mechanisms'));
 
 // Exercise delegated checkbox, removal, clear and pagination handlers.

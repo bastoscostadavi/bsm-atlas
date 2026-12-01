@@ -99,9 +99,9 @@ the cache. GitHub retains the latest pending deployment.
 Notation, Model properties, Authors, Problems and Mechanisms. All start closed;
 direct links such as `#conventions/properties` open the requested section.
 The other section keys are `notation`, `authors`, `problems` and `mechanisms`.
-Problems and Mechanisms contain short descriptions and deliberately empty
-`data-layer-build` slots beneath **How we build it**, ready for the construction
-text. The old `#notation`, `#properties` and authorship-guidance links still open
+Problems and Mechanisms explain title/abstract keyword matching and show the
+complete keyword and alias tables beneath **How we build it**.
+The old `#notation`, `#properties` and authorship-guidance links still open
 the corresponding section. Entry calculation-method links open Model properties.
 
 Forces and Matter initially lists model names only. Selecting a name expands
@@ -193,15 +193,23 @@ retains only entries linked to every selected term. The mechanism layer includes
 problem layer retains its 13 visible definitions, omitting the established-theory
 dynamics category from the original experiment.
 
-Entry panels retain rationales, short source quotations, locators and the specific
-automated source-check flags. Evidence is fetched only when its disclosure is opened,
-and is paginated by at most 20 associations and a target byte budget per page. Entry details offer separate Problems and
-Mechanisms buttons. An unassessed entry is distinguished from an assessed entry
-with no detected positive links. `#entry/<id>?panel=mechanisms` opens the mechanism
+Entry panels show matched phrases, title/abstract excerpts and the linked papers.
+They make no implements/addresses claims and display no model-review flags.
+Matches are fetched only when their disclosure is opened and paginated by at
+most 20 paper matches and a target byte budget per page. Entry details offer
+separate Problems and Mechanisms buttons. Missing abstracts are distinguished
+from a complete search finding no listed phrases. `#entry/<id>?panel=mechanisms` opens the mechanism
 evidence directly; the existing Problems panel and old single-problem URLs remain
 supported. Bare `#problems` and `#mechanisms` links open their Conventions
 sections. Old links carrying selections open the same selections in Forces and
 Matter; `#problems?about=layer` opens the Problems explanation.
+
+The exporters use `bsm_atlas.topics`, `atlas/topic-keywords.json`, and the frozen
+version-pinned metadata in `atlas/topic-metadata.json.gz`. The historical Luna
+judgments remain archived and do not contribute to public topic membership.
+All linked entries inherit a paper’s topic hits; the keyword may discuss another
+model or negate a mechanism. No scientific attribution is implied. Multiple
+selected topics may be supported by different papers.
 
 The Catalogue's **Filters** disclosure includes Problems and Mechanisms pickers.
 All selections are intersected with each other and with the catalogue search

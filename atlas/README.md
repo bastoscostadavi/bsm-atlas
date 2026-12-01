@@ -27,7 +27,7 @@ Run `make build` after source changes and `make check` before publication. Do no
 
 ## Annotation definitions
 
-`problems.json` and `mechanisms.json` define the problem and mechanism categories used by ingestion and the explorer. Their evidence and associations live in `literature_baseline.json` and the restored `literature_links.json`; no experiment directories or raw worker responses are needed to build the website.
+`topic-keywords.json` defines the public Problems and Mechanisms navigation topics and their aliases. `topic-metadata.json.gz` freezes linked papers’ version-pinned titles and available abstracts. Website generation matches these fields deterministically, joins paper topics to entry references, and reports incomplete abstract coverage. It does not search paper bodies or infer model applications. `problems.json`, `mechanisms.json`, `literature_baseline.json`, and the restored `literature_links.json` retain historical interpretive annotations for reproducibility; they no longer supply public topic links.
 
 ## Authors, proposals and history
 

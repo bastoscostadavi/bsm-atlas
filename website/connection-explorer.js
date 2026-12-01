@@ -1,4 +1,4 @@
-/* Filter the same Atlas entries through independently evidenced annotation layers. */
+/* Filter Atlas entries through topics in linked titles and abstracts. */
 (function(root){
  'use strict';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -78,12 +78,11 @@
      const relevant=selected.length?annotations.filter(a=>a.matched):annotations.filter(a=>a.kind===state.view);
      const paperIds=new Set(relevant.flatMap(a=>a.rows.map(r=>r.paperId)));
      const associationCount=relevant.reduce((n,a)=>n+(layers[a.kind].data.linkCounts?.[entry.id]?.[a.term.id]??a.rows.length),0);
-     const flagged=relevant.reduce((n,a)=>n+(layers[a.kind].data.reviewCounts?.[entry.id]?.[a.term.id]??a.rows.filter(r=>r.needsReview).length),0);
      const matched=selected.filter(s=>matches(entry.id,s)).length;
      return '<article class="connection-result"><div class="connection-result-heading"><h3><a href="#entry/'+encodeURIComponent(entry.id)+'">'+esc(entry.name)+'</a></h3><a class="problem-entry-link" href="#entry/'+encodeURIComponent(entry.id)+'">View entry →</a></div><p class="connection-result-algebra">'+esc(entry.algebraExpanded||'')+'</p>'+
        '<div class="connection-result-tags">'+relevant.map(a=>'<a class="connection-result-tag '+a.kind+'" href="'+esc(url({...state,view:a.kind,[a.kind]:[a.term.id],[a.kind==='problems'?'mechanisms':'problems']:[],q:''}))+'"><span>'+layers[a.kind].singular+'</span>'+esc(a.term.label)+'</a>').join('')+'</div>'+
-       '<p class="connection-result-meta">'+(selected.length?matched+' of '+selected.length+' selected filters · ':'')+(catalogue._store?number(associationCount)+' source '+(associationCount===1?'association':'associations'):number(paperIds.size)+' supporting '+(paperIds.size===1?'paper':'papers'))+(flagged?' · '+number(flagged)+' '+(flagged===1?'association flagged':'associations flagged')+' for review':'')+'</p>'+
-       '<details class="connection-evidence"><summary>Supporting papers & evidence</summary>'+relevant.map(a=>'<section class="connection-evidence-term"><h4>'+esc(a.term.label)+'</h4><p class="problem-definition">'+esc(a.term.main_idea||a.term.include)+'</p>'+layers[a.kind].renderer.evidence(entry.id,a.term.id)+'</section>').join('')+'</details></article>';
+       '<p class="connection-result-meta">'+(selected.length?matched+' of '+selected.length+' selected filters · ':'')+(catalogue._store?number(associationCount)+' paper–topic '+(associationCount===1?'match':'matches'):number(paperIds.size)+' supporting '+(paperIds.size===1?'paper':'papers'))+'</p>'+
+       '<details class="connection-evidence"><summary>Matching titles & abstracts</summary>'+relevant.map(a=>'<section class="connection-evidence-term"><h4>'+esc(a.term.label)+'</h4><p class="problem-definition">'+esc(a.term.main_idea||a.term.include)+'</p>'+layers[a.kind].renderer.evidence(entry.id,a.term.id)+'</section>').join('')+'</details></article>';
    }
    function results(state={}){
      state=normalize(state);const entries=find(state),selected=selections(state);
@@ -104,15 +103,15 @@
    }
    function catalogueFilters(state={}){
      state=normalize(state);
-     return '<section class="connection-catalogue-filters" aria-label="Problem and mechanism filters"><div class="connection-catalogue-heading"><h2>Problems & mechanisms</h2><span>Entries must connect to every selection</span></div><div class="connection-catalogue-choosers">'+Object.entries(layers).map(([kind,layer])=>'<details class="connection-picker" data-picker="'+kind+'"'+(state[kind].length?' open':'')+'><summary>'+layer.label+' <span>'+(state[kind].length?state[kind].length+' selected':'Select '+kind)+'</span></summary><div class="connection-picker-options">'+filterGroups(state,[kind])+'</div></details>').join('')+'</div>'+(selections(state).length?chips(state)+'<p class="connection-scope">Connections may be supported by different papers or model variants.</p>':'')+'</section>';
+     return '<section class="connection-catalogue-filters" aria-label="Problem and mechanism filters"><div class="connection-catalogue-heading"><h2>Problems & mechanisms</h2><span>Entries must connect to every selection</span></div><p class="connection-scope">Topics mentioned in linked papers’ titles and abstracts. Matches may come from different papers.</p><div class="connection-catalogue-choosers">'+Object.entries(layers).map(([kind,layer])=>'<details class="connection-picker" data-picker="'+kind+'"'+(state[kind].length?' open':'')+'><summary>'+layer.label+' <span>'+(state[kind].length?state[kind].length+' selected':'Select '+kind)+'</span></summary><div class="connection-picker-options">'+filterGroups(state,[kind])+'</div></details>').join('')+'</div>'+(selections(state).length?chips(state):'')+'</section>';
    }
    function page(state={}){
      state=normalize(state);state[state.view==='problems'?'mechanisms':'problems']=[];
-     const layer=layers[state.view],description=state.view==='problems'?'Find model entries connected to the questions you select.':'Find model entries that use the physical mechanisms you select.';
+     const layer=layers[state.view],description='Find entries whose linked papers mention the selected topics in their titles or abstracts.';
      return '<div class="connection-intro"><p>'+description+'</p><a href="'+esc(catalogueURL(state))+'">Combine problems & mechanisms in the catalogue →</a></div>'+
        '<div class="connection-layout"><aside class="connection-filters" aria-label="'+layer.label+' filters"><div class="connection-filter-heading"><h2>Select '+state.view+'</h2><label><span class="sr-only">Find a '+layer.singular.toLowerCase()+'</span><input id="connection-filter-search" type="search" placeholder="Find a '+layer.singular.toLowerCase()+'" value="'+esc(state.filterQuery)+'"></label></div><div class="connection-filter-groups" id="connection-filter-groups">'+filterGroups(state,[state.view])+'</div></aside>'+
        '<section class="connection-main" aria-label="Matching model entries"><div class="connection-controls"><p>Entries must connect to <strong>all</strong> selected '+state.view+'.</p><label class="connection-model-search"><span class="sr-only">Search matching entries</span><input id="connection-model-search" type="search" placeholder="Search matching entries" value="'+esc(state.q)+'"></label></div>'+chips(state)+
-       '<p class="connection-scope">Connections may be supported by different papers or model variants.</p><div id="connection-results" aria-live="polite">'+results(state)+'</div></section></div>'+method();
+       '<p class="connection-scope">Matches may come from different linked papers.</p><div id="connection-results" aria-live="polite">'+results(state)+'</div></section></div>'+method();
    }
 
    return {find,filterEntries,parse,url,page,results,chips,filterGroups,catalogueFilters,catalogueURL,normalize};

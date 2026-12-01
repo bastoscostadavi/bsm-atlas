@@ -35,7 +35,7 @@ See the [conventions](atlas/FIELD_CONTENT_CONVENTIONS.md) for scalar counting, c
 
 The website derives its four browsing views and counts directly from this source. A compact index supports navigation; exact model tables, paper metadata and evidence are loaded as needed. JSON, CSV and SQLite snapshots are distributed as gzip-compressed Release assets for analysis and reuse.
 
-Paper-specific problem and mechanism associations are stored separately in the restored working file `atlas/literature_links.json`. The compact [literature baseline](atlas/literature_baseline.json) preserves earlier published associations. Together these files reproduce the website’s annotation layers without paper text, prompts or raw model responses.
+Problems and Mechanisms are navigation topics matched in linked papers’ titles and abstracts. The public [keyword dictionary](atlas/topic-keywords.json) and frozen `atlas/topic-metadata.json.gz` reproduce these tables without model calls or full paper text. Each connection records the matching phrase and paper. Historical model-specific judgments remain archived in `atlas/literature_links.json` and the [literature baseline](atlas/literature_baseline.json); they are not used for the website’s topic filters.
 
 The [catalogue schema](atlas/catalogue.schema.json) describes entries and references; the [specification schema](atlas/entry.schema.json) describes the mathematical input. Executable validation also enforces normalization, exact weights, charge syntax, complete inventories and duplicate identities. Only fully specified entries are added.
 
@@ -116,5 +116,6 @@ See [website architecture](website/README.md) for loading, cache and publication
 | `bsm_atlas/web_bundle.py` | Content-addressed records, membership indexes and search postings |
 | `benchmarks/` | Synthetic transport scale tests and recorded measurements |
 | `scripts/check.py` | The shared local/CI verification command |
-| `atlas/problems.json`, `atlas/mechanisms.json` | Annotation definitions used by harvesting and the website |
+| `atlas/topic-keywords.json`, `atlas/topic-metadata.json.gz` | Public topic dictionary and version-pinned title/abstract inputs |
+| `atlas/problems.json`, `atlas/mechanisms.json` | Historical interpretation definitions, retained for reproducibility |
 | `paper/` | LaTeX manuscript and reproducible catalogue analysis |

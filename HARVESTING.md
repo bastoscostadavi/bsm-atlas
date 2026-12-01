@@ -1,5 +1,49 @@
 # Harvesting papers
 
+## Public navigation topics
+
+The public Problems and Mechanisms tables now use deterministic title/abstract
+keyword matches, not model-specific scientific judgments. Definitions and aliases
+live in `atlas/topic-keywords.json`; reproducible inputs are frozen in
+`atlas/topic-metadata.json.gz`. Run `python3 -B -m bsm_atlas.topics --collect`
+to collect literal abstracts from version-pinned retained sources, then optionally
+`python3 -B -m bsm_atlas.topics --fetch-missing` to retrieve missing exact-version
+arXiv metadata in paced batches. Run both preview exporters and rebuild the site.
+No full-text fallback is used, and missing abstracts remain incomplete coverage.
+The legacy annotation run is stopped and its hourly monitor paused. Keep its
+receipts and historical link stores as research archives; do not resume that
+queue to generate navigation topics.
+
+## Incremental annotations of existing entries
+
+Historical workflow below; superseded for public navigation by keyword matching.
+
+Use `python3 -B -m bsm_atlas.annotation_followup prepare` to freeze existing
+paper–model pairs missing Luna annotations. This excludes completed joint
+annotations and unchanged pairs covered by retained original mapping receipts,
+including negative decisions. The default run directory is
+`.harvest/luna-annotation-followup-20261201`.
+
+Launch with `python3 -B -m bsm_atlas.annotation_followup launch --execute`;
+read progress with `python3 -B -m bsm_atlas.annotation_followup status`.
+The scientific prompts, schemas, taxonomies and interpretation rules are copied
+verbatim from `paper/icml2027/data/annotation-protocols/`. Each selected paper
+receives separate problem and mechanism turns as needed, using `gpt-6-luna`,
+medium reasoning, no tools/web, and sixteen concurrent calls. A shared ephemeral
+client uses the existing ChatGPT login. Version-pinned retained full text is
+required; missing or unsupported source is recorded without a call.
+
+Only literature associations are updated. Model inventory and review flags are
+not changed. Intake verifies that each frozen specification and its paper
+reference still exist, preserves the other taxonomy, and saves positive evidence
+with mechanical review flags. Structured classification receipts retain all
+decisions; prompts, raw responses and reasoning are not saved. Terminal attempts
+are never retried automatically. Resuming the same launch replays completed
+intake and dispatches only unattempted jobs. `RUN/STOP` drains active work.
+Individual paper timeouts are terminal `timed_out` receipts and do not stop
+dispatch or trigger an automatic retry. Connection/authentication failures stop dispatch and are visible in status;
+a spawned PID alone does not establish that model calls are running.
+
 ## Joint Luna extraction
 
 `python3 -m bsm_atlas.joint_harvest launch MANIFEST --run-dir RUN --execute`

@@ -222,6 +222,9 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
     for kind in ['problems', 'mechanisms']:
         original = annotations[kind]
         compact = {key: deepcopy(original[key]) for key in ('categories', kind, 'assessed')}
+        for key in ('method', 'dictionaryVersion', 'dictionarySha256', 'metadataSha256', 'coverage', 'summary'):
+            if key in original:
+                compact[key] = deepcopy(original[key])
         compact.update(links={}, linkCounts={}, reviewCounts={}, pageCounts={}, paperCounts={})
         term_papers = defaultdict(set)
         evidence_records = {}
@@ -234,9 +237,9 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
                 # never interpreted as evidence by the asynchronous renderer.
                 compact['links'][entry_id][term] = [{}]
                 compact['linkCounts'][entry_id][term] = len(rows)
-                compact['reviewCounts'][entry_id][term] = sum(bool(row['needsReview']) for row in rows)
+                compact['reviewCounts'][entry_id][term] = sum(bool(row.get('needsReview')) for row in rows)
                 term_papers[term].update(row['paperId'] for row in rows)
-                ordered = sorted(rows, key=lambda row: (bool(row['needsReview']), paper_positions[row['paperId']]))
+                ordered = sorted(rows, key=lambda row: (bool(row.get('needsReview')), paper_positions[row['paperId']]))
                 chunks = pages(ordered)
                 compact['pageCounts'][entry_id][term] = len(chunks)
                 offset = 0
