@@ -223,6 +223,21 @@ context.location.hash='#entries?display=map';app.route();app.render();
 mounted.at(-1).navigate('#core/'+shared.id);app.route();
 assert.equal(app.state.core,shared.id);assert.equal(app.state.fullAlgebra,'');assert.equal(app.state.display,'map');
 app.render();assert.deepEqual([...mounted.at(-1).highlight].sort(),[...shared.entryIds].sort());
+// Problem and mechanism topics select entries in the map exactly as in the list,
+// and their pickers stay in the Filters panel of the map display.
+const topicKind=Object.keys(store.annotations.problems.linkCounts||{}).length?'problems':'mechanisms';
+const topicLinks=store.annotations[topicKind].linkCounts||{};
+const topic=Object.values(topicLinks).flatMap(terms=>Object.keys(terms))[0];
+if(topic){
+ const param=topicKind==='problems'?'problem':'mechanism';
+ context.location.hash='#entries?display=map&'+param+'='+encodeURIComponent(topic);app.route();await store.prepare(app.state);app.render();
+ const expected=store.data.entries.filter(e=>store.annotations[topicKind].links[e.id]?.[topic]).map(e=>e.id).sort();
+ assert(expected.length>0);assert.deepEqual([...mounted.at(-1).highlight].sort(),[...expected]);
+ assert(nodes.get('view-content').innerHTML.includes('connection-catalogue-filters'));
+ // Drill-down keeps the topic selection.
+ mounted.at(-1).navigate('#full-algebra/'+store.data.fullAlgebras[0].id);
+ assert(new URLSearchParams(context.location.hash.split('?')[1]).get(param)===topic);
+}
 delete context.AtlasMap;
 
 // Paper links fetch no bibliography records before disclosure.
