@@ -154,10 +154,8 @@ The Papers page opens with an empty bibliography search. Submit a title, author 
 The **Authors** page sits beside Papers at `#authors`. It loads a separate name
 directory on demand, with accent-insensitive prefix search and 20 names per page.
 Each author links to their atlas entries, with the source paper and date. The
-**Entry authors** passage on this page explains the oldest-linked-paper rule and
-separate atlas contribution history. A **How entry authors are assigned** link
-on the directory and individual author pages opens `#authors?about=entry-authors`,
-scrolling to and focusing that passage. This explanation is not part of Notation.
+page contains the searchable directory, entry counts and download links;
+individual profiles list the author's entries and supporting papers.
 Direct profiles use `#author/<id>?page=...`; directory searches use
 `#authors?search=...&page=...`. Neither view loads field bodies or the bibliography.
 
