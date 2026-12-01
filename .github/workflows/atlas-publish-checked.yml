@@ -46,7 +46,7 @@ jobs:
           if not any(required<={s['name'] for s in job['steps'] if s['conclusion']=='success'} for job in jobs):
               raise SystemExit('The source run did not pass its complete catalogue checks and upload')
           artifacts=api(f'actions/runs/{run}/artifacts?per_page=100')['artifacts']
-          artifacts=[a for a in artifacts if a['name']=='github-pages' and not a['expired']]
+          artifacts=[a for a in artifacts if not a['expired'] and (a['name']=='github-pages' or a['name'].startswith('github-pages-'))]
           if not artifacts:raise SystemExit('No checked publication artifact remains')
           artifact=max(artifacts,key=lambda a:a['id'])
           # Preserve the checked files exactly; only the artifact name changes.
