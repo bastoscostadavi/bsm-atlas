@@ -1,0 +1,116 @@
+\begin{thebibliography}{20}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aguilar-Saavedra et~al.(2013)Aguilar-Saavedra, Benbrik, Heinemeyer, and P{\'e}rez-Victoria]{VLQ}
+Aguilar-Saavedra, J.~A., Benbrik, R., Heinemeyer, S., and P{\'e}rez-Victoria, M.
+\newblock {A handbook of vector-like quarks: mixing and single production}, 2013.
+\newblock URL \url{https://arxiv.org/abs/1306.0572v3}.
+
+\bibitem[Aharony et~al.(2013)Aharony, Seiberg, and Tachikawa]{GlobalStructure}
+Aharony, O., Seiberg, N., and Tachikawa, Y.
+\newblock {Reading between the lines of four-dimensional gauge theories}, 2013.
+\newblock URL \url{https://arxiv.org/abs/1305.0318}.
+
+\bibitem[Allanach et~al.(2018)Allanach, Davighi, and Melville]{AnomalyAtlas}
+Allanach, B.~C., Davighi, J., and Melville, S.
+\newblock {An Anomaly-free Atlas: charting the space of flavour-dependent gauged $U(1)$ extensions of the Standard Model}, 2018.
+\newblock URL \url{https://arxiv.org/abs/1812.04602v5}.
+
+\bibitem[Alloul et~al.(2013)Alloul, Christensen, Degrande, Duhr, and Fuks]{FeynRules}
+Alloul, A., Christensen, N.~D., Degrande, C., Duhr, C., and Fuks, B.
+\newblock {FeynRules 2.0---A complete toolbox for tree-level phenomenology}, 2013.
+\newblock URL \url{https://arxiv.org/abs/1310.1921}.
+
+\bibitem[{ATLAS Collaboration}(2024)]{ATLASpMSSM}
+{ATLAS Collaboration}.
+\newblock {ATLAS Run 2 searches for electroweak production of supersymmetric particles interpreted within the pMSSM}.
+\newblock \emph{JHEP}, 05:\penalty0 106, 2024.
+\newblock URL \url{https://arxiv.org/abs/2402.01392}.
+
+\bibitem[Bilal(2008)]{BilalAnomalies}
+Bilal, A.
+\newblock {Lectures on Anomalies}, 2008.
+\newblock URL \url{https://arxiv.org/abs/0802.0634}.
+
+\bibitem[{BSM Benchmark project}({n.d.})]{BSMBenchmark}
+{BSM Benchmark project}, {n.d.}
+\newblock URL \url{https://github.com/bastoscostadavi/bsm-benchmark}.
+\newblock Accessed 9 November 2026.
+
+\bibitem[Cahill-Rowley et~al.(2013)Cahill-Rowley, Hewett, Ismail, Peskin, and Rizzo]{Snowmass}
+Cahill-Rowley, M.~W., Hewett, J.~L., Ismail, A., Peskin, M.~E., and Rizzo, T.~G.
+\newblock {pMSSM Benchmark Models for Snowmass 2013}, 2013.
+\newblock URL \url{https://arxiv.org/abs/1305.2419}.
+
+\bibitem[Costa(2020)]{Costa2020Um}
+Costa, D.~B.
+\newblock {Anomaly-free $U(1)^m$ extensions of the Standard Model}.
+\newblock \emph{Phys. Rev. D}, 102:\penalty0 115006, 2020.
+\newblock URL \url{https://arxiv.org/abs/2007.08733}.
+
+\bibitem[Costa et~al.(2019)Costa, Dobrescu, and Fox]{CostaDobrescuFox2019}
+Costa, D.~B., Dobrescu, B.~A., and Fox, P.~J.
+\newblock {General solution to the $U(1)$ anomaly equations}.
+\newblock \emph{Phys. Rev. Lett.}, 123:\penalty0 151601, 2019.
+\newblock URL \url{https://arxiv.org/abs/1905.13729}.
+
+\bibitem[Costa et~al.(2020)Costa, Dobrescu, and Fox]{CostaDobrescuFox2020}
+Costa, D.~B., Dobrescu, B.~A., and Fox, P.~J.
+\newblock {Chiral Abelian gauge theories with few fermions}.
+\newblock \emph{Phys. Rev. D}, 101:\penalty0 095032, 2020.
+\newblock URL \url{https://arxiv.org/abs/2001.11991}.
+
+\bibitem[Fonseca(2017)]{Sym2Int}
+Fonseca, R.~M.
+\newblock {The Sym2Int program: going from symmetries to interactions}, 2017.
+\newblock URL \url{https://arxiv.org/abs/1703.05221}.
+
+\bibitem[{GAMBIT Collaboration} et~al.(2017){GAMBIT Collaboration}, Athron, et~al.]{GAMBIT}
+{GAMBIT Collaboration}, Athron, P., et~al.
+\newblock {GAMBIT: The Global and Modular Beyond-the-Standard-Model Inference Tool}, 2017.
+\newblock URL \url{https://arxiv.org/abs/1705.07908}.
+
+\bibitem[Grinstein et~al.(2011)Grinstein, Kagan, Trott, and Zupan]{FlavorSymmetricSectors}
+Grinstein, B., Kagan, A.~L., Trott, M., and Zupan, J.
+\newblock {Flavor Symmetric Sectors and Collider Physics}, 2011.
+\newblock URL \url{https://arxiv.org/abs/1108.4027v1}.
+
+\bibitem[{High Energy Physics Model Database}({n.d.})]{HEPMDB}
+{High Energy Physics Model Database}, {n.d.}
+\newblock URL \url{https://hepmdb.soton.ac.uk/}.
+\newblock Accessed 22 October 2026.
+
+\bibitem[Lee et~al.(2019)Lee, Lee, Kim, Kosiorek, Choi, and Teh]{SetTransformer}
+Lee, J., Lee, Y., Kim, J., Kosiorek, A.~R., Choi, S., and Teh, Y.~W.
+\newblock {Set Transformer: A Framework for Attention-based Permutation-Invariant Neural Networks}.
+\newblock In \emph{Proceedings of the 36th International Conference on Machine Learning}, volume~97 of \emph{PMLR}, pp.\  3744--3753, 2019.
+\newblock URL \url{https://arxiv.org/abs/1810.00825}.
+
+\bibitem[Santamaria(1993)]{SantamariaParameters}
+Santamaria, A.
+\newblock {Masses, Mixings, Yukawa Couplings and their Symmetries}.
+\newblock \emph{Phys. Lett. B}, 305:\penalty0 90--97, 1993.
+\newblock URL \url{https://arxiv.org/abs/hep-ph/9302301}.
+
+\bibitem[Staub(2013)]{SARAH}
+Staub, F.
+\newblock {SARAH 4: A tool for (not only SUSY) model builders}, 2013.
+\newblock URL \url{https://arxiv.org/abs/1309.7223}.
+
+\bibitem[{U.S. National Science Foundation}(2026)]{NSFAIDatasets}
+{U.S. National Science Foundation}.
+\newblock {Unlocking Dataset Value for AI-Enabled Scientific Discovery (AI Datasets)}.
+\newblock Program Solicitation NSF 26-512, 2026.
+\newblock URL \url{https://www.nsf.gov/funding/opportunities/ai-datasets-unlocking-dataset-value-ai-enabled-scientific-discovery/nsf26-512/solicitation}.
+\newblock Accessed 22 October 2026.
+
+\bibitem[Zelko et~al.(2026)Zelko, Bovy, and Koblischke]{DarkMatterFMRegistry}
+Zelko, I.~A., Bovy, J., and Koblischke, N.
+\newblock {DarkMatterFM-Registry: A Machine-Readable Registry of Dark-Matter Models Extracted from the arXiv Literature}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.08583}.
+
+\end{thebibliography}

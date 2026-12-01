@@ -437,6 +437,10 @@ def _apply_result(job, row, baseline, data, links, store):
     terra = inventory_snapshot(row) if accepted else None
     before = baseline['snapshot']
     inventory_agrees = bool(accepted and terra['fingerprints'] == before['fingerprints'])
+    if accepted and not inventory_agrees:
+        from .gauge_automorphisms import orbit_identity
+        inventory_agrees = ({orbit_identity(e['specification'])['fingerprint'] for e in baseline['entries']}
+                            == {orbit_identity(e['specification'])['fingerprint'] for e in row.get('entries',[])})
     clean = accepted and not quality['needs_followup']
     record = {'paper': baseline['paper'], 'model': MODEL, 'reasoning': 'medium', 'scope': SCOPE,
               'state': ('agreement' if inventory_agrees else 'disagreement') if accepted else 'unresolved',
@@ -479,6 +483,8 @@ def _apply_result(job, row, baseline, data, links, store):
             record.update(review_route(record))
         elif accepted:
             wanted = set(terra['fingerprints'])
+            from .gauge_automorphisms import orbit_identity
+            wanted_orbits = None
             reserved = {name: fingerprint(e['specification'])
                         for e in data['entries']
                         for name in [e['id'], *[a['id'] for a in e.get('aliases', [])]]}
@@ -489,7 +495,12 @@ def _apply_result(job, row, baseline, data, links, store):
                     refresh_flag(entry)
                 # Keep an orphan temporarily if Terra returns the same
                 # specification, to preserve its established ID and aliases.
-                if entry['references'] or fingerprint(entry['specification']) in wanted:
+                keep = bool(entry['references'] or fingerprint(entry['specification']) in wanted)
+                if not keep and wanted:
+                    if wanted_orbits is None:
+                        wanted_orbits = {orbit_identity(e['specification'])['fingerprint'] for e in row['entries']}
+                    keep = orbit_identity(entry['specification'])['fingerprint'] in wanted_orbits
+                if keep:
                     retained.append(entry)
             data['entries'] = retained
             fingerprints = {fingerprint(e['specification']): e for e in retained}
@@ -505,10 +516,14 @@ def _apply_result(job, row, baseline, data, links, store):
             paper['extraction_status'] = 'complete'
             links['papers'][paper_id] = bind_luna_receipt(links['papers'].get(paper_id),
                 baseline['entries'], data['entries'], paper, fingerprints=fingerprints)
+            resolved_fingerprints = set()
             for fp in terra['fingerprints']:
                 entry = fingerprints[fp]
-                record['entries'].append({'entry_id': entry['id'], 'fingerprint': fp,
-                    'checked': clean and fp in before['fingerprints']})
+                resolved = fingerprint(entry['specification'])
+                resolved_fingerprints.add(resolved)
+                record['entries'].append({'entry_id': entry['id'], 'fingerprint': resolved,
+                    'checked': clean and resolved in before['fingerprints']})
+            terra['fingerprints'] = sorted(resolved_fingerprints)
             changed = True
     store['papers'][paper_id] = record
     return record, changed

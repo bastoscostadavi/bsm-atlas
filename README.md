@@ -66,7 +66,7 @@ One author record links directly to that author's atlas entries. Additions and
 reviews are separate activity history. The Authors page counts atlas entries;
 `authors` and `entry_authors` are available in JSON, CSV and SQLite exports.
 
-The [extraction pilot](experiments/extraction-pilot/README.md) documents the 20-paper model comparisons, including frozen prompts, per-paper outcomes, measured tokens and runtime, illustrative costs, and the limits of the comparison. It is separate from the catalogue and makes no arXiv-wide accuracy claim. The [manuscript](paper/main.tex) includes the same results. New extraction batches default to GPT-6.1 Sol with medium reasoning.
+New extraction batches default to GPT-6.1 Sol with medium reasoning.
 
 For expansion, the coordinator ranks unrecorded papers using INSPIRE citation metadata, verifies that their primary arXiv category is hep-ph, pins their versions, and feeds a rolling worker pool from one serial source fetcher. Completed work is retained when a run stops, and saved valid responses can be imported without another model call. See [citation-ranked expansion](HARVESTING.md#citation-ranked-expansion).
 
@@ -116,5 +116,5 @@ See [website architecture](website/README.md) for loading, cache and publication
 | `bsm_atlas/web_bundle.py` | Content-addressed records, membership indexes and search postings |
 | `benchmarks/` | Synthetic transport scale tests and recorded measurements |
 | `scripts/check.py` | The shared local/CI verification command |
-| `experiments/extraction-pilot/` | Frozen extraction-pilot inputs, audit outcomes, measurements and report checks |
+| `atlas/problems.json`, `atlas/mechanisms.json` | Annotation definitions used by harvesting and the website |
 | `paper/` | LaTeX manuscript and reproducible catalogue analysis |

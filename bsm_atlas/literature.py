@@ -110,7 +110,7 @@ def bind_luna_receipt(receipt, baseline_entries, entries, paper, *, fingerprints
             for link in model[kind]:
                 if link not in stored[kind]:
                     stored[kind].append(link)
-        active_bindings[target['id']] = fingerprint
+        active_bindings[target['id']] = identity(target['specification'])['fingerprint']
     result.update(models=list(active.values()), detached_models=detached,
                   model_fingerprints=active_bindings, annotation_layer='luna', inventory_review_scope='entries')
     result.pop('review', None)

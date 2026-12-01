@@ -377,7 +377,7 @@ Recorded papers are not rerun automatically, regardless of whether extraction su
 
 Each `attempt-*` directory holds the raw response, event stream, stderr and metrics. `status` aggregates elapsed time and reported input, cached-input and output tokens. Missing usage is reported as unknown, not zero. These are usage measurements, not a dollar invoice; no hard-coded pricing estimate is applied.
 
-The [20-paper extraction pilot](experiments/extraction-pilot/README.md) freezes the observed model/prompt comparisons and their evaluation audits. Its offline summary command checks per-paper totals and manuscript tables without launching workers. Those audits measure extraction errors; they are not an approval requirement for production ingestion. Schema checks enforce conventions but cannot guarantee that a paper was interpreted correctly.
+Schema checks enforce conventions but cannot guarantee that a paper was interpreted correctly. The current problem and mechanism definitions live in `atlas/problems.json` and `atlas/mechanisms.json`.
 
 ## Citation-ranked expansion
 
@@ -596,3 +596,46 @@ assembled with their preambles and bodies, and a resolved document terminator is
 required. Unknown conditionals cannot select an arbitrary filename or loader.
 Missing scientific files, unavailable source archives and remaining unsupported
 constructs stay deferred. Original source files are never rewritten.
+
+### Full-corpus reruns with a shared client
+
+`bsm_atlas.reingest` processes the retained primary-hep-ph versions into a
+separate working catalogue. It reuses the joint extraction prompt, response
+schema, canonical validator and intake code, including model-specific literature
+connections. A rerun does not overwrite the original pass or feed new-scope
+entries into an older review process.
+
+One owned Codex app-server handles independent, ephemeral paper contexts using
+the existing ChatGPT login. Luna runs at the configured effort (`--reasoning high` for the current full rerun), with tools disabled.
+Completed contexts are unloaded immediately. Prepared prompts, raw responses
+and reasoning are not saved; compact usage, source provenance and completion
+receipts remain. A temporary validated intake journal survives an interrupted
+write and is removed after intake. Retained TeX is never removed.
+
+Concurrency starts at eight and can increase to the configured ceiling (at most
+500) when measured completions show a throughput gain. Source starvation postpones
+a capacity comparison, and a lower concurrency limit is periodically retested
+as the mix of papers changes. The default limits reserve
+an estimated 2 GiB of available system memory and bound the runner's process-tree
+RSS to 4 GiB. Current paging, critical pressure, CPU use and the bounded writer
+queue can reduce or pause dispatch; submitted calls drain. Local work runs at
+lower priority, with a bounded pool of sixteen TeX readers and one catalogue writer. These are
+operational limits, not a claim about the account's provider-side capacity.
+
+Prepare a run directory containing a version-pinned `papers.json` manifest and an
+empty conventional `catalogue.json`. Inspect the frozen configuration first:
+
+```sh
+python -m bsm_atlas.reingest --run-dir /absolute/path/to/run
+python -m bsm_atlas.reingest --run-dir /absolute/path/to/run --execute
+```
+
+Use the saved frozen-runtime command when resuming an established run. The ledger
+skips terminal attempts, replays validated intake journals, and records an
+interrupted paid call without resubmitting it. Transient local-file errors receive at most three bounded source reads before
+any model call. Parser and integrity errors are not retried. Source failures
+are recorded separately and do not spend a model call. Infrastructure or quota failures stop
+new dispatch. A run-directory `STOP` or `PAUSE` marker also stops dispatch and
+allows submitted calls to finish. `status.json` records current activity,
+resource measurements and concurrency trials. A successful launch or heartbeat
+alone is not evidence of extraction progress; check completed receipts and intake.

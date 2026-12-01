@@ -36,3 +36,19 @@ website/problem-data.js
 website/mechanism-data.js
 website/downloads/
 corpus/
+
+# Private backups and verification records from the iCloud migration.
+.migration-backups/
+
+# Temporary validation and publication workspaces.
+output/
+.pytest_cache/
+*.log
+
+# Reproducible manuscript build intermediates.
+paper/**/*.aux
+paper/**/*.blg
+paper/**/*.fls
+paper/**/*.fdb_latexmk
+paper/**/*.out
+paper/**/*.synctex.gz

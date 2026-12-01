@@ -1,0 +1,154 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "paper_id",
+    "schema_version",
+    "paper_reading",
+    "models",
+    "paper_notes"
+  ],
+  "properties": {
+    "paper_id": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.0"
+      ]
+    },
+    "paper_reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage",
+        "notes"
+      ],
+      "properties": {
+        "coverage": {
+          "type": "string",
+          "enum": [
+            "full_text",
+            "partial_text",
+            "unusable"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model_id",
+          "identification",
+          "identification_note",
+          "identification_evidence",
+          "default_status",
+          "assessments"
+        ],
+        "properties": {
+          "model_id": {
+            "type": "string"
+          },
+          "identification": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "uncertain",
+              "not_identified"
+            ]
+          },
+          "identification_note": {
+            "type": "string"
+          },
+          "identification_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "quote",
+                "locator"
+              ],
+              "properties": {
+                "quote": {
+                  "type": "string"
+                },
+                "locator": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default_status": {
+            "type": "string",
+            "enum": [
+              "not_found",
+              "unclear"
+            ]
+          },
+          "assessments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "problem_id",
+                "status",
+                "rationale",
+                "evidence"
+              ],
+              "properties": {
+                "problem_id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "addresses",
+                    "mentions_only",
+                    "unclear"
+                  ]
+                },
+                "rationale": {
+                  "type": "string"
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "quote",
+                      "locator"
+                    ],
+                    "properties": {
+                      "quote": {
+                        "type": "string"
+                      },
+                      "locator": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "paper_notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,345 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,placeins}
+\usepackage{xurl,hyperref}
+\usepackage[preprint]{icml2027}
+% Census derived from the published release pinned in data/catalogue_snapshot.json.
+% Published snapshot accessed 30 November 2026: gauge-matter-22.
+% Refresh the census, tables, and numerical discussion as further papers are added.
+\input{data/census_numbers.tex}
+\newcommand{\gSM}{\mathfrak{g}_{\mathrm{SM}}}
+\newcommand{\gss}{\mathfrak{g}_{\mathrm{ss}}}
+\newcommand{\su}{\mathfrak{su}}
+\newcommand{\so}{\mathfrak{so}}
+\newcommand{\uone}{\mathfrak{u}(1)}
+\newcommand{\RSM}{\mathcal{R}_{\mathrm{SM}}}
+
+\icmltitlerunning{An Atlas of Forces and Matter Beyond the Standard Model}
+\begin{document}
+\twocolumn[
+\icmltitle{An Atlas of Forces and Matter Beyond the Standard Model}
+\begin{icmlauthorlist}
+\icmlauthor{Davi Bastos Costa}{chi}
+\icmlauthor{James Evans}{chi}
+\icmlauthor{Chenhao Tan}{chi}
+\end{icmlauthorlist}
+\icmlaffiliation{chi}{Data Science Institute, University of Chicago, Chicago, USA}
+\icmlcorrespondingauthor{Davi Bastos Costa}{davicosta@uchicago.edu}
+\icmlkeywords{New Gauge Interactions, Other Weak Scale BSM Models}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+Gauge symmetry and the representations of matter are the defining ingredients of the Standard Model. BSM Atlas uses the same ingredients to organize theories beyond the Standard Model (BSM). Each entry records a gauge algebra, the Lorentz and gauge representations of matter and their multiplicities in common conventions, and links to the papers that study it. We build the catalogue from arXiv papers: large language models extract candidate field inventories, and code validates, normalizes and merges them. Problems and Mechanisms layers connect entries to the physics questions and processes studied in their papers, with supporting source passages, and the Authors layer identifies the authors of the earliest paper linked to each entry. The common entry format makes the atlas easy to extend with further calculations; as examples, we derive perturbative anomaly equations and count renormalizable operators and physical parameters. In particle physics, individual BSM models usually serve to illustrate general mechanisms, because we can write down far more models than we have attention to study in detail. If AI makes it possible to study every model we write down, a systematic search might reveal mechanisms that appear only in sufficiently complex extensions, or a theory whose ingredients solve several problems at once. We outline three applications in which the atlas could play a central role: AI-assisted theory exploration, simulation-trained inference of gauge--matter structures from data, and a reproducible BSM benchmark.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Gauge symmetry and the representations of matter are the defining ingredients of the Standard Model. Its gauge algebra,
+\begin{equation}
+  \gSM=\su(3)\oplus\su(2)\oplus\uone,
+  \end{equation}
+chiral matter content and three generations form a striking structure whose origin remains unexplained. It can seem ungainly, even arbitrary, in its particulars, yet beautiful in its workings: gauge anomalies cancel exactly, and its dynamics span confinement, spontaneous symmetry breaking and weakly coupled scattering. In its minimal form, with massless neutrinos, the theory has just 19 free parameters, yet makes infinitely many predictions once their values are fixed. BSM Atlas takes these defining ingredients as a starting point for charting extensions of the Standard Model. Each entry gives the gauge algebra, the Lorentz and gauge representations of the matter fields, and their multiplicities, using a common notation and linking to the papers in which they are studied.
+
+We use \emph{Forces} as an accessible name for the gauge algebras, and \emph{Matter} for the matter fields and their representations under those algebras. The explorer presents these as \emph{Forces} and \emph{Forces and Matter}, each with a \emph{Semisimple part only} option. Abelian charges may be fixed or described by integer parameters and constraints.
+
+We build the atlas from arXiv papers, expressing complete field inventories in common conventions and comparing them with existing entries. Papers studying the same gauge--matter content share an entry, even when their interactions differ. The catalogue therefore grows both by adding structures and by linking further references to existing ones. These references supply the interactions, dynamics and physical context beyond the structural description. The \emph{Problems} and \emph{Mechanisms} layers connect entries to the questions and processes studied in those papers. A third layer, \emph{Authors}, identifies the earliest paper in the catalogue associated with each gauge--matter structure. As AI systems begin to propose and study models, we would like to keep the same record for their proposals. If an entry in the atlas turns out to describe nature, we would like to trace who first proposed it. Will that proposal have come from a human or an AI?
+
+The atlas complements tools for model construction and phenomenology, including FeynRules~\citep{FeynRules}, SARAH~\citep{SARAH}, GAMBIT~\citep{GAMBIT} and HEPMDB~\citep{HEPMDB}. Related cataloguing efforts include the Anomaly-free Atlas of Abelian charge assignments~\citep{AnomalyAtlas} and DarkMatterFM-Registry, which extracts machine-readable dark-matter model cards from the literature~\citep{DarkMatterFMRegistry}. Here the common organizing objects are gauge algebras and matter representations across several classes of BSM constructions.
+
+In particle physics, individual models are rarely what attracts the most attention. Most of the time they play a secondary role: they illustrate general mechanisms.\footnote{Among the 100 most cited hep-ph papers on INSPIRE, only 3 propose and study a model, against 29 that concern general mechanisms. The papers were classified by GPT-6.2 Sol.} For this purpose, the simplest model that exhibits a mechanism is usually the most convenient choice. It makes the essential ingredients easy to identify, and what we learn from it carries over to other models. This way of doing physics makes sense when attention is limited. Writing down a model can take a few lines; finding out what it predicts, and whether those predictions are already excluded, can take a paper. We can write down far more models than we have time to understand in detail, so we focus on general mechanisms, which group models into broader classes.
+
+With AI, it may become possible to study in detail every model we write down. A systematic search of this kind might reveal mechanisms that become apparent only in sufficiently complex extensions. More striking still would be a theory in which the ingredients needed to solve one problem turn out to solve the others as well, leaving so little freedom to arrange things by hand that we might wonder whether nature had made the same choice. The prospect that AI could make charting the space of theories at scale both feasible and important motivates our atlas. It also points to three applications in which the atlas could play a central role.
+
+The first is AI-assisted theory exploration (Section~\ref{sec:ai-search}). An AI-assisted workflow could retrieve a known structure, propose a modification, construct interactions, calculate observables and compare predictions with data; structural comparison can identify an existing entry or locate nearby constructions. The second is simulation-trained inference across structures (Section~\ref{sec:inference}). Atlas entries could label training data: starting from an entry, one would specify interactions and sample masses, couplings, vacua and experimental conditions, and learn to infer the gauge--matter structure from the resulting observations. The third is BSM Benchmark (Section~\ref{sec:benchmark}), a project under development to turn the atlas's framework and resources into a structured, reproducible benchmark, with tasks ranging from recovering a field inventory from a paper to deriving predictions from a specified theory. Each requires additional work beyond the catalogue.
+
+Section~\ref{sec:atlas} describes the atlas, its construction and extensions. Section~\ref{sec:results} presents its browsing views, filters and catalogue statistics. Section~\ref{sec:applications} outlines the applications.
+
+\section{The atlas}
+\label{sec:atlas}
+
+\subsection{Algebras and representations}
+\label{sec:objects}
+
+An entry consists of a gauge algebra and a matter inventory,
+\begin{equation}
+\begin{aligned}
+\mathcal E&=(\mathfrak g,\mathcal R),\\
+\mathfrak g&=\bigoplus_a\mathfrak g_a\oplus\uone^{\oplus k},\\
+\mathcal R&=\{(\ell_i,\rho_i,m_i)\}_i.
+\end{aligned}
+\label{eq:entry}
+\end{equation}
+Here $\mathfrak g_a$ are compact simple Lie algebras, $\ell_i$ and $\rho_i$ are Lorentz and gauge representations, and $m_i$ counts copies. Non-Abelian representations are stored by exact highest-weight Dynkin labels. Abelian charges are specified for each generator.
+
+We record gauge algebras because the atlas remains agnostic about the global form of the gauge group. Matter representations constrain the compatible global forms, but the atlas does not select a group or a quotient by its centre. Entries sharing a gauge algebra may therefore differ in their global gauge structure~\citep{GlobalStructure}.
+
+The inventory is complete within one stated description, such as a UV theory or an effective theory at a specified scale. Independent fields are counted once; dependent composites and Hermitian conjugates are not added as separate fields. Four-dimensional Lorentz representations use $(j_L,j_R)$, while higher-dimensional entries retain the appropriate Lorentz data. Table~\ref{tab:sm} gives the Standard Model inventory as an example.
+
+
+\begin{table}[htb]
+  \caption{Standard Model reference inventory. Field symbols and representation dimensions are explanatory notation; exact Dynkin labels and multiplicities determine the stored mathematical objects.}
+  \label{tab:sm}
+\centering
+  \small\setlength{\tabcolsep}{3pt}\begin{tabular}{lccc}
+  \toprule
+  Field notation & Lorentz irrep & \shortstack{Gauge notation\\$(\su(3),\su(2))_q$} & Copies \\
+  \midrule
+  $Q$ & $(\tfrac12,0)$ & $(\mathbf3,\mathbf2)_{1}$ & 3 \\
+  $u^c$ & $(\tfrac12,0)$ & $(\overline{\mathbf3},\mathbf1)_{-4}$ & 3 \\
+  $d^c$ & $(\tfrac12,0)$ & $(\overline{\mathbf3},\mathbf1)_{2}$ & 3 \\
+  $L$ & $(\tfrac12,0)$ & $(\mathbf1,\mathbf2)_{-3}$ & 3 \\
+  $e^c$ & $(\tfrac12,0)$ & $(\mathbf1,\mathbf1)_{6}$ & 3 \\
+  $H$ & $(0,0)$ & $(\mathbf1,\mathbf2)_{3}$ & 1 \\
+  \bottomrule
+  \end{tabular}
+  
+  \end{table}
+
+All independent four-dimensional Weyl fermions are written as left-handed. Replacing a right-handed field by its left-handed charge conjugate conjugates its non-Abelian representations and reverses its Abelian charges. A Dirac multiplet therefore supplies two independent left-handed components. Multiplicity counts copies of a representation, rather than its dimension.\footnote{Scalar multiplicity counts irreducible real gauge modules. An unconstrained complex scalar in a real-type irrep gives two copies of its real form; one in a complex- or pseudoreal-type irrep gives one real module. Thus a neutral complex singlet gives two real singlets, while the Standard Model Higgs doublet gives one module with four real components. Field reality is taken from the source.}
+
+Numerical Abelian charges use primitive integers~\citep{CostaDobrescuFox2019,CostaDobrescuFox2020,Costa2020Um}. For each generator, we clear denominators across the complete matter inventory and divide by the greatest common divisor of the nonzero charges. The familiar Standard Model convention is $q=6Y$. With several Abelian factors, we retain an explicit generator basis; the present comparison removes individual rescalings, signs and permutations, but does not identify arbitrary mixtures of generators.
+
+
+
+An entry may describe a parameterized family with fixed gauge factors and matter representations, and charges of the form
+\begin{equation}
+q_{ib}=p_{ib}(z_1,\ldots,z_r),\qquad
+\mathbf z\in\mathbb Z^r,\quad C(\mathbf z).
+\label{eq:family}
+\end{equation}
+The $p_{ib}$ are exact integer polynomials and $C$ records the stated constraints. A family is stored once, without enumerating its members. Polynomial expressions and parameter names are standardized, but the comparison does not attempt arbitrary reparameterizations or prove equivalence of constraint domains.
+
+\FloatBarrier
+
+\subsection{Sources, construction and access}
+\label{sec:construction}
+
+The catalogue separates papers from gauge--matter entries. Paper records include bibliographic metadata and a versioned arXiv identifier where available. For historical papers without an arXiv version, the atlas records a publication date and source link. Entries contain their specifications and links to the papers studying them, with source sections, equations or tables where available. Model names and aliases aid navigation without defining structural identity.
+
+We first assigned each versioned paper to a GPT-6 Luna agent, which read the field definitions, equations and tables and returned the gauge--matter inventories it could identify. The initial run admitted only inventories specified in the paper or explicitly inherited from a reference theory such as the SM or MSSM. A later run also admitted entries completed by stated atlas conventions. For example, a paper may specify an entire four-dimensional dark sector in isolation. We can append the SM as a spectator, taking the fields of each sector to be neutral under the gauge algebra of the other, without choosing a portal interaction. If a paper specifies the SM fermions and their new Abelian charges but omits the Higgs sector, we can add one SM Higgs doublet and leave its charge under each new $U(1)$ as an independent integer unless the paper fixes it. In the later run, each paper--entry link records the gauge factors, matter fields or individual charge and representation assignments supplied by the atlas. The same inventory can thus be fully specified in one paper and require a completion in another.
+
+Code normalizes field and factor order, repeated rows, Abelian charge units and scalar conventions. When two inventories match, the atlas adds a reference to the existing entry. We then assigned papers for which Luna found an entry to GPT-6.1 Terra. Each Terra agent read the same paper and extraction conventions without seeing Luna's answer and returned its own inventories. We also selected some papers for which Luna had found no entry. Agreement on the normalized field content, subject to quality checks, marks an extraction as \emph{checked}. There are many ways to misread a field table; independently recovering the same representations, charges and multiplicities gives us more confidence in the result, although both models can share a mistake. When a complete, valid Terra reading disagrees, we adopt its result for that paper and queue the disagreement for a third model (Sol). An inconclusive reading leaves the previous inventory in place pending another review.
+
+In the run allowing atlas completions, the review registry of 30 November 2026 contained 31,675 papers, of which 18,861 were marked checked and 8,561 were queued for Sol. Table~\ref{tab:construction-tokens} gives the recorded token use. Together the two campaigns recorded at least 16.85 billion input tokens and 191.6 million output tokens, including attempts that yielded no entry.
+
+\begin{table}[t]
+\caption{Recorded token use in millions for the two principal extraction and inventory-review campaigns. The first covers the November Luna primary run and Terra review through 23 November; the second covers the run allowing completions and its Terra reviews through 30 November. Totals are lower bounds from retained usage records. Separate annotation and authorship runs are excluded.}
+\label{tab:construction-tokens}
+\centering
+\begin{tabular}{llrr}
+\toprule
+Scope & Agent & Input & Output \\
+\midrule
+Source-defined & Luna & 5,419.3 & 35.5 \\
+               & Terra & 1,291.7 & 15.5 \\
+With completions & Luna & 7,969.0 & 111.9 \\
+                 & Terra & 2,172.8 & 28.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sloppypar}
+\raggedright
+The explorer and its JSON, CSV and SQLite downloads are derived from the same catalogue. The explorer is available at \url{https://davibc.com/bsm-atlas/}, and data and code at \url{https://github.com/bastoscostadavi/bsm-atlas}. The histograms and structural census use the published catalogue snapshot accessed on 30 November 2026, convention version \texttt{gauge-matter-22}, with its release descriptor in \path{paper/icml2027/data/catalogue_snapshot.json} and census in \texttt{paper/icml2027/census.json}; the source digest begins \texttt{8ff1b900238e}. Analysis scripts and count tables are in \texttt{paper/icml2027/}; \path{paper/icml2027/prepare_catalogue_snapshot.py} verifies the published source hashes and saves the count and connection tables; \path{paper/icml2027/plot_catalogue_statistics.py} reproduces Fig.~\ref{fig:catalogue-statistics} from these saved inputs, using the thirteen published problem definitions and 31 mechanism definitions. The original annotation taxonomies, prompts and protocols are retained in \path{paper/icml2027/data/annotation-protocols/}. The current taxonomy definitions used by ingestion are in \path{atlas/problems.json} and \path{atlas/mechanisms.json}. Compact published annotations are retained in \path{atlas/literature_baseline.json}, with subsequent paper-specific associations in \path{atlas/literature_links.json}. Private source texts and raw worker logs are not redistributed.
+\end{sloppypar}
+
+\subsection{Problems, Mechanisms and Authors}
+\label{sec:layers}
+
+Problems and Mechanisms add physical context on top of the structural catalogue. A problem is a question a model is studied to address, such as dark matter or neutrino masses; a mechanism is a physical process it realizes, such as thermal freeze-out or a seesaw. The published layers contain 13 problem definitions and 31 mechanism definitions, each with explicit inclusion and exclusion criteria.\footnote{The initial problem extraction used sixteen questions. The published layer omits the three questions about established-theory dynamics: confinement, the QCD mass gap and hadron structure.} These annotations reuse the same entry identifiers without changing the gauge--matter specification.
+
+We built the initial layers from the 2,240 linked papers in the 29 October catalogue snapshot, using separate problem and mechanism passes with GPT-6 Luna at medium reasoning. Each worker received one version-pinned full text, all entries linked to that paper, the relevant taxonomy and a structured output schema, with tools and web access disabled. It was instructed to match each entry to the paper's model and description scale before assessing each paper--entry--problem or paper--entry--mechanism relation. The prompt required source support for that particular realization, rather than inferring an application from a familiar model name or field inventory. Unavailable full texts and processing failures remained explicit outcomes.
+
+A positive assessment, labeled \texttt{addresses} for a problem or \texttt{implements} for a mechanism, includes a rationale, short source quotations and line locators. Background mentions, uncertain attributions and no detected relation are recorded separately; only positive assessments create public links. Code checks identifiers, coverage rules, quotation presence and length, and locator consistency. Evidence flags are retained for review. These checks support traceability, while scientific interpretation remains provisional. A positive link can also describe a test or exclusion of a mechanism; it does not certify a viable solution.
+
+The annotations are stored separately from the structural catalogue and joined to entries through their source papers. The explorer exposes these layers through the filters described in Sec.~\ref{sec:views}. Subsequent harvesting extends both layers alongside new field inventories, mapping each paper's connections to the matched catalogue entries.
+
+The Authors layer credits the authors of the oldest paper linked to each entry and displays the paper, date and source link. An earlier paper can receive that credit once its association with the inventory is established. This records the earliest source in the catalogue; historical priority can extend beyond the papers collected so far. Separate contribution records can identify who proposed, added or reviewed an entry in the atlas.
+
+\subsection{Atlas extensions}
+\label{sec:extensions}
+
+The atlas derives further properties directly from each entry's gauge algebra, matter representations, charges and multiplicities. Two implemented extensions calculate perturbative anomaly equations and count renormalizable operators and physical parameters. Both use the recorded inventory, without additional information from the source papers.
+
+\paragraph{Anomaly equations.}
+In four dimensions, the contributions come from independent left-handed Weyl fermions. Let fermion $i$ have multiplicity $m_i$, representation $R_{ia}$ under simple factor $\mathfrak g_a$, and charge $q_{i\alpha}$ under Abelian factor $\alpha$. Define
+\begin{equation}
+D_i=\prod_b\dim R_{ib},\qquad
+D_i^{(a)}=\prod_{b\ne a}\dim R_{ib},
+\label{eq:anomaly-dimensions}
+\end{equation}
+where the products run over simple factors. Perturbative cancellation requires~\citep{BilalAnomalies}
+\begin{align}
+\mathcal A_{\mathfrak g_a^3}
+ &=\sum_i m_i D_i^{(a)} A_a(R_{ia})=0,
+\label{eq:anomaly-cubic}\\
+\mathcal A_{\mathfrak g_a^2\uone_\alpha}
+ &=\sum_i m_i D_i^{(a)}\,2T_a(R_{ia})q_{i\alpha}=0,
+\label{eq:anomaly-mixed}\\
+\mathcal A_{\alpha\beta\gamma}
+ &=\sum_i m_i D_i q_{i\alpha}q_{i\beta}q_{i\gamma}=0,
+\label{eq:anomaly-abelian}\\
+\mathcal A_{\mathrm{grav}^2\uone_\alpha}
+ &=\sum_i m_i D_i q_{i\alpha}=0.
+\label{eq:anomaly-gravity}
+\end{align}
+The Abelian indices may coincide. The cubic index $A_a$ is normalized to one on the fundamental of $\su(N)$ for $N\ge3$; the first coefficient vanishes identically for algebras without a cubic invariant. The quadratic index $T_a$ uses long roots of squared length two, with $2T_a=1$ for an $\su(N)$ fundamental. Scalars and ordinary vectors contribute zero. The calculation uses exact arithmetic and displays the coefficients for each entry. For symbolic charges, it gives polynomial cancellation conditions within the recorded domain; it does not solve that domain. These equations concern perturbative anomalies and do not determine the consistency of every global form of the gauge group.
+
+\paragraph{Renormalizable operators.}
+We count independent Hermitian, Lorentz- and gauge-invariant operators of mass dimension at most four, with freely variable real coefficients and canonically normalized matter kinetic terms. This is the total real coefficient count before field redefinitions, denoted $N_{\mathrm{ops}}$ in the explorer. No additional discrete, flavor, CP or supersymmetry relations are imposed.
+
+Let $S$ be the complexification of the full real scalar module and $F$ the full left-handed Weyl gauge representation, both including multiplicities. Write $\nu(V)=\dim\operatorname{Hom}_{\mathfrak g}(\mathbf1,V)$ for the number of gauge singlets, including the requirement of zero Abelian charge. The scalar-potential, fermion-mass and Yukawa contributions are
+\begin{equation}
+\begin{aligned}
+N_V&=\sum_{d=1}^{4}\nu\!\left(\operatorname{Sym}^{d}S\right),\\
+N_M&=\nu\!\left(\operatorname{Sym}^{2}F\right),\\
+N_Y&=\nu\!\left(S\otimes\operatorname{Sym}^{2}F\right).
+\end{aligned}
+\label{eq:parameter-singlets}
+\end{equation}
+The symmetric fermion product accounts for the antisymmetric Lorentz spinor contraction. Scalar reality is included through $S$, while masses and Yukawa coefficients are complex and contribute twice their complex count. With $s$ simple gauge factors and $k$ Abelian factors,
+\begin{equation}
+N_{\mathrm{ops}}=N_V+2N_M+2N_Y+2s+\frac{k(k+1)}{2}.
+\label{eq:parameter-total}
+\end{equation}
+The last terms count one gauge kinetic coefficient and one theta angle per simple factor, together with Abelian kinetic mixing. Fixed matter kinetic terms, vacuum energy, gravity and Abelian theta terms are excluded. Exact representation characters and singlet projection determine the independent contractions, including flavor components; related interaction-enumeration methods are implemented in Sym2Int~\citep{Sym2Int}.
+
+\paragraph{Physical parameters.}
+Allowed field-basis changes identify coefficients describing the same theory. If $\mathcal B$ is the continuous redefinition group and $H$ its stabilizer at generic couplings, the number of physical parameters is~\citep{SantamariaParameters}
+\begin{equation}
+N_{\mathrm{phys}}=N_{\mathrm{ops}}-r_{\mathrm{gen}}
+ =N_{\mathrm{ops}}-\dim\mathcal B+\dim H.
+\label{eq:parameter-physical}
+\end{equation}
+The redefinitions include unitary rotations among identical Weyl fields, orthogonal, unitary or symplectic scalar rotations, and translations of neutral real scalars. Chiral rephasings also shift theta angles. Free Abelian kinetic redundancies are removed in the flat-space convention without monopoles. Surviving continuous symmetries belong to $H$ and therefore do not remove parameters.
+
+The implementation constructs the infinitesimal action on real coefficient coordinates $c$,
+\begin{equation}
+\delta c=M(c)\epsilon,\qquad
+r_{\mathrm{gen}}=\operatorname{rank}_{\mathrm{generic}}M(c),
+\label{eq:parameter-orbit}
+\end{equation}
+and certifies the rank using exact matrix minors and stabilizer bounds, or symbolic elimination. For example, the Standard Model has $N_{\mathrm{ops}}=61$ and $N_{\mathrm{phys}}=19$. Counts refer to generic couplings; special degeneracies or imposed relations define different families. Unsupported calculations or exhausted calculation limits are recorded without assigning a count.
+
+These extensions illustrate how the common entry format makes it straightforward to add further calculations and derived properties. Results are recalculated from the inventory when the atlas is rebuilt, with their assumptions and coverage retained.
+
+\section{Exploring the atlas}
+\label{sec:results}
+
+\subsection{Browsing views and filters}
+\label{sec:views}
+
+The four mathematical views are presented through two browsing sections, \emph{Forces} and \emph{Forces and Matter}, each with a \emph{Semisimple part only} checkbox. By default, \emph{Forces} groups entries by their full gauge algebra, while \emph{Forces and Matter} displays their complete gauge--matter inventories. Enabling the checkbox in either section omits all Abelian factors, including hypercharge. It then groups entries by their semisimple gauge algebra or by their shared semisimple matter content, respectively. These are the four views in Table~\ref{tab:census}, all derived from the same catalogue. Group links lead to the corresponding full entries.
+
+The semisimple part is
+\begin{equation}
+\gss=[\mathfrak g,\mathfrak g]=\bigoplus_a\mathfrak g_a.
+\end{equation}
+For matter, this projection restricts the representations to $\gss$ and combines identical rows. Scalar modules are decomposed again when necessary: a scalar charged only under an omitted $\uone$ becomes two real singlets. Thus the projection preserves the underlying real field space.
+
+\begin{table}[htb]
+\caption{The four views, accessed through two browsing sections and the \emph{Semisimple part only} checkbox. Counts refer to the published catalogue snapshot accessed on 30 November 2026; a symbolic charge family counts once.}
+\label{tab:census}
+\centering
+\small\setlength{\tabcolsep}{3pt}\begin{tabular}{lrr}
+\toprule
+\shortstack{Semisimple\\part only} & \shortstack{Forces\\(gauge algebras)} & \shortstack{Forces and Matter\\(gauge--matter spectra)} \\
+\midrule
+Off (full) & \AtlasFullAlgebras & \AtlasEntries \\
+On (semisimple) & \AtlasSemisimpleAlgebras & \AtlasCores \\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+The \emph{Filters} panel offers \emph{Problems} and \emph{Mechanisms} selections. An entry must have a positive source association with every selected term and satisfy the catalogue search and structural grouping. All four views use these same matches: an algebra or matter-core group appears only if it contains a matching entry. Selecting dark matter, thermal freeze-out and coannihilation, for example, retrieves entries linked to all three.
+
+The Problems and Mechanisms buttons open each entry's supporting papers and evidence. Selections persist across views and group navigation, with shareable URLs. A match may combine different papers or model variants and does not establish that all selected applications occur together in one realization.
+
+\subsection{Catalogue statistics}
+\label{sec:statistics}
+
+The published snapshot contains \AtlasEntries{} entries, including \AtlasFamilies{} symbolic charge families, linked to \AtlasLinkedPapers{} of the \AtlasPapers{} papers in the bibliography through \AtlasPaperLinks{} associations. Figure~\ref{fig:catalogue-statistics} summarizes how papers, entries, problem associations and mechanism associations are distributed. All four panels use the published release of 30 November 2026.
+
+% Declare the float at its first reference so the next page can carry it.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/catalogue_statistics.pdf}
+\caption{Catalogue statistics, 30 November 2026. (a) Entries per linked paper (30,823 papers). (b) Papers per entry (8,227 entries), in doubling count ranges on a logarithmic count axis. (c) Distinct problem types per assessed entry (4,191 entries; 13 possible types). (d) Distinct mechanism types per assessed entry (4,206 entries; 31 possible types). All panels use logarithmic frequency axes. Panels (c) and (d) include evidence-flagged positive associations. Zero denotes an assessed entry with no positive association; unassessed entries are excluded.}
+\label{fig:catalogue-statistics}
+\end{figure*}
+
+The Standard Model's non-Abelian algebra dominates this collection: 5,497 entries have semisimple part $\su(3)\oplus\su(2)$. Of all \AtlasEntries{} entries, \AtlasSharedEntries{} share their semisimple matter core with at least one other entry. The three vector-like quark doublets with hypercharges $-5/6$, $1/6$ and $7/6$ in Ref.~\citep{VLQ} give a simple example: they are distinct full entries but have the same non-Abelian matter content when combined with the Standard Model.
+
+The paper linked to the most entries is \emph{Flavor Symmetric Sectors and Collider Physics}~\citep{FlavorSymmetricSectors}, with 35 distinct inventories. In the other direction, the MSSM is linked to 10,824 papers, the most for any entry. Both the MSSM and the two-Higgs-doublet model are associated with all thirteen problem types across their linked papers.
+
+Ernest Ma appears as an author of the earliest linked paper for 239 distinct entries, the most under any recorded name in the \href{https://github.com/bastoscostadavi/bsm-atlas/releases/tag/atlas-8ff1b900238e-4c8355b8-gauge-matter-22-entry-review-90ba496dae3c}{30 November release}.
+
+The mechanism layer covers 4,206 entries, leaving 4,021 unassessed. The MSSM has the widest range of positive associations, with 24 of the 31 mechanism types. Among assessed entries, 830 have no positive mechanism association.
+
+The problem layer covers 4,191 entries, including 757 with no positive problem association. The remaining 4,036 entries are unassessed. Annotation coverage therefore remains incomplete in both layers. Problem and mechanism counts are unions of source associations across papers and variants, including evidence flagged for review. They establish neither demonstrated solutions nor simultaneous realizations of all linked mechanisms. More extensively studied structures also have more opportunities to acquire links. The results provide starting points for comparing the underlying papers and mechanisms through the explorer.
+
+
+\FloatBarrier
+
+\section{Prospective applications}
+\label{sec:applications}
+
+The atlas supplies common structural records and references for three related applications. Each requires additional work beyond the catalogue.
+
+\subsection{AI-assisted theory exploration}
+\label{sec:ai-search}
+
+This application is motivated by the hypothesis that the characteristic scales of a BSM theory lie far below the scale of further new physics, such as the Planck scale. This separation makes a renormalizable Lagrangian a useful starting description, with higher-dimensional operators suppressed by the higher scale. There may then be a renormalizable extension of the Standard Model that addresses its open problems and continues to account for new experimental results as they appear. A search over gauge--matter structures, carried out model by model, is one way to look for it.
+
+An AI-assisted workflow could retrieve a known structure, propose a modification, construct interactions, calculate observables and compare predictions with data. Atlas entries provide starting inventories and references; structural comparison can identify an existing entry or locate nearby constructions. Consistency checks, parameter choices and phenomenological calculations would then use additional physics tools, including those in Refs.~\citep{FeynRules,SARAH,GAMBIT}.
+
+Experimental resources are complementary. The NSF AI Datasets programme supports improving scientific datasets for automated analysis~\citep{NSFAIDatasets}. Making collider data and analysis interfaces accessible to AI systems could help connect atlas-based theory searches to observations. A useful evaluation would ask whether such a workflow reproduces known results and investigates new candidates within a stated computational budget. A new catalogue entry alone would not establish a new viable theory.
+
+\subsection{Simulation-trained inference across structures}
+\label{sec:inference}
+
+This application has a different motivation: existing data may contain correlations that current analyses do not exploit. The observable effects of a BSM theory may themselves be small, but a common underlying theory relates departures from Standard Model predictions across measurements. Their collective pattern may reveal a signal hidden in individual observations. Learning to infer the underlying structure from data is one way to look for such patterns.
+
+Atlas entries could label training data for learning to infer gauge--matter structures from observations. Starting from an entry, one would specify interactions and sample masses, couplings, vacua and experimental conditions to generate diverse simulated datasets. The linked papers would guide these choices. The proposed learning task is
+\begin{equation}
+D\longmapsto p_\varphi(s\mid D),\qquad s=(\mathfrak g,\mathcal R),
+\label{eq:inference}
+\end{equation}
+where $D$ is a dataset and $s$ its structural label. A distribution over labels can retain ambiguity when several structures give similar observations. For unordered event collections, a Set Transformer~\citep{SetTransformer} is one possible architecture.
+
+Substantial variation within each label is essential. The pMSSM studies in Refs.~\citep{ATLASpMSSM,Snowmass} illustrate how one gauge--matter inventory supports many spectra and signatures. A shared model would therefore need many realizations of each structure, with evaluation on parameter regions and experimental settings beyond those used for training. Applying it to real data would also require calibrated uncertainties and checks of simulation dependence.
+
+\subsection{Beyond the Standard Model benchmark}
+\label{sec:benchmark}
+
+BSM Benchmark~\citep{BSMBenchmark} is a project under development to turn the atlas's framework and resources into a structured, reproducible benchmark. The catalogue provides common inputs and source references from which evaluation tasks can be built. Possible tasks include recovering a field inventory from a paper, recognizing structures written in different conventions, and retrieving source-supported applications of a model.
+
+More demanding tasks could extend to constructing interactions or deriving predictions from a specified theory. Each would require a clear question, the necessary physical assumptions and independently checked reference answers. The benchmark design and evaluation criteria remain to be established; the atlas provides a starting collection of structures and sources for that work.
+
+\section{Conclusions}
+
+BSM Atlas organizes published constructions by their forces and matter content, using common conventions and links to their sources. Its four views connect full specifications to shared gauge algebras and non-Abelian matter content. Problems and Mechanisms add source-linked layers for exploring the questions and processes studied with those structures. The Authors layer links each entry to the authors of its earliest associated paper.
+
+We hope that the atlas itself will serve as a useful resource for the particle physics community, supporting literature searches and comparisons of model structures. It also provides a common starting point for the prospective exploration, inference and benchmarking applications described above.
+
+We welcome feedback and collaboration on the atlas, including reports of missing models or papers, corrections to inventories and annotations, suggestions for its scope, and contributions to new calculations and applications. Source references and concrete field specifications make such contributions particularly useful. Reports and proposals can be submitted through the project repository at \url{https://github.com/bastoscostadavi/bsm-atlas/issues}.
+
+\section*{Acknowledgments}
+
+We thank Patrick Fox, Liantao Wang, David Miller, and Clay Cordova for helpful discussions. We thank David Miller in particular for suggesting the connection to the NSF AI Datasets programme.
+
+\section*{Impact Statement}
+
+The atlas can help physicists find earlier studies of a field content and compare how different theories address the same problem. Its records can also be reused at a scale at which a single extraction error may affect many calculations. An omitted fermion, for example, can change whether a gauge anomaly cancels. Uneven coverage can also make a well-studied mechanism appear more common than it is. The atlas links entries to their sources, retains evidence for problem and mechanism assignments, and distinguishes unassessed entries in its statistics. These features allow users to check the records on which a result depends and to identify corrections.
+
+\section*{AI Disclosure Statement}
+
+We used large language models to extract candidate field inventories from papers and GPT-6 Luna to annotate the initial links to problems and mechanisms. Sections~\ref{sec:construction} and~\ref{sec:layers} describe the inputs and checks. Code validates representations, charges and multiplicities and checks the source locators supplied with annotations. Assessing whether a passage supports the physics interpretation still requires reading it in context. GPT-6.2 Sol classified the 100 papers discussed in the Introduction. We also used an AI assistant to prepare analysis and plotting code for the catalogue statistics and to draft and revise portions of the manuscript. The histogram counts can be reproduced from the catalogue snapshot specified in Section~\ref{sec:construction}.
+
+\bibliographystyle{icml2027}
+\bibliography{references}
+\end{document}

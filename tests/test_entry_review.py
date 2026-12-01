@@ -56,6 +56,21 @@ class EntryReviewTests(unittest.TestCase):
         entry['references'] = [{'paper_id': self.paper['id'], 'locators': ['Terra table 1']}]
         return entry
 
+    def test_automorphic_reextraction_agrees_and_preserves_the_original_slot(self):
+        from tests.test_gauge_automorphisms import spectrum, conjugated
+        self.entry.update(id='original',name='Original',specification=normalize(spectrum()))
+        write_json(self.source,self.data)
+        self.baseline=review.capture(self.data,self.links,self.paper)
+        candidate=deepcopy(self.entry)
+        candidate.update(id='conjugate',name='Conjugate',
+                         specification=normalize(conjugated(self.entry['specification'])))
+        record=review.finish(self.job,self.row([candidate]),self.baseline,self.source)
+        data=load(self.source)
+        self.assertEqual([e['id'] for e in data['entries']],['original'])
+        self.assertEqual(record['state'],'agreement');self.assertTrue(record['checked'])
+        self.assertFalse(record['needs_sol'])
+        self.assertEqual(record['terra']['fingerprints'],[identity(data['entries'][0]['specification'])['fingerprint']])
+
     def luna_skip(self, confidence='medium'):
         self.data['entries'] = []
         write_json(self.source, self.data)

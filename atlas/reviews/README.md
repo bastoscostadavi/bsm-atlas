@@ -61,3 +61,48 @@ fingerprint, reconciles duplicate spectra, and preserves the superseded entry
 and detached annotations in `2026-11-19-inverse-seesaw-generations.json`.
 The reference locator explicitly records the generation completion. The
 published correction is pinned by `atlas/snapshot.json`.
+
+## Gauge-factor automorphism consolidation, 30 November 2026
+
+The complete 9,091-entry working catalogue was compared modulo finite
+Dynkin-diagram automorphisms applied globally to the fields of each gauge
+factor. Exactly 57 duplicate pairs were consolidated, leaving 9,034 entries.
+The exact-SM-algebra subset decreased from 3,954 to 3,953. This includes the
+colour-conjugate copy of the SM plus three sterile neutrinos; the other matches
+occur in larger gauge algebras. Numerical members of symbolic families remain
+separate entries.
+
+The [merge record](2026-11-30-gauge-automorphisms.json) lists every retained and
+merged ID and its fingerprint. References, source flags, annotations, review
+bindings, contribution events and old URLs are preserved. The retained
+coordinate fingerprints and display specifications stay stable. The ordinary
+writer and database preflight now check this additional equivalence as well.
+
+`python3 -m bsm_atlas.consolidate_automorphisms` audits without writing;
+`--write` applies a source-hash-guarded plan, saving verified original files
+before the individually atomic updates. Complete catalogue validation and a
+second exact orbit sweep passed, with no remaining duplicate group under this
+rule. Publication follows the usual new-data-release procedure.
+
+## SM-baseline scope withdrawals, 30 November 2026
+
+At the curator's request, eight identified Higgsless SM-algebra inventories and
+three reduced-generation SM inventories were withdrawn. The latter comprise
+the two-generation seesaw, the one-generation SM with a neutral right-handed
+neutrino, and the one-generation variable-hypercharge neutrino family. The
+remaining symbolic hypercharge families are retained; a symbolic charge does
+not exempt an inventory from the reduced-generation withdrawal.
+
+The [withdrawal record](2026-11-30-sm-baseline-withdrawals.json) preserves the
+complete removed entries, their original positions and affected annotation and
+review records. Bibliography records and surviving spectra are unchanged.
+Active annotations are detached and historical publication approvals are
+overridden for every supported gauge-automorphism representative of each
+withdrawn inventory. One- or two-generation **new sectors** added to a complete
+SM are outside this withdrawal.
+
+Reproduce with `python3 -B scripts/review_sm_baseline_scope.py` (dry run by
+default); `--write` requires the original inventory fingerprints and refuses to
+overwrite an earlier audit. The working totals decrease from 9,034 to 9,023
+entries and from 3,953 to 3,942 entries with exactly the SM gauge algebra. A new
+immutable data release is required to publish these withdrawals.

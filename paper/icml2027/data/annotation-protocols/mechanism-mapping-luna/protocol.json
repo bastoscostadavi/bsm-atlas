@@ -1,0 +1,72 @@
+{
+  "schema_version": "mechanism-mapping-luna-protocol-1",
+  "dated": "2026-11-04",
+  "created_utc": "2026-11-04T16:42:14.457959+00:00",
+  "input_sha256": {
+    "manifest.json": "4b4c3415869ff8af94e2f2605d8e685862da36e539df6788f6be6afdd1d8aae2",
+    "mechanisms.json": "fae3f2a9eff27e2c0fac0e0b293c64a00ff8ccd94e5d6c1bcc28dadb8a0a1ba1",
+    "prompt.txt": "d958ca343eaccf84d641030025c926913357491437ef67128c7a287ba3ef8a38",
+    "response.schema.json": "43b68ddf3105389a9e5b0223495019ed1cd01cd51abdfd72c69f681ddb1c16fb",
+    "FIELD_CONTENT_CONVENTIONS.md": "1127fa1ea15f894f2f2e8f91b77e32771bf03cb15fe9dd7b1e02742a899dbaad"
+  },
+  "production_code_sha256": {
+    "freeze.py": "95fc40f64e3311aa251e7f6e2b56841c8c12695f0fa94f445efe3803d4465673",
+    "run.py": "ddf2764a26671052348e9fd54eec69e1f2ffecd9fdd6e0e230faa2b087fd515b",
+    "validation.py": "4623d7ec61b428b81bcab788a8cbf7af91b71436adecb9c8927dce3bf5017a19",
+    "providers.py": "9d59536711bede8d04834cf5b515d9f219ec98a2c19d9c4a2820609e9b1e1f10",
+    "reporting.py": "93b52a2eab6eca511aa7f64311a7c201b615b19bc0f6c5af28ffe368e4b6ff92",
+    "sources.py": "b015c0d6bc4707440a5d2124973649759fc470e3a1faaa4aae39bfe8f3c15435",
+    "launch.py": "39b2ec9fecf46a481a54c850dafff27d515148f60bb4f665a8763ed3da66fa0b",
+    "cache_roundtrip_fix.py": "88ad183a23b3c3dad7777f8d8eaaa0af592feaa65e321ff6af869245b7a9a79c",
+    "source_acceleration.py": "68fa5c81c89641537a980e999c4e8dff4f36dd207977aaf1ebd2cc0525a97cac",
+    "recover_source_routes.py": "90a0ecdbce6ce38fd5d73d4f8c86df9df552fb05478cfc9191f48ccdb5596dc1"
+  },
+  "dependency_code_sha256": {
+    "bsm_atlas/papers.py": "2ab3f8255cdcbe9376a86cfeb47dd771df91535db2b7383b534f3c734104a120",
+    "bsm_atlas/tex_source.py": "cc036ed1692e66abf366e83b8e1f124d6c9f53c92217e93096e872b20860ee22",
+    "bsm_atlas/request_gate.py": "77679f95bbdbec490b04602772129f37b90877b9e8ee45bda55340ac2fd557a1",
+    "bsm_atlas/harvest.py": "bc28277f15f756eb23ddb1c75895ab62ee9c2a6ebb738447876282362b72e795",
+    "bsm_atlas/claude_worker.py": "a672d7bb017900107e2096495a7a6f050b55fdeb5a9d49a6ff9548124e4cc041",
+    "bsm_atlas/catalogue.py": "781ea250ee52dff34d7b9bef66e2f96aea4495d7f090998a2c92ce04754720c3"
+  },
+  "population": {
+    "catalogue_papers": 10043,
+    "catalogue_models": 1024,
+    "linked_papers": 2240,
+    "model_paper_pairs": 4724,
+    "linked_models": 1024,
+    "unresolved_paper_inputs": 0
+  },
+  "mechanism_count": 31,
+  "expected_decisions": 146444,
+  "provider": {
+    "provider": "codex",
+    "model": "gpt-6-luna",
+    "reasoning": "medium",
+    "context_window": 500000,
+    "auto_compact_token_limit": 475000
+  },
+  "default_workers": 16,
+  "previous_population": {
+    "path": "experiments/problem-mapping-luna/manifest.json",
+    "sha256": "4b4c3415869ff8af94e2f2605d8e685862da36e539df6788f6be6afdd1d8aae2",
+    "classifications_reused": false
+  },
+  "source_routes": {
+    "path": ".harvest/problem-mapping-luna-20261029/source-routes.json",
+    "sha256": "2e3c1411d9790e3d93a01018ed28fb40434dfe95a1e31667fcff72618433f392"
+  },
+  "source_numbering": "L000001: prefix per original source line; source otherwise unchanged",
+  "attempts": "One fresh Luna call per paper with usable full text. No reuse of problem labels, automatic model retries, or repairs. Terminal failures retained.",
+  "source_policy": "Complete version-pinned full text; exact-version caches require hashes and reproducible cleaning. No abstract substitution or truncation. Shared paced retrieval with access/rate-limit stops.",
+  "source_retention": "Private full texts, raw sources and provenance retained without expiration until user requests deletion. Prompts and event streams compacted only after durable receipt.",
+  "scientific_statuses": [
+    "implements",
+    "mentions_only",
+    "not_found",
+    "unclear"
+  ],
+  "positive_definition": "This paper realizes, develops, tests or constrains this exact model using the mechanism, with source-supported attribution. Not a claim of viability.",
+  "catalogue_writes": false,
+  "website_writes": false
+}

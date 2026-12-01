@@ -210,7 +210,6 @@
     "mssm-dark-u1-xth": "73566674a11cda23428665a43272d8c0b453cc6584ae6972c22b73ceaf88bcb1",
     "mssm-singlet-adm-vectorlike-down": "7e3e9ca8dca7a19ef71dc0ad7e6a123f8f8b8f3199da3126942a1da22a90daac",
     "supersymmetric-trinification-hybrid-inflation": "3eaae721b53ce3068241138d5a60f30cdbb6a0dc99df5f82bf7ab30666902db3",
-    "minimal-mirror-standard-model": "ed34b6474c0967c8848d2d06f906bf0ea2149153be97a03ac038f5c0f6347487",
     "minimal-extended-seesaw-global-z4": "a687826f75e40ad925c243c1b188f81053bc211ed01c3ed520284b6812bfba05",
     "sm-three-singlets-and-scalar-triplet": "6dea63e9f619197708698fe2e8200fdfabe61584d3316e61c30ca4c6ddd67c6b",
     "mssm-su7-su2-hidden-sector": "8397cb55f6b7110f7e1a4b3013eab6071325037ab7ddb429c0cbe088b298f04a",
@@ -440,7 +439,6 @@
     "minimal-conformal-b-minus-l-scalar-dark-matter": "6be3a255e2b1ef5ce48560ab9320ae515443eea27020090bc3f6b1525acfe0ea",
     "sm-nine-scalar-s3-leptoquarks": "f2ab6a7eae1b9182fca28a3216d787acd9081454acd769dc8db3e57fcf91d04f",
     "sm-two-scalar-s3-leptoquarks": "65e99b52ed6d586550dd42a237b619e7fc244b0f74df3ea2a9f1d3d81f1875ec",
-    "top-condensation-seesaw-fermionic-eft": "35f754a7e210d60e2a38233099ed3e4dac99fd032578f77084679fdd69657720",
     "su5-su2-family": "7740ea9cbc73f06b6914e556abfab02b5b081afbec4ad8ded42a604f09efff2f",
     "mssm-with-one-generation-hidden-mssm": "4b582047877b3a750299c6c4e9c3cbc0bce0e6321e0aba96b3f40a58b75a70e5",
     "mssm-with-three-generation-hidden-mssm": "2712ef34db0c3e3261da4669f6f1f1e9fd16421a13a2637f03af91e7baf3b960",
@@ -501,7 +499,6 @@
     "sm-three-dirac-sigma0": "88c84dad43a26c83956f192dbd7529625f7f6ce7803e5374df9a4e52f34e6c97",
     "sm-three-sigma1": "d182422855103ddc6b5854f6ed1503c63ad88cf9425a9a8398d7a9bb8c2c6457",
     "sm-singlet-triplet-doublet-fermions": "6857ce94fa793d96fe8b1a84316b0a8d3479ea17dcf6bad922a95e6fca0837e4",
-    "top-seesaw-four-fermion-eft": "20d4c54dc9cb9441b8ffb72834f76ad2eae8ac5f4e8885336e9406243a18d3e9",
     "top-seesaw-composite-scalar-eft": "033e447a014a4770d213d7ef73fee7ee47afdababcc69f5c1ba17c9a46a4de5f",
     "minimal-supersymmetric-u1-prime-appendix-b": "af67e990e3f24a7e205b34f4674f87981099a68eba834a72162586d68e698943",
     "kinetically-mixed-u1-single-sterile-seesaw": "d2248e8d69b918584d2d45a651f55a3f7b054b9839d238781fb84beb39d5a68d",
@@ -579,7 +576,7 @@
     "2hdm-three-vectorlike-lepton-families": "9da0d4dca1cb9ce73728b7850f3050f1c3ca1c5becdf3537fa86a27132559288",
     "mssm-three-vectorlike-lepton-families": "3d04506691daf3600d76044065af1c0a0438cc1dffdfd590168650639eac5883",
     "simplest-little-higgs-model-1-linear": "aec0f8f3ac652c7893fd427681935579f21e75e7c20efe490a23e442187255fb",
-    "simplest-little-higgs-model-2-linear": "13ed10160e5384492f3b322a55f0e3d851856cab48014133373afb5a5f670ece",
+    "little-higgses-turtles-linear-su3": "f4d5102595e8a00b2d511dc5b7e75d5ae633e4a8f01fa926712309f5f9d233de",
     "mssm-kinetic-mixing-dark-sector": "4e0880556a2deba0f1b2805ed7cac48c5e976c1d5e9a1fee0f8eaf2a5a5993fb",
     "mssm-kinetic-mixing-dark-sector-with-heavy-chiral-pair": "45144755d4a0e60e60761690b1d590c3c0fa52b590e590a6c2cd18a063f1696e",
     "two-higgs-standard-mirror-doublet-bottom-singlet": "251b25b4e9f3c9a22b41ac124c1a7dcc77a91bed754b7242b9315be01675eac5",
@@ -821,7 +818,6 @@
     "sm-two-vector-w": "281e52095bc8caa1995eb11c5258e683c400cf73d9ad0f9b962053f7f2d80fb4",
     "sm-two-vector-b-and-b1": "0cfe13e7d7e25d0fb71c37796953e7583f29cb10d92caee11bf2183331a33ac3",
     "sm-vector-b-and-b1": "19fdd23477c9dac5be0af9c419ce576a2b00cfcb47ceef3229f8c0a871e3c10d",
-    "minimal-331-three-triplets-sextet": "a5584c3ff68fcb649e351a0d14fe7afb43441e5c177d3d5b85781ed1f8e4994e",
     "sm-plus-fierz-pauli-spin-two": "26204aa354db693863b59b4b1de4ca5447235b8150271f780bb5b0f7d09272d7",
     "susy-su5-coset-family-effective-model": "668b151b4ab19515133ec3430d6cff6b549a6d57fad05c54b0aa4cb581108a8e",
     "mirror-standard-model-with-triplet-scalars-and-singlet-messengers": "a0e7177c80115dc2fcd81ead31c8771191d23c535fb82c4dd4283af87ba38691",
@@ -979,7 +975,6 @@
     "sm-hidden-su3-three-flavours-real-singlet": "c35e4c36cc72d530c981f66ba7a65aece2fd41e143220890f328fdaca778d9f2",
     "sm-vlq-doublet-colored-scalars-inert-doublet": "cc02d7f08a1379480ad8524f8e23f01b7b50ad03b702ab34958649bde8fbca7c",
     "hambye-tev-leptogenesis-rhn-zee": "9e7780b078cc3c952969f6d2261fbd4dc69b87661d54f6e0ee99d49948650de5",
-    "susy-so10-minimal-10-126-126bar-210": "4798ce2720086ebf09f5216994818edc09c1c152f9de225ccc97bfe8edbf765b",
     "susy-so10-minimal-plus-120": "d325a2db12d2d773e8c090efbed9a3ebab4d2dc572c21c7fee63e1fe92d727ae",
     "mlsom-model-a": "bd4d982b37d39b3514208e6a8acd3cad95c6cd6eaa6158655ef78cdad59f4ca0",
     "mlsom-model-a-prime": "4980378f7a47754f074c075cdba648d569aa670022c510120c3195dfed00cdb0",
@@ -1464,13 +1459,13 @@
       "mdm-scalar-sextuplet-y-half",
       "mev-axion-three-pq-singlets-four-higgs-doublets",
       "mev-axion-two-pq-singlets-three-higgs-doublets",
-      "minimal-331-three-triplets-sextet",
+      "foot-hernandez-pisano-pleitez-sextet-331",
       "minimal-accelerated-trinification-n2",
       "minimal-accelerated-trinification-n2-nmssm",
       "minimal-bl-pure",
       "minimal-conformal-b-minus-l-scalar-dark-matter",
       "minimal-extended-seesaw-global-z4",
-      "minimal-mirror-standard-model",
+      "twin-higgs-linear-scalar-sector",
       "minimal-quirky-dark-matter",
       "minimal-right-triplet-left-right",
       "minimal-supersymmetric-fat-higgs-four-flavor-uv",
@@ -1647,7 +1642,7 @@
       "secluded-neutrino-portal-equal-charges",
       "simple-group-little-higgs-universal-diagonal-gauge-eft",
       "simplest-little-higgs-model-1-linear",
-      "simplest-little-higgs-model-2-linear",
+      "little-higgses-turtles-linear-su3",
       "singlet-doublet-fermion-dark-matter-type-ii-seesaw",
       "singlet-lq-vlq-doublet",
       "singlet-majoron-double-inverse-seesaw",
@@ -2011,7 +2006,7 @@
       "susy-so10-bl-i3r-two-adjoints",
       "susy-so10-bl-single-adjoint",
       "susy-so10-i3r-single-adjoint",
-      "susy-so10-minimal-10-126-126bar-210",
+      "minimal-susy-so10",
       "susy-so10-minimal-plus-120",
       "susy-so10-safe-higgs-hybrid-inflation",
       "susy-so10-seven-higgs",
@@ -2036,9 +2031,7 @@
       "three-two-messenger-extra-singlet-and-vectorlike-family",
       "three-two-messenger-minimal",
       "top-bottom-seesaw-effective-model",
-      "top-condensation-seesaw-fermionic-eft",
       "top-seesaw-composite-scalar-eft",
-      "top-seesaw-four-fermion-eft",
       "topcolor-i-higgs-y1",
       "topcolor-i-higgs-y2",
       "topflavor-seesaw-type-i",
@@ -2101,7 +2094,7 @@
       "zee-model"
     ],
     "links": {
-      "minimal-mirror-standard-model": {
+      "twin-higgs-linear-scalar-sector": {
         "higgs_hierarchy": [
           {
             "paperId": "arxiv-0704-1165v3",
@@ -2121,6 +2114,188 @@
               "quote_found",
               "quote_near_locator"
             ]
+          },
+          {
+            "paperId": "arxiv-1403-4226v3",
+            "rationale": "The exact mirror-SM realization is the paper’s predictive implementation of generating the weak scale from the Planck scale, with small gravitational couplings and a radiatively generated Higgs portal.",
+            "evidence": [
+              {
+                "quote": "A predictive model with no extra parameters is obtained by introducing a second copy of the SM and by imposing a Z2 symmetry",
+                "locator": "L000786–L000788; Section 3, Models"
+              },
+              {
+                "quote": "A naturally small weak scale arises provided that the agravity couplings are small:",
+                "locator": "L001009–L001011; Section 5, intermediate energies"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1411-3310v2",
+            "rationale": "The paper develops the Twin Higgs cancellation mechanism and quantifies Higgs-mass tuning and collider limits for this model.",
+            "evidence": [
+              {
+                "quote": "The $Z_2$ symmetry, however, ensures the absence of quadratically divergent contributions to the Higgs mass to one loop order.",
+                "locator": "L000190–L000197; Section II.A"
+              },
+              {
+                "quote": "Finally, we estimate the tuning $\\Delta_m$ of the Higgs mass parameter $m^2$ as a function of the top partner mass as a measure of the naturalness of the MTH model.",
+                "locator": "L000525–L000527; Section II.B"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1506-06141v3",
+            "rationale": "The paper describes and analyzes the Twin Higgs cancellation of one-loop Higgs-mass corrections as a protection mechanism, including tuning and partner-mass reach.",
+            "evidence": [
+              {
+                "quote": "the $\\mathbb{Z}_2$ symmetry guarantees that the SM and Twin contributions cancel in each case, thus the mass of the Higgs is protected from large 1-loop contributions.",
+                "locator": "L000533; Section 2.2"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1605-01209v2",
+            "rationale": "The paper presents the Twin Higgs as addressing the little hierarchy problem through a pseudo-Goldstone Higgs protected by an exchange symmetry. This application is specifically attributed to the Twin Higgs scenario whose Identical Twin benchmark has the supplied field content.",
+            "evidence": [
+              {
+                "quote": "In these models the little hierarchy problem is solved by realising the Higgs boson as a pseudo-Goldstone boson of an approximate $\\text{SU}(4)$ global symmetry.",
+                "locator": "L000271; Section 2.3, Fermion Stars"
+              },
+              {
+                "quote": "Since this exchange symmetry must be respected to a reasonable level in order to preserve the success of the model",
+                "locator": "L000271; Section 2.3, Fermion Stars"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1810-12602v1",
+            "rationale": "The review presents Twin Higgs as a neutral-naturalness solution: the SU(4)-symmetric potential makes the SM Higgs a light pNGB and protects the weak scale from quadratic corrections.",
+            "evidence": [
+              {
+                "quote": "As a result, the weak scale is protected from quadratic corrections.",
+                "locator": "L000382–L000385; Section 2.2, Neutral Naturalness"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1910-11775v2",
+            "rationale": "The Twin Higgs is explicitly presented as neutral naturalness: an approximate cancellation between SM and twin-sector loops suppresses the Higgs mass relative to the cutoff, and its tuning is considered.",
+            "evidence": [
+              {
+                "quote": "the Higgs acquires a mass at the loop level, but its value is smaller than the cutoff thanks to an approximate cancellation between the contributions from SM and twin-sector particles.",
+                "locator": "L005840–L005840; Section 8.44.2"
+              },
+              {
+                "quote": "NN theories can address the naturalness problem without coloured particles at the weak scale",
+                "locator": "L005850–L005850; Section 8.44.2"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-2205-05708v1",
+            "rationale": "The paper presents Twin Higgs as neutral naturalness: the mirror sector and approximate Higgs-sector global symmetry protect the Higgs mass, while postponing the scale where a full solution is needed.",
+            "evidence": [
+              {
+                "quote": "The idea is to introduce a mirror copy of the Standard Model along with a $\\mathbb{Z}_2$ symmetry exchanging each field with its mirror counterpart.",
+                "locator": "L000411; Section 4, Discrete symmetries"
+              },
+              {
+                "quote": "This does not stabilize the Higgs mass to arbitrarily high scales",
+                "locator": "L000411; Section 4, Discrete symmetries"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-2207-13133v2",
+            "rationale": "The paper presents the Twin Higgs mechanism as addressing the hierarchy problem through cancellation in the Higgs mass parameter and then discusses the dark-radiation constraint on the associated mirror sector.",
+            "evidence": [
+              {
+                "quote": "The Twin Higgs mechanism introduces a mirror or `twin' copy of the SM, related to the SM by a discrete symmetry that ensures a cancellation between the contributions of SM and twin particles to the Higgs mass parameter",
+                "locator": "L001183–L001184; Section 4, Dark Radiation"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_within_35_words"
+            ]
+          },
+          {
+            "paperId": "P37",
+            "rationale": "The paper presents the linear twin Higgs model as protecting the weak scale, and separately estimates fine tuning for the case without the extended top sector.",
+            "evidence": [
+              {
+                "quote": "This approach to stabilizing the weak scale against quantum corrections from gauge loops can be generalized to include all the other interactions in the SM.",
+                "locator": "L000140–L000142; two-copy construction"
+              },
+              {
+                "quote": "This shows that this class of models also stabilizes the weak scale up to 5-10 TeV.",
+                "locator": "L000438–L000442; mirror-symmetric models without extended top"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-0509242v1",
+            "rationale": "The paper quantitatively analyzes how the mirror model changes Higgs mass sensitivity and the cutoff scale for top-loop quadratic divergences, while finding little change for Higgs-loop divergences.",
+            "evidence": [
+              {
+                "quote": "In this paper we analyze the electroweak symmetry breaking in the mirror model in detail, paying special attention to its naturalness properties",
+                "locator": "L000125–L000128; Section 1"
+              },
+              {
+                "quote": "In the mirror theory, with the same values of $D_t$ and $m_{exp}$, $\\Lambda_t^M$ increases to 1.8 TeV -- 5 TeV",
+                "locator": "L000421–L000426; Section 3.1"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-0605188v1",
+            "rationale": "The doubled-sector Higgs portal is developed as a mechanism for triggering electroweak symmetry breaking from phantom-sector chiral symmetry breaking, while avoiding small unnatural numerical quantities. The paper notes that the vanishing or subdominance of the intrinsic Higgs mass term remains unexplained.",
+            "evidence": [
+              {
+                "quote": "Spontaneous chiral symmetry breaking with $\\langle \\sigma_p \\rangle = \\kappa$ will then generate an effective mass$^2$ $-\\eta \\kappa^2$ for $\\phi_s$, which, assuming $\\eta > 0$, could trigger electroweak symmetry breaking.",
+                "locator": "L000131; Simplest Models"
+              },
+              {
+                "quote": "no terribly small (unnatural) numerical quantities need be involved.",
+                "locator": "L000131; Simplest Models"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
           }
         ],
         "dark_matter": [
@@ -2190,6 +2365,181 @@
               "locator_has_valid_line",
               "quote_near_locator"
             ]
+          },
+          {
+            "paperId": "arxiv-1203-1247v2",
+            "rationale": "The mirror sector is directly realized as the dark matter sector: its baryons constitute dark matter and their abundance tracks the visible baryon asymmetry.",
+            "evidence": [
+              {
+                "quote": "The mirror baryons are dark matter in these models and their abundance is equal to the observed baryon asymmetry.",
+                "locator": "L000396–L000397; Section 3.1.3"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-1403-4226v3",
+            "rationale": "The paper identifies heavy mirror-SM particles, including a mirror neutrino or electron, as dark-matter candidates in this model, with interactions through the Higgs portal.",
+            "evidence": [
+              {
+                "quote": "Depending on the thermal history of the universe, a heavy mirror SM particle, such as a mirror neutrino or electron, could be a Dark Matter candidate.",
+                "locator": "L000789–L000791; Section 3, Models"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1605-01209v2",
+            "rationale": "The paper analyzes the Identical Twin/mirror sector as a candidate source of twin neutron stars and gravitational-wave signatures, and discusses mirror compact objects as a possible fraction of dark matter. The exact identical-field-content version is described as cosmologically ruled out unless its Twin photon is made light-massive.",
+            "evidence": [
+              {
+                "quote": "However, if the Twin photon is given a small mass, then the required interactions between twin nucleons, twin electrons, and a light twin photon may allow for sufficient dissipative cooling to allow twin nucleons to collapse and form a twin neutron star.",
+                "locator": "L000271; Section 2.3, Fermion Stars"
+              },
+              {
+                "quote": "as long as these mirror ECOs only comprise some fraction of the total observed dark matter, they can be consistent with current bounds.",
+                "locator": "L000279; Section 2.3, Fermion Stars"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1705-02358v2",
+            "rationale": "The paper identifies mirror DM as a realization of atomic SIDM and discusses self-scattering and halo effects in that section. The association is to the mirror-copy realization, though the paper does not specify its detailed spectrum or interactions beyond that level.",
+            "evidence": [
+              {
+                "quote": "In the mirror DM model, the dark sector is a mirror copy of the SM sector",
+                "locator": "L002249; Section VI.5, Dark atoms"
+              },
+              {
+                "quote": "Boddy et al. [123] showed that atomic scattering can have the right velocity dependence to explain density cores inferred in dwarf galaxies while being consistent with observations on cluster scales.",
+                "locator": "L002244; Section VI.5, Dark atoms"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-2505-00873v1",
+            "rationale": "The paper explicitly constructs a dark mirror fermion sector as part of the model to preserve maximal entanglement. This is a dark sector, but the paper does not propose it as a dark-matter constituent, so the supplied text does not establish a dark-matter association.",
+            "evidence": [
+              {
+                "quote": "a whole dark, mirror fermion sector with equal mass and flavor structure as the SM one",
+                "locator": "L000727; Section VI"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-0008105v2",
+            "rationale": "The paper develops mirror baryons in this identified mirror-SM sector as a dark-matter constituent, analyzes their abundance and behavior, and discusses observational tests.",
+            "evidence": [
+              {
+                "quote": "we show that in the context of the GUT or electroweak baryogenesis scenarios, the baryon asymmetry in the mirror world should be larger than in the observable one and in fact the mirror baryons could provide the dominant dark matter component of the universe.",
+                "locator": "L000247–L000252; Abstract"
+              },
+              {
+                "quote": "We have shown that mirror baryons could provide a significant contribution to the energy density of the universe and thus they could constitute a relevant component of dark matter.",
+                "locator": "L001204–L001207; Section 5, Mirror baryons as dark matter"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0312335v1",
+            "rationale": "The paper proposes mirror baryons as dark matter and assesses the abundance and structure formation consequences of that candidate in the mirror-SM setup.",
+            "evidence": [
+              {
+                "quote": "the mirror baryons could constitute dark matter in a natural way.",
+                "locator": "L00514–L00518; Section 4.1"
+              },
+              {
+                "quote": "we see that for x>0.3 the matter power spectrum shows a strong deviation from the experimental data.",
+                "locator": "L00661–L00666; Section 5"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "locator_has_valid_line",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0507031v3",
+            "rationale": "The paper identifies invisible mirror matter as a viable dark-matter candidate and analyzes the mirror-sector temperature constraint and its cosmological consequences.",
+            "evidence": [
+              {
+                "quote": "Invisible M-matter, interacting with O-matter via gravity, could be a viable dark matter candidate",
+                "locator": "L000178–L000182; opening discussion"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0509242v1",
+            "rationale": "The paper explicitly develops mirror baryons as dark-matter candidates, studies the Z2-breaking mass spectrum needed for their abundance and halo stability, and estimates their detection prospects.",
+            "evidence": [
+              {
+                "quote": "The lightest mirror quarks and leptons are an intriguing candidate for dark matter (DM).",
+                "locator": "L000751–L000755; Section 5.1"
+              },
+              {
+                "quote": "Small $Z_2$ breaking effects may be large enough in the light quark sector to give stable mirror baryons a mass 5 times larger than the proton mass, generating sufficient mirror baryon dark matter",
+                "locator": "L000889–L000892; Section 6"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-9505385v2",
+            "rationale": "The paper identifies the mirror neutrinos in this model as warm dark matter and calculates their mass and abundance requirements.",
+            "evidence": [
+              {
+                "quote": "masses of their mirror partners $m'=\\zeta^2 m$ are in the keV range and thus can constitute cosmological WDM",
+                "locator": "L000642–L000647; Section “HDM+WDM”"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-9511221v2",
+            "rationale": "The paper tests mirror neutrinos and mirror baryons as dark-matter candidates, including a quantitative warm-dark-matter abundance and constraints from structure and microlensing.",
+            "evidence": [
+              {
+                "quote": "then their mirror partners $\\nu'_{\\mu,\\tau}$ being factor of $\\zeta^2\\sim 1000$ times heavier emerge in keV range and with the present abundance smaller by two orders of magnitude than that of normal neutrinos, would constitute the WDM with $\\Omega'_\\nu\\simeq 0.7$.",
+                "locator": "L000458–L000463; Section 2"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
           }
         ],
         "matter_antimatter_asymmetry": [
@@ -2215,6 +2565,80 @@
               "quote_found",
               "quote_near_locator"
             ]
+          },
+          {
+            "paperId": "arxiv-1203-1247v2",
+            "rationale": "For the mirror construction, the paper describes leptogenesis through the shared singlet-neutrino couplings and conversion of both lepton asymmetries into baryon asymmetries.",
+            "evidence": [
+              {
+                "quote": "Due to the presence of CP violation in the Yukawa couplings h_{\\nu,a}, when the above Yukawa interactions go out of equilibrium, leptogenesis occurs",
+                "locator": "L000385–L000387; Section 3.1.3"
+              },
+              {
+                "quote": "The lepton asymmetry in both sectors are subsequently converted to baryon asymmetry by the SM sphalerons and their mirror analogs.",
+                "locator": "L000393–L000395; Section 3.1.3"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0008105v2",
+            "rationale": "The paper explicitly analyzes GUT and electroweak baryogenesis in the two sectors and derives how differing temperatures alter the mirror baryon asymmetry.",
+            "evidence": [
+              {
+                "quote": "Below we show that by this reason $\\eta'$ typically emerges  larger than $\\eta$ for either type (a) or (b) scenarios.",
+                "locator": "L000670–L000675; Section 3, Baryogenesis and mirror baryon density"
+              },
+              {
+                "quote": "in the context of the GUT or electroweak baryogenesis scenarios, the condition $T'<T$ yields that the mirror sector should produce a larger baryon asymmetry than the observable one, $\\eta'_B>\\eta_B$.",
+                "locator": "L001612–L001616; Conclusions"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0312335v1",
+            "rationale": "The paper develops baryogenesis and leptogenesis scenarios in the mirror-SM setup, including quantitative comparison of visible and mirror asymmetries.",
+            "evidence": [
+              {
+                "quote": "we conclude that the mirror world always gets a larger baryon asymmetry than the visible one",
+                "locator": "L00675–L00682; Section 4.2"
+              },
+              {
+                "quote": "the baryon asymmetry in the M sector, since it is colder, can be about an order of magnitude bigger than in the O sector",
+                "locator": "L00920–L00925; Section 4.3"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "locator_has_valid_line",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0507031v3",
+            "rationale": "The paper discusses baryogenesis involving ordinary and mirror baryons and states that it can be realized through the sector-exchange processes. Its messenger-model realization is also separately identified by the first entry.",
+            "evidence": [
+              {
+                "quote": "could provide a plausible low-temperature baryogenesis mechanism for both observable matter (O-baryons) and dark matter (M-baryons)",
+                "locator": "L000540–L000547; cosmological limits"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
           }
         ],
         "neutrino_masses": [
@@ -2232,6 +2656,85 @@
               "quote_found",
               "quote_near_locator"
             ]
+          },
+          {
+            "paperId": "arxiv-2405-00836v2",
+            "rationale": "The paper analyzes a mirror-sector realization with massless hidden-sector neutrinos as a way to dilute the inferred neutrino-mass signal. It notes that this requires an order-one change and that the simplest implementations face BBN constraints.",
+            "evidence": [
+              {
+                "quote": "such a model could also easily explain the apparent $\\sum m_\\nu \\approx 0$, by having massless neutrinos in the hidden sector.",
+                "locator": "L000647; Section 3.5"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-9505385v2",
+            "rationale": "The mirror-copy model is developed as a mechanism for neutrino masses: Planck-suppressed operators generate masses and mixing, and a further specified mechanism produces the dominant mass texture.",
+            "evidence": [
+              {
+                "quote": "Obviously, these operators generate the neutrino mass terms in both worlds, as well as their mixing term.",
+                "locator": "L000456–L000457; Section “Connecting the Two Worlds”, Eq. (Planck)"
+              },
+              {
+                "quote": "The model we consider is a variant of the so called $\\mu$-model.",
+                "locator": "L000546–L000552; Section “Origin of the Dominant Neutrino Masses”"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-9511221v2",
+            "rationale": "The mirror SM-copy realization is explicitly used with effective Higgs-bilinear operators to generate neutrino masses in both sectors, including Planck-suppressed terms that give masses and mixing to the electron-neutrino pair.",
+            "evidence": [
+              {
+                "quote": "On general grounds, by assuming that $P$ parity breaks at lower energies ($E\\ll M$), these operators can be written as",
+                "locator": "L000222–L000224; Section 2"
+              },
+              {
+                "quote": "Then $\\nu_e$ and $\\nu'_e$ acquire masses respectively",
+                "locator": "L000249–L000251; Section 2"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          }
+        ],
+        "gauge_structure": [
+          {
+            "paperId": "arxiv-2505-00873v1",
+            "rationale": "The paper derives the doubled gauge symmetry and interchange symmetry as conditions for maximal entanglement in the specified 2HDM construction. This is an explicit selection of the model's gauge structure, not merely a gauge-group specification.",
+            "evidence": [
+              {
+                "quote": "maximal entanglement can be preserved if a discrete $\\mathrm{Z}_2$ symmetry is introduced which interchanges the two gauge sectors and ensures equal gauge coupling strengths.",
+                "locator": "L000756; Conclusion"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          }
+        ],
+        "flavor_patterns": [
+          {
+            "paperId": "arxiv-hep-ph-9505385v2",
+            "rationale": "The paper specifies a ZKM-conserving neutrino mass texture and derives mixing behavior intended to reconcile the reported neutrino oscillation patterns.",
+            "evidence": [
+              {
+                "quote": "this fixes the skeleton of neutrino mass matrix with specific texture needed for reconciling the LSND oscillation and the HDM;",
+                "locator": "L000275–L000283; Section “Connecting the Two Worlds”"
+              },
+              {
+                "quote": "Thus for our pattern of the Yukawa constants $f_i$ we obtain $\\sin^2 2\\theta_{e\\mu}\\sim 10^{-3}$, in the range needed for for the LSND oscillation,",
+                "locator": "L000671–L000677; Section “Origin of the Dominant Neutrino Masses”"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
           }
         ]
       },
@@ -52519,526 +53022,6 @@
           }
         ]
       },
-      "twin-higgs-linear-scalar-sector": {
-        "dark_matter": [
-          {
-            "paperId": "arxiv-1203-1247v2",
-            "rationale": "The mirror sector is directly realized as the dark matter sector: its baryons constitute dark matter and their abundance tracks the visible baryon asymmetry.",
-            "evidence": [
-              {
-                "quote": "The mirror baryons are dark matter in these models and their abundance is equal to the observed baryon asymmetry.",
-                "locator": "L000396–L000397; Section 3.1.3"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-1403-4226v3",
-            "rationale": "The paper identifies heavy mirror-SM particles, including a mirror neutrino or electron, as dark-matter candidates in this model, with interactions through the Higgs portal.",
-            "evidence": [
-              {
-                "quote": "Depending on the thermal history of the universe, a heavy mirror SM particle, such as a mirror neutrino or electron, could be a Dark Matter candidate.",
-                "locator": "L000789–L000791; Section 3, Models"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1605-01209v2",
-            "rationale": "The paper analyzes the Identical Twin/mirror sector as a candidate source of twin neutron stars and gravitational-wave signatures, and discusses mirror compact objects as a possible fraction of dark matter. The exact identical-field-content version is described as cosmologically ruled out unless its Twin photon is made light-massive.",
-            "evidence": [
-              {
-                "quote": "However, if the Twin photon is given a small mass, then the required interactions between twin nucleons, twin electrons, and a light twin photon may allow for sufficient dissipative cooling to allow twin nucleons to collapse and form a twin neutron star.",
-                "locator": "L000271; Section 2.3, Fermion Stars"
-              },
-              {
-                "quote": "as long as these mirror ECOs only comprise some fraction of the total observed dark matter, they can be consistent with current bounds.",
-                "locator": "L000279; Section 2.3, Fermion Stars"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1705-02358v2",
-            "rationale": "The paper identifies mirror DM as a realization of atomic SIDM and discusses self-scattering and halo effects in that section. The association is to the mirror-copy realization, though the paper does not specify its detailed spectrum or interactions beyond that level.",
-            "evidence": [
-              {
-                "quote": "In the mirror DM model, the dark sector is a mirror copy of the SM sector",
-                "locator": "L002249; Section VI.5, Dark atoms"
-              },
-              {
-                "quote": "Boddy et al. [123] showed that atomic scattering can have the right velocity dependence to explain density cores inferred in dwarf galaxies while being consistent with observations on cluster scales.",
-                "locator": "L002244; Section VI.5, Dark atoms"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-2505-00873v1",
-            "rationale": "The paper explicitly constructs a dark mirror fermion sector as part of the model to preserve maximal entanglement. This is a dark sector, but the paper does not propose it as a dark-matter constituent, so the supplied text does not establish a dark-matter association.",
-            "evidence": [
-              {
-                "quote": "a whole dark, mirror fermion sector with equal mass and flavor structure as the SM one",
-                "locator": "L000727; Section VI"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-hep-ph-0008105v2",
-            "rationale": "The paper develops mirror baryons in this identified mirror-SM sector as a dark-matter constituent, analyzes their abundance and behavior, and discusses observational tests.",
-            "evidence": [
-              {
-                "quote": "we show that in the context of the GUT or electroweak baryogenesis scenarios, the baryon asymmetry in the mirror world should be larger than in the observable one and in fact the mirror baryons could provide the dominant dark matter component of the universe.",
-                "locator": "L000247–L000252; Abstract"
-              },
-              {
-                "quote": "We have shown that mirror baryons could provide a significant contribution to the energy density of the universe and thus they could constitute a relevant component of dark matter.",
-                "locator": "L001204–L001207; Section 5, Mirror baryons as dark matter"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0312335v1",
-            "rationale": "The paper proposes mirror baryons as dark matter and assesses the abundance and structure formation consequences of that candidate in the mirror-SM setup.",
-            "evidence": [
-              {
-                "quote": "the mirror baryons could constitute dark matter in a natural way.",
-                "locator": "L00514–L00518; Section 4.1"
-              },
-              {
-                "quote": "we see that for x>0.3 the matter power spectrum shows a strong deviation from the experimental data.",
-                "locator": "L00661–L00666; Section 5"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0507031v3",
-            "rationale": "The paper identifies invisible mirror matter as a viable dark-matter candidate and analyzes the mirror-sector temperature constraint and its cosmological consequences.",
-            "evidence": [
-              {
-                "quote": "Invisible M-matter, interacting with O-matter via gravity, could be a viable dark matter candidate",
-                "locator": "L000178–L000182; opening discussion"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0509242v1",
-            "rationale": "The paper explicitly develops mirror baryons as dark-matter candidates, studies the Z2-breaking mass spectrum needed for their abundance and halo stability, and estimates their detection prospects.",
-            "evidence": [
-              {
-                "quote": "The lightest mirror quarks and leptons are an intriguing candidate for dark matter (DM).",
-                "locator": "L000751–L000755; Section 5.1"
-              },
-              {
-                "quote": "Small $Z_2$ breaking effects may be large enough in the light quark sector to give stable mirror baryons a mass 5 times larger than the proton mass, generating sufficient mirror baryon dark matter",
-                "locator": "L000889–L000892; Section 6"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-hep-ph-9505385v2",
-            "rationale": "The paper identifies the mirror neutrinos in this model as warm dark matter and calculates their mass and abundance requirements.",
-            "evidence": [
-              {
-                "quote": "masses of their mirror partners $m'=\\zeta^2 m$ are in the keV range and thus can constitute cosmological WDM",
-                "locator": "L000642–L000647; Section “HDM+WDM”"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-hep-ph-9511221v2",
-            "rationale": "The paper tests mirror neutrinos and mirror baryons as dark-matter candidates, including a quantitative warm-dark-matter abundance and constraints from structure and microlensing.",
-            "evidence": [
-              {
-                "quote": "then their mirror partners $\\nu'_{\\mu,\\tau}$ being factor of $\\zeta^2\\sim 1000$ times heavier emerge in keV range and with the present abundance smaller by two orders of magnitude than that of normal neutrinos, would constitute the WDM with $\\Omega'_\\nu\\simeq 0.7$.",
-                "locator": "L000458–L000463; Section 2"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "matter_antimatter_asymmetry": [
-          {
-            "paperId": "arxiv-1203-1247v2",
-            "rationale": "For the mirror construction, the paper describes leptogenesis through the shared singlet-neutrino couplings and conversion of both lepton asymmetries into baryon asymmetries.",
-            "evidence": [
-              {
-                "quote": "Due to the presence of CP violation in the Yukawa couplings h_{\\nu,a}, when the above Yukawa interactions go out of equilibrium, leptogenesis occurs",
-                "locator": "L000385–L000387; Section 3.1.3"
-              },
-              {
-                "quote": "The lepton asymmetry in both sectors are subsequently converted to baryon asymmetry by the SM sphalerons and their mirror analogs.",
-                "locator": "L000393–L000395; Section 3.1.3"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0008105v2",
-            "rationale": "The paper explicitly analyzes GUT and electroweak baryogenesis in the two sectors and derives how differing temperatures alter the mirror baryon asymmetry.",
-            "evidence": [
-              {
-                "quote": "Below we show that by this reason $\\eta'$ typically emerges  larger than $\\eta$ for either type (a) or (b) scenarios.",
-                "locator": "L000670–L000675; Section 3, Baryogenesis and mirror baryon density"
-              },
-              {
-                "quote": "in the context of the GUT or electroweak baryogenesis scenarios, the condition $T'<T$ yields that the mirror sector should produce a larger baryon asymmetry than the observable one, $\\eta'_B>\\eta_B$.",
-                "locator": "L001612–L001616; Conclusions"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0312335v1",
-            "rationale": "The paper develops baryogenesis and leptogenesis scenarios in the mirror-SM setup, including quantitative comparison of visible and mirror asymmetries.",
-            "evidence": [
-              {
-                "quote": "we conclude that the mirror world always gets a larger baryon asymmetry than the visible one",
-                "locator": "L00675–L00682; Section 4.2"
-              },
-              {
-                "quote": "the baryon asymmetry in the M sector, since it is colder, can be about an order of magnitude bigger than in the O sector",
-                "locator": "L00920–L00925; Section 4.3"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0507031v3",
-            "rationale": "The paper discusses baryogenesis involving ordinary and mirror baryons and states that it can be realized through the sector-exchange processes. Its messenger-model realization is also separately identified by the first entry.",
-            "evidence": [
-              {
-                "quote": "could provide a plausible low-temperature baryogenesis mechanism for both observable matter (O-baryons) and dark matter (M-baryons)",
-                "locator": "L000540–L000547; cosmological limits"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "higgs_hierarchy": [
-          {
-            "paperId": "arxiv-1403-4226v3",
-            "rationale": "The exact mirror-SM realization is the paper’s predictive implementation of generating the weak scale from the Planck scale, with small gravitational couplings and a radiatively generated Higgs portal.",
-            "evidence": [
-              {
-                "quote": "A predictive model with no extra parameters is obtained by introducing a second copy of the SM and by imposing a Z2 symmetry",
-                "locator": "L000786–L000788; Section 3, Models"
-              },
-              {
-                "quote": "A naturally small weak scale arises provided that the agravity couplings are small:",
-                "locator": "L001009–L001011; Section 5, intermediate energies"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1411-3310v2",
-            "rationale": "The paper develops the Twin Higgs cancellation mechanism and quantifies Higgs-mass tuning and collider limits for this model.",
-            "evidence": [
-              {
-                "quote": "The $Z_2$ symmetry, however, ensures the absence of quadratically divergent contributions to the Higgs mass to one loop order.",
-                "locator": "L000190–L000197; Section II.A"
-              },
-              {
-                "quote": "Finally, we estimate the tuning $\\Delta_m$ of the Higgs mass parameter $m^2$ as a function of the top partner mass as a measure of the naturalness of the MTH model.",
-                "locator": "L000525–L000527; Section II.B"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1506-06141v3",
-            "rationale": "The paper describes and analyzes the Twin Higgs cancellation of one-loop Higgs-mass corrections as a protection mechanism, including tuning and partner-mass reach.",
-            "evidence": [
-              {
-                "quote": "the $\\mathbb{Z}_2$ symmetry guarantees that the SM and Twin contributions cancel in each case, thus the mass of the Higgs is protected from large 1-loop contributions.",
-                "locator": "L000533; Section 2.2"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1605-01209v2",
-            "rationale": "The paper presents the Twin Higgs as addressing the little hierarchy problem through a pseudo-Goldstone Higgs protected by an exchange symmetry. This application is specifically attributed to the Twin Higgs scenario whose Identical Twin benchmark has the supplied field content.",
-            "evidence": [
-              {
-                "quote": "In these models the little hierarchy problem is solved by realising the Higgs boson as a pseudo-Goldstone boson of an approximate $\\text{SU}(4)$ global symmetry.",
-                "locator": "L000271; Section 2.3, Fermion Stars"
-              },
-              {
-                "quote": "Since this exchange symmetry must be respected to a reasonable level in order to preserve the success of the model",
-                "locator": "L000271; Section 2.3, Fermion Stars"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1810-12602v1",
-            "rationale": "The review presents Twin Higgs as a neutral-naturalness solution: the SU(4)-symmetric potential makes the SM Higgs a light pNGB and protects the weak scale from quadratic corrections.",
-            "evidence": [
-              {
-                "quote": "As a result, the weak scale is protected from quadratic corrections.",
-                "locator": "L000382–L000385; Section 2.2, Neutral Naturalness"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1910-11775v2",
-            "rationale": "The Twin Higgs is explicitly presented as neutral naturalness: an approximate cancellation between SM and twin-sector loops suppresses the Higgs mass relative to the cutoff, and its tuning is considered.",
-            "evidence": [
-              {
-                "quote": "the Higgs acquires a mass at the loop level, but its value is smaller than the cutoff thanks to an approximate cancellation between the contributions from SM and twin-sector particles.",
-                "locator": "L005840–L005840; Section 8.44.2"
-              },
-              {
-                "quote": "NN theories can address the naturalness problem without coloured particles at the weak scale",
-                "locator": "L005850–L005850; Section 8.44.2"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-2205-05708v1",
-            "rationale": "The paper presents Twin Higgs as neutral naturalness: the mirror sector and approximate Higgs-sector global symmetry protect the Higgs mass, while postponing the scale where a full solution is needed.",
-            "evidence": [
-              {
-                "quote": "The idea is to introduce a mirror copy of the Standard Model along with a $\\mathbb{Z}_2$ symmetry exchanging each field with its mirror counterpart.",
-                "locator": "L000411; Section 4, Discrete symmetries"
-              },
-              {
-                "quote": "This does not stabilize the Higgs mass to arbitrarily high scales",
-                "locator": "L000411; Section 4, Discrete symmetries"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-2207-13133v2",
-            "rationale": "The paper presents the Twin Higgs mechanism as addressing the hierarchy problem through cancellation in the Higgs mass parameter and then discusses the dark-radiation constraint on the associated mirror sector.",
-            "evidence": [
-              {
-                "quote": "The Twin Higgs mechanism introduces a mirror or `twin' copy of the SM, related to the SM by a discrete symmetry that ensures a cancellation between the contributions of SM and twin particles to the Higgs mass parameter",
-                "locator": "L001183–L001184; Section 4, Dark Radiation"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_within_35_words"
-            ]
-          },
-          {
-            "paperId": "P37",
-            "rationale": "The paper presents the linear twin Higgs model as protecting the weak scale, and separately estimates fine tuning for the case without the extended top sector.",
-            "evidence": [
-              {
-                "quote": "This approach to stabilizing the weak scale against quantum corrections from gauge loops can be generalized to include all the other interactions in the SM.",
-                "locator": "L000140–L000142; two-copy construction"
-              },
-              {
-                "quote": "This shows that this class of models also stabilizes the weak scale up to 5-10 TeV.",
-                "locator": "L000438–L000442; mirror-symmetric models without extended top"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-hep-ph-0509242v1",
-            "rationale": "The paper quantitatively analyzes how the mirror model changes Higgs mass sensitivity and the cutoff scale for top-loop quadratic divergences, while finding little change for Higgs-loop divergences.",
-            "evidence": [
-              {
-                "quote": "In this paper we analyze the electroweak symmetry breaking in the mirror model in detail, paying special attention to its naturalness properties",
-                "locator": "L000125–L000128; Section 1"
-              },
-              {
-                "quote": "In the mirror theory, with the same values of $D_t$ and $m_{exp}$, $\\Lambda_t^M$ increases to 1.8 TeV -- 5 TeV",
-                "locator": "L000421–L000426; Section 3.1"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-hep-ph-0605188v1",
-            "rationale": "The doubled-sector Higgs portal is developed as a mechanism for triggering electroweak symmetry breaking from phantom-sector chiral symmetry breaking, while avoiding small unnatural numerical quantities. The paper notes that the vanishing or subdominance of the intrinsic Higgs mass term remains unexplained.",
-            "evidence": [
-              {
-                "quote": "Spontaneous chiral symmetry breaking with $\\langle \\sigma_p \\rangle = \\kappa$ will then generate an effective mass$^2$ $-\\eta \\kappa^2$ for $\\phi_s$, which, assuming $\\eta > 0$, could trigger electroweak symmetry breaking.",
-                "locator": "L000131; Simplest Models"
-              },
-              {
-                "quote": "no terribly small (unnatural) numerical quantities need be involved.",
-                "locator": "L000131; Simplest Models"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          }
-        ],
-        "neutrino_masses": [
-          {
-            "paperId": "arxiv-2405-00836v2",
-            "rationale": "The paper analyzes a mirror-sector realization with massless hidden-sector neutrinos as a way to dilute the inferred neutrino-mass signal. It notes that this requires an order-one change and that the simplest implementations face BBN constraints.",
-            "evidence": [
-              {
-                "quote": "such a model could also easily explain the apparent $\\sum m_\\nu \\approx 0$, by having massless neutrinos in the hidden sector.",
-                "locator": "L000647; Section 3.5"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-hep-ph-9505385v2",
-            "rationale": "The mirror-copy model is developed as a mechanism for neutrino masses: Planck-suppressed operators generate masses and mixing, and a further specified mechanism produces the dominant mass texture.",
-            "evidence": [
-              {
-                "quote": "Obviously, these operators generate the neutrino mass terms in both worlds, as well as their mixing term.",
-                "locator": "L000456–L000457; Section “Connecting the Two Worlds”, Eq. (Planck)"
-              },
-              {
-                "quote": "The model we consider is a variant of the so called $\\mu$-model.",
-                "locator": "L000546–L000552; Section “Origin of the Dominant Neutrino Masses”"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-9511221v2",
-            "rationale": "The mirror SM-copy realization is explicitly used with effective Higgs-bilinear operators to generate neutrino masses in both sectors, including Planck-suppressed terms that give masses and mixing to the electron-neutrino pair.",
-            "evidence": [
-              {
-                "quote": "On general grounds, by assuming that $P$ parity breaks at lower energies ($E\\ll M$), these operators can be written as",
-                "locator": "L000222–L000224; Section 2"
-              },
-              {
-                "quote": "Then $\\nu_e$ and $\\nu'_e$ acquire masses respectively",
-                "locator": "L000249–L000251; Section 2"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          }
-        ],
-        "gauge_structure": [
-          {
-            "paperId": "arxiv-2505-00873v1",
-            "rationale": "The paper derives the doubled gauge symmetry and interchange symmetry as conditions for maximal entanglement in the specified 2HDM construction. This is an explicit selection of the model's gauge structure, not merely a gauge-group specification.",
-            "evidence": [
-              {
-                "quote": "maximal entanglement can be preserved if a discrete $\\mathrm{Z}_2$ symmetry is introduced which interchanges the two gauge sectors and ensures equal gauge coupling strengths.",
-                "locator": "L000756; Conclusion"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          }
-        ],
-        "flavor_patterns": [
-          {
-            "paperId": "arxiv-hep-ph-9505385v2",
-            "rationale": "The paper specifies a ZKM-conserving neutrino mass texture and derives mixing behavior intended to reconcile the reported neutrino oscillation patterns.",
-            "evidence": [
-              {
-                "quote": "this fixes the skeleton of neutrino mass matrix with specific texture needed for reconciling the LSND oscillation and the HDM;",
-                "locator": "L000275–L000283; Section “Connecting the Two Worlds”"
-              },
-              {
-                "quote": "Thus for our pattern of the Yukawa constants $f_i$ we obtain $\\sin^2 2\\theta_{e\\mu}\\sim 10^{-3}$, in the range needed for for the LSND oscillation,",
-                "locator": "L000671–L000677; Section “Origin of the Dominant Neutrino Masses”"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          }
-        ]
-      },
       "sm-majorana-singlet-bottom-scalar-mediator": {
         "dark_matter": [
           {
@@ -71433,6 +71416,25 @@
               "locator_has_valid_line",
               "quote_near_locator"
             ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0406117v3",
+            "rationale": "The paper analyzes the minimal model's type II seesaw neutrino mass matrix and compares its predicted masses and mixings with data, finding a tension in the minimal fit.",
+            "evidence": [
+              {
+                "quote": "We assumed that the low energy neutrino mass matrix is generated via type II seesaw, so that $M_\\nu\\propto Y_{126}$.",
+                "locator": "L001083–L001087; Discussion and conclusions"
+              },
+              {
+                "quote": "the minimal renormalizable SUSY $SO(10)$ model, while providing a suggestive and appealing framework for understanding the main features of the quark and lepton spectra, fails in reproducing the data at the present 1-$\\sigma$ experimental accuracy.",
+                "locator": "L000612–L000619; Section II, numerical results"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
           }
         ],
         "flavor_patterns": [
@@ -71469,6 +71471,25 @@
             "reviewReasons": [
               "quote_found",
               "locator_has_valid_line",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0406117v3",
+            "rationale": "It develops and tests the minimal model's mass and mixing relations, including the predicted charged-fermion hierarchy and neutrino mixing pattern, and identifies limitations against data.",
+            "evidence": [
+              {
+                "quote": "Only two symmetric Yukawa coupling matrices, $Y_{10}$ and $Y_{126}$, determine $M_u$, $M_d$, $M_l$ and $M_\\nu$ in the minimal model.",
+                "locator": "L001083–L001087; Discussion and conclusions"
+              },
+              {
+                "quote": "there exists a weak basis in which $Y_{10}$ is almost diagonal with hierarchical eigenvalues and dominates the charged fermion mass matrices; at the same time $Y_{126}$ contains two large mixings",
+                "locator": "L001088–L001094; Discussion and conclusions"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
               "quote_near_locator"
             ]
           }
@@ -71509,6 +71530,25 @@
             ],
             "needsReview": true,
             "reviewReasons": [
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0406117v3",
+            "rationale": "The specified SUSY SO(10) GUT relates quark and lepton Yukawa couplings through the unified gauge symmetry, and the paper quantitatively studies its mass and mixing predictions.",
+            "evidence": [
+              {
+                "quote": "Even more so when considering grand unified scenarios where lepton and quark Yukawa couplings are related by gauge symmetry.",
+                "locator": "L000127–L000129; Introduction"
+              },
+              {
+                "quote": "We have reanalyzed the predictions of the minimal SUSY $SO(10)$ model for the leptonic sector, once the quark data are considered.",
+                "locator": "L001098–L001100; Discussion and conclusions"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
               "quote_near_locator"
             ]
           }
@@ -71942,71 +71982,6 @@
           }
         ]
       },
-      "susy-so10-minimal-10-126-126bar-210": {
-        "neutrino_masses": [
-          {
-            "paperId": "arxiv-hep-ph-0406117v3",
-            "rationale": "The paper analyzes the minimal model's type II seesaw neutrino mass matrix and compares its predicted masses and mixings with data, finding a tension in the minimal fit.",
-            "evidence": [
-              {
-                "quote": "We assumed that the low energy neutrino mass matrix is generated via type II seesaw, so that $M_\\nu\\propto Y_{126}$.",
-                "locator": "L001083–L001087; Discussion and conclusions"
-              },
-              {
-                "quote": "the minimal renormalizable SUSY $SO(10)$ model, while providing a suggestive and appealing framework for understanding the main features of the quark and lepton spectra, fails in reproducing the data at the present 1-$\\sigma$ experimental accuracy.",
-                "locator": "L000612–L000619; Section II, numerical results"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "flavor_patterns": [
-          {
-            "paperId": "arxiv-hep-ph-0406117v3",
-            "rationale": "It develops and tests the minimal model's mass and mixing relations, including the predicted charged-fermion hierarchy and neutrino mixing pattern, and identifies limitations against data.",
-            "evidence": [
-              {
-                "quote": "Only two symmetric Yukawa coupling matrices, $Y_{10}$ and $Y_{126}$, determine $M_u$, $M_d$, $M_l$ and $M_\\nu$ in the minimal model.",
-                "locator": "L001083–L001087; Discussion and conclusions"
-              },
-              {
-                "quote": "there exists a weak basis in which $Y_{10}$ is almost diagonal with hierarchical eigenvalues and dominates the charged fermion mass matrices; at the same time $Y_{126}$ contains two large mixings",
-                "locator": "L001088–L001094; Discussion and conclusions"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "unification": [
-          {
-            "paperId": "arxiv-hep-ph-0406117v3",
-            "rationale": "The specified SUSY SO(10) GUT relates quark and lepton Yukawa couplings through the unified gauge symmetry, and the paper quantitatively studies its mass and mixing predictions.",
-            "evidence": [
-              {
-                "quote": "Even more so when considering grand unified scenarios where lepton and quark Yukawa couplings are related by gauge symmetry.",
-                "locator": "L000127–L000129; Introduction"
-              },
-              {
-                "quote": "We have reanalyzed the predictions of the minimal SUSY $SO(10)$ model for the leptonic sector, once the quark data are considered.",
-                "locator": "L001098–L001100; Discussion and conclusions"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
       "susy-so10-minimal-plus-120": {
         "neutrino_masses": [
           {
@@ -72090,7 +72065,7 @@
           }
         ]
       },
-      "simplest-little-higgs-model-2-linear": {
+      "little-higgses-turtles-linear-su3": {
         "higgs_hierarchy": [
           {
             "paperId": "arxiv-hep-ph-0407143v2",
@@ -74359,7 +74334,7 @@
           }
         ]
       },
-      "minimal-331-three-triplets-sextet": {
+      "foot-hernandez-pisano-pleitez-sextet-331": {
         "matter_representations": [
           {
             "paperId": "arxiv-hep-ph-9212284v1",
@@ -74372,6 +74347,25 @@
             ],
             "needsReview": false,
             "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-9803409v1",
+            "rationale": "For the three-family sextet model, the paper derives charge assignments using gauge invariance and anomaly cancellation and obtains quantized electric charges.",
+            "evidence": [
+              {
+                "quote": "This result allows us, together with Eqs.(24) and (19) to find (when we replace the value of the corresponding U(1)N charges) the hypercharges of all fermions.",
+                "locator": "L000485–L000490; Section III"
+              },
+              {
+                "quote": "the quantization of the electric charge with the correct electric charges for leptons and quarks",
+                "locator": "L000490–L000498; Section III, Eq. (29)"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
           }
         ],
         "flavor_patterns": [
@@ -74382,6 +74376,28 @@
               {
                 "quote": "Hence we obtain the CKM matrix elements V_{cb}\\simeq m_{s}/m_{b} and V_{ub}\\simeq m_{d}/m_{b}+D^{L}_{uc}(m_{s}/m_{b})\\simeq D^{L}_{uc}(m_{s}/m_{b}).",
                 "locator": "L000726–L000736; Section IV"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          }
+        ],
+        "strong_cp": [
+          {
+            "paperId": "arxiv-hep-ph-9411406v1",
+            "rationale": "The paper identifies a chiral PQ symmetry in the PPF model as a strong-CP solution, then develops a decuplet extension that makes its axion invisible. The PPF sextet is explicitly part of the model discussed.",
+            "evidence": [
+              {
+                "quote": "of the type envisaged by Peccei and Quinn \\cite{PQ77} to solve the strong CP problem.",
+                "locator": "L000144–L000146; The PPF model"
+              },
+              {
+                "quote": "This multiplet does not have any Yukawa coupling.",
+                "locator": "L000238–L000239; The PPF model"
+              },
+              {
+                "quote": "This $\\Delta$ has one component which is a singlet of SU(2)$_L\\times$U(1)$_Y$. If this component develops a VEV, the PQ symmetry will be broken.",
+                "locator": "L000251–L000253; The PPF model"
               }
             ],
             "needsReview": false,
@@ -74968,51 +74984,6 @@
             ],
             "needsReview": false,
             "reviewReasons": []
-          }
-        ]
-      },
-      "foot-hernandez-pisano-pleitez-sextet-331": {
-        "strong_cp": [
-          {
-            "paperId": "arxiv-hep-ph-9411406v1",
-            "rationale": "The paper identifies a chiral PQ symmetry in the PPF model as a strong-CP solution, then develops a decuplet extension that makes its axion invisible. The PPF sextet is explicitly part of the model discussed.",
-            "evidence": [
-              {
-                "quote": "of the type envisaged by Peccei and Quinn \\cite{PQ77} to solve the strong CP problem.",
-                "locator": "L000144–L000146; The PPF model"
-              },
-              {
-                "quote": "This multiplet does not have any Yukawa coupling.",
-                "locator": "L000238–L000239; The PPF model"
-              },
-              {
-                "quote": "This $\\Delta$ has one component which is a singlet of SU(2)$_L\\times$U(1)$_Y$. If this component develops a VEV, the PQ symmetry will be broken.",
-                "locator": "L000251–L000253; The PPF model"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          }
-        ],
-        "matter_representations": [
-          {
-            "paperId": "arxiv-hep-ph-9803409v1",
-            "rationale": "For the three-family sextet model, the paper derives charge assignments using gauge invariance and anomaly cancellation and obtains quantized electric charges.",
-            "evidence": [
-              {
-                "quote": "This result allows us, together with Eqs.(24) and (19) to find (when we replace the value of the corresponding U(1)N charges) the hypercharges of all fermions.",
-                "locator": "L000485–L000490; Section III"
-              },
-              {
-                "quote": "the quantization of the electric charge with the correct electric charges for leptons and quarks",
-                "locator": "L000490–L000498; Section III, Eq. (29)"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
           }
         ]
       },
@@ -76126,29 +76097,6 @@
           }
         ]
       },
-      "top-condensation-seesaw-fermionic-eft": {
-        "higgs_hierarchy": [
-          {
-            "paperId": "arxiv-hep-ph-9712319v3",
-            "rationale": "The paper proposes this top-condensation seesaw as a natural electroweak symmetry-breaking mechanism, evaluates its fine tuning, and states it avoids excessive fine tuning for the considered parameter regime.",
-            "evidence": [
-              {
-                "quote": "It should be emphasized that it is possible to satisfy conditions (\\ref{criticality}) and (\\ref{situation}) without excessive fine-tuning.",
-                "locator": "L000388–L000390; gap-equation analysis"
-              },
-              {
-                "quote": "The model produces an acceptable top--quark mass, is consistent with other electroweak data, and does not require excessive fine-tuning.",
-                "locator": "L000518–L000524; Summary"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
       "chiral-bilepton-331-sextet-dirac-neutrinos": {
         "matter_representations": [
           {
@@ -76446,29 +76394,6 @@
             "needsReview": true,
             "reviewReasons": [
               "quote_within_35_words"
-            ]
-          }
-        ]
-      },
-      "top-seesaw-four-fermion-eft": {
-        "higgs_hierarchy": [
-          {
-            "paperId": "arxiv-hep-ph-9809470v2",
-            "rationale": "The four-fermion EFT is analyzed for the parameter tuning needed to obtain the observed electroweak scale and for the conditions allowing a light composite Higgs. The paper also identifies a symmetry-related parameter relation that can make the light state possible without fine-tuning.",
-            "evidence": [
-              {
-                "quote": "This shows that the existence of a light composite neutral Higgs boson, with a mass of order 100 GeV is a possibility.",
-                "locator": "L001670–L001675; Section 3.4"
-              },
-              {
-                "quote": "Such a cancellation does not necessarily require fine-tuning: for instance, if \\psi_{L} and \\chi_{L} have the same charges under the broken gauge groups that induce the four-fermion operators, then z_{\\chi\\chi}=z_{t\\chi} implying M_{\\chi\\chi}=M_{t\\chi}.",
-                "locator": "L001670–L001674; Section 3.4"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
             ]
           }
         ]
@@ -77878,11 +77803,11 @@
       "mdm-scalar-sextuplet-y-half",
       "mev-axion-three-pq-singlets-four-higgs-doublets",
       "mev-axion-two-pq-singlets-three-higgs-doublets",
-      "minimal-331-three-triplets-sextet",
+      "foot-hernandez-pisano-pleitez-sextet-331",
       "minimal-bl-pure",
       "minimal-conformal-b-minus-l-scalar-dark-matter",
       "minimal-extended-seesaw-global-z4",
-      "minimal-mirror-standard-model",
+      "twin-higgs-linear-scalar-sector",
       "minimal-quirky-dark-matter",
       "minimal-supersymmetric-fat-higgs-four-flavor-uv",
       "minimal-supersymmetric-fat-higgs-four-flavor-uv-triplets",
@@ -78063,7 +77988,7 @@
       "secluded-neutrino-portal-equal-charges",
       "simple-group-little-higgs-universal-diagonal-gauge-eft",
       "simplest-little-higgs-model-1-linear",
-      "simplest-little-higgs-model-2-linear",
+      "little-higgses-turtles-linear-su3",
       "singlet-doublet-fermion-dark-matter-type-ii-seesaw",
       "singlet-lq-vlq-doublet",
       "singlet-majoron-double-inverse-seesaw",
@@ -78425,7 +78350,7 @@
       "susy-so10-bl-i3r-two-adjoints",
       "susy-so10-bl-single-adjoint",
       "susy-so10-i3r-single-adjoint",
-      "susy-so10-minimal-10-126-126bar-210",
+      "minimal-susy-so10",
       "susy-so10-minimal-plus-120",
       "susy-so10-safe-higgs-hybrid-inflation",
       "susy-so10-seven-higgs",
@@ -78450,9 +78375,7 @@
       "three-two-messenger-extra-singlet-and-vectorlike-family",
       "three-two-messenger-minimal",
       "top-bottom-seesaw-effective-model",
-      "top-condensation-seesaw-fermionic-eft",
       "top-seesaw-composite-scalar-eft",
-      "top-seesaw-four-fermion-eft",
       "topcolor-i-higgs-y1",
       "topcolor-i-higgs-y2",
       "trinification-n3-adjoint-l",
@@ -78516,7 +78439,7 @@
       "zee-model"
     ],
     "links": {
-      "minimal-mirror-standard-model": {
+      "twin-higgs-linear-scalar-sector": {
         "higgs_beh": [
           {
             "paperId": "arxiv-0704-1165v3",
@@ -78555,6 +78478,213 @@
             ],
             "needsReview": false,
             "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-1106-3097v2",
+            "rationale": "The model’s two Higgs fields acquire vacuum expectation values, and the visible-sector value is tied to the gauge-boson masses. The hidden Higgs value does not itself break visible-sector electroweak symmetry.",
+            "evidence": [
+              {
+                "quote": "The SM Higgs vacuum expectation value is fixed by the gauge boson masses",
+                "locator": "L000154–L000160; Section II"
+              },
+              {
+                "quote": "The vacuum expectation value v_{s} is directly related to the W boson mass M_{W}=gv_{s}/2",
+                "locator": "L000690–L000695; Section II, Table 1 discussion"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1403-4226v3",
+            "rationale": "The mirror Higgs doublet is explicitly assigned the Planck-scale vacuum, while the visible Higgs lies in the weak-scale minimum; the Z₂ symmetry is spontaneously broken by these distinct vacua.",
+            "evidence": [
+              {
+                "quote": "the mirror Higgs field, identified with S, lies in the Planck-scale minimum while the Higgs field lies in the weak scale minimum.",
+                "locator": "L000786–L000789; Section 2.7, Models"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1411-3310v2",
+            "rationale": "The paper's linear twin Higgs sector uses spontaneous symmetry breaking and the resulting VEVs to generate visible and twin gauge-boson masses.",
+            "evidence": [
+              {
+                "quote": "If the parameter $m^2$ is negative, the SU(4)$\\times$U(1) symmetry is spontaneously broken to SU(3)$\\times$U(1) and there are 7 massless NGBs in the spectrum.",
+                "locator": "L000220–L000223; Section II.A"
+              },
+              {
+                "quote": "From this we obtain the masses of the $W^\\pm$ and $Z$ gauge bosons in the visible and twin sectors",
+                "locator": "L000367–L000373; Section II.A, Eq. (9)"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-1501-07890v2",
+            "rationale": "In the linear twin realization, the scalar sector has the U(4)/U(3) breaking pattern and supplies pNGBs; the paper identifies the Higgs as the mode associated with electroweak symmetry breaking.",
+            "evidence": [
+              {
+                "quote": "The minimal coset used in linear realizations is U(4)/U(3), which delivers the same number of pNGBs",
+                "locator": "L000097; Section 2, opening footnote"
+              },
+              {
+                "quote": "As in standard CH, the explicit breaking induces radiative electroweak symmetry breaking (EWSB).",
+                "locator": "L000071; Section 1, Introduction"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-1506-06141v3",
+            "rationale": "The paper specifies spontaneous breaking by a Higgs-sector VEV and identifies the resulting Goldstone modes eaten by the SM and twin gauge bosons, establishing the gauge-symmetry-breaking mass role.",
+            "evidence": [
+              {
+                "quote": "This symmetry is spontaneously broken when one of the fields gets a VEV $f/\\sqrt{2}$.",
+                "locator": "L000531; Section 2.2, Twin Higgs"
+              },
+              {
+                "quote": "six are eaten by the vector bosons of the SM and Twin SU(2)s.",
+                "locator": "L000541; Section 2.2, Eq. (2.2)"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-2505-00873v1",
+            "rationale": "The model’s scalar VEV spontaneously breaks the gauged symmetry, with the resulting Goldstone modes becoming longitudinal components of massive gauge bosons. The paper explicitly develops this breaking in its duplicated gauge-sector construction.",
+            "evidence": [
+              {
+                "quote": "The spontaneous symmetry breaking in the Higgs basis comes from",
+                "locator": "L000523; Section IV"
+              },
+              {
+                "quote": "All massless Goldstones now become the longitudinal components of the massive gauge bosons.",
+                "locator": "L000756; Conclusion"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0312335v1",
+            "rationale": "For the linear mirror-copy model, the paper explicitly assigns electroweak symmetry breaking and gauge-boson and charged-fermion mass generation to Higgs vacuum expectation values in the ordinary sector, with the mirror Higgs also acquiring a VEV.",
+            "evidence": [
+              {
+                "quote": "The SU(2)\\times U(1) symmetry is spontaneously broken at the scale v=174 GeV and W^{\\pm},Z gauge bosons become massive. At the same time charged fermions get masses via the Yukawa couplings",
+                "locator": "L000250–L000253; Section 2.1"
+              },
+              {
+                "quote": "Since the mirror Higgs \\phi^{\\prime} also has a non-zero VEV \\langle\\phi^{\\prime}\\rangle=v^{\\prime}",
+                "locator": "L000891–L000894; Section 2.3, Eq. (40) discussion"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "P37",
+            "rationale": "The linear scalar H obtains a VEV that breaks the gauged twin-sector symmetry and generates masses for the twin W and Z bosons.",
+            "evidence": [
+              {
+                "quote": "The vev f breaks SU(2)_B×U(1)_B down to a single U(1), giving W_B and Z_B masses of order gf.",
+                "locator": "L000246–L000249; nonlinear realization of the linear model"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0509242v1",
+            "rationale": "The paper minimizes the two-sector Higgs potential and explicitly studies the resulting nonzero vevs and electroweak symmetry breaking in both sectors.",
+            "evidence": [
+              {
+                "quote": "If $\\delta$ is positive the minimization equations force both Higgs doublets to acquire the same vev, $\\vev{H_i} = v_i$",
+                "locator": "L000243–L000245; Section 2, The Symmetric Vacuum"
+              },
+              {
+                "quote": "The pattern of electroweak symmetry breaking is identical in the two sectors",
+                "locator": "L000251; Section 2, The Symmetric Vacuum"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-0605188v1",
+            "rationale": "In the doubled-sector example, the ordinary Higgs vev breaks the ordinary electroweak gauge symmetry; the paper analyzes the two vev cases and their Higgs mixing or decays. This supports the Higgs/BEH role for this entry.",
+            "evidence": [
+              {
+                "quote": "To insure $SU(2)_s\\times U(1)_s$ breaking, we demand that this is minimized at $\\langle \\phi_s \\rangle = v_s \\neq 0$.",
+                "locator": "L000139; Simplest Models, Eq. (1) discussion"
+              },
+              {
+                "quote": "The mass eigenstates $h_1, h_2$ will be linear combinations of $h_s$ and $h_p$.",
+                "locator": "L000145; Simplest Models"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-9505385v2",
+            "rationale": "The two Higgs doublets acquire nonzero VEVs that break the electroweak groups and generate gauge-boson and charged-fermion masses.",
+            "evidence": [
+              {
+                "quote": "As a result, $H$ and $H'$ can have different nonzero VEVs: $v'\\gg v= 174\\,$GeV.",
+                "locator": "L000378–L000383; Section “Connecting the Two Worlds”"
+              },
+              {
+                "quote": "for the gauge bosons we have $M_{W',Z'}=\\zeta M_{W,Z}$",
+                "locator": "L000383–L000386; Section “Connecting the Two Worlds”"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-9511221v2",
+            "rationale": "The two Higgs doublets acquire different VEVs, explicitly breaking the parity relating the sectors and setting different electroweak scales and particle masses.",
+            "evidence": [
+              {
+                "quote": "we assume that there exists a mechanism that spontaneously breaks $P$ parity at lower energies and thus allows the two electroweak scales $\\langle \\phi' \\rangle =v'$ and $\\langle \\phi \\rangle =v$ to be different: we assume that $v'\\gg v$.",
+                "locator": "L000202–L000208; Section 2"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
           }
         ],
         "coleman_weinberg": [
@@ -78573,6 +78703,26 @@
             ],
             "needsReview": false,
             "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-1403-4226v3",
+            "rationale": "The mirror Higgs is the scalar whose quantum-running potential develops the Planck-scale minimum; the paper specifies the corresponding radiative vacuum conditions for this model.",
+            "evidence": [
+              {
+                "quote": "spontaneously broken by the fact that the mirror Higgs field, identified with S, lies in the Planck-scale minimum",
+                "locator": "L000786–L000788; Section 2.7, Models"
+              },
+              {
+                "quote": "the quartic λ_S as well as its β function vanish at a scale ⟨s⟩=M̄_Pl/√ξ_S.",
+                "locator": "L000869–L000871; Section 2.6, Agravity inflation: analytic approximation"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
           }
         ],
         "dimensional_transmutation": [
@@ -78587,6 +78737,26 @@
             ],
             "needsReview": false,
             "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-1403-4226v3",
+            "rationale": "The mirror Higgs S has a running quartic whose Planck-scale vacuum generates the Planck mass. The paper numerically tests the exact mirror-SM realization, including its vacuum scale and inflationary predictions.",
+            "evidence": [
+              {
+                "quote": "the vev of the Higgs mirror s is given by the RGE scale at which β_{λ_S} vanishes",
+                "locator": "L000927–L000932; Section 4.2, Numerical model-dependent computation"
+              },
+              {
+                "quote": "The fact that this condition can be satisfied (within the uncertainties) is a test of the model.",
+                "locator": "L000929–L000932; Section 4.2, Numerical model-dependent computation"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
           }
         ],
         "asymmetric_dark_matter": [
@@ -78630,6 +78800,347 @@
               "quote_found",
               "locator_has_valid_line",
               "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1203-1247v2",
+            "rationale": "The paper explicitly describes mirror baryons as dark matter whose abundance is related to the visible baryon asymmetry in the two-copy mirror model.",
+            "evidence": [
+              {
+                "quote": "The mirror baryons are dark matter in these models and their abundance is equal to the observed baryon asymmetry.",
+                "locator": "L000396–L000397; Section 3.1.3"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-1705-02358v2",
+            "rationale": "The atomic-DM discussion states that its relic abundance is set by a primordial asymmetry and that annihilation depletes the symmetric component. The mirror-DM realization is explicitly included in this atomic-DM discussion.",
+            "evidence": [
+              {
+                "quote": "For atomic DM, the relic density should be set by a primordial asymmetry.",
+                "locator": "L002249; Section VI.5, Dark atoms"
+              },
+              {
+                "quote": "In the mirror DM model, the dark sector is a mirror copy of the SM sector",
+                "locator": "L002249; Section VI.5, Dark atoms"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-0008105v2",
+            "rationale": "The mirror-baryon dark-matter abundance is explicitly tied to the mirror baryon asymmetry through the temperature ratio and the asymmetry ratio.",
+            "evidence": [
+              {
+                "quote": "Since $n'_\u0003gamma = x^3 n_\u0003gamma$, we obtain $\\beta = x^3\\eta'/\\eta$.",
+                "locator": "L000684–L000685; Section 3, Baryogenesis and mirror baryon density"
+              },
+              {
+                "quote": "the MBDM can contribute the dark matter of the universe along with the CDM or even constitute a dominant dark matter component.",
+                "locator": "L001632–L001634; Conclusions"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0312335v1",
+            "rationale": "The paper links a generated visible–mirror baryon asymmetry to the surviving mirror-baryon abundance, with mirror baryons proposed as the dominant dark matter component. This is a baryon-linked asymmetric abundance, rather than a symmetric thermal relic.",
+            "evidence": [
+              {
+                "quote": "the mirror baryons could constitute dark matter in a natural way.",
+                "locator": "L000514–L000517; Section 4.1"
+              },
+              {
+                "quote": "for k=1.5 we would have from eq. (68) that \\Omega^{\\prime}_{b}/\\Omega_{b}\\approx 5 , which is about the best fit relation between the ordinary and dark matter densities.",
+                "locator": "L003325–L003332; Section 4.2"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "locator_has_valid_line",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0509242v1",
+            "rationale": "The paper identifies stable mirror baryons as dark matter and explains that, with equal sector baryon asymmetries, the mirror baryon mass is raised to obtain the required dark matter abundance.",
+            "evidence": [
+              {
+                "quote": "For $\\Omega_{DM} > \\Omega_B$ the $Z_2$ parity must be broken, by raising the mirror baryon mass, $m_{B_2} > m_{B_1}$, and/or the mirror cosmological baryon asymmetry, $\\eta_{B_2} > \\eta_{B_1}$.",
+                "locator": "L000753–L000757; Section 5.1, Mirror Baryons as Dark Matter"
+              },
+              {
+                "quote": "In the hope of obtaining predictions, we assume $\\eta_{B_2} = \\eta_{B_1}$.",
+                "locator": "L000757–L000758; Section 5.1, Mirror Baryons as Dark Matter"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          }
+        ],
+        "twin_higgs": [
+          {
+            "paperId": "arxiv-1411-3310v2",
+            "rationale": "The paper analyzes this mirror-copy model's Z2 protection and partner-loop cancellation of Higgs mass sensitivity, establishing the twin-symmetry protection mechanism.",
+            "evidence": [
+              {
+                "quote": "the discrete $Z_2$ symmetry ensures the absence of quadratically divergent contributions to the Higgs mass to one loop order.",
+                "locator": "L000193–L000197; Section II.A"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-1501-07890v2",
+            "rationale": "The paper explicitly realizes the twin-Higgs protection in a mirrored-SM setup: the discrete symmetry and accidental scalar-sector symmetry suppress quadratic sensitivity. The supplied entry captures the linear twin-SM-copy field content discussed in the paper.",
+            "evidence": [
+              {
+                "quote": "The scalar potential has an accidental U(4)/U(3) symmetry, and radiative corrections do not break it at the level of the quadratic action thanks to the $Z_2$ symmetry",
+                "locator": "L000069; Section 1, Introduction"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-1506-06141v3",
+            "rationale": "The paper explicitly explains that the twin-sector exchange symmetry cancels leading Higgs mass corrections and protects the Higgs as a pseudo-Nambu–Goldstone boson in the full-copy Twin Higgs model.",
+            "evidence": [
+              {
+                "quote": "The SM Higgs is then identified as one of the pNGBs of the broken symmetry.",
+                "locator": "L000531; Section 2.2, Twin Higgs"
+              },
+              {
+                "quote": "the $\\mathbb{Z}_2$ symmetry guarantees that the SM and Twin contributions cancel in each case, thus the mass of the Higgs is protected from large 1-loop contributions.",
+                "locator": "L000533; Section 2.2, Twin Higgs"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1810-12602v1",
+            "rationale": "The review explicitly describes the twin Higgs symmetry structure and explains how it protects the weak scale from quadratic corrections.",
+            "evidence": [
+              {
+                "quote": "Since the quadratic corrections to both doublets are equal and respect the SU(4) symmetry, they do not contribute to the mass of the SM Higgs. As a result, the weak scale is protected from quadratic corrections.",
+                "locator": "L000382–L000385; Section 2.2, Neutral Naturalness"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-1910-11775v2",
+            "rationale": "The paper describes the twin-sector symmetry, spontaneous breaking that yields a Higgs Goldstone boson, and cancellation of radiative contributions that protects its mass.",
+            "evidence": [
+              {
+                "quote": "the Higgs acquires a mass at the loop level, but its value is smaller than the cutoff thanks to an approximate cancellation between the contributions from SM and twin-sector particles.",
+                "locator": "L005840; Section 8.44.2"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-2205-05708v1",
+            "rationale": "The paper describes the twin exchange symmetry and approximate Higgs-sector global symmetry as protecting the Higgs mass, while noting this only postpones the need for a further hierarchy solution.",
+            "evidence": [
+              {
+                "quote": "On top of this, one needs to assume an approximate global symmetry in the Higgs sector; this global symmetry need not be exact",
+                "locator": "L000411–L000411; Section 4, Discrete symmetries"
+              },
+              {
+                "quote": "This does not stabilize the Higgs mass to arbitrarily high scales",
+                "locator": "L000411–L000411; Section 4, Discrete symmetries"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-2207-13133v2",
+            "rationale": "The paper explicitly describes the discrete-symmetry cancellation between SM and twin contributions to the Higgs mass parameter and discusses the resulting dark-radiation constraints for mirror Twin Higgs models.",
+            "evidence": [
+              {
+                "quote": "a discrete symmetry that ensures a cancellation between the contributions of SM and twin particles to the Higgs mass parameter",
+                "locator": "L001183–L001184; Section 4.2.2, Dark Radiation"
+              },
+              {
+                "quote": "mirror Twin Higgs models require a period of late asymmetric reheating in order to dilute the dark radiation to levels allowed by current constraints",
+                "locator": "L001184; Section 4.2.2, Dark Radiation"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "P37",
+            "rationale": "The linear scalar-sector model realizes twin Higgs protection: the interchange symmetry makes leading quadratic corrections SU(4)-invariant, protecting the pseudo-Goldstone Higgs and stabilizing the weak scale.",
+            "evidence": [
+              {
+                "quote": "This symmetry forces the two gauge couplings to be equal, g_A=g_B≡g.",
+                "locator": "L000105–L000110; twin parity"
+              },
+              {
+                "quote": "The Goldstones are therefore completely insensitive to quadratic divergences from gauge loops.",
+                "locator": "L000117–L000121; twin parity protection"
+              },
+              {
+                "quote": "This shows that this class of models also stabilizes the weak scale up to 5-10 TeV.",
+                "locator": "L000435–L000442; unextended top sector"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0509242v1",
+            "rationale": "The paper substantively tests the approximate SU(4) pseudo-Goldstone twin-Higgs limit as a special strong-coupling case, while also emphasizing that its broader naturalness improvement does not require a pseudo-Goldstone Higgs.",
+            "evidence": [
+              {
+                "quote": "In this strong coupling limit $\\lambda \\gg g, \\lambda_t, \\delta \\approx 1 $, and hence the Higgs potential possesses an approximate $SU(4)$ symmetry. This case was the focus of Chacko et al",
+                "locator": "L000605–L000608; Section 3.3, The Strong Coupling Limit"
+              },
+              {
+                "quote": "the Higgs boson may be viewed as a pseudo-Goldstone boson.",
+                "locator": "L000608; Section 3.3, The Strong Coupling Limit"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          }
+        ],
+        "thermal_freeze_out": [
+          {
+            "paperId": "arxiv-1707-04591v1",
+            "rationale": "The report specifically describes twin-Higgs mirror-QCD mesons or baryons whose cannibalization processes yield a thermal relic abundance.",
+            "evidence": [
+              {
+                "quote": "Such a dark matter particle could be a meson or a baryon of a “mirror copy” of the familiar QCD in the hidden sector, e.g., in twin Higgs models.",
+                "locator": "L005501; Section VII.4, SIMPs and ELDERs"
+              },
+              {
+                "quote": "In such a scenario, cannibalization processes naturally lead to a thermal relic abundance consistent with observations.",
+                "locator": "L005501; Section VII.4, SIMPs and ELDERs"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          }
+        ],
+        "electroweak_baryogenesis": [
+          {
+            "paperId": "arxiv-hep-ph-0008105v2",
+            "rationale": "The paper analyzes electroweak baryogenesis in the mirror copy, including its phase transition, baryon production, and sphaleron washout, and derives the resulting mirror asymmetry.",
+            "evidence": [
+              {
+                "quote": "The BA can be produced inside the bubbles due to the CP violation since the quarks and antiquarks have different reflection coefficients on the bubble wall.",
+                "locator": "L000944–L000946; Section 3, Electroweak Baryogenesis"
+              },
+              {
+                "quote": "Thus we always have $B' > B$, while the M-baryon mass density relative to O-baryons reads:",
+                "locator": "L001015–L001019; Section 3, Electroweak Baryogenesis"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          }
+        ],
+        "gut_baryogenesis": [
+          {
+            "paperId": "arxiv-hep-ph-0008105v2",
+            "rationale": "The paper analyzes GUT baryogenesis in the mirror sector and calculates how its altered expansion history changes the resulting baryon asymmetry and mirror-baryon density.",
+            "evidence": [
+              {
+                "quote": "The GUT baryogenesis mechanism typically based on a superheavy boson $X$ undergoing the B- and CP-violating decays into quarks and leptons.",
+                "locator": "L000695–L000699; Section 3, GUT Baryogenesis"
+              },
+              {
+                "quote": "we conclude that the mirror world always gets a {\\\\it larger} BA than the visible one, $B' > B$.",
+                "locator": "L000816–L000819; Section 3, GUT Baryogenesis"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          }
+        ],
+        "leptogenesis": [
+          {
+            "paperId": "arxiv-hep-ph-0312335v1",
+            "rationale": "The mirror-copy model is substantively analyzed in leptogenesis scenarios, including heavy singlet-neutrino-mediated scattering between sectors and the resulting baryon asymmetries.",
+            "evidence": [
+              {
+                "quote": "An alternative mechanism of leptogenesis based on scattering processes rather than on decay was suggested in ref.",
+                "locator": "L001813–L001815; Section 4.3"
+              },
+              {
+                "quote": "In this case, a hypothetical O observer should detect during the contact epoch that (i) matter slowly (in comparison to the Universe expansion rate) disappears from the thermal bath of our world, and, in addition, (ii) particles and antiparticles disappear with different rates, so that after the contact epoch ends up, he observes that his world is left with a non-zero baryon number even if initially it was baryon symmetric.",
+                "locator": "L001899–L001906; Section 4.3"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
+          }
+        ],
+        "msw": [
+          {
+            "paperId": "arxiv-hep-ph-9505385v2",
+            "rationale": "The paper uses Planck-scale-induced mixing between the electron neutrino and its mirror partner to explain the solar neutrino puzzle through the small-mixing-angle MSW solution.",
+            "evidence": [
+              {
+                "quote": "Then the SNP can be explained through the oscillation of $\\nu_e$ into its mirror partner $\\nu'_e$",
+                "locator": "L000257–L000261; introduction"
+              },
+              {
+                "quote": "For $\\alpha,\\beta \\sim 1$, the choice $\\zeta\\sim 30$ fits the parameter range in the regime of ``small mixing angle'' MSW solution",
+                "locator": "L000475–L000477; Eq. (alter) discussion"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-9511221v2",
+            "rationale": "The paper applies the mirror-sector neutrino masses and mixing to the solar-neutrino MSW solution; this is a model-specific application of the doubled SM sector.",
+            "evidence": [
+              {
+                "quote": "which for $\\zeta\\sim 30$ perfectly fit the ``small mixing angle'' MSW solution to the SNP",
+                "locator": "L000261–L000262; Section 2"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_within_35_words"
             ]
           }
         ]
@@ -128671,6 +129182,22 @@
               "quote_found",
               "quote_near_locator"
             ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-0406117v3",
+            "rationale": "The minimal entry’s neutrino mass matrix is explicitly analyzed assuming type-II dominance, sourced by the induced VEV of the electroweak triplet in $\\overline{126}_H$.",
+            "evidence": [
+              {
+                "quote": "The second term (type II seesaw) is present due to a very small VEV (proportional to the square of the electroweak scale over the GUT scale) induced by the weak scale breaking on the $SU(2)_L$ triplet component in $\\overline{126}_H$.",
+                "locator": "L000178–L000182; Introduction, Eq. (seesawrelation)"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_within_35_words",
+              "quote_near_locator"
+            ]
           }
         ]
       },
@@ -129794,604 +130321,6 @@
             "reviewReasons": [
               "quote_found",
               "quote_near_locator"
-            ]
-          }
-        ]
-      },
-      "twin-higgs-linear-scalar-sector": {
-        "higgs_beh": [
-          {
-            "paperId": "arxiv-1106-3097v2",
-            "rationale": "The model’s two Higgs fields acquire vacuum expectation values, and the visible-sector value is tied to the gauge-boson masses. The hidden Higgs value does not itself break visible-sector electroweak symmetry.",
-            "evidence": [
-              {
-                "quote": "The SM Higgs vacuum expectation value is fixed by the gauge boson masses",
-                "locator": "L000154–L000160; Section II"
-              },
-              {
-                "quote": "The vacuum expectation value v_{s} is directly related to the W boson mass M_{W}=gv_{s}/2",
-                "locator": "L000690–L000695; Section II, Table 1 discussion"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1403-4226v3",
-            "rationale": "The mirror Higgs doublet is explicitly assigned the Planck-scale vacuum, while the visible Higgs lies in the weak-scale minimum; the Z₂ symmetry is spontaneously broken by these distinct vacua.",
-            "evidence": [
-              {
-                "quote": "the mirror Higgs field, identified with S, lies in the Planck-scale minimum while the Higgs field lies in the weak scale minimum.",
-                "locator": "L000786–L000789; Section 2.7, Models"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1411-3310v2",
-            "rationale": "The paper's linear twin Higgs sector uses spontaneous symmetry breaking and the resulting VEVs to generate visible and twin gauge-boson masses.",
-            "evidence": [
-              {
-                "quote": "If the parameter $m^2$ is negative, the SU(4)$\\times$U(1) symmetry is spontaneously broken to SU(3)$\\times$U(1) and there are 7 massless NGBs in the spectrum.",
-                "locator": "L000220–L000223; Section II.A"
-              },
-              {
-                "quote": "From this we obtain the masses of the $W^\\pm$ and $Z$ gauge bosons in the visible and twin sectors",
-                "locator": "L000367–L000373; Section II.A, Eq. (9)"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-1501-07890v2",
-            "rationale": "In the linear twin realization, the scalar sector has the U(4)/U(3) breaking pattern and supplies pNGBs; the paper identifies the Higgs as the mode associated with electroweak symmetry breaking.",
-            "evidence": [
-              {
-                "quote": "The minimal coset used in linear realizations is U(4)/U(3), which delivers the same number of pNGBs",
-                "locator": "L000097; Section 2, opening footnote"
-              },
-              {
-                "quote": "As in standard CH, the explicit breaking induces radiative electroweak symmetry breaking (EWSB).",
-                "locator": "L000071; Section 1, Introduction"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-1506-06141v3",
-            "rationale": "The paper specifies spontaneous breaking by a Higgs-sector VEV and identifies the resulting Goldstone modes eaten by the SM and twin gauge bosons, establishing the gauge-symmetry-breaking mass role.",
-            "evidence": [
-              {
-                "quote": "This symmetry is spontaneously broken when one of the fields gets a VEV $f/\\sqrt{2}$.",
-                "locator": "L000531; Section 2.2, Twin Higgs"
-              },
-              {
-                "quote": "six are eaten by the vector bosons of the SM and Twin SU(2)s.",
-                "locator": "L000541; Section 2.2, Eq. (2.2)"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-2505-00873v1",
-            "rationale": "The model’s scalar VEV spontaneously breaks the gauged symmetry, with the resulting Goldstone modes becoming longitudinal components of massive gauge bosons. The paper explicitly develops this breaking in its duplicated gauge-sector construction.",
-            "evidence": [
-              {
-                "quote": "The spontaneous symmetry breaking in the Higgs basis comes from",
-                "locator": "L000523; Section IV"
-              },
-              {
-                "quote": "All massless Goldstones now become the longitudinal components of the massive gauge bosons.",
-                "locator": "L000756; Conclusion"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0312335v1",
-            "rationale": "For the linear mirror-copy model, the paper explicitly assigns electroweak symmetry breaking and gauge-boson and charged-fermion mass generation to Higgs vacuum expectation values in the ordinary sector, with the mirror Higgs also acquiring a VEV.",
-            "evidence": [
-              {
-                "quote": "The SU(2)\\times U(1) symmetry is spontaneously broken at the scale v=174 GeV and W^{\\pm},Z gauge bosons become massive. At the same time charged fermions get masses via the Yukawa couplings",
-                "locator": "L000250–L000253; Section 2.1"
-              },
-              {
-                "quote": "Since the mirror Higgs \\phi^{\\prime} also has a non-zero VEV \\langle\\phi^{\\prime}\\rangle=v^{\\prime}",
-                "locator": "L000891–L000894; Section 2.3, Eq. (40) discussion"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "P37",
-            "rationale": "The linear scalar H obtains a VEV that breaks the gauged twin-sector symmetry and generates masses for the twin W and Z bosons.",
-            "evidence": [
-              {
-                "quote": "The vev f breaks SU(2)_B×U(1)_B down to a single U(1), giving W_B and Z_B masses of order gf.",
-                "locator": "L000246–L000249; nonlinear realization of the linear model"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0509242v1",
-            "rationale": "The paper minimizes the two-sector Higgs potential and explicitly studies the resulting nonzero vevs and electroweak symmetry breaking in both sectors.",
-            "evidence": [
-              {
-                "quote": "If $\\delta$ is positive the minimization equations force both Higgs doublets to acquire the same vev, $\\vev{H_i} = v_i$",
-                "locator": "L000243–L000245; Section 2, The Symmetric Vacuum"
-              },
-              {
-                "quote": "The pattern of electroweak symmetry breaking is identical in the two sectors",
-                "locator": "L000251; Section 2, The Symmetric Vacuum"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-hep-ph-0605188v1",
-            "rationale": "In the doubled-sector example, the ordinary Higgs vev breaks the ordinary electroweak gauge symmetry; the paper analyzes the two vev cases and their Higgs mixing or decays. This supports the Higgs/BEH role for this entry.",
-            "evidence": [
-              {
-                "quote": "To insure $SU(2)_s\\times U(1)_s$ breaking, we demand that this is minimized at $\\langle \\phi_s \\rangle = v_s \\neq 0$.",
-                "locator": "L000139; Simplest Models, Eq. (1) discussion"
-              },
-              {
-                "quote": "The mass eigenstates $h_1, h_2$ will be linear combinations of $h_s$ and $h_p$.",
-                "locator": "L000145; Simplest Models"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-9505385v2",
-            "rationale": "The two Higgs doublets acquire nonzero VEVs that break the electroweak groups and generate gauge-boson and charged-fermion masses.",
-            "evidence": [
-              {
-                "quote": "As a result, $H$ and $H'$ can have different nonzero VEVs: $v'\\gg v= 174\\,$GeV.",
-                "locator": "L000378–L000383; Section “Connecting the Two Worlds”"
-              },
-              {
-                "quote": "for the gauge bosons we have $M_{W',Z'}=\\zeta M_{W,Z}$",
-                "locator": "L000383–L000386; Section “Connecting the Two Worlds”"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-hep-ph-9511221v2",
-            "rationale": "The two Higgs doublets acquire different VEVs, explicitly breaking the parity relating the sectors and setting different electroweak scales and particle masses.",
-            "evidence": [
-              {
-                "quote": "we assume that there exists a mechanism that spontaneously breaks $P$ parity at lower energies and thus allows the two electroweak scales $\\langle \\phi' \\rangle =v'$ and $\\langle \\phi \\rangle =v$ to be different: we assume that $v'\\gg v$.",
-                "locator": "L000202–L000208; Section 2"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "asymmetric_dark_matter": [
-          {
-            "paperId": "arxiv-1203-1247v2",
-            "rationale": "The paper explicitly describes mirror baryons as dark matter whose abundance is related to the visible baryon asymmetry in the two-copy mirror model.",
-            "evidence": [
-              {
-                "quote": "The mirror baryons are dark matter in these models and their abundance is equal to the observed baryon asymmetry.",
-                "locator": "L000396–L000397; Section 3.1.3"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-1705-02358v2",
-            "rationale": "The atomic-DM discussion states that its relic abundance is set by a primordial asymmetry and that annihilation depletes the symmetric component. The mirror-DM realization is explicitly included in this atomic-DM discussion.",
-            "evidence": [
-              {
-                "quote": "For atomic DM, the relic density should be set by a primordial asymmetry.",
-                "locator": "L002249; Section VI.5, Dark atoms"
-              },
-              {
-                "quote": "In the mirror DM model, the dark sector is a mirror copy of the SM sector",
-                "locator": "L002249; Section VI.5, Dark atoms"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-hep-ph-0008105v2",
-            "rationale": "The mirror-baryon dark-matter abundance is explicitly tied to the mirror baryon asymmetry through the temperature ratio and the asymmetry ratio.",
-            "evidence": [
-              {
-                "quote": "Since $n'_\u0003gamma = x^3 n_\u0003gamma$, we obtain $\\beta = x^3\\eta'/\\eta$.",
-                "locator": "L000684–L000685; Section 3, Baryogenesis and mirror baryon density"
-              },
-              {
-                "quote": "the MBDM can contribute the dark matter of the universe along with the CDM or even constitute a dominant dark matter component.",
-                "locator": "L001632–L001634; Conclusions"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0312335v1",
-            "rationale": "The paper links a generated visible–mirror baryon asymmetry to the surviving mirror-baryon abundance, with mirror baryons proposed as the dominant dark matter component. This is a baryon-linked asymmetric abundance, rather than a symmetric thermal relic.",
-            "evidence": [
-              {
-                "quote": "the mirror baryons could constitute dark matter in a natural way.",
-                "locator": "L000514–L000517; Section 4.1"
-              },
-              {
-                "quote": "for k=1.5 we would have from eq. (68) that \\Omega^{\\prime}_{b}/\\Omega_{b}\\approx 5 , which is about the best fit relation between the ordinary and dark matter densities.",
-                "locator": "L003325–L003332; Section 4.2"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0509242v1",
-            "rationale": "The paper identifies stable mirror baryons as dark matter and explains that, with equal sector baryon asymmetries, the mirror baryon mass is raised to obtain the required dark matter abundance.",
-            "evidence": [
-              {
-                "quote": "For $\\Omega_{DM} > \\Omega_B$ the $Z_2$ parity must be broken, by raising the mirror baryon mass, $m_{B_2} > m_{B_1}$, and/or the mirror cosmological baryon asymmetry, $\\eta_{B_2} > \\eta_{B_1}$.",
-                "locator": "L000753–L000757; Section 5.1, Mirror Baryons as Dark Matter"
-              },
-              {
-                "quote": "In the hope of obtaining predictions, we assume $\\eta_{B_2} = \\eta_{B_1}$.",
-                "locator": "L000757–L000758; Section 5.1, Mirror Baryons as Dark Matter"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          }
-        ],
-        "coleman_weinberg": [
-          {
-            "paperId": "arxiv-1403-4226v3",
-            "rationale": "The mirror Higgs is the scalar whose quantum-running potential develops the Planck-scale minimum; the paper specifies the corresponding radiative vacuum conditions for this model.",
-            "evidence": [
-              {
-                "quote": "spontaneously broken by the fact that the mirror Higgs field, identified with S, lies in the Planck-scale minimum",
-                "locator": "L000786–L000788; Section 2.7, Models"
-              },
-              {
-                "quote": "the quartic λ_S as well as its β function vanish at a scale ⟨s⟩=M̄_Pl/√ξ_S.",
-                "locator": "L000869–L000871; Section 2.6, Agravity inflation: analytic approximation"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "dimensional_transmutation": [
-          {
-            "paperId": "arxiv-1403-4226v3",
-            "rationale": "The mirror Higgs S has a running quartic whose Planck-scale vacuum generates the Planck mass. The paper numerically tests the exact mirror-SM realization, including its vacuum scale and inflationary predictions.",
-            "evidence": [
-              {
-                "quote": "the vev of the Higgs mirror s is given by the RGE scale at which β_{λ_S} vanishes",
-                "locator": "L000927–L000932; Section 4.2, Numerical model-dependent computation"
-              },
-              {
-                "quote": "The fact that this condition can be satisfied (within the uncertainties) is a test of the model.",
-                "locator": "L000929–L000932; Section 4.2, Numerical model-dependent computation"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "twin_higgs": [
-          {
-            "paperId": "arxiv-1411-3310v2",
-            "rationale": "The paper analyzes this mirror-copy model's Z2 protection and partner-loop cancellation of Higgs mass sensitivity, establishing the twin-symmetry protection mechanism.",
-            "evidence": [
-              {
-                "quote": "the discrete $Z_2$ symmetry ensures the absence of quadratically divergent contributions to the Higgs mass to one loop order.",
-                "locator": "L000193–L000197; Section II.A"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-1501-07890v2",
-            "rationale": "The paper explicitly realizes the twin-Higgs protection in a mirrored-SM setup: the discrete symmetry and accidental scalar-sector symmetry suppress quadratic sensitivity. The supplied entry captures the linear twin-SM-copy field content discussed in the paper.",
-            "evidence": [
-              {
-                "quote": "The scalar potential has an accidental U(4)/U(3) symmetry, and radiative corrections do not break it at the level of the quadratic action thanks to the $Z_2$ symmetry",
-                "locator": "L000069; Section 1, Introduction"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-1506-06141v3",
-            "rationale": "The paper explicitly explains that the twin-sector exchange symmetry cancels leading Higgs mass corrections and protects the Higgs as a pseudo-Nambu–Goldstone boson in the full-copy Twin Higgs model.",
-            "evidence": [
-              {
-                "quote": "The SM Higgs is then identified as one of the pNGBs of the broken symmetry.",
-                "locator": "L000531; Section 2.2, Twin Higgs"
-              },
-              {
-                "quote": "the $\\mathbb{Z}_2$ symmetry guarantees that the SM and Twin contributions cancel in each case, thus the mass of the Higgs is protected from large 1-loop contributions.",
-                "locator": "L000533; Section 2.2, Twin Higgs"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1810-12602v1",
-            "rationale": "The review explicitly describes the twin Higgs symmetry structure and explains how it protects the weak scale from quadratic corrections.",
-            "evidence": [
-              {
-                "quote": "Since the quadratic corrections to both doublets are equal and respect the SU(4) symmetry, they do not contribute to the mass of the SM Higgs. As a result, the weak scale is protected from quadratic corrections.",
-                "locator": "L000382–L000385; Section 2.2, Neutral Naturalness"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-1910-11775v2",
-            "rationale": "The paper describes the twin-sector symmetry, spontaneous breaking that yields a Higgs Goldstone boson, and cancellation of radiative contributions that protects its mass.",
-            "evidence": [
-              {
-                "quote": "the Higgs acquires a mass at the loop level, but its value is smaller than the cutoff thanks to an approximate cancellation between the contributions from SM and twin-sector particles.",
-                "locator": "L005840; Section 8.44.2"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-2205-05708v1",
-            "rationale": "The paper describes the twin exchange symmetry and approximate Higgs-sector global symmetry as protecting the Higgs mass, while noting this only postpones the need for a further hierarchy solution.",
-            "evidence": [
-              {
-                "quote": "On top of this, one needs to assume an approximate global symmetry in the Higgs sector; this global symmetry need not be exact",
-                "locator": "L000411–L000411; Section 4, Discrete symmetries"
-              },
-              {
-                "quote": "This does not stabilize the Higgs mass to arbitrarily high scales",
-                "locator": "L000411–L000411; Section 4, Discrete symmetries"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-2207-13133v2",
-            "rationale": "The paper explicitly describes the discrete-symmetry cancellation between SM and twin contributions to the Higgs mass parameter and discusses the resulting dark-radiation constraints for mirror Twin Higgs models.",
-            "evidence": [
-              {
-                "quote": "a discrete symmetry that ensures a cancellation between the contributions of SM and twin particles to the Higgs mass parameter",
-                "locator": "L001183–L001184; Section 4.2.2, Dark Radiation"
-              },
-              {
-                "quote": "mirror Twin Higgs models require a period of late asymmetric reheating in order to dilute the dark radiation to levels allowed by current constraints",
-                "locator": "L001184; Section 4.2.2, Dark Radiation"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "P37",
-            "rationale": "The linear scalar-sector model realizes twin Higgs protection: the interchange symmetry makes leading quadratic corrections SU(4)-invariant, protecting the pseudo-Goldstone Higgs and stabilizing the weak scale.",
-            "evidence": [
-              {
-                "quote": "This symmetry forces the two gauge couplings to be equal, g_A=g_B≡g.",
-                "locator": "L000105–L000110; twin parity"
-              },
-              {
-                "quote": "The Goldstones are therefore completely insensitive to quadratic divergences from gauge loops.",
-                "locator": "L000117–L000121; twin parity protection"
-              },
-              {
-                "quote": "This shows that this class of models also stabilizes the weak scale up to 5-10 TeV.",
-                "locator": "L000435–L000442; unextended top sector"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          },
-          {
-            "paperId": "arxiv-hep-ph-0509242v1",
-            "rationale": "The paper substantively tests the approximate SU(4) pseudo-Goldstone twin-Higgs limit as a special strong-coupling case, while also emphasizing that its broader naturalness improvement does not require a pseudo-Goldstone Higgs.",
-            "evidence": [
-              {
-                "quote": "In this strong coupling limit $\\lambda \\gg g, \\lambda_t, \\delta \\approx 1 $, and hence the Higgs potential possesses an approximate $SU(4)$ symmetry. This case was the focus of Chacko et al",
-                "locator": "L000605–L000608; Section 3.3, The Strong Coupling Limit"
-              },
-              {
-                "quote": "the Higgs boson may be viewed as a pseudo-Goldstone boson.",
-                "locator": "L000608; Section 3.3, The Strong Coupling Limit"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          }
-        ],
-        "thermal_freeze_out": [
-          {
-            "paperId": "arxiv-1707-04591v1",
-            "rationale": "The report specifically describes twin-Higgs mirror-QCD mesons or baryons whose cannibalization processes yield a thermal relic abundance.",
-            "evidence": [
-              {
-                "quote": "Such a dark matter particle could be a meson or a baryon of a “mirror copy” of the familiar QCD in the hidden sector, e.g., in twin Higgs models.",
-                "locator": "L005501; Section VII.4, SIMPs and ELDERs"
-              },
-              {
-                "quote": "In such a scenario, cannibalization processes naturally lead to a thermal relic abundance consistent with observations.",
-                "locator": "L005501; Section VII.4, SIMPs and ELDERs"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          }
-        ],
-        "electroweak_baryogenesis": [
-          {
-            "paperId": "arxiv-hep-ph-0008105v2",
-            "rationale": "The paper analyzes electroweak baryogenesis in the mirror copy, including its phase transition, baryon production, and sphaleron washout, and derives the resulting mirror asymmetry.",
-            "evidence": [
-              {
-                "quote": "The BA can be produced inside the bubbles due to the CP violation since the quarks and antiquarks have different reflection coefficients on the bubble wall.",
-                "locator": "L000944–L000946; Section 3, Electroweak Baryogenesis"
-              },
-              {
-                "quote": "Thus we always have $B' > B$, while the M-baryon mass density relative to O-baryons reads:",
-                "locator": "L001015–L001019; Section 3, Electroweak Baryogenesis"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          }
-        ],
-        "gut_baryogenesis": [
-          {
-            "paperId": "arxiv-hep-ph-0008105v2",
-            "rationale": "The paper analyzes GUT baryogenesis in the mirror sector and calculates how its altered expansion history changes the resulting baryon asymmetry and mirror-baryon density.",
-            "evidence": [
-              {
-                "quote": "The GUT baryogenesis mechanism typically based on a superheavy boson $X$ undergoing the B- and CP-violating decays into quarks and leptons.",
-                "locator": "L000695–L000699; Section 3, GUT Baryogenesis"
-              },
-              {
-                "quote": "we conclude that the mirror world always gets a {\\\\it larger} BA than the visible one, $B' > B$.",
-                "locator": "L000816–L000819; Section 3, GUT Baryogenesis"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "leptogenesis": [
-          {
-            "paperId": "arxiv-hep-ph-0312335v1",
-            "rationale": "The mirror-copy model is substantively analyzed in leptogenesis scenarios, including heavy singlet-neutrino-mediated scattering between sectors and the resulting baryon asymmetries.",
-            "evidence": [
-              {
-                "quote": "An alternative mechanism of leptogenesis based on scattering processes rather than on decay was suggested in ref.",
-                "locator": "L001813–L001815; Section 4.3"
-              },
-              {
-                "quote": "In this case, a hypothetical O observer should detect during the contact epoch that (i) matter slowly (in comparison to the Universe expansion rate) disappears from the thermal bath of our world, and, in addition, (ii) particles and antiparticles disappear with different rates, so that after the contact epoch ends up, he observes that his world is left with a non-zero baryon number even if initially it was baryon symmetric.",
-                "locator": "L001899–L001906; Section 4.3"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "msw": [
-          {
-            "paperId": "arxiv-hep-ph-9505385v2",
-            "rationale": "The paper uses Planck-scale-induced mixing between the electron neutrino and its mirror partner to explain the solar neutrino puzzle through the small-mixing-angle MSW solution.",
-            "evidence": [
-              {
-                "quote": "Then the SNP can be explained through the oscillation of $\\nu_e$ into its mirror partner $\\nu'_e$",
-                "locator": "L000257–L000261; introduction"
-              },
-              {
-                "quote": "For $\\alpha,\\beta \\sim 1$, the choice $\\zeta\\sim 30$ fits the parameter range in the regime of ``small mixing angle'' MSW solution",
-                "locator": "L000475–L000477; Eq. (alter) discussion"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
-          },
-          {
-            "paperId": "arxiv-hep-ph-9511221v2",
-            "rationale": "The paper applies the mirror-sector neutrino masses and mixing to the solar-neutrino MSW solution; this is a model-specific application of the doubled SM sector.",
-            "evidence": [
-              {
-                "quote": "which for $\\zeta\\sim 30$ perfectly fit the ``small mixing angle'' MSW solution to the SNP",
-                "locator": "L000261–L000262; Section 2"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_within_35_words"
             ]
           }
         ]
@@ -151622,26 +151551,6 @@
           }
         ]
       },
-      "susy-so10-minimal-10-126-126bar-210": {
-        "type_ii_seesaw": [
-          {
-            "paperId": "arxiv-hep-ph-0406117v3",
-            "rationale": "The minimal entry’s neutrino mass matrix is explicitly analyzed assuming type-II dominance, sourced by the induced VEV of the electroweak triplet in $\\overline{126}_H$.",
-            "evidence": [
-              {
-                "quote": "The second term (type II seesaw) is present due to a very small VEV (proportional to the square of the electroweak scale over the GUT scale) induced by the weak scale breaking on the $SU(2)_L$ triplet component in $\\overline{126}_H$.",
-                "locator": "L000178–L000182; Introduction, Eq. (seesawrelation)"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_within_35_words",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
       "susy-so10-minimal-plus-120": {
         "type_ii_seesaw": [
           {
@@ -151723,7 +151632,7 @@
           }
         ]
       },
-      "simplest-little-higgs-model-2-linear": {
+      "little-higgses-turtles-linear-su3": {
         "higgs_beh": [
           {
             "paperId": "arxiv-hep-ph-0407143v2",
@@ -154046,6 +153955,25 @@
             ],
             "needsReview": false,
             "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-9212284v1",
+            "rationale": "Scalar vacuum expectation values break SU(3)L × U(1)X to the Standard Model and then break electroweak symmetry; these VEVs also generate gauge-boson and fermion masses.",
+            "evidence": [
+              {
+                "quote": "the symmetry SU(3) {}_{L}\\times{\\rm U}(1)_{X}  breaks down to SU(2) {}_{L}\\times{\\rm U}(1)_{Y}",
+                "locator": "L000286–L000287; Section III"
+              },
+              {
+                "quote": "all the usual fermions acquire masses",
+                "locator": "L000709–L000713; Section IV"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
           }
         ],
         "peccei_quinn": [
@@ -154060,29 +153988,6 @@
               {
                 "quote": "If this symmetry can be extended to the entire Lagrangian, the model can be made free from the strong CP problem.",
                 "locator": "L000144–L000148; The PPF model"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
-      "minimal-331-three-triplets-sextet": {
-        "higgs_beh": [
-          {
-            "paperId": "arxiv-hep-ph-9212284v1",
-            "rationale": "Scalar vacuum expectation values break SU(3)L × U(1)X to the Standard Model and then break electroweak symmetry; these VEVs also generate gauge-boson and fermion masses.",
-            "evidence": [
-              {
-                "quote": "the symmetry SU(3) {}_{L}\\times{\\rm U}(1)_{X}  breaks down to SU(2) {}_{L}\\times{\\rm U}(1)_{Y}",
-                "locator": "L000286–L000287; Section III"
-              },
-              {
-                "quote": "all the usual fermions acquire masses",
-                "locator": "L000709–L000713; Section IV"
               }
             ],
             "needsReview": true,
@@ -156561,50 +156466,6 @@
           }
         ]
       },
-      "top-condensation-seesaw-fermionic-eft": {
-        "higgs_beh": [
-          {
-            "paperId": "arxiv-hep-ph-9712319v3",
-            "rationale": "The condensate produces a composite Higgs with a VEV that sets the electroweak scale and gives the W boson mass. The paper explicitly relates this VEV to the dynamical mass.",
-            "evidence": [
-              {
-                "quote": "this term comes from a dynamically generated composite Higgs boson with a very strong coupling g",
-                "locator": "L000423–L000431; effective Lagrangian analysis"
-              },
-              {
-                "quote": "computing the one-loop leading contribution to the W mass.",
-                "locator": "L000423–L000426; electroweak scale estimate"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "dynamical_symmetry_breaking": [
-          {
-            "paperId": "arxiv-hep-ph-9712319v3",
-            "rationale": "The specified topcolor interactions generate fermion condensates, and the paper identifies the resulting dynamical mass as breaking electroweak symmetry. This is the paper’s top-condensation realization of dynamical symmetry breaking.",
-            "evidence": [
-              {
-                "quote": "The electroweak symmetry is broken by the m_{t χ} dynamical mass.",
-                "locator": "L000415–L000416; electroweak scale estimate"
-              },
-              {
-                "quote": "The m_{AB} is the dynamical mass generated by the condensate",
-                "locator": "L000272–L000275; mass-gap equations"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
       "mssm-singlet-hypercharged-triplet-pair": {
         "higgs_beh": [
           {
@@ -156851,50 +156712,6 @@
               {
                 "quote": "the top quark seesaw mechanism leads to a low-energy effective theory involving bound states of the χ, t and b quarks.",
                 "locator": "L001871–L001873; Section 4"
-              },
-              {
-                "quote": "The electroweak symmetry is broken only by the VEVs of φψχ and φψt",
-                "locator": "L001340–L001341; Section 3.3"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
-      "top-seesaw-four-fermion-eft": {
-        "higgs_beh": [
-          {
-            "paperId": "arxiv-hep-ph-9809470v2",
-            "rationale": "The four-fermion EFT generates composite scalar doublets whose VEVs implement electroweak symmetry breaking and enter the top and χ mass matrix.",
-            "evidence": [
-              {
-                "quote": "The elements of the fermion mass matrix are proportional to the VEVs: mAB=-gt⟨φAB⟩.",
-                "locator": "L001306–L001315; Section 3.3"
-              },
-              {
-                "quote": "The electroweak symmetry is broken only by the VEVs of φψχ and φψt",
-                "locator": "L001340–L001341; Section 3.3"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "dynamical_symmetry_breaking": [
-          {
-            "paperId": "arxiv-hep-ph-9809470v2",
-            "rationale": "The matching-scale four-fermion operators are analyzed as NJL-like interactions whose condensates form composite Higgs fields; their VEVs break electroweak symmetry.",
-            "evidence": [
-              {
-                "quote": "At scales below M the φ0AB will acquire kinetic terms through the effects of fermion loops and become propagating composite scalars fields.",
-                "locator": "L000976–L000979; Section 3.2"
               },
               {
                 "quote": "The electroweak symmetry is broken only by the VEVs of φψχ and φψt",

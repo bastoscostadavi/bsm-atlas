@@ -195,6 +195,8 @@ def check(spec, database=DATABASE):
                 matches = [{'entry_id': row[0], 'name': row[1]} for row in con.execute(
                     'SELECT e.entry_id,e.name FROM entry_identity i JOIN entries e ON i.entry_id=e.entry_id WHERE i.fingerprint=?',
                     (report['fingerprint'],))]
+                if not matches:
+                    matches = _automorphic_database_matches(report['normalized_entry'],con)
             return {**report,
                     'status': 'exact_symbolic_template_match' if matches else 'no_exact_symbolic_template_match',
                     'matches': matches,
@@ -206,6 +208,8 @@ def check(spec, database=DATABASE):
         matches = [{'entry_id': row[0], 'name': row[1]} for row in con.execute(
             'SELECT e.entry_id,e.name FROM entry_identity i JOIN entries e ON i.entry_id=e.entry_id WHERE i.fingerprint=?',
             (result['fingerprint'],))]
+        if not matches:
+            matches = _automorphic_database_matches(spec,con)
         algebra = json.loads(result['canonical_json'])['gauge_factors']
         candidates = [{'entry_id': row[0], 'name': row[1], 'algebra': row[2]} for row in con.execute(
             'SELECT e.entry_id,e.name,a.algebra FROM entry_identity i JOIN entries e ON i.entry_id=e.entry_id JOIN full_gauge_algebras a ON a.full_algebra_id=e.full_algebra_id WHERE a.canonical_json=?',
@@ -216,7 +220,18 @@ def check(spec, database=DATABASE):
             'same_algebra_candidates': [] if matches else candidates,
             'action': 'Link the paper to the existing entry; do not create a second field-content entry.' if matches else
             'No exact canonical match exists. No exact match does not prove physical novelty.',
-            'limits': 'Field-content identity only, not physical-theory equivalence. General U(1) basis mixing, simple-algebra outer automorphisms and different regimes require reconciliation. This is not an SM-embedding, anomaly or viability check.'}
+            'limits': 'Field-content equivalence includes global finite Dynkin-diagram automorphisms, not arbitrary physical-theory equivalence. General U(1) basis mixing and different regimes require reconciliation. This is not an SM-embedding, anomaly or viability check.'}
+
+
+def _automorphic_database_matches(spec, con):
+    from .gauge_automorphisms import specifications
+    matches = {}
+    for image in specifications(spec):
+        for row in con.execute(
+                'SELECT e.entry_id,e.name FROM entry_identity i JOIN entries e ON i.entry_id=e.entry_id WHERE i.fingerprint=?',
+                (identity(image)['fingerprint'],)):
+            matches[row[0]] = {'entry_id':row[0],'name':row[1]}
+    return list(matches.values())
 
 
 def prepare(spec, database=None, values=None):
@@ -283,7 +298,9 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
     # Validate shape before duplicate reconciliation; reject unrelated extras.
     object_keys(candidate, {'id','name','specification','references'}, {'aliases','completion_assumed','contributions'})
     source_spec=candidate['specification']
+    from .atlas_scope import require_four_dimensions
     candidate['specification']=normalize(source_spec)
+    require_four_dimensions(candidate['specification'])
     normalize_references(candidate,source_spec)
     # A supplied flag is checked, not silently repaired. New source witnesses
     # derive their flag when the wrapper omits it.
@@ -292,6 +309,21 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
     h=identity(candidate['specification'])['fingerprint']
     existing = _fingerprints.get(h) if batch else next(
         (e for e in result['entries'] if identity(e['specification'])['fingerprint']==h),None)
+    if existing is None:
+        # Coordinate fingerprints remain stable for evidence.  Reconcile the
+        # extra finite gauge-automorphism orbit before admitting a new entry.
+        from .gauge_automorphisms import find_equivalent
+        index = _fingerprints if batch else {
+            identity(e['specification'])['fingerprint']:e for e in result['entries']}
+        existing = find_equivalent(candidate['specification'],index)
+    if existing is not None and identity(existing['specification'])['fingerprint'] != h:
+        from .gauge_automorphisms import rebind_reference
+        candidate['references'] = [rebind_reference(ref,candidate['specification'],existing['specification'])
+                                   for ref in candidate['references']]
+        if batch:
+            # Batch review callers can resolve their source-coordinate key
+            # to the retained representative without creating a new entry.
+            _fingerprints[h] = existing
     events = merge_contributions((existing or {}).get('contributions', []), candidate.get('contributions', []))
     if proposed is not None:
         # A replay records no new action or time. Explicit incoming histories
@@ -322,6 +354,8 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
                         raise IncompleteContent('Conflicting source parameter names')
                     old['parameter_names']=ref['parameter_names']
                 merge_assumptions(old,ref)
+                if ref.get('inventory_witness'):
+                    old['inventory_witness'] = deepcopy(ref['inventory_witness'])
         refresh_flag(existing)
         target=existing['id']
     else:

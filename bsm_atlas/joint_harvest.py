@@ -99,10 +99,10 @@ def schema_check(value, schema):
 
 
 def taxonomies():
-    problems = read(ROOT / 'experiments/problem-mapping-luna/problems.json')
+    problems = read(ROOT / 'atlas/problems.json')
     problems = {**problems, 'categories': [c for c in problems['categories'] if c['id'] != 'established_theory_dynamics'],
                 'problems': [p for p in problems['problems'] if p['category_id'] != 'established_theory_dynamics']}
-    return {'problems': problems, 'mechanisms': read(ROOT / 'experiments/mechanism-mapping-luna/mechanisms.json')}
+    return {'problems': problems, 'mechanisms': read(ROOT / 'atlas/mechanisms.json')}
 
 
 JOINT_INSTRUCTIONS = '''

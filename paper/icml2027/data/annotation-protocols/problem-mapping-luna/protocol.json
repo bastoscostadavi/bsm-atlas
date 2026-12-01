@@ -1,0 +1,52 @@
+{
+  "schema_version": "problem-mapping-luna-protocol-1",
+  "dated": "2026-10-29",
+  "input_sha256": {
+    "manifest.json": "4b4c3415869ff8af94e2f2605d8e685862da36e539df6788f6be6afdd1d8aae2",
+    "problems.json": "eb4742346d953226379bc8e2bc1f1ca3fbeae0cc2d825e4a4a81dca0c2300b79",
+    "prompt.txt": "7cb233412a4c244518eb1d6e5c784384446a0a9cc03b86ae932e136cb188cb02",
+    "response.schema.json": "6e085fd31f4776dcd0f12b764f89443e073be11e7a77d27ccf6674e31c9e50d4",
+    "FIELD_CONTENT_CONVENTIONS.md": "1127fa1ea15f894f2f2e8f91b77e32771bf03cb15fe9dd7b1e02742a899dbaad"
+  },
+  "catalogue_sha256": "d71c1380fd6792fa8172faaef27cb1921b7ca1bb96ca7481e201b26f14ea7fa8",
+  "baseline_code_sha256": {
+    "run.py": "2eb3c9255e6ad9cd0451d80615a916c552290eae7254c4b089943508bc0517ec",
+    "providers.py": "9fb63034c41fa557df2a6f7dc5148930de33eb8be5396afc9f6182df12452195"
+  },
+  "production_code_sha256": {
+    "freeze.py": "b9499133b0a263736395d4abea2cc9b5f56dee9ad83dff24c241f86d5c19c243",
+    "run.py": "a72d55c76d8e3f243b9392aa0092dff67f117cf4f46b1b5298bbb2a8e0268280",
+    "reporting.py": "1673f63b9e8a45462b7f6fde37e7a21c87f52ac808e71bbf7ade3d6c38a67eb6",
+    "sources.py": "b015c0d6bc4707440a5d2124973649759fc470e3a1faaa4aae39bfe8f3c15435",
+    "launch.py": "125045de795c42138000d98a8fb688663074a59aa0b18091b802423520094d95"
+  },
+  "dependency_code_sha256": {
+    "bsm_atlas/papers.py": "2ab3f8255cdcbe9376a86cfeb47dd771df91535db2b7383b534f3c734104a120",
+    "bsm_atlas/tex_source.py": "cc036ed1692e66abf366e83b8e1f124d6c9f53c92217e93096e872b20860ee22",
+    "bsm_atlas/request_gate.py": "77679f95bbdbec490b04602772129f37b90877b9e8ee45bda55340ac2fd557a1",
+    "bsm_atlas/harvest.py": "abcc939cd871e0e13f200b14bec2a425d19f72c355250025dbde99838c638f17",
+    "bsm_atlas/claude_worker.py": "a672d7bb017900107e2096495a7a6f050b55fdeb5a9d49a6ff9548124e4cc041",
+    "bsm_atlas/catalogue.py": "781ea250ee52dff34d7b9bef66e2f96aea4495d7f090998a2c92ce04754720c3"
+  },
+  "tex_cleaner_version": 1,
+  "provider": {
+    "provider": "codex",
+    "model": "gpt-6-luna",
+    "reasoning": "medium",
+    "context_window": 500000,
+    "auto_compact_token_limit": 475000
+  },
+  "source_numbering": "L000001: prefix per original source line; source text otherwise unchanged",
+  "population": {
+    "catalogue_papers": 10043,
+    "catalogue_models": 1024,
+    "linked_papers": 2240,
+    "model_paper_pairs": 4724,
+    "linked_models": 1024,
+    "unresolved_paper_inputs": 0
+  },
+  "attempts": "One Luna attempt per paper; terminal failures preserved, no automatic model retries. Eligible identical pilot receipts may be reused with explicit provenance.",
+  "source_policy": "Use complete version-pinned full text; unavailable or oversized inputs are explicit unresolved outcomes, never an abstract substitute or silent omission.",
+  "catalogue_writes": false,
+  "baseline_reference": "../problem-mapping-baseline/README.md"
+}

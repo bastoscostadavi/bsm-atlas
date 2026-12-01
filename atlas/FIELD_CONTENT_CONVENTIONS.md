@@ -10,6 +10,14 @@ Complete here means the gauge algebra, Lorentz and gauge representations, and mu
 
 The gauge–matter specification identifies a discrete field-content slot. Higher-dimensional operators and their Wilson coefficients are not stored as new entries and do not disqualify a fully specified inventory. SM-only operator EFTs add no BSM field content; an explicit matter extension or independent neutral sector can qualify even when its masses or phenomenology use effective operators. Do not infer missing UV fields from those operators or substitute broken-phase labels or nonlinear coordinates for unspecified linear gauge representations.
 
+## Four-dimensional scope
+
+Atlas model entries are restricted to four spacetime dimensions. Every stored matter row must have Lorentz dimension 4. Five- or higher-dimensional bulk inventories, and lower-dimensional toy models, are out of scope even if their gauge and matter assignments are complete.
+
+A paper involving extra dimensions remains eligible only when it explicitly specifies a separate four-dimensional effective gauge algebra and complete matter inventory. Store that source-defined 4D regime only. Do not relabel bulk spinors as 4D fields, invent a compactification, infer an unprovided zero-mode spectrum, or mix bulk and brane fields. A discussion of three generations alone is insufficient. Four-dimensional effective operators are still allowed under the existing field-content rules; operator dimension is not spacetime dimension.
+
+If the paper supplies only an out-of-scope higher-dimensional inventory, return `skip` with the dimensional-scope reason, rather than `retry`. Keep the paper in the bibliography. Historical higher-dimensional extraction receipts and specifications remain preserved as research records and must not be republished as atlas entries.
+
 ## Source and scope
 
 Read actual pinned arXiv field definitions, equations, tables and surrounding context. A reference may include a short page, section, equation or table locator. Abstracts alone are insufficient. Resolve source notation before ingestion; do not silently convert an ambiguous label or source misprint into a normalized fact.
@@ -42,13 +50,55 @@ Readable A- and D-series dimensions use exact Weyl arithmetic. For odd D_r, the 
 
 The website can switch between dimensions, Dynkin labels, eligible Young diagrams and comparison. Gauge-column Dynkin diagrams describe the algebra, not an individual field representation. SVG.js is vendored locally; it draws known geometry and does not infer source assignments.
 
+### Gauge-factor automorphisms
+
+Inventories related by a Dynkin-diagram automorphism of a gauge factor represent
+the same atlas structure. Apply each node permutation to **every matter row of
+that factor simultaneously**, including scalars and fermions. Do not conjugate
+individual Weyl rows independently, change chirality, or change the Lorentz
+representations, charges, multiplicities or symbolic parameter domain.
+
+For A_r (r >= 2), reverse the Dynkin-label tuple; for su(3) this exchanges
+`[p,q]` with `[q,p]`, in particular 3 with bar3. For D_r (r >= 5), exchange the
+two final spinor nodes. D4 admits all six permutations of its three outer nodes
+(triality included). E6 has the reflection exchanging nodes 1 with 6 and 3
+with 5 in the stated Bourbaki order. Other finite simple types have no
+nontrivial diagram automorphism. Repeated isomorphic factors retain the
+existing factor-permutation equivalence.
+
+`bsm_atlas.gauge_automorphisms.orbit_identity` compares the existing canonical
+serializations over this finite orbit and selects the lexicographically least
+one as an additional reconciliation key. Ordinary numerical or symbolic
+fingerprints remain bound to their stored coordinate representative, so source
+evidence and display conventions do not need wholesale rewriting. Intake
+checks the orbit before adding a new inventory; equivalent entries retain an
+established ID and specification and combine paper references and aliases.
+Assumed-part coordinates and source parameter maps are transported along the
+explicit relabelling, rather than dropped or assigned to another inventory.
+
+Thus the SM plus three sterile Weyl fermions is one entry whether the quark
+doublets use 3 and the LH antiquarks bar3, or all colour representations are
+simultaneously conjugated. The familiar SM orientation can remain the display
+convention. Numerical members overlapping a symbolic charge family remain
+permitted separate entries; this reconciliation does not identify different
+symbolic domains or prove arbitrary family reparameterizations equivalent.
+
+Audit an existing catalogue with
+`python3 -m bsm_atlas.consolidate_automorphisms`; add `--write` to consolidate
+proved matches under the shared source lock. The operation records the ID and
+fingerprint mappings, verifies compressed backups of changed source files, and
+updates paper-specific annotation/review bindings. A cheap necessary-invariant
+screen avoids expensive orbit searches for singleton candidates; the screen
+never establishes a match. Only the subsequent exact orbit comparison can
+authorize a merge.
+
 ## Lorentz representations and multiplicity
 
 In four dimensions use Spin+(1,3) field representations `(j_L,j_R)`: scalar `(0,0)`, LH Weyl `(1/2,0)`, vector `(1/2,1/2)`. These are field representations, not on-shell polarization counts.
 
 All independent 4D Weyl fields are left-handed. Conjugating a RH field conjugates every non-Abelian factor and negates every Abelian charge. A Dirac multiplet becomes two independent LH rows. A Majorana field supplies one independent Weyl row; dependent Hermitian conjugates are not new matter.
 
-Higher-dimensional fields retain the appropriate B/D Lorentz Dynkin labels. The source-selected 5D UED branch uses B2 spinors `[0,1]` and scalar `[0,0]`, with physical source gauge representations. No 4D chirality conversion or invented KK decomposition is applied.
+Archived higher-dimensional specifications retain their original B/D Lorentz labels for history and mathematical calculations. They are outside current atlas admission and publication scope. Do not convert those labels into a 4D inventory without an explicitly specified four-dimensional source regime.
 
 **Multiplicity** counts repetitions of a Lorentz × gauge representation, not its dimension. It is stored in the `copies` field. Distinct family charges become separate rows, not an array-valued charge or identical copies.
 
@@ -92,6 +142,18 @@ Typed SQL tables `entry_parameters` and `entry_constraints` supplement the same 
 ## SM presentation templates
 
 Use these templates to expand matter content explicitly inherited from the SM or MSSM in a source.
+
+The SM reference is fixed: three fermion generations and one Higgs doublet.
+A one- or two-generation truncation of the visible SM is not an alternative
+reference spectrum and must not be admitted as a separate complete SM
+extension. Do not invent missing generations to repair it. A new or hidden
+sector may have a different generation count while the visible SM remains
+complete. Source-defined symbolic hypercharge families require their own
+assessment; failure to match constant numerical SM charges is not by itself
+an exclusion. The identified Higgsless and reduced-generation inventories
+withdrawn by explicit curator instruction are recorded in
+[the SM-baseline withdrawal audit](reviews/2026-11-30-sm-baseline-withdrawals.json)
+and must not be restored from historical extraction approvals.
 
 | Template | Inventory in all-LH notation, q=6Y |
 |---|---|
@@ -141,7 +203,7 @@ Dimension ties compare row signatures sorted in ascending order: spacetime dimen
 
 Use `python3 -m bsm_atlas prepare specification.json` for read-only normalization and `python3 -m bsm_atlas lookup specification.json` for duplicate preflight against the built SQLite export. `python3 -m bsm_atlas add candidate.json` validates and normalizes a full entry wrapper; `--write` saves it only after validation and duplicate reconciliation. Exact matches reuse an existing entry and combine paper links; aliases resolve to that entry. A nonmatch is not proof of a new physical theory. For `prepare --values`, use the parameter names of the supplied specification: original source names for a source candidate, or z-names for the standardized entry.
 
-Numerical identity removes row ordering/splitting, factor ordering and permutations of identical factors, primitive common u(1) rescalings/signs, and the stated scalar equivalences. General multi-u(1) mixing, outer automorphisms, cross-regime dualities and symbolic reparameterizations are not exhaustively quotiented.
+Numerical identity removes row ordering/splitting, factor ordering and permutations of identical factors, primitive common u(1) rescalings/signs, and the stated scalar equivalences. Intake additionally reconciles the finite Dynkin-diagram automorphisms described above while preserving coordinate-bound fingerprints. General multi-u(1) mixing, cross-regime dualities and symbolic reparameterizations are not exhaustively quotiented.
 
 Public JSON, CSV and SQLite contain complete specifications. Paper references may carry locators and parameter-name mappings; entry aliases are navigation aids, not identity data.
 

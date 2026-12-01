@@ -1,0 +1,1175 @@
+{
+  "source_sha256": "71e52ed7feec841bd345071ea09677f2bdb71ed5dc737de6d1ce6d924a40f9b2",
+  "entries": 9091,
+  "screened_entries": 9091,
+  "exact_comparisons": 1063,
+  "groups": [
+    [
+      {
+        "id": "pp331-displayed",
+        "name": "Pisano-Pleitez displayed three-triplet model",
+        "references": 16,
+        "fingerprint": "b8637afda924845a536992ba10b94f9f6638fce6e99c14937654308fa7ced608"
+      },
+      {
+        "id": "bilepton-331-three-triplets",
+        "name": "Bilepton 331 model with three scalar triplets",
+        "references": 4,
+        "fingerprint": "d8ff9f9ffad20168274ba784bc0c72a9ee34f78f1fe2651c8d675c6ed5b91463"
+      }
+    ],
+    [
+      {
+        "id": "so10-45-126-complex10",
+        "name": "Nonsupersymmetric SO(10) with 45H, 126H and complex 10H",
+        "references": 6,
+        "fingerprint": "b8a27b132ee6fb6ef337134b775f186d409d827813189ef1679c4c41b9058943"
+      },
+      {
+        "id": "minimal-renormalizable-so10-45-10-126",
+        "name": "Minimal renormalizable nonsupersymmetric SO(10) GUT",
+        "references": 2,
+        "fingerprint": "f93e5becc43c2472b966d4664a6a23339bde004e22d0acf6ec9d208e97fcdda6"
+      }
+    ],
+    [
+      {
+        "id": "numsm",
+        "name": "nuMSM",
+        "references": 1798,
+        "fingerprint": "0a4fb90bc2b849ea06f6a37fc45da2765b93f96891a1f2c34046336ebbe45cf8"
+      },
+      {
+        "id": "sm-three-right-handed-neutrinos-conjugate-colour",
+        "name": "Standard Model with three right-handed neutrinos",
+        "references": 1,
+        "fingerprint": "c59b131f778e521e88edaba005609b8ae8f72caf6ebf58a2b8fafdd297ce4347"
+      }
+    ],
+    [
+      {
+        "id": "su4-hypercolor-partial-compositeness",
+        "name": "SU(4) hypercolor with elementary SM fermions",
+        "references": 1,
+        "fingerprint": "0fb152e919429df3d24591ff59578e55fc4021c3e73a521609050abb16c94ffd"
+      },
+      {
+        "id": "ferretti-su4-hypercolor-composite-higgs",
+        "name": "SU(4) hypercolor composite Higgs model",
+        "references": 1,
+        "fingerprint": "c49b98335afdeba97ef443b204e09bd17e4a2a35f68bb8028692449c55520b1c"
+      }
+    ],
+    [
+      {
+        "id": "twin-higgs-linear-scalar-sector",
+        "name": "Linear unextended twin SM copies",
+        "references": 109,
+        "fingerprint": "07fb04ca2352db2c529d8951d8488523cb173e2e22915b6c78344e52db010700"
+      },
+      {
+        "id": "minimal-mirror-standard-model",
+        "name": "Minimal mirror Standard Model",
+        "references": 41,
+        "fingerprint": "ed34b6474c0967c8848d2d06f906bf0ea2149153be97a03ac038f5c0f6347487"
+      }
+    ],
+    [
+      {
+        "id": "mirror-weinberg-wilczek",
+        "name": "Mirror-world Weinberg–Wilczek axion model",
+        "references": 10,
+        "fingerprint": "4bf9e660b8c2dc939a9733dfb342005e051b4a8cfd9026a2d216ca216c83a9d2"
+      },
+      {
+        "id": "mirror-two-higgs-doublet",
+        "name": "Mirror two-Higgs-doublet model",
+        "references": 1,
+        "fingerprint": "af7ae0ebd56e7c570bb226f4e88880041fbcd42fb1c2fc487005f4acd75275fa"
+      }
+    ],
+    [
+      {
+        "id": "sm-su3-prime-vectorlike-relaxion-eft",
+        "name": "Non-QCD relaxion with SU(3) and vectorlike lepton multiplets",
+        "references": 3,
+        "fingerprint": "8d0637dc338f4cd1a2b56c596ceb99a752538eafc90ebaa29764f72c91663aa2"
+      },
+      {
+        "id": "bosonic-seesaw-hypercolor-su3",
+        "name": "Bosonic-seesaw model with SU(3) hypercolor",
+        "references": 2,
+        "fingerprint": "b266bbe93e696cdcbbaea9b3c59f113a1035c2e9332d22154f07b369b9e9931e"
+      }
+    ],
+    [
+      {
+        "id": "331-right-handed-neutrinos-three-triplets",
+        "name": "SU(3)C × SU(3)L × U(1)N with right-handed neutrinos and three scalar triplets",
+        "references": 61,
+        "fingerprint": "61e3f2e52a34064cf2900ea1f8f1b19c3be89884249615728c31c26167e12f52"
+      },
+      {
+        "id": "331-three-scalar-antitriplets",
+        "name": "3-3-1 model without ΦX",
+        "references": 10,
+        "fingerprint": "3c09a775f931e97a12b18cd17f686704556a468a8c26035b6a439827f3e50f84"
+      }
+    ],
+    [
+      {
+        "id": "exact-parity-mirror-seesaw",
+        "name": "Exact-parity mirror Standard Model with seesaw singlets",
+        "references": 7,
+        "fingerprint": "7611c0052d41aa7a8a65c19576d783324ca4a9f9e1b3a687138461296883d257"
+      },
+      {
+        "id": "nu-mirror-twin-higgs",
+        "name": "Three-family neutrino Mirror Twin Higgs (νMTH)",
+        "references": 6,
+        "fingerprint": "f02887d9d6fc37f09f50befb073838881c14f4064719fe1b8e4b8398717e5b51"
+      }
+    ],
+    [
+      {
+        "id": "minimal-susy-so10",
+        "name": "Minimal supersymmetric SO(10) with 210, 126, conjugate 126 and 10 Higgs multiplets",
+        "references": 42,
+        "fingerprint": "cd62c8b18d4c32b4d185b963feccd5e47dc15a634eebc6872677546fd1651309"
+      },
+      {
+        "id": "susy-so10-minimal-10-126-126bar-210",
+        "name": "Minimal renormalizable SUSY SO(10) with 10_H, 126_H, 126bar_H, 210_H",
+        "references": 1,
+        "fingerprint": "4798ce2720086ebf09f5216994818edc09c1c152f9de225ccc97bfe8edbf765b"
+      }
+    ],
+    [
+      {
+        "id": "foot-hernandez-pisano-pleitez-sextet-331",
+        "name": "331 model with three scalar triplets and a scalar sextet",
+        "references": 33,
+        "fingerprint": "c05cabb906f12d07d527118af59257673530a616d033b7c7105e1314fbf7bbcc"
+      },
+      {
+        "id": "minimal-331-three-triplets-sextet",
+        "name": "Minimal 331 model with three scalar triplets and a sextet",
+        "references": 14,
+        "fingerprint": "a5584c3ff68fcb649e351a0d14fe7afb43441e5c177d3d5b85781ed1f8e4994e"
+      }
+    ],
+    [
+      {
+        "id": "mirror-standard-model-with-triplet-scalars-and-singlet-messengers",
+        "name": "Mirror Standard Model with color-triplet scalars and singlet fermion messengers",
+        "references": 3,
+        "fingerprint": "a0e7177c80115dc2fcd81ead31c8771191d23c535fb82c4dd4283af87ba38691"
+      },
+      {
+        "id": "mirror-sm-singlet-fermion-colour-scalars",
+        "name": "Mirror Standard Model with singlet Dirac fermion and colored scalars",
+        "references": 1,
+        "fingerprint": "0941155f8ec90ace3566bc1a2c881c67cb1fc5c219ffd6ef9b9f21461f5ef336"
+      }
+    ],
+    [
+      {
+        "id": "331-lhn-heavy-sterile-neutrinos",
+        "name": "3-3-1 model with heavy (left-handed) neutrinos (3-3-1LHN)",
+        "references": 28,
+        "fingerprint": "513edaa9c41d55fc2a918b0eed5a8d4b31be54beb0bf2c6c6b323b22482e189b"
+      },
+      {
+        "id": "radiative-neutrino-mass-331",
+        "name": "Radiative neutrino mass in the 3-3-1 scheme",
+        "references": 6,
+        "fingerprint": "56ee28c03d5a0b05c285c7904fda2fa01f1d5320bd54cb87479b869cccf9337c"
+      }
+    ],
+    [
+      {
+        "id": "susy-so10-minimal-plus-120",
+        "name": "Renormalizable SUSY SO(10) with 10_H, 126_H, 126bar_H, 210_H and 120_H",
+        "references": 2,
+        "fingerprint": "d325a2db12d2d773e8c090efbed9a3ebab4d2dc572c21c7fee63e1fe92d727ae"
+      },
+      {
+        "id": "susy-so10-10-120-126-126bar-210",
+        "name": "Renormalizable supersymmetric SO(10) with a 120 Higgs supermultiplet",
+        "references": 31,
+        "fingerprint": "b1ae87e5766aae58a8639d0ad7bb8fe1cdb9e8b45c267d0ad257207e3d53bcfa"
+      }
+    ],
+    [
+      {
+        "id": "minimal-so10-babu-mohapatra",
+        "name": "Minimal SO(10) grand unification (Babu–Mohapatra model)",
+        "references": 7,
+        "fingerprint": "3cfaf582a1f12e4c390ad9c44a16b80b1e87b88a3b9a1b46e4f90d635eafa0e1"
+      },
+      {
+        "id": "so10-three-16-10-126bar",
+        "name": "SO(10) with three matter 16s and 10 plus conjugate 126 Higgs multiplets",
+        "references": 1,
+        "fingerprint": "ff8e098e579d660b1d327fac50d15b3d104c7c20b68560aa5a35353e3d1bcef7"
+      }
+    ],
+    [
+      {
+        "id": "331-right-handed-neutrinos-two-higgs-triplets",
+        "name": "3-3-1 model with right-handed neutrinos and two Higgs triplets",
+        "references": 20,
+        "fingerprint": "50757d89ca0249dbfd383c5d1f57919987616d9a29bc88ed0a1fb426b4f4227b"
+      },
+      {
+        "id": "331-right-handed-neutrinos-two-scalar-antitriplets",
+        "name": "3-3-1 model with right-handed neutrinos and two scalar antitriplets",
+        "references": 4,
+        "fingerprint": "96e0d7f08e5fa633901df8de18aed6c330ea4dd58bc346ecb9e23bb90c60cab0"
+      }
+    ],
+    [
+      {
+        "id": "susy-so10-spinor-higgs-heavy-top-6cc577c83d0b",
+        "name": "Supersymmetric SO(10) with spinor Higgs and naturally heavy top",
+        "references": 1,
+        "fingerprint": "6cc577c83d0b8dd56c57ba8bfcd69f25037c3c389cf67989563858aeaef4702d"
+      },
+      {
+        "id": "susy-so10-heavy-top-spinor-higgs",
+        "name": "Supersymmetric SO(10) model with a naturally heavy top",
+        "references": 1,
+        "fingerprint": "bab02728a7d96b86b22fea2f3af017e038b3c9864bfd784e17879b3ba73c1e8d"
+      }
+    ],
+    [
+      {
+        "id": "so10-10-120-126-quark-lepton-mass-matrices",
+        "name": "SO(10) GUT with 10, 120, and 126 Higgs representations",
+        "references": 1,
+        "fingerprint": "feb6b1f4074f52aabaa95d689f4175be33c1d2b2fe1363738ff696d1d754052d"
+      },
+      {
+        "id": "mini-so10-pq",
+        "name": "miniSO(10)PQ",
+        "references": 2,
+        "fingerprint": "0f25cdd74c0a8bebf55659f1c334420ac701aa1a050bbcb9c9c4b752793155b2"
+      }
+    ],
+    [
+      {
+        "id": "supersymmetric-b-minus-l-charge-two",
+        "name": "Supersymmetric B−L model with charge-two breaking fields",
+        "references": 20,
+        "fingerprint": "4be073c92bca6d6e8a525274fb12ec9bef9ee34c2a3c16f33ede509ed9192eb9"
+      },
+      {
+        "id": "mssm-gauged-bl-higgs-inflation",
+        "name": "Gauged B−L MSSM with singlet and B−L Higgs superfields",
+        "references": 2,
+        "fingerprint": "086ddf0ded5aa9adcf51c26577d3a8b0933e59067c56f6dfe0bc4a228fc68960"
+      }
+    ],
+    [
+      {
+        "id": "supersymmetric-b-minus-l-charge-one",
+        "name": "Supersymmetric B−L model with charge-one breaking fields",
+        "references": 3,
+        "fingerprint": "6e824955b271de729158dd4edf503e86d4933d4bd8a7c68c839947669f665c01"
+      },
+      {
+        "id": "bl-mssm-hybrid-inflation",
+        "name": "B−L extended MSSM with right-handed neutrinos and hybrid-inflation superfields",
+        "references": 1,
+        "fingerprint": "f4a68b636ee1aac2b1803b96d19027db57c4134f8a3e89efe65e3e6bbc18967d"
+      }
+    ],
+    [
+      {
+        "id": "so10-10-126-two-higgs",
+        "name": "SO(10) with 10 and 126 Higgs scalars",
+        "references": 1,
+        "fingerprint": "565c13580a7b6056f35aafd81de8ae576393429d385cd064bfba2710ee35436b"
+      },
+      {
+        "id": "nonsusy-so10-10-126-two-higgs",
+        "name": "Non-SUSY SO(10) with 10 and overline{126} Higgs scalars",
+        "references": 1,
+        "fingerprint": "37559db4468807d10131f1eeafd260f83a582ecf4e8ebac8bc12317b73636eb5"
+      }
+    ],
+    [
+      {
+        "id": "331-beta-positive-one-over-sqrt3",
+        "name": "331 model with β = 1/√3",
+        "references": 6,
+        "fingerprint": "121a57cd200bc6c8a3ac8206b2c007f1b92c0d1e3ca09c8986cca88c105009de"
+      },
+      {
+        "id": "331-beta-minus-one-over-root-three",
+        "name": "3-3-1 model with beta = -1/sqrt(3)",
+        "references": 2,
+        "fingerprint": "0e13e9df33002749e0bc36ba10b2992da1e7a886a8fde1d3a02869a9d483335e"
+      }
+    ],
+    [
+      {
+        "id": "sm-dark-su3-heavy-quark",
+        "name": "SM plus SU(3) dark gauge theory with one heavy Dirac quark",
+        "references": 4,
+        "fingerprint": "8778c786491e3684790e0c954018b7bce44565d9c7bfdb95fca0cf754d78bcd3"
+      },
+      {
+        "id": "sm-su3-hypercolor-bifundamental-dirac",
+        "name": "Standard Model with SU(3) hypercolor and a bifundamental Dirac fermion",
+        "references": 1,
+        "fingerprint": "b19486d25706bd1fe01083f08182a94097c9109ea551c79e177ae903b618002a"
+      }
+    ],
+    [
+      {
+        "id": "su3w-electroweak-model",
+        "name": "SU(3)W electroweak model",
+        "references": 3,
+        "fingerprint": "3251d012dd0110169336bf870eea7ff50dcdbd753743b40cd61ad751454e4399"
+      },
+      {
+        "id": "sm-su3w-link-scalar",
+        "name": "Standard Model with SU(3)W and a link scalar",
+        "references": 1,
+        "fingerprint": "9095e9e7671b929ccb27c2b414fad40ff1bc4fcdf695d8da5ce965dcc9f2ca0e"
+      }
+    ],
+    [
+      {
+        "id": "331-model-d-ponce-florez-sanchez",
+        "name": "331 model D",
+        "references": 1,
+        "fingerprint": "4e5e640f93c280e01272e9c668d89c6f69bb41ed134d86c32c9ab3469a93dddc"
+      },
+      {
+        "id": "331-little-higgs-completed-fermion-sector",
+        "name": "331 little Higgs model with completed fermion sector",
+        "references": 3,
+        "fingerprint": "2253c9cbc361a2bf3fb6b6a08108710d74951b03d4d19f95ae1290f344e3def4"
+      }
+    ],
+    [
+      {
+        "id": "su3l-u1n-three-triplet-model",
+        "name": "SU(3)L × U(1)N model with three Higgs triplets",
+        "references": 23,
+        "fingerprint": "309bb5faccffd8cdc3406267edf8e9022816bf01a32f0dc7ca40d041ae229966"
+      },
+      {
+        "id": "331-beta-plus-root-three",
+        "name": "3-3-1 model with beta = sqrt(3)",
+        "references": 2,
+        "fingerprint": "6c7fdc2bf1559817cc9705529e305f43723f0b243575aa2399281e577bf4f578"
+      }
+    ],
+    [
+      {
+        "id": "so10-16f-126barh-only",
+        "name": "SO(10) with 16_F and 126-bar_H",
+        "references": 1,
+        "fingerprint": "e15dba610f3c65ae4284063e4d0e750b0a1e92f47e1487507aea7a800acf99c7"
+      },
+      {
+        "id": "minimal-so10-126-a77cfab438e5",
+        "name": "Most minimal SO(10) with one 126 scalar",
+        "references": 1,
+        "fingerprint": "a77cfab438e5a4a73849ca7cfba40cdda9fcc5128478180abb2c7f3e9f968666"
+      }
+    ],
+    [
+      {
+        "id": "331-right-handed-neutrinos-higgs-sextet",
+        "name": "3-3-1 model with right-handed neutrinos and a Higgs sextet",
+        "references": 8,
+        "fingerprint": "32d4b0abef52acd752320753a41c1991faadf1d640a4b161b0423095ec26a798"
+      },
+      {
+        "id": "331-rhn-with-scalar-sextet",
+        "name": "3-3-1 model with right-handed neutrinos and scalar sextet",
+        "references": 1,
+        "fingerprint": "c4c59f3c77e244005264563f39dd6a53aa6639e3069ae5ded1df7363559e1dc6"
+      }
+    ],
+    [
+      {
+        "id": "model-f-341",
+        "name": "Model F three-family SU(3)c × SU(4)L × U(1)X model",
+        "references": 5,
+        "fingerprint": "ae9695948305948220ac0fdb342b00ed885d1813bf9ce218a9a25a8fcc71e051"
+      },
+      {
+        "id": "341-model-e-four-higgs",
+        "name": "Three-family 3-4-1 Model E with four Higgs multiplets",
+        "references": 2,
+        "fingerprint": "dbe388dd3834a1b1e3a9933b210b6fe7452fc7bc58cb39d84ce88b90e499045a"
+      }
+    ],
+    [
+      {
+        "id": "axion-assisted-ewb-yq0",
+        "name": "Axion-assisted electroweak baryogenesis, SU(3)G with Y_Q=0",
+        "references": 1,
+        "fingerprint": "96baa8f657e792343f3c1a2519d3407af0c11f6e428d28f6c2e5cc63e9cd3de8"
+      },
+      {
+        "id": "flatland-su3t-b0",
+        "name": "Flatland SU(3) strong sector, b=0",
+        "references": 1,
+        "fingerprint": "d4c5ed99f93e9bed4c6c51ae4603a28fd622ddf2e28b00607afb0fe1d99cac35"
+      }
+    ],
+    [
+      {
+        "id": "vectorlike-confinement-dichamp-su3hc",
+        "name": "Vectorlike confinement di-CHAMP model, SU(3) hypercolor with doublet (Y=-1/2) and singlet (Y=1) hyperquarks",
+        "references": 1,
+        "fingerprint": "8d500d24c63e0dd3cc7cfde8f855b4be3556266aed8f530b2fca8ac4f509a16c"
+      },
+      {
+        "id": "vectorlike-confinement-dichamp-39f69c10ffa8",
+        "name": "Vectorlike confinement di-CHAMP benchmark",
+        "references": 1,
+        "fingerprint": "39f69c10ffa864d3b818c4fd420519269a8637f4eb6bf0e5b6abdcdade875925"
+      }
+    ],
+    [
+      {
+        "id": "mirror-standard-model-three-singlet-neutrinos-real-scalar",
+        "name": "Mirror Standard Model with singlet neutrinos and a real scalar",
+        "references": 2,
+        "fingerprint": "6ea07559e80bd46f2aa55edeb908cd93356b08ba71c0d7c5334aec7b7d81b836"
+      },
+      {
+        "id": "mirror-sm-seesaw-inflaton",
+        "name": "Minimal mirror Standard Model with singlet neutrinos and inflaton",
+        "references": 1,
+        "fingerprint": "772215a93aaa38aacce3cb71032a530747814cbcff7a961e51a3a40267ad3f0c"
+      }
+    ],
+    [
+      {
+        "id": "trinification-two-bifundamental-scalars",
+        "name": "Trinification with two scalar bifundamentals",
+        "references": 6,
+        "fingerprint": "26e5507b66dfd565ae67c256fdac471cc4c09242e8a18bc054e35e4d6b2f929c"
+      },
+      {
+        "id": "trinification-three-families-two-scalar-nonets",
+        "name": "Trinification with three fermion families and two scalar nonets",
+        "references": 1,
+        "fingerprint": "7d1f1ba18935c8f1c0e85a885685aadecf5b50c40ab65ebd1c70524fbaef0c90"
+      }
+    ],
+    [
+      {
+        "id": "sm-su6-composite-neutrino-sector",
+        "name": "SM with chiral SU(6) composite-neutrino sector",
+        "references": 3,
+        "fingerprint": "3168790bd2b86dfd66d035ce93d0f9b0f25b683eebcf62a1ad58954e443d8ad1"
+      },
+      {
+        "id": "composite-neutrino-su6",
+        "name": "SU(6) nu-color model without chiral symmetry breaking",
+        "references": 1,
+        "fingerprint": "4de1a29a7cd582eeb1f7d6f87be90c418f17752e14f7ce0c1b3a807dc265a7cf"
+      }
+    ],
+    [
+      {
+        "id": "trinification-two-bitriplets-bisextet",
+        "name": "Trinification with two scalar bitriplets and a bisextet",
+        "references": 1,
+        "fingerprint": "01f76ce27623557a85f7544c940c0aab4f2e4a2b48ec59a3d46ca482ddc71b3b"
+      },
+      {
+        "id": "trinification-esh-lr",
+        "name": "Trinification intermediate theory with LR parity",
+        "references": 1,
+        "fingerprint": "8a66b832049eab11fbae0e40d1c53dcfbd56a4e878d5bc67a21ab237b2baaca4"
+      }
+    ],
+    [
+      {
+        "id": "sm-hidden-su3-vectorlike-doublet-singlet",
+        "name": "Standard Model with SU(3) hidden color and vectorlike fermions",
+        "references": 3,
+        "fingerprint": "6e18203d1746b788e2c8c4fd3125018e66cb0e5c9188a1927301db0a151ad885"
+      },
+      {
+        "id": "su3-dark-color-singlet-doublet",
+        "name": "SU(3) dark color with singlet and doublet dark quarks",
+        "references": 4,
+        "fingerprint": "293f5b4222978da0d76cf4a6a9b3a615042c7fd54132ea90d92f20df081309d9"
+      }
+    ],
+    [
+      {
+        "id": "left-right-bidoublet-triplets-right-triplet-fermion",
+        "name": "Left-right model with a right-triplet fermion",
+        "references": 2,
+        "fingerprint": "6a43d785eff1da0402024be9c80ce3442db589bd7767e46ab43220f86b8eebf4"
+      },
+      {
+        "id": "left-right-bidoublet-triplets-left-triplet-fermion",
+        "name": "Left-right model with a left-triplet fermion",
+        "references": 2,
+        "fingerprint": "2f0622073d96e4a0199d9248a6979a1ef828e784f4fb68e992ce70ca4bb3fa7f"
+      }
+    ],
+    [
+      {
+        "id": "left-right-bidoublet-triplets-right-quintuplet-fermion",
+        "name": "Left-right model with a right-quintuplet fermion",
+        "references": 1,
+        "fingerprint": "1ab0b3ea1abeed146714a540c0533568c47811cf62799ea8ce478579577a09fd"
+      },
+      {
+        "id": "left-right-bidoublet-triplets-left-quintuplet-fermion",
+        "name": "Left-right model with a left-quintuplet fermion",
+        "references": 1,
+        "fingerprint": "27fdecb97d16ebf73b47aee01886ea16c36ff36e448a73a9588e4bea45cf72c2"
+      }
+    ],
+    [
+      {
+        "id": "pati-salam-right-triplets",
+        "name": "Pati–Salam model with three right triplet fermions",
+        "references": 1,
+        "fingerprint": "870a65a0c92675d353be6b7924dd908cb74d440762c78360016d825de3e5114c"
+      },
+      {
+        "id": "pati-salam-left-triplets",
+        "name": "Pati–Salam model with three left triplet fermions",
+        "references": 1,
+        "fingerprint": "5ffc899d79f6a562a372aa5ac651436eecaaa8e2d7db4f20203790a0cbbe056d"
+      }
+    ],
+    [
+      {
+        "id": "331-class-i-plus-sqrt-three",
+        "name": "Class-I 3-3-1 model with ζ = +√3",
+        "references": 2,
+        "fingerprint": "2b2c80832da46085b3193366805d3581cebce560fd4036efc999481c7436b16c"
+      },
+      {
+        "id": "331-beta-minus-root-three",
+        "name": "3-3-1 model with beta = -sqrt(3)",
+        "references": 3,
+        "fingerprint": "f7be4eedf8a8ebcc8caf85e86dbbe5e08134a8def6cf5b11b2449650baaa19d7"
+      }
+    ],
+    [
+      {
+        "id": "georgi-glashow-su5-fd9e2f576b99",
+        "name": "Georgi–Glashow SU(5) model",
+        "references": 3,
+        "fingerprint": "fd9e2f576b9921ad1041ce202d995da0ab199a625e45e84a537661098743e94b"
+      },
+      {
+        "id": "f-theory-su5-yukawa",
+        "name": "F-theory SU(5) GUT with fluxed matter curves",
+        "references": 1,
+        "fingerprint": "86a395c615dee9bc04fc270203a47126bb58c2b081112f534a331f3aefb32625"
+      }
+    ],
+    [
+      {
+        "id": "bl-mssm-hybrid-inflation-goldstino",
+        "name": "B-L MSSM with hybrid-inflation and goldstino superfields",
+        "references": 1,
+        "fingerprint": "ff5bd535743540a11b573be5ead62149285d15cc135c6f1bba58537fbb7fe58a"
+      },
+      {
+        "id": "mssm-gauged-b-minus-l-pq-singlets",
+        "name": "Gauged B-L MSSM with two additional singlet chiral multiplets",
+        "references": 1,
+        "fingerprint": "f96754626670b8e2d36493e0e66971b213f4c8d625007ec93ff8b8946e5789cd"
+      }
+    ],
+    [
+      {
+        "id": "little-higgses-turtles-linear-su3",
+        "name": "Linear SU(3) little Higgs model",
+        "references": 1,
+        "fingerprint": "f4d5102595e8a00b2d511dc5b7e75d5ae633e4a8f01fa926712309f5f9d233de"
+      },
+      {
+        "id": "simplest-little-higgs-model-2-linear",
+        "name": "Simplest little Higgs, anomaly-free fermion embedding, linear realization",
+        "references": 7,
+        "fingerprint": "13ed10160e5384492f3b322a55f0e3d851856cab48014133373afb5a5f670ece"
+      }
+    ],
+    [
+      {
+        "id": "su5-tumbling-5bar-10",
+        "name": "SU(5) tumbling with 5̄ and 10",
+        "references": 2,
+        "fingerprint": "a4804e4280704d70ece119da905255bf54b5c863fa515219bbbacbaf66503513"
+      },
+      {
+        "id": "su5-one-family-5-plus-bar10",
+        "name": "One-family SU(5) chiral fermions in 5 ⊕ overline{10}",
+        "references": 1,
+        "fingerprint": "aae447b94d01a7b04972a69c8ada18ccb6e7454ea04786f7a91975d1a385ff81"
+      }
+    ],
+    [
+      {
+        "id": "su5-chiral-ten-antifive-spectator",
+        "name": "SU(5) chiral 10 and anti-5 sector with SM spectators",
+        "references": 9,
+        "fingerprint": "403cbeca4cccd0b3a4c9a029d50b3f21cae00f0f1fe710cfa792a6301ab8df64"
+      },
+      {
+        "id": "sm-spectator-hidden-su5-one-family",
+        "name": "SM spectator with supersymmetric hidden SU(5) one-family sector",
+        "references": 1,
+        "fingerprint": "dd3ae458192bac05bb048bc2f75d69c35b1da3527a39ffee604eab033ac5dca0"
+      }
+    ],
+    [
+      {
+        "id": "trinification-one-27",
+        "name": "One-family SU(3)³ trinification spectrum",
+        "references": 2,
+        "fingerprint": "a44ebd28c622c6f0d8a2d5d25fc3a528dcae486d190b133fd8620faaf654f665"
+      },
+      {
+        "id": "trinification-su3-cubed-chiral-bifundamentals",
+        "name": "SU(3)^3 trinification chiral bifundamentals",
+        "references": 1,
+        "fingerprint": "0ab5b007aa98a5acd5562427e719ecf1d1d4705b4103aa69639451d9aef7d9f1"
+      }
+    ],
+    [
+      {
+        "id": "341-model-h",
+        "name": "3-4-1 model H",
+        "references": 1,
+        "fingerprint": "bbead708c322df3400b63598b410bda4fc27b1b5566f26f5d4f8e511f1ad33c7"
+      },
+      {
+        "id": "341-model-i",
+        "name": "3-4-1 model I",
+        "references": 1,
+        "fingerprint": "d1bc1f788674a39fdd7595f25bb8af5b2c57039688807481e5e1134ee63d1621"
+      }
+    ],
+    [
+      {
+        "id": "vc-sixflavor-su3",
+        "name": "Vectorlike confinement: six flavors, three species, SU(3) hypercolor",
+        "references": 1,
+        "fingerprint": "9d3b333c905087782d15a5735ff5038165400d3b760760a4a5c11a566ee29687"
+      },
+      {
+        "id": "hidden-quarks-singlet-su3",
+        "name": "Singlet-extended hidden-quark model with SU(3) hidden gauge group",
+        "references": 1,
+        "fingerprint": "68b562aade1309a833cde5688cd69f19e33dd0cc3a98d2dc293f08fb8ccbf1ae"
+      }
+    ],
+    [
+      {
+        "id": "331-beta-minus-one-over-sqrt-three-heavy-leptons",
+        "name": "3-3-1 model with beta = -1/sqrt(3) and heavy leptons",
+        "references": 1,
+        "fingerprint": "971875084de4a88539906c6adeacbb88387bd68cc6cbcc7f45de04971b0abe9a"
+      },
+      {
+        "id": "dynamical-dirac-neutrino-seesaw-331",
+        "name": "SU(3)L dynamical Dirac-neutrino seesaw model",
+        "references": 2,
+        "fingerprint": "f4e4cd63940683ee225b6f500562d9e5bc955a0c509f1940f63cecfd2945e794"
+      }
+    ],
+    [
+      {
+        "id": "mirror-sm-three-majorana-neutrinos",
+        "name": "Mirror Standard Model with three shared Majorana neutrinos",
+        "references": 2,
+        "fingerprint": "4d88f764d4c5715569e49e7d008be58f402a0abdd06057a6aa46f34686d4d776"
+      },
+      {
+        "id": "exact-parity-three-singlet-seesaw",
+        "name": "Exact parity seesaw with three parity-diagonal singlet neutrinos",
+        "references": 1,
+        "fingerprint": "5079b19d8e30147a62c20e624b1c2219d90f6ecf4a9668e798a9d29fe9a4cf49"
+      }
+    ],
+    [
+      {
+        "id": "doublet-left-right-model",
+        "name": "Doublet left-right model (DLRM)",
+        "references": 5,
+        "fingerprint": "a35c0747f07698ddbdce4ddfad41a1535f4befcca45742809eba5569ae5bb25e"
+      },
+      {
+        "id": "trinification-single-bidoublet",
+        "name": "Single-bidoublet left-right model",
+        "references": 1,
+        "fingerprint": "debc3609761122f914e9e0aa82bfbede4108dcca3c6461047ddf0131ad0eb05d"
+      }
+    ],
+    [
+      {
+        "id": "su6-hidden-pion-minimal",
+        "name": "SU(6) hidden-pion minimal model",
+        "references": 1,
+        "fingerprint": "9a28249310462c5cba35feac2b3debf0a3d20c563bec78438c4809cd9cebcf20"
+      },
+      {
+        "id": "d-plus-l-big-color-n6",
+        "name": "D ⊕ L big-color model (N_d=6)",
+        "references": 1,
+        "fingerprint": "ddf082fe929893dc8376211be08ad747d96121275bfa8439bafca4b8883fa19b"
+      }
+    ],
+    [
+      {
+        "id": "pati-salam-skeleton-798d74254322",
+        "name": "Pati–Salam skeleton model",
+        "references": 1,
+        "fingerprint": "798d74254322df00ed6f2667af64f532fe05c39806e470b62a6ad8d4cca5bb1e"
+      },
+      {
+        "id": "pati-salam-fundamental-doublet",
+        "name": "Pati–Salam with fundamental breaking scalar",
+        "references": 1,
+        "fingerprint": "550dc0be7a56ca0505688ebdc9cb8f056bc6c96018736fbd35827f00899f7f94"
+      }
+    ],
+    [
+      {
+        "id": "su4-bosonic-seesaw-portal-dark-matter",
+        "name": "SU(4) bosonic-seesaw portal dark matter model",
+        "references": 2,
+        "fingerprint": "51815236f7f2148cf0552974328b70a3c08c6e2085aa9239d70313104e749f15"
+      },
+      {
+        "id": "relaxion-vector-fermions-su4",
+        "name": "Relaxion with SU(4) confining vector fermions",
+        "references": 2,
+        "fingerprint": "4d88b4617610b7e2548b33da076ae9ba4381afc604a817caad467acf3060c892"
+      }
+    ],
+    [
+      {
+        "id": "minimal-331-with-sterile-neutrinos",
+        "name": "Minimal 3-3-1 model with sterile right-handed neutrinos",
+        "references": 1,
+        "fingerprint": "1cbdf4b1e2b3981dbe83c0cbe8a7440b521dfc04407e94b5679d81efd5c1a968"
+      },
+      {
+        "id": "jain-joglekar-331",
+        "name": "Modified 3-3-1 model with three scalar triplets",
+        "references": 1,
+        "fingerprint": "3026f0e91d69d230fcae0bd8a8c32ae4a445555d40c4583d4041b6fad7c7ee23"
+      }
+    ],
+    [
+      {
+        "id": "tevatron-trinification-vector-boson-dark-matter",
+        "name": "TeV-scale trinification with vector-boson dark matter",
+        "references": 1,
+        "fingerprint": "2cbbc3372b7afbfb435fa4667d8a2af8e84d1cfb009d481e221a96ebfe20f1ab"
+      },
+      {
+        "id": "e6-trinification",
+        "name": "E6-derived trinification",
+        "references": 1,
+        "fingerprint": "8d35bda8b8b2d806802a7e1195d4786000f823a1c6ca5a2205e3c5308e5c8149"
+      }
+    ],
+    [
+      {
+        "id": "trinification-esh-cl",
+        "name": "Trinification intermediate theory with CL parity",
+        "references": 1,
+        "fingerprint": "691fd80499b2a5a6ae8ade67e765846ba2522e198227dbe78340e32c8d3f1cc1"
+      },
+      {
+        "id": "trinification-esh-cr",
+        "name": "Trinification intermediate theory with CR parity",
+        "references": 1,
+        "fingerprint": "ac7bb8630854d0c75e892e5721bd85f35f31493b3f169a10c14a2be07b25d881"
+      }
+    ]
+  ],
+  "applied_at": "2026-11-30T22:20:15.306406+00:00",
+  "before": 9091,
+  "after": 9034,
+  "merged_entries": 57,
+  "merges": [
+    {
+      "removed_id": "bilepton-331-three-triplets",
+      "retained_id": "pp331-displayed",
+      "old_fingerprint": "d8ff9f9ffad20168274ba784bc0c72a9ee34f78f1fe2651c8d675c6ed5b91463",
+      "retained_fingerprint": "b8637afda924845a536992ba10b94f9f6638fce6e99c14937654308fa7ced608"
+    },
+    {
+      "removed_id": "minimal-renormalizable-so10-45-10-126",
+      "retained_id": "so10-45-126-complex10",
+      "old_fingerprint": "f93e5becc43c2472b966d4664a6a23339bde004e22d0acf6ec9d208e97fcdda6",
+      "retained_fingerprint": "b8a27b132ee6fb6ef337134b775f186d409d827813189ef1679c4c41b9058943"
+    },
+    {
+      "removed_id": "sm-three-right-handed-neutrinos-conjugate-colour",
+      "retained_id": "numsm",
+      "old_fingerprint": "c59b131f778e521e88edaba005609b8ae8f72caf6ebf58a2b8fafdd297ce4347",
+      "retained_fingerprint": "0a4fb90bc2b849ea06f6a37fc45da2765b93f96891a1f2c34046336ebbe45cf8"
+    },
+    {
+      "removed_id": "ferretti-su4-hypercolor-composite-higgs",
+      "retained_id": "su4-hypercolor-partial-compositeness",
+      "old_fingerprint": "c49b98335afdeba97ef443b204e09bd17e4a2a35f68bb8028692449c55520b1c",
+      "retained_fingerprint": "0fb152e919429df3d24591ff59578e55fc4021c3e73a521609050abb16c94ffd"
+    },
+    {
+      "removed_id": "minimal-mirror-standard-model",
+      "retained_id": "twin-higgs-linear-scalar-sector",
+      "old_fingerprint": "ed34b6474c0967c8848d2d06f906bf0ea2149153be97a03ac038f5c0f6347487",
+      "retained_fingerprint": "07fb04ca2352db2c529d8951d8488523cb173e2e22915b6c78344e52db010700"
+    },
+    {
+      "removed_id": "mirror-two-higgs-doublet",
+      "retained_id": "mirror-weinberg-wilczek",
+      "old_fingerprint": "af7ae0ebd56e7c570bb226f4e88880041fbcd42fb1c2fc487005f4acd75275fa",
+      "retained_fingerprint": "4bf9e660b8c2dc939a9733dfb342005e051b4a8cfd9026a2d216ca216c83a9d2"
+    },
+    {
+      "removed_id": "bosonic-seesaw-hypercolor-su3",
+      "retained_id": "sm-su3-prime-vectorlike-relaxion-eft",
+      "old_fingerprint": "b266bbe93e696cdcbbaea9b3c59f113a1035c2e9332d22154f07b369b9e9931e",
+      "retained_fingerprint": "8d0637dc338f4cd1a2b56c596ceb99a752538eafc90ebaa29764f72c91663aa2"
+    },
+    {
+      "removed_id": "331-three-scalar-antitriplets",
+      "retained_id": "331-right-handed-neutrinos-three-triplets",
+      "old_fingerprint": "3c09a775f931e97a12b18cd17f686704556a468a8c26035b6a439827f3e50f84",
+      "retained_fingerprint": "61e3f2e52a34064cf2900ea1f8f1b19c3be89884249615728c31c26167e12f52"
+    },
+    {
+      "removed_id": "nu-mirror-twin-higgs",
+      "retained_id": "exact-parity-mirror-seesaw",
+      "old_fingerprint": "f02887d9d6fc37f09f50befb073838881c14f4064719fe1b8e4b8398717e5b51",
+      "retained_fingerprint": "7611c0052d41aa7a8a65c19576d783324ca4a9f9e1b3a687138461296883d257"
+    },
+    {
+      "removed_id": "susy-so10-minimal-10-126-126bar-210",
+      "retained_id": "minimal-susy-so10",
+      "old_fingerprint": "4798ce2720086ebf09f5216994818edc09c1c152f9de225ccc97bfe8edbf765b",
+      "retained_fingerprint": "cd62c8b18d4c32b4d185b963feccd5e47dc15a634eebc6872677546fd1651309"
+    },
+    {
+      "removed_id": "minimal-331-three-triplets-sextet",
+      "retained_id": "foot-hernandez-pisano-pleitez-sextet-331",
+      "old_fingerprint": "a5584c3ff68fcb649e351a0d14fe7afb43441e5c177d3d5b85781ed1f8e4994e",
+      "retained_fingerprint": "c05cabb906f12d07d527118af59257673530a616d033b7c7105e1314fbf7bbcc"
+    },
+    {
+      "removed_id": "mirror-sm-singlet-fermion-colour-scalars",
+      "retained_id": "mirror-standard-model-with-triplet-scalars-and-singlet-messengers",
+      "old_fingerprint": "0941155f8ec90ace3566bc1a2c881c67cb1fc5c219ffd6ef9b9f21461f5ef336",
+      "retained_fingerprint": "a0e7177c80115dc2fcd81ead31c8771191d23c535fb82c4dd4283af87ba38691"
+    },
+    {
+      "removed_id": "radiative-neutrino-mass-331",
+      "retained_id": "331-lhn-heavy-sterile-neutrinos",
+      "old_fingerprint": "56ee28c03d5a0b05c285c7904fda2fa01f1d5320bd54cb87479b869cccf9337c",
+      "retained_fingerprint": "513edaa9c41d55fc2a918b0eed5a8d4b31be54beb0bf2c6c6b323b22482e189b"
+    },
+    {
+      "removed_id": "susy-so10-10-120-126-126bar-210",
+      "retained_id": "susy-so10-minimal-plus-120",
+      "old_fingerprint": "b1ae87e5766aae58a8639d0ad7bb8fe1cdb9e8b45c267d0ad257207e3d53bcfa",
+      "retained_fingerprint": "d325a2db12d2d773e8c090efbed9a3ebab4d2dc572c21c7fee63e1fe92d727ae"
+    },
+    {
+      "removed_id": "so10-three-16-10-126bar",
+      "retained_id": "minimal-so10-babu-mohapatra",
+      "old_fingerprint": "ff8e098e579d660b1d327fac50d15b3d104c7c20b68560aa5a35353e3d1bcef7",
+      "retained_fingerprint": "3cfaf582a1f12e4c390ad9c44a16b80b1e87b88a3b9a1b46e4f90d635eafa0e1"
+    },
+    {
+      "removed_id": "331-right-handed-neutrinos-two-scalar-antitriplets",
+      "retained_id": "331-right-handed-neutrinos-two-higgs-triplets",
+      "old_fingerprint": "96e0d7f08e5fa633901df8de18aed6c330ea4dd58bc346ecb9e23bb90c60cab0",
+      "retained_fingerprint": "50757d89ca0249dbfd383c5d1f57919987616d9a29bc88ed0a1fb426b4f4227b"
+    },
+    {
+      "removed_id": "susy-so10-heavy-top-spinor-higgs",
+      "retained_id": "susy-so10-spinor-higgs-heavy-top-6cc577c83d0b",
+      "old_fingerprint": "bab02728a7d96b86b22fea2f3af017e038b3c9864bfd784e17879b3ba73c1e8d",
+      "retained_fingerprint": "6cc577c83d0b8dd56c57ba8bfcd69f25037c3c389cf67989563858aeaef4702d"
+    },
+    {
+      "removed_id": "mini-so10-pq",
+      "retained_id": "so10-10-120-126-quark-lepton-mass-matrices",
+      "old_fingerprint": "0f25cdd74c0a8bebf55659f1c334420ac701aa1a050bbcb9c9c4b752793155b2",
+      "retained_fingerprint": "feb6b1f4074f52aabaa95d689f4175be33c1d2b2fe1363738ff696d1d754052d"
+    },
+    {
+      "removed_id": "mssm-gauged-bl-higgs-inflation",
+      "retained_id": "supersymmetric-b-minus-l-charge-two",
+      "old_fingerprint": "086ddf0ded5aa9adcf51c26577d3a8b0933e59067c56f6dfe0bc4a228fc68960",
+      "retained_fingerprint": "4be073c92bca6d6e8a525274fb12ec9bef9ee34c2a3c16f33ede509ed9192eb9"
+    },
+    {
+      "removed_id": "bl-mssm-hybrid-inflation",
+      "retained_id": "supersymmetric-b-minus-l-charge-one",
+      "old_fingerprint": "f4a68b636ee1aac2b1803b96d19027db57c4134f8a3e89efe65e3e6bbc18967d",
+      "retained_fingerprint": "6e824955b271de729158dd4edf503e86d4933d4bd8a7c68c839947669f665c01"
+    },
+    {
+      "removed_id": "nonsusy-so10-10-126-two-higgs",
+      "retained_id": "so10-10-126-two-higgs",
+      "old_fingerprint": "37559db4468807d10131f1eeafd260f83a582ecf4e8ebac8bc12317b73636eb5",
+      "retained_fingerprint": "565c13580a7b6056f35aafd81de8ae576393429d385cd064bfba2710ee35436b"
+    },
+    {
+      "removed_id": "331-beta-minus-one-over-root-three",
+      "retained_id": "331-beta-positive-one-over-sqrt3",
+      "old_fingerprint": "0e13e9df33002749e0bc36ba10b2992da1e7a886a8fde1d3a02869a9d483335e",
+      "retained_fingerprint": "121a57cd200bc6c8a3ac8206b2c007f1b92c0d1e3ca09c8986cca88c105009de"
+    },
+    {
+      "removed_id": "sm-su3-hypercolor-bifundamental-dirac",
+      "retained_id": "sm-dark-su3-heavy-quark",
+      "old_fingerprint": "b19486d25706bd1fe01083f08182a94097c9109ea551c79e177ae903b618002a",
+      "retained_fingerprint": "8778c786491e3684790e0c954018b7bce44565d9c7bfdb95fca0cf754d78bcd3"
+    },
+    {
+      "removed_id": "sm-su3w-link-scalar",
+      "retained_id": "su3w-electroweak-model",
+      "old_fingerprint": "9095e9e7671b929ccb27c2b414fad40ff1bc4fcdf695d8da5ce965dcc9f2ca0e",
+      "retained_fingerprint": "3251d012dd0110169336bf870eea7ff50dcdbd753743b40cd61ad751454e4399"
+    },
+    {
+      "removed_id": "331-little-higgs-completed-fermion-sector",
+      "retained_id": "331-model-d-ponce-florez-sanchez",
+      "old_fingerprint": "2253c9cbc361a2bf3fb6b6a08108710d74951b03d4d19f95ae1290f344e3def4",
+      "retained_fingerprint": "4e5e640f93c280e01272e9c668d89c6f69bb41ed134d86c32c9ab3469a93dddc"
+    },
+    {
+      "removed_id": "331-beta-plus-root-three",
+      "retained_id": "su3l-u1n-three-triplet-model",
+      "old_fingerprint": "6c7fdc2bf1559817cc9705529e305f43723f0b243575aa2399281e577bf4f578",
+      "retained_fingerprint": "309bb5faccffd8cdc3406267edf8e9022816bf01a32f0dc7ca40d041ae229966"
+    },
+    {
+      "removed_id": "minimal-so10-126-a77cfab438e5",
+      "retained_id": "so10-16f-126barh-only",
+      "old_fingerprint": "a77cfab438e5a4a73849ca7cfba40cdda9fcc5128478180abb2c7f3e9f968666",
+      "retained_fingerprint": "e15dba610f3c65ae4284063e4d0e750b0a1e92f47e1487507aea7a800acf99c7"
+    },
+    {
+      "removed_id": "331-rhn-with-scalar-sextet",
+      "retained_id": "331-right-handed-neutrinos-higgs-sextet",
+      "old_fingerprint": "c4c59f3c77e244005264563f39dd6a53aa6639e3069ae5ded1df7363559e1dc6",
+      "retained_fingerprint": "32d4b0abef52acd752320753a41c1991faadf1d640a4b161b0423095ec26a798"
+    },
+    {
+      "removed_id": "341-model-e-four-higgs",
+      "retained_id": "model-f-341",
+      "old_fingerprint": "dbe388dd3834a1b1e3a9933b210b6fe7452fc7bc58cb39d84ce88b90e499045a",
+      "retained_fingerprint": "ae9695948305948220ac0fdb342b00ed885d1813bf9ce218a9a25a8fcc71e051"
+    },
+    {
+      "removed_id": "flatland-su3t-b0",
+      "retained_id": "axion-assisted-ewb-yq0",
+      "old_fingerprint": "d4c5ed99f93e9bed4c6c51ae4603a28fd622ddf2e28b00607afb0fe1d99cac35",
+      "retained_fingerprint": "96baa8f657e792343f3c1a2519d3407af0c11f6e428d28f6c2e5cc63e9cd3de8"
+    },
+    {
+      "removed_id": "vectorlike-confinement-dichamp-39f69c10ffa8",
+      "retained_id": "vectorlike-confinement-dichamp-su3hc",
+      "old_fingerprint": "39f69c10ffa864d3b818c4fd420519269a8637f4eb6bf0e5b6abdcdade875925",
+      "retained_fingerprint": "8d500d24c63e0dd3cc7cfde8f855b4be3556266aed8f530b2fca8ac4f509a16c"
+    },
+    {
+      "removed_id": "mirror-sm-seesaw-inflaton",
+      "retained_id": "mirror-standard-model-three-singlet-neutrinos-real-scalar",
+      "old_fingerprint": "772215a93aaa38aacce3cb71032a530747814cbcff7a961e51a3a40267ad3f0c",
+      "retained_fingerprint": "6ea07559e80bd46f2aa55edeb908cd93356b08ba71c0d7c5334aec7b7d81b836"
+    },
+    {
+      "removed_id": "trinification-three-families-two-scalar-nonets",
+      "retained_id": "trinification-two-bifundamental-scalars",
+      "old_fingerprint": "7d1f1ba18935c8f1c0e85a885685aadecf5b50c40ab65ebd1c70524fbaef0c90",
+      "retained_fingerprint": "26e5507b66dfd565ae67c256fdac471cc4c09242e8a18bc054e35e4d6b2f929c"
+    },
+    {
+      "removed_id": "composite-neutrino-su6",
+      "retained_id": "sm-su6-composite-neutrino-sector",
+      "old_fingerprint": "4de1a29a7cd582eeb1f7d6f87be90c418f17752e14f7ce0c1b3a807dc265a7cf",
+      "retained_fingerprint": "3168790bd2b86dfd66d035ce93d0f9b0f25b683eebcf62a1ad58954e443d8ad1"
+    },
+    {
+      "removed_id": "trinification-esh-lr",
+      "retained_id": "trinification-two-bitriplets-bisextet",
+      "old_fingerprint": "8a66b832049eab11fbae0e40d1c53dcfbd56a4e878d5bc67a21ab237b2baaca4",
+      "retained_fingerprint": "01f76ce27623557a85f7544c940c0aab4f2e4a2b48ec59a3d46ca482ddc71b3b"
+    },
+    {
+      "removed_id": "su3-dark-color-singlet-doublet",
+      "retained_id": "sm-hidden-su3-vectorlike-doublet-singlet",
+      "old_fingerprint": "293f5b4222978da0d76cf4a6a9b3a615042c7fd54132ea90d92f20df081309d9",
+      "retained_fingerprint": "6e18203d1746b788e2c8c4fd3125018e66cb0e5c9188a1927301db0a151ad885"
+    },
+    {
+      "removed_id": "left-right-bidoublet-triplets-left-triplet-fermion",
+      "retained_id": "left-right-bidoublet-triplets-right-triplet-fermion",
+      "old_fingerprint": "2f0622073d96e4a0199d9248a6979a1ef828e784f4fb68e992ce70ca4bb3fa7f",
+      "retained_fingerprint": "6a43d785eff1da0402024be9c80ce3442db589bd7767e46ab43220f86b8eebf4"
+    },
+    {
+      "removed_id": "left-right-bidoublet-triplets-left-quintuplet-fermion",
+      "retained_id": "left-right-bidoublet-triplets-right-quintuplet-fermion",
+      "old_fingerprint": "27fdecb97d16ebf73b47aee01886ea16c36ff36e448a73a9588e4bea45cf72c2",
+      "retained_fingerprint": "1ab0b3ea1abeed146714a540c0533568c47811cf62799ea8ce478579577a09fd"
+    },
+    {
+      "removed_id": "pati-salam-left-triplets",
+      "retained_id": "pati-salam-right-triplets",
+      "old_fingerprint": "5ffc899d79f6a562a372aa5ac651436eecaaa8e2d7db4f20203790a0cbbe056d",
+      "retained_fingerprint": "870a65a0c92675d353be6b7924dd908cb74d440762c78360016d825de3e5114c"
+    },
+    {
+      "removed_id": "331-beta-minus-root-three",
+      "retained_id": "331-class-i-plus-sqrt-three",
+      "old_fingerprint": "f7be4eedf8a8ebcc8caf85e86dbbe5e08134a8def6cf5b11b2449650baaa19d7",
+      "retained_fingerprint": "2b2c80832da46085b3193366805d3581cebce560fd4036efc999481c7436b16c"
+    },
+    {
+      "removed_id": "f-theory-su5-yukawa",
+      "retained_id": "georgi-glashow-su5-fd9e2f576b99",
+      "old_fingerprint": "86a395c615dee9bc04fc270203a47126bb58c2b081112f534a331f3aefb32625",
+      "retained_fingerprint": "fd9e2f576b9921ad1041ce202d995da0ab199a625e45e84a537661098743e94b"
+    },
+    {
+      "removed_id": "mssm-gauged-b-minus-l-pq-singlets",
+      "retained_id": "bl-mssm-hybrid-inflation-goldstino",
+      "old_fingerprint": "f96754626670b8e2d36493e0e66971b213f4c8d625007ec93ff8b8946e5789cd",
+      "retained_fingerprint": "ff5bd535743540a11b573be5ead62149285d15cc135c6f1bba58537fbb7fe58a"
+    },
+    {
+      "removed_id": "simplest-little-higgs-model-2-linear",
+      "retained_id": "little-higgses-turtles-linear-su3",
+      "old_fingerprint": "13ed10160e5384492f3b322a55f0e3d851856cab48014133373afb5a5f670ece",
+      "retained_fingerprint": "f4d5102595e8a00b2d511dc5b7e75d5ae633e4a8f01fa926712309f5f9d233de"
+    },
+    {
+      "removed_id": "su5-one-family-5-plus-bar10",
+      "retained_id": "su5-tumbling-5bar-10",
+      "old_fingerprint": "aae447b94d01a7b04972a69c8ada18ccb6e7454ea04786f7a91975d1a385ff81",
+      "retained_fingerprint": "a4804e4280704d70ece119da905255bf54b5c863fa515219bbbacbaf66503513"
+    },
+    {
+      "removed_id": "sm-spectator-hidden-su5-one-family",
+      "retained_id": "su5-chiral-ten-antifive-spectator",
+      "old_fingerprint": "dd3ae458192bac05bb048bc2f75d69c35b1da3527a39ffee604eab033ac5dca0",
+      "retained_fingerprint": "403cbeca4cccd0b3a4c9a029d50b3f21cae00f0f1fe710cfa792a6301ab8df64"
+    },
+    {
+      "removed_id": "trinification-su3-cubed-chiral-bifundamentals",
+      "retained_id": "trinification-one-27",
+      "old_fingerprint": "0ab5b007aa98a5acd5562427e719ecf1d1d4705b4103aa69639451d9aef7d9f1",
+      "retained_fingerprint": "a44ebd28c622c6f0d8a2d5d25fc3a528dcae486d190b133fd8620faaf654f665"
+    },
+    {
+      "removed_id": "341-model-i",
+      "retained_id": "341-model-h",
+      "old_fingerprint": "d1bc1f788674a39fdd7595f25bb8af5b2c57039688807481e5e1134ee63d1621",
+      "retained_fingerprint": "bbead708c322df3400b63598b410bda4fc27b1b5566f26f5d4f8e511f1ad33c7"
+    },
+    {
+      "removed_id": "hidden-quarks-singlet-su3",
+      "retained_id": "vc-sixflavor-su3",
+      "old_fingerprint": "68b562aade1309a833cde5688cd69f19e33dd0cc3a98d2dc293f08fb8ccbf1ae",
+      "retained_fingerprint": "9d3b333c905087782d15a5735ff5038165400d3b760760a4a5c11a566ee29687"
+    },
+    {
+      "removed_id": "dynamical-dirac-neutrino-seesaw-331",
+      "retained_id": "331-beta-minus-one-over-sqrt-three-heavy-leptons",
+      "old_fingerprint": "f4e4cd63940683ee225b6f500562d9e5bc955a0c509f1940f63cecfd2945e794",
+      "retained_fingerprint": "971875084de4a88539906c6adeacbb88387bd68cc6cbcc7f45de04971b0abe9a"
+    },
+    {
+      "removed_id": "exact-parity-three-singlet-seesaw",
+      "retained_id": "mirror-sm-three-majorana-neutrinos",
+      "old_fingerprint": "5079b19d8e30147a62c20e624b1c2219d90f6ecf4a9668e798a9d29fe9a4cf49",
+      "retained_fingerprint": "4d88f764d4c5715569e49e7d008be58f402a0abdd06057a6aa46f34686d4d776"
+    },
+    {
+      "removed_id": "trinification-single-bidoublet",
+      "retained_id": "doublet-left-right-model",
+      "old_fingerprint": "debc3609761122f914e9e0aa82bfbede4108dcca3c6461047ddf0131ad0eb05d",
+      "retained_fingerprint": "a35c0747f07698ddbdce4ddfad41a1535f4befcca45742809eba5569ae5bb25e"
+    },
+    {
+      "removed_id": "d-plus-l-big-color-n6",
+      "retained_id": "su6-hidden-pion-minimal",
+      "old_fingerprint": "ddf082fe929893dc8376211be08ad747d96121275bfa8439bafca4b8883fa19b",
+      "retained_fingerprint": "9a28249310462c5cba35feac2b3debf0a3d20c563bec78438c4809cd9cebcf20"
+    },
+    {
+      "removed_id": "pati-salam-fundamental-doublet",
+      "retained_id": "pati-salam-skeleton-798d74254322",
+      "old_fingerprint": "550dc0be7a56ca0505688ebdc9cb8f056bc6c96018736fbd35827f00899f7f94",
+      "retained_fingerprint": "798d74254322df00ed6f2667af64f532fe05c39806e470b62a6ad8d4cca5bb1e"
+    },
+    {
+      "removed_id": "relaxion-vector-fermions-su4",
+      "retained_id": "su4-bosonic-seesaw-portal-dark-matter",
+      "old_fingerprint": "4d88b4617610b7e2548b33da076ae9ba4381afc604a817caad467acf3060c892",
+      "retained_fingerprint": "51815236f7f2148cf0552974328b70a3c08c6e2085aa9239d70313104e749f15"
+    },
+    {
+      "removed_id": "jain-joglekar-331",
+      "retained_id": "minimal-331-with-sterile-neutrinos",
+      "old_fingerprint": "3026f0e91d69d230fcae0bd8a8c32ae4a445555d40c4583d4041b6fad7c7ee23",
+      "retained_fingerprint": "1cbdf4b1e2b3981dbe83c0cbe8a7440b521dfc04407e94b5679d81efd5c1a968"
+    },
+    {
+      "removed_id": "e6-trinification",
+      "retained_id": "tevatron-trinification-vector-boson-dark-matter",
+      "old_fingerprint": "8d35bda8b8b2d806802a7e1195d4786000f823a1c6ca5a2205e3c5308e5c8149",
+      "retained_fingerprint": "2cbbc3372b7afbfb435fa4667d8a2af8e84d1cfb009d481e221a96ebfe20f1ab"
+    },
+    {
+      "removed_id": "trinification-esh-cr",
+      "retained_id": "trinification-esh-cl",
+      "old_fingerprint": "ac7bb8630854d0c75e892e5721bd85f35f31493b3f169a10c14a2be07b25d881",
+      "retained_fingerprint": "691fd80499b2a5a6ae8ade67e765846ba2522e198227dbe78340e32c8d3f1cc1"
+    }
+  ],
+  "original_sha256": {
+    "catalogue.json": "71e52ed7feec841bd345071ea09677f2bdb71ed5dc737de6d1ce6d924a40f9b2",
+    "literature_links.json": "b49ec3b5084ee9965d12ef3fdce1f5ac8665a94bf731584f52250dc973fb6773",
+    "extraction_reviews.json": "8f29075fff26361c33c08f12b690e3d8e2b0e36dcc9aad26abb1dd0d7d2024b9",
+    "literature_baseline.json": "6dabd340660ad6ab150a7a3febdd5c4e05b6b3deb06bef07bb5709d81ab96c76"
+  },
+  "backup_directory": "output/gauge-automorphism-consolidation-20261130/backups",
+  "updated_sidecars": [
+    "literature_links.json",
+    "extraction_reviews.json",
+    "literature_baseline.json"
+  ],
+  "policy": "Global finite Dynkin-diagram automorphisms on complete inventories; existing coordinate fingerprints retained; numerical/family overlaps unchanged.",
+  "verification": {
+    "consolidated_source_sha256": "907ff79a5252baab35cea98efb34ef51fe0a2cc00bcc0ddbcaf20f8a9915af9e",
+    "complete_catalogue_validation": "passed",
+    "remaining_automorphism_duplicate_groups": 0,
+    "problem_annotation_reconstruction": "passed",
+    "mechanism_annotation_reconstruction": "passed",
+    "focused_regressions": "passed"
+  }
+}
