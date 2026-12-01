@@ -616,10 +616,11 @@
        '<h2>Bottom-up physics, from the top down</h2><p>The Atlas and its applications are motivated by the hypothesis that the characteristic scales of a BSM theory lie far below the scale of further new physics. This separation makes a renormalizable Lagrangian a useful starting description, with higher-dimensional operators suppressed by the higher scale. The observable effects of the BSM theory may themselves be small, but a common underlying theory relates departures from Standard Model predictions across measurements. Their collective pattern may reveal a signal hidden in individual observations. By charting candidate theories and tracing their observable consequences, the Atlas aims to help us work backward from measurements to the theory realized in nature.</p></article>';
    }
    function propertyFilterControls(){
-     const range=(key,label)=>'<fieldset class="parameter-range"><legend>'+label+'</legend><div>'+['Min','Max'].map((bound,i)=>'<label><span class="sr-only">'+(i?'Maximum':'Minimum')+' '+label.toLowerCase()+'</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="'+key+bound+'" placeholder="'+bound+'" value="'+esc(state[key+bound])+'"></label>').join('<span aria-hidden="true">–</span>')+'</div></fieldset>';
-     const anomaly='<label class="anomaly-filter"><span>Anomaly-free</span><select id="anomaly-free" title="Yes: checked perturbative anomalies vanish. No: a checked coefficient is nonzero. Not selected: all statuses.">'+[['','Not selected'],['1','Yes'],['0','No']].map(([value,label])=>'<option value="'+value+'"'+(state.anomalyFree===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+     // One row of equally styled fields; changes apply at once (Enter also submits).
+     const range=(key,label)=>'<div class="filter-field parameter-range" role="group" aria-labelledby="'+key+'-range-label"><span class="filter-label" id="'+key+'-range-label">'+label+'</span><div>'+['Min','Max'].map((bound,i)=>'<label><span class="sr-only">'+(i?'Maximum':'Minimum')+' '+label.toLowerCase()+'</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="'+key+bound+'" placeholder="'+bound+'" value="'+esc(state[key+bound])+'"></label>').join('<span aria-hidden="true">–</span>')+'</div></div>';
+     const anomaly='<label class="filter-field anomaly-filter"><span class="filter-label">Anomaly-free</span><select id="anomaly-free" title="Yes: checked perturbative anomalies vanish. No: a checked coefficient is nonzero. Not selected: all statuses.">'+[['','Any'],['1','Yes'],['0','No']].map(([value,label])=>'<option value="'+value+'"'+(state.anomalyFree===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>';
      const semisimple='<label class="semisimple-toggle" title="Compare semisimple parts with u(1) factors omitted"><input id="semisimple-only" type="checkbox"'+(['algebras','cores'].includes(level())?' checked':'')+'><span>Semisimple part only</span></label>';
-     return '<form id="property-filter-form" class="property-filters" aria-label="Property filters"><div class="property-choices">'+anomaly+semisimple+'</div>'+range('physical','Physical parameters')+'<button type="submit" class="search-button">Apply</button></form>';
+     return '<form id="property-filter-form" class="property-filters" aria-label="Property filters">'+anomaly+range('physical','Physical parameters')+semisimple+'<button type="submit" class="sr-only">Apply filters</button></form>';
    }
    function catalogue(){
      const current=level(),isCores=current==='cores',isAlgebras=current==='algebras',isFullAlgebras=current==='full-algebras',isGauge=isAlgebras||isFullAlgebras;
@@ -721,8 +722,9 @@
      if(state.view==='catalogue'){
        const focused=document.activeElement,kind=focused?.dataset?.connectionKind,value=focused?.value;
        const scrolls=new Map(Array.from(document.querySelectorAll?.('.connection-picker')||[],picker=>[picker.dataset.picker,picker.querySelector('.connection-picker-options').scrollTop]));
+       const opened=new Set(Array.from(document.querySelectorAll?.('.connection-picker[open]')||[],picker=>picker.dataset.picker));
        render();
-       document.querySelectorAll?.('.connection-picker').forEach(picker=>{picker.querySelector('.connection-picker-options').scrollTop=scrolls.get(picker.dataset.picker)||0;});
+       document.querySelectorAll?.('.connection-picker').forEach(picker=>{if(opened.has(picker.dataset.picker))picker.open=true;picker.querySelector('.connection-picker-options').scrollTop=scrolls.get(picker.dataset.picker)||0;});
        if(kind)Array.from(document.querySelectorAll?.('input[data-connection-kind]')||[]).find(input=>input.dataset.connectionKind===kind&&input.value===value)?.focus({preventScroll:true});
        return;
      }
@@ -791,6 +793,10 @@
        if(connectionExplorer&&e.target.id==='connection-model-search'){state.connections.q=e.target.value;state.connections.limit=20;refreshConnections();return;}
        if(e.target.id==='entry-search'){state.q=e.target.value;state.open='';url();if(data._store){root.clearTimeout(entrySearchTimer);entrySearchTimer=root.setTimeout(()=>{if(state.view==='catalogue')rows();},250);}else rows();}});
      content.addEventListener('change',e=>{
+       if(['anomaly-free','physicalMin','physicalMax'].includes(e.target.id)){
+         const form=document.getElementById('property-filter-form');
+         if(form?.requestSubmit)form.requestSubmit();return;
+       }
        if(e.target.id==='semisimple-only'){
          const gauge=['algebras','full-algebras'].includes(level());
          state.browse=gauge?(e.target.checked?'algebras':'full-algebras'):(e.target.checked?'cores':'entries');
@@ -846,6 +852,10 @@
        }else if(e.target.closest('[data-close]')){state.panel='overview';url();rows();}
        else if(e.target.closest('[data-reset]')){Object.assign(state,Object.fromEntries(catalogueFilterKeys.map(key=>[key,''])),{open:'',limit:20});state.connections.problems=[];state.connections.mechanisms=[];url();render();}
      });
+     // Topic dropdowns close on an outside click or Escape.
+     const closePickers=target=>document.querySelectorAll?.('.connection-picker[open]').forEach(picker=>{if(!target||!picker.contains(target))picker.open=false;});
+     document.addEventListener?.('click',e=>closePickers(e.target));
+     document.addEventListener?.('keydown',e=>{if(e.key==='Escape')closePickers(null);});
      window.addEventListener('hashchange',()=>{
        const wasSources=state.view==='sources',page=state.paperPage;
        route();render();

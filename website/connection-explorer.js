@@ -103,7 +103,10 @@
    }
    function catalogueFilters(state={}){
      state=normalize(state);
-     return '<section class="connection-catalogue-filters" aria-label="Problem and mechanism filters"><div class="connection-catalogue-heading"><h2>Problems & mechanisms</h2><span>Entries must connect to every selection</span></div><p class="connection-scope">Topics mentioned in linked papers’ titles and abstracts. Matches may come from different papers.</p><div class="connection-catalogue-choosers">'+Object.entries(layers).map(([kind,layer])=>'<details class="connection-picker" data-picker="'+kind+'"'+(state[kind].length?' open':'')+'><summary>'+layer.label+' <span>'+(state[kind].length?state[kind].length+' selected':'Select '+kind)+'</span></summary><div class="connection-picker-options">'+filterGroups(state,[kind])+'</div></details>').join('')+'</div>'+(selections(state).length?chips(state):'')+'</section>';
+     // Pickers read like the other filter fields: a label above a dropdown.
+     const summary=kind=>{const ids=state[kind];if(!ids.length)return 'Any';if(ids.length>1)return ids.length+' selected';return layers[kind].terms.find(t=>t.id===ids[0])?.label||ids[0];};
+     return '<section class="connection-catalogue-filters" aria-label="Problem and mechanism filters">'+Object.entries(layers).map(([kind,layer])=>'<div class="filter-field connection-field"><span class="filter-label">'+layer.label+'</span><details class="connection-picker" data-picker="'+kind+'"><summary><span>'+esc(summary(kind))+'</span></summary><div class="connection-picker-options">'+filterGroups(state,[kind])+'</div></details></div>').join('')+
+       (selections(state).length?chips(state):'')+'<p class="connection-scope">Problems and mechanisms are topics mentioned in linked papers’ titles and abstracts. Entries must connect to every selection; matches may come from different papers.</p></section>';
    }
    function page(state={}){
      state=normalize(state);state[state.view==='problems'?'mechanisms':'problems']=[];

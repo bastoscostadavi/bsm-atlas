@@ -505,3 +505,26 @@ a,button{transition:color .15s ease,background .15s ease}
 .map-entry-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .map-entry-heading h2{font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
 .map-entry-open{margin:16px 0 0;font-size:12px}
+/* Filters: one card, one row of labelled fields of equal height, then toggles,
+   selections and a single note. Overrides the older per-group layouts above. */
+.filter-panel[open]>.filter-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px;align-items:end;background:var(--soft);border-radius:10px;padding:18px 20px;margin:2px 0 6px}
+.filter-fields .property-filters,.filter-fields .connection-catalogue-filters{display:contents}
+.filter-fields .filter-field{display:flex;flex-direction:column;gap:6px;min-width:0;border:0;margin:0;padding:0}
+.filter-fields .filter-label{font-size:11px;color:var(--muted);padding:0;margin:0;line-height:1.4}
+.filter-fields .anomaly-filter{order:1}.filter-fields .parameter-range{order:2}.filter-fields .connection-field{order:3}
+.filter-fields .anomaly-filter select,.filter-fields .parameter-range input,.filter-fields .connection-picker>summary{height:36px;border:1px solid var(--line);border-radius:7px;background:var(--paper);font-size:13px;color:var(--ink)}
+.filter-fields .anomaly-filter select{padding:0 10px}
+.filter-fields .parameter-range>div{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.filter-fields .parameter-range input{padding:0 10px}
+.filter-fields .semisimple-toggle{order:5;grid-column:span 1;height:32px;flex-direction:row;align-items:center;font-size:12px}
+.filter-fields .connection-selection{order:6;grid-column:span 3;margin:0;min-height:32px;justify-content:flex-end}
+.filter-fields .connection-scope{order:7;grid-column:1/-1;margin:0;font-size:11px;color:var(--muted)}
+.filter-fields .connection-picker{position:relative;border:0;overflow:visible}
+.filter-fields .connection-picker>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;cursor:pointer}
+.filter-fields .connection-picker>summary>span{margin:0;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filter-fields .connection-picker>summary:after{content:'⌄';color:var(--muted);line-height:1;transform:translateY(-3px)}
+.filter-fields .connection-picker[open]>summary{border-color:var(--accent)}
+.filter-fields .connection-picker[open]>summary:after{content:'⌄'}
+.filter-fields .connection-picker-options{position:absolute;z-index:6;top:calc(100% + 6px);left:0;width:max(100%,300px);max-height:340px;background:var(--paper);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 30px #0000001f;padding:0 0 10px}
+@media(max-width:900px){.filter-panel[open]>.filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-fields .connection-selection{grid-column:1/-1;justify-content:flex-start}.filter-fields .semisimple-toggle{grid-column:1/-1}}
+@media(max-width:560px){.filter-panel[open]>.filter-fields{grid-template-columns:1fr;padding:16px}.filter-fields .connection-picker-options{width:100%}}

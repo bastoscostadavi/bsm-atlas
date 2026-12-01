@@ -120,7 +120,10 @@ assert.equal(app.state.physicalMin,'34');assert.equal(app.state.physicalMax,'56'
 assert(content().includes('<option value="1" selected>Yes</option>'));
 assert(!content().includes('id="totalMin"'));
 assert(!content().includes('Renormalizable operators'));
-assert(content().includes('class="property-choices"'));
+// One row of labelled fields; property changes apply without a visible Apply button.
+for(const label of ['Anomaly-free','Physical parameters'])assert(content().includes('<span class="filter-label"'+(label==='Physical parameters'?' id="physical-range-label"':'')+'>'+label+'</span>'),label);
+assert(content().includes('<option value="" >Any</option>')||content().includes('<option value="">Any</option>'));
+assert(content().includes('<button type="submit" class="sr-only">Apply filters</button>'));
 assert(content().indexOf('id="semisimple-only"')>content().indexOf('id="property-filter-form"'));
 assert(content().includes('id="physicalMin" placeholder="Min" value="34"'));
 assert(content().includes('Filters · 2'));
