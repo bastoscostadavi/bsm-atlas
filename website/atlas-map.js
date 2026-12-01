@@ -1,0 +1,222 @@
+(function(root){
+ 'use strict';
+ // One equal wedge per entry. Rings partition the same angular sequence by
+ // semisimple algebra, full algebra, and (full algebra, matter core) cells:
+ // entries in one cell differ only in their u(1) charges. Nothing is binned.
+ const W=1560,H=1200,CX=780,CY=600;
+ // Proportions (outer radius 490): an open centre of ~0.3R, three rings of
+ // equal width (each a partition of equal standing, coarse to fine outward,
+ // where finer cells get more arc length), and the widest band for the only
+ // radial quantity, log10 papers.
+ const R1=[120,156],R2=[159,195],R3=[198,234],RS=242,LS=248;
+ const RANK=[[0,'#8d95a3'],[3,'#1f9e89'],[4,'#2f80c2'],[5,'#4f5fd2'],[6,'#7d55c8'],[7,'#a35bb4'],[8,'#c9608f'],[9,'#d97f63']];
+ const RANK_LABELS=['0–2','3','4','5','6','7','8','≥9'];
+ const YEAR=['#5b4a9b','#a64c8c','#dc5d63','#ef8b3e','#e3a92f'];
+ // hep-ph opens in 1992; the few older first papers share the first colour.
+ const YEAR_FLOOR=1992,SPIKE_BASE=5;
+ const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const fmt=n=>Number(n).toLocaleString('en-US');
+
+ function references(e){return e.referenceCount??e.references?.length??e.paperIds?.length??0;}
+ function layout(data,firstYears=[]){
+   const entries=data.entries,coreRank=new Map((data.cores||[]).map((c,i)=>[c.id,i]));
+   const byFull=new Map(),fullsBySem=new Map();
+   entries.forEach((e,i)=>{if(!byFull.has(e.fullAlgebraId))byFull.set(e.fullAlgebraId,[]);byFull.get(e.fullAlgebraId).push(i);});
+   for(const f of data.fullAlgebras||[]){if(!fullsBySem.has(f.semisimpleId))fullsBySem.set(f.semisimpleId,[]);fullsBySem.get(f.semisimpleId).push(f);}
+   const order=[],sems=[],fulls=[],cells=[];
+   const compare=(a,b)=>(coreRank.get(entries[a].coreId)??Infinity)-(coreRank.get(entries[b].coreId)??Infinity)||
+     references(entries[b])-references(entries[a])||(entries[a].id<entries[b].id?-1:entries[a].id>entries[b].id?1:0);
+   for(const s of data.semisimpleAlgebras||[]){
+     const start=order.length,rank=(s.factors||[]).reduce((t,a)=>t+a.rank,0);
+     for(const f of fullsBySem.get(s.id)||[]){
+       const from=order.length;
+       for(const i of [...(byFull.get(f.id)||[])].sort(compare)){
+         const last=cells[cells.length-1];
+         if(!last||last.core!==entries[i].coreId||last.full!==fulls.length)cells.push({core:entries[i].coreId,full:fulls.length,start:order.length,end:order.length});
+         order.push(i);cells[cells.length-1].end=order.length;
+       }
+       // A full algebra's rank adds one per u(1) factor to its semisimple rank.
+       fulls.push({group:f,sem:sems.length,rank:rank+(f.abelianRank||0),start:from,end:order.length});
+     }
+     sems.push({group:s,rank,start,end:order.length});
+   }
+   if(order.length!==entries.length||new Set(order).size!==entries.length)throw new Error('Map partition does not cover the catalogue.');
+   const cellAt=new Int32Array(order.length);cells.forEach((c,k)=>cellAt.fill(k,c.start,c.end));
+   const years=order.map(i=>firstYears[i]??null),known=years.filter(y=>y!=null);
+   return {order,sems,fulls,cells,cellAt,years,y0:known.length?Math.min(...known):null,y1:known.length?Math.max(...known):null};
+ }
+
+ const hex=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255];};
+ const parse=c=>{c=c.trim();if(c.startsWith('#'))return hex(c.length===4?'#'+[...c.slice(1)].map(x=>x+x).join(''):c);const m=c.match(/\d+(\.\d+)?/g);return m?m.slice(0,3).map(Number):[128,128,128];};
+ const mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t));
+ const rgb=a=>'rgb('+a.join(',')+')';
+ const rankBin=r=>RANK.reduce((k,x,i)=>r>=x[0]?i:k,0);
+ function rampColour(stops,t){t=Math.min(1,Math.max(0,t))*(stops.length-1);const i=Math.min(stops.length-2,Math.floor(t));return mix(hex(stops[i]),hex(stops[i+1]),t-i);}
+
+ function mount(container,{data,firstYears=[],navigate=hash=>{root.location.hash=hash;}}){
+   const L=layout(data,firstYears),N=L.order.length,entries=data.entries;
+   const maxRefs=Math.max(1,...entries.map(references));
+   // Every entry keeps a visible base; length above it is log10(papers).
+   const spike=p=>SPIKE_BASE+(LS-SPIKE_BASE)*Math.log10(Math.max(1,p))/Math.log10(Math.max(10,maxRefs));
+   const y0=L.y0==null?null:Math.max(L.y0,Math.min(YEAR_FLOOR,L.y1));
+   const ang=i=>-Math.PI/2+2*Math.PI*i/N;
+   const yearColour=y=>y==null||y0==null?null:rampColour(YEAR,L.y1===y0?1:(y-y0)/(L.y1-y0));
+   const gradient='linear-gradient(90deg,'+YEAR.join(',')+')';
+   container.innerHTML='<figure class="atlas-map"><div class="map-stage"><canvas role="img" aria-label="Map of all atlas entries by gauge algebra, matter core and linked papers"></canvas>'+
+     '<div class="map-tip" role="status" hidden></div><button type="button" class="map-reset text-button" hidden>Reset zoom</button></div>'+
+     '<figcaption class="map-legend"><span class="map-key">'+RANK.map((r,i)=>'<span class="map-swatch" style="background:'+r[1]+'" title="Rank '+RANK_LABELS[i]+'">'+RANK_LABELS[i]+'</span>').join('')+'<span>Rank</span></span>'+
+     (L.y0!=null?'<span class="map-key"><span class="map-year">'+(L.y0<y0?'≤':'')+y0+'</span><span class="map-gradient" style="background:'+gradient+'"></span><span class="map-year">'+L.y1+'</span><span>First paper</span></span>':'')+
+     '<span class="map-key">Spike length · log₁₀ papers</span><a class="map-download" href="#" download="bsm-atlas-map.svg">SVG</a>'+
+     '<span class="map-note">'+fmt(N)+' entries, one wedge each. Rings: semisimple algebra · full algebra · matter up to u(1) charges.</span></figcaption></figure>';
+   const canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d'),tip=container.querySelector('.map-tip'),reset=container.querySelector('.map-reset');
+   let cssW=0,cssH=0,dpr=1,vb={x:0,y:0,w:W,h:H},view={s:1,x:0,y:0},hover=null,colours=null;
+
+   function theme(){
+     const css=root.getComputedStyle(root.document.documentElement),v=name=>parse(css.getPropertyValue(name)||'#888');
+     const bg=v('--bg'),ink=v('--ink'),muted=v('--muted'),line=v('--line');
+     // One rank scale for both algebra rings; neighbours in the same colour
+     // alternate in lightness so their boundary stays visible.
+     const ranked=list=>list.map((x,k)=>{const base=hex(RANK[rankBin(x.rank)][1]);return k&&k%2&&rankBin(list[k-1].rank)===rankBin(x.rank)?mix(base,bg,.3):base;});
+     const sem=ranked(L.sems),full=ranked(L.fulls);
+     const cell=L.cells.map(c=>c.end-c.start>1?full[c.full]:mix(full[c.full],bg,.62));
+     const spikes=L.years.map(y=>rgb(yearColour(y)||muted));
+     return {bg,ink,muted,line,sem:sem.map(rgb),full:full.map(rgb),cell:cell.map(rgb),spikes};
+   }
+   function wedge(g,a0,a1,r0,r1){g.beginPath();g.arc(CX,CY,r1,a0,a1);g.arc(CX,CY,r0,a1,a0,true);g.closePath();}
+   const scale=()=>cssW/vb.w*view.s;
+   function draw(){
+     if(!canvas.isConnected||!cssW)return;
+     const k=scale(),px=1/k,c=colours;
+     ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=rgb(c.bg);ctx.fillRect(0,0,canvas.width,canvas.height);
+     ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(view.x-vb.x*k),dpr*(view.y-vb.y*k));
+     const font=size=>size*px+'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
+     ctx.lineWidth=px;ctx.font=font(10);ctx.textBaseline='middle';ctx.textAlign='left';
+     for(const [p,label] of [[1,'1'],[10,'10'],[100,'10²'],[1000,'10³'],[10000,'10⁴']]){
+       if(p>maxRefs*1.5)break;const r=RS+spike(p);ctx.strokeStyle=rgb(c.line);ctx.beginPath();ctx.arc(CX,CY,r,0,2*Math.PI);ctx.stroke();
+       // Labels sit just before 12 o'clock, where the sparse high-rank algebras end.
+       const a=-Math.PI/2-.035;ctx.fillStyle=rgb(c.muted);ctx.textAlign='right';ctx.fillText(label,CX+(r+2*px)*Math.cos(a),CY+(r+2*px)*Math.sin(a));
+     }
+     const tiny=k<2?1e-4:0;
+     for(let p=0;p<N;p++){ctx.fillStyle=c.spikes[p];wedge(ctx,ang(p),ang(p+1)+tiny,RS,RS+spike(references(entries[L.order[p]])));ctx.fill();}
+     L.sems.forEach((s,i)=>{ctx.fillStyle=c.sem[i];wedge(ctx,ang(s.start),ang(s.end),R1[0],R1[1]);ctx.fill();});
+     L.fulls.forEach((f,i)=>{ctx.fillStyle=c.full[i];wedge(ctx,ang(f.start),ang(f.end),R2[0],R2[1]);ctx.fill();});
+     L.cells.forEach((x,i)=>{ctx.fillStyle=c.cell[i];wedge(ctx,ang(x.start),ang(x.end)+tiny,R3[0],R3[1]);ctx.fill();});
+     // Boundaries only where both neighbouring arcs remain visible.
+     const wide=(n,r)=>2*Math.PI*r*n/N*k*dpr>3;
+     ctx.strokeStyle=rgb(c.bg);ctx.lineWidth=Math.max(px*.9,.35/k);
+     const rule=(p,r0,r1)=>{const a=ang(p);ctx.beginPath();ctx.moveTo(CX+r0*Math.cos(a),CY+r0*Math.sin(a));ctx.lineTo(CX+r1*Math.cos(a),CY+r1*Math.sin(a));ctx.stroke();};
+     L.sems.forEach((s,i)=>{if(L.sems.length>1&&wide(s.end-s.start,R1[0]+40)&&wide((L.sems[i-1]||L.sems.at(-1)).end-(L.sems[i-1]||L.sems.at(-1)).start,R1[0]+40))rule(s.start,R1[0],R3[1]);});
+     L.fulls.forEach(f=>{if(wide(f.end-f.start,R2[0]))rule(f.start,R2[0],R3[1]);});
+     L.cells.forEach(x=>{if(wide(x.end-x.start,R3[0]))rule(x.start,R3[0],R3[1]);});
+     if(cssW>=720)labels(k,px,font);
+     if(hover)outline(hover,k,px);
+   }
+   function labels(k,px,font){
+     const RL=RS+LS+24,gap=15*px,min=N*.003/Math.min(view.s,10);
+     ctx.font=font(12);ctx.textBaseline='middle';
+     const items=L.sems.filter(s=>s.end-s.start>=min).map(s=>{const a=ang((s.start+s.end)/2);return{s,a,y:CY+RL*Math.sin(a),right:Math.cos(a)>=0};});
+     for(const side of [true,false]){
+       const list=items.filter(o=>o.right===side).sort((p,q)=>p.y-q.y);let groups=list.map(o=>({m:[o],c:o.y}));
+       const top=g=>g.c-(g.m.length-1)*gap/2,bottom=g=>g.c+(g.m.length-1)*gap/2;
+       for(let merged=true;merged;){merged=false;for(let j=1;j<groups.length;j++)if(top(groups[j])-bottom(groups[j-1])<gap){const m=[...groups[j-1].m,...groups[j].m];groups.splice(j-1,2,{m,c:m.reduce((t,o)=>t+o.y,0)/m.length});merged=true;break;}}
+       groups.forEach(g=>g.m.forEach((o,j)=>{o.y=top(g)+j*gap;const dy=o.y-CY;o.x=CX+(o.right?1:-1)*Math.sqrt(Math.max(0,RL*RL-dy*dy));}));
+     }
+     ctx.lineWidth=px;
+     for(const o of items){
+       const r0=RS+LS+6;ctx.strokeStyle=rgb(colours.line);ctx.beginPath();ctx.moveTo(CX+r0*Math.cos(o.a),CY+r0*Math.sin(o.a));ctx.lineTo(o.x,o.y);ctx.lineTo(o.x+(o.right?8:-8)*px,o.y);ctx.stroke();
+       ctx.fillStyle=rgb(colours.muted);ctx.textAlign=o.right?'left':'right';ctx.fillText(o.s.group.algebra,o.x+(o.right?12:-12)*px,o.y);
+     }
+   }
+   function outline(h,k,px){
+     ctx.save();ctx.strokeStyle=rgb(colours.ink);ctx.lineWidth=1.5*px;
+     if(h.type==='entry'){
+       const cell=L.cells[L.cellAt[h.p]],full=L.fulls[cell.full],sem=L.sems[full.sem],a=ang(h.p+.5);
+       for(const [x,r] of [[sem,R1],[full,R2],[cell,R3]]){wedge(ctx,ang(x.start),ang(x.end),r[0],r[1]);ctx.stroke();}
+       const r=RS+spike(references(entries[L.order[h.p]]))+8*px;
+       ctx.beginPath();ctx.moveTo(CX+(R3[1]+3*px)*Math.cos(a),CY+(R3[1]+3*px)*Math.sin(a));ctx.lineTo(CX+r*Math.cos(a),CY+r*Math.sin(a));ctx.stroke();
+       ctx.fillStyle=rgb(colours.ink);ctx.beginPath();ctx.arc(CX+r*Math.cos(a),CY+r*Math.sin(a),2.6*px,0,2*Math.PI);ctx.fill();
+     }else{wedge(ctx,ang(h.x.start),ang(h.x.end),h.r[0],h.r[1]);ctx.stroke();}
+     ctx.restore();
+   }
+   function world(px,py){const k=scale();return[(px-view.x)/k+vb.x,(py-view.y)/k+vb.y];}
+   function hit(px,py){
+     const [x,y]=world(px,py),r=Math.hypot(x-CX,y-CY);
+     if(r<R1[0]||r>RS+LS+12)return null;
+     let a=Math.atan2(y-CY,x-CX)+Math.PI/2;if(a<0)a+=2*Math.PI;
+     const p=Math.min(N-1,Math.floor(a/(2*Math.PI)*N)),cell=L.cells[L.cellAt[p]],full=L.fulls[cell.full],sem=L.sems[full.sem];
+     if(r<=R1[1]+2)return{type:'sem',x:sem,r:R1};
+     if(r<=R2[1]+2)return{type:'full',x:full,r:R2};
+     if(r<=R3[1]+5)return{type:'cell',x:cell,r:R3};
+     return{type:'entry',p};
+   }
+   const share=n=>(100*n/N).toFixed(n/N<.01?2:1)+'%';
+   function describe(h){
+     if(h.type==='entry'){const e=entries[L.order[h.p]],y=L.years[h.p],n=references(e);
+       return '<strong>'+esc(e.name)+'</strong><span class="math">'+esc(data.fullAlgebras?L.fulls[L.cells[L.cellAt[h.p]].full].group.algebra:e.algebraExpanded)+'</span><span>'+fmt(n)+' paper'+(n===1?'':'s')+(y?' · since '+y:'')+'</span>';}
+     const n=h.x.end-h.x.start;
+     if(h.type==='cell'){const full=L.fulls[h.x.full].group;return '<span class="math">'+esc(full.algebra)+'</span><span>'+'Matter up to u(1) charges · '+fmt(n)+' entr'+(n===1?'y':'ies')+'</span>';}
+     return '<span class="math">'+esc(h.x.group.algebra)+'</span><span>'+(h.type==='cell'?'':'Rank '+h.x.rank+' · ')+fmt(n)+' entr'+(n===1?'y':'ies')+' · '+share(n)+'</span>';
+   }
+   function target(h){
+     if(h.type==='entry')return '#entry/'+encodeURIComponent(entries[L.order[h.p]].id);
+     if(h.type==='sem')return '#full-algebras?semisimple='+encodeURIComponent(h.x.group.id);
+     if(h.type==='full')return '#full-algebra/'+encodeURIComponent(h.x.group.id);
+     return '#core/'+encodeURIComponent(h.x.core)+'?fullAlgebra='+encodeURIComponent(L.fulls[h.x.full].group.id);
+   }
+   function show(h,px,py){
+     hover=h;canvas.style.cursor=h?'pointer':'default';
+     if(!h){tip.hidden=true;return;}
+     tip.innerHTML=describe(h);tip.hidden=false;
+     const w=tip.offsetWidth,t=tip.offsetHeight;let x=px+14,y=py+14;if(x+w>cssW)x=px-w-14;if(y+t>cssH)y=py-t-14;
+     tip.style.left=Math.max(0,x)+'px';tip.style.top=Math.max(0,y)+'px';
+   }
+   let frame=0;const request=()=>{if(!frame)frame=(root.requestAnimationFrame||(f=>f()))(()=>{frame=0;draw();});};
+   function resize(){
+     if(!canvas.isConnected){observer?.disconnect();themeObserver?.disconnect();return;}
+     const width=Math.round(container.clientWidth||0);if(!width||width===cssW&&dpr===(root.devicePixelRatio||1))return;
+     cssW=width;vb=cssW>=720?{x:0,y:0,w:W,h:H}:{x:CX-RS-LS-24,y:CY-RS-LS-24,w:2*(RS+LS+24),h:2*(RS+LS+24)};
+     cssH=Math.round(cssW*vb.h/vb.w);dpr=root.devicePixelRatio||1;
+     canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
+     view={s:1,x:0,y:0};reset.hidden=true;draw();
+   }
+   function zoom(px,py,factor){
+     const s=Math.min(300,Math.max(1,view.s*factor)),ratio=s/view.s;
+     view.x=px-(px-view.x)*ratio;view.y=py-(py-view.y)*ratio;view.s=s;
+     if(s===1)view.x=view.y=0;reset.hidden=s===1;request();
+   }
+   let drag=null;
+   canvas.addEventListener('pointerdown',e=>{drag={x:e.offsetX,y:e.offsetY,vx:view.x,vy:view.y,moved:false};canvas.setPointerCapture?.(e.pointerId);});
+   canvas.addEventListener('pointermove',e=>{
+     if(drag&&view.s>1){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;if(drag.moved){view.x=drag.vx+dx;view.y=drag.vy+dy;show(null);request();return;}}
+     show(hit(e.offsetX,e.offsetY),e.offsetX,e.offsetY);request();
+   });
+   canvas.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved){const h=hit(e.offsetX,e.offsetY);if(h)navigate(target(h));}});
+   canvas.addEventListener('pointerleave',()=>{if(!drag){show(null);request();}});
+   // Page scrolling is left alone; pinch or ⌘/Ctrl-scroll zooms.
+   canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.01));},{passive:false});
+   canvas.addEventListener('dblclick',e=>{e.preventDefault();zoom(e.offsetX,e.offsetY,view.s<24?4:1/view.s);});
+   reset.addEventListener('click',()=>zoom(0,0,1/view.s));
+   container.querySelector('.map-download').addEventListener('click',e=>{
+     const svg=toSVG(),link=e.currentTarget;
+     link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));setTimeout(()=>URL.revokeObjectURL(link.href),4000);
+   });
+   function toSVG(){
+     const c=colours,f=v=>v.toFixed(3),out=[];
+     const path=(a0,a1,r0,r1)=>{const L1=a1-a0>Math.PI?1:0,p=(r,a)=>f(CX+r*Math.cos(a))+' '+f(CY+r*Math.sin(a));
+       return 'M'+p(r1,a0)+'A'+r1+' '+r1+' 0 '+L1+' 1 '+p(r1,a1)+'L'+p(r0,a1)+'A'+r0+' '+r0+' 0 '+L1+' 0 '+p(r0,a0)+'Z';};
+     out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'"><rect width="'+W+'" height="'+H+'" fill="'+rgb(c.bg)+'"/>');
+     for(let p=0;p<N;p++){const e=entries[L.order[p]];out.push('<path d="'+path(ang(p),ang(p+1),RS,RS+spike(references(e)))+'" fill="'+c.spikes[p]+'"><title>'+esc(e.name)+'</title></path>');}
+     L.sems.forEach((s,i)=>out.push('<path d="'+path(ang(s.start),ang(s.end),R1[0],R1[1])+'" fill="'+c.sem[i]+'"><title>'+esc(s.group.algebra)+'</title></path>'));
+     L.fulls.forEach((x,i)=>out.push('<path d="'+path(ang(x.start),ang(x.end),R2[0],R2[1])+'" fill="'+c.full[i]+'"><title>'+esc(x.group.algebra)+'</title></path>'));
+     L.cells.forEach((x,i)=>out.push('<path d="'+path(ang(x.start),ang(x.end),R3[0],R3[1])+'" fill="'+c.cell[i]+'"/>'));
+     return out.join('')+'</svg>';
+   }
+   colours=theme();
+   const observer=root.ResizeObserver?new root.ResizeObserver(resize):null;observer?.observe(container);if(!observer)root.addEventListener?.('resize',resize);
+   const themeObserver=root.MutationObserver?new root.MutationObserver(()=>{if(!canvas.isConnected){themeObserver.disconnect();observer?.disconnect();return;}colours=theme();request();}):null;
+   themeObserver?.observe(root.document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+   resize();
+   return {layout:L,hit,target,describe,toSVG,redraw:draw};
+ }
+ root.AtlasMap={layout,mount};
+})(typeof window==='undefined'?globalThis:window);

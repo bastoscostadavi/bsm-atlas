@@ -52,6 +52,7 @@ def main(argv=None):
         ['node', 'tests/problem-explorer.test.mjs'],
         ['node', 'tests/connection-explorer.test.mjs'],
         ['node', 'tests/representation-diagrams.test.mjs'],
+        ['node', 'tests/atlas-map.test.mjs'],
     ]
     env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'}
     for command in commands:

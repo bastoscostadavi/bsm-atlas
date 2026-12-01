@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const website=new URL('../website/',import.meta.url);
+const source=fs.readFileSync(new URL('atlas-map.js',website),'utf8');
+
+// The map partitions one equal wedge per entry: semisimple > full algebra >
+// (full algebra, core) cells; cells order by core, then papers, then id.
+const fixture={
+ semisimpleAlgebras:[{id:'A',algebra:'su(3) ⊕ su(2)',factors:[{rank:2},{rank:1}]},{id:'B',algebra:'su(5)',factors:[{rank:4}]}],
+ fullAlgebras:[{id:'A1',algebra:'su(3) ⊕ su(2) ⊕ u(1)',semisimpleId:'A',abelianRank:1},{id:'A2',algebra:'su(3) ⊕ su(2) ⊕ u(1) ⊕ u(1)',semisimpleId:'A',abelianRank:2},{id:'B0',algebra:'su(5)',semisimpleId:'B',abelianRank:0}],
+ cores:[{id:'c1'},{id:'c2'},{id:'c3'}],
+ entries:[
+  {id:'e5',name:'E5',fullAlgebraId:'B0',coreId:'c3',referenceCount:2},
+  {id:'e1',name:'E1',fullAlgebraId:'A1',coreId:'c2',referenceCount:5},
+  {id:'e2',name:'E2',fullAlgebraId:'A1',coreId:'c1',referenceCount:1},
+  {id:'e3',name:'E3',fullAlgebraId:'A1',coreId:'c1',referenceCount:9},
+  {id:'e4',name:'E4 <b>',fullAlgebraId:'A2',coreId:'c1',referenceCount:1}]};
+const years=[2020,1995,2001,2010,null];
+const context={};vm.runInNewContext(source,context);
+const {layout}=context.AtlasMap;
+const plain=x=>JSON.parse(JSON.stringify(x));// values cross a vm realm
+const L=layout(fixture,years);
+assert.deepEqual(plain(L.order.map(i=>fixture.entries[i].id)),['e3','e2','e1','e4','e5']);
+assert.deepEqual(plain(L.sems.map(s=>[s.start,s.end,s.rank])),[[0,4,3],[4,5,4]]);
+assert.deepEqual(plain(L.fulls.map(f=>[f.group.id,f.sem,f.rank,f.start,f.end])),[['A1',0,4,0,3],['A2',0,5,3,4],['B0',1,4,4,5]]);
+assert.deepEqual(plain(L.cells.map(c=>[c.core,c.full,c.start,c.end])),[['c1',0,0,2],['c2',0,2,3],['c1',1,3,4],['c3',2,4,5]]);
+assert.deepEqual(Array.from(L.cellAt),[0,0,1,2,3]);
+assert.deepEqual(plain(L.years),[2010,2001,1995,null,2020]);
+assert.equal(L.y0,1995);assert.equal(L.y1,2020);
+assert.throws(()=>layout({...fixture,fullAlgebras:fixture.fullAlgebras.slice(1)}),/does not cover/);
+
+// Built catalogue: every ring is an exact partition of the explorer groups.
+const built=new URL('field-catalogue.json',website);
+if(fs.existsSync(built)){
+ const data=JSON.parse(fs.readFileSync(built));const M=layout(data);
+ const N=data.entries.length;
+ assert.equal(M.order.length,N);assert.equal(new Set(M.order).size,N);
+ assert.equal(M.sems.length,data.semisimpleAlgebras.length);assert.equal(M.fulls.length,data.fullAlgebras.length);
+ M.sems.forEach(s=>assert.equal(s.end-s.start,s.group.entryIds.length));
+ M.fulls.forEach(f=>{assert.equal(f.end-f.start,f.group.entryIds.length);const s=M.sems[f.sem];assert(f.start>=s.start&&f.end<=s.end);assert.equal(f.group.semisimpleId,s.group.id);});
+ assert.equal(M.cells.reduce((t,c)=>t+c.end-c.start,0),N);
+ assert.equal(new Set(M.cells.map(c=>c.core+'|'+c.full)).size,M.cells.length);
+ for(const c of M.cells)for(let p=c.start;p<c.end;p++){const e=data.entries[M.order[p]];assert.equal(e.coreId,c.core);assert.equal(e.fullAlgebraId,M.fulls[c.full].group.id);}
+}
+
+// Mounted view: hit testing is exact by angle and links into the explorer.
+function element(){return {style:{},hidden:false,innerHTML:'',isConnected:true,offsetWidth:120,offsetHeight:40,listeners:{},
+ addEventListener(type,f){this.listeners[type]=f;},querySelector(){return null;}};}
+const canvas=element(),tip=element(),reset=element(),download=element(),container=element();
+const ctx=new Proxy({},{get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)});
+canvas.getContext=()=>ctx;container.clientWidth=1560;
+container.querySelector=s=>({canvas,'.map-tip':tip,'.map-reset':reset,'.map-download':download})[s];
+const root={document:{documentElement:{}},devicePixelRatio:1,requestAnimationFrame:f=>f(),
+ getComputedStyle:()=>({getPropertyValue:name=>({'--bg':'#ffffff','--ink':'#1d1d1f','--muted':'#6e6e73','--line':'#e8e8ed'})[name]})};
+root.window=root;vm.runInNewContext(source.replace("typeof window==='undefined'?globalThis:window",'window'),root);
+const visited=[];
+const view=root.AtlasMap.mount(container,{data:fixture,firstYears:years,navigate:hash=>visited.push(hash)});
+assert(container.innerHTML.includes('>1995</span>')&&container.innerHTML.includes('>2020</span>'));
+assert.equal(container.innerHTML.split('5 entries').length,2,'The entry count appears once, in the caption');
+// World and screen coincide at 1560 px: CX=780, CY=600; wedges run clockwise from 12 o'clock.
+const at=(r,fraction)=>{const a=-Math.PI/2+2*Math.PI*fraction;return [780+r*Math.cos(a),600+r*Math.sin(a)];};
+const probe=(r,f)=>view.hit(...at(r,f));
+assert.equal(probe(100,.1),null);
+assert.equal(probe(138,.1).x.group.id,'A');
+assert.equal(probe(138,.9).x.group.id,'B');
+assert.equal(probe(177,.7).x.group.id,'A2');
+assert.equal(probe(216,.3).x.core,'c1');
+assert.equal(probe(300,.5).p,2);
+assert.equal(view.target(probe(300,.5)),'#entry/e1');
+assert.equal(view.target(probe(138,.1)),'#full-algebras?semisimple=A');
+assert.equal(view.target(probe(177,.7)),'#full-algebra/A2');
+assert.equal(view.target(probe(216,.3)),'#core/c1?fullAlgebra=A1');
+assert.match(view.describe(probe(300,.7)),/E4 &lt;b&gt;/);
+assert.match(view.describe(probe(300,.1)),/9 papers · since 2010/);
+assert.match(view.describe(probe(216,.1)),/Matter up to u\(1\) charges · 2 entries/);
+assert.match(view.describe(probe(216,.5)),/Matter up to u\(1\) charges · 1 entry</);
+assert.match(view.describe(probe(138,.9)),/Rank 4 · 1 entry · 20\.0%/);
+assert.match(view.describe(probe(177,.7)),/Rank 5 · 1 entry · 20\.0%/);
+assert(container.innerHTML.includes("<span>Rank</span>"));
+canvas.listeners.pointerdown({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1],pointerId:1});
+canvas.listeners.pointerup({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1]});
+assert.deepEqual(plain(visited),['#entry/e1']);
+const svg=view.toSVG();
+assert.equal((svg.match(/<path /g)||[]).length,5+2+3+4);
+console.log('Map partition, hit testing and links checks passed.');

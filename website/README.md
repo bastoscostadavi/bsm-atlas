@@ -171,6 +171,17 @@ The website shows only complete specifications. Its dimension labels and diagram
 
 GitHub Actions restores the pinned input snapshot, builds and checks all exports, and publishes the package from `.build/site`. Reading new arXiv papers and adding their specifications is a separate ingestion step. A local ingestion update does not change the public snapshot until a new data release and descriptor are published.
 
+## Map
+
+`#map` draws every entry as one equal wedge, in a single canvas. Rings partition
+the same angular order by semisimple algebra, full gauge algebra and
+(full algebra, matter core) cells, whose entries differ only in u(1) charges.
+Spike length is log₁₀ of linked papers; colour is the year of the oldest linked
+paper. Clicking a ring or spike opens the matching catalogue view or entry.
+`atlas-map.js` derives the partition from the bootstrap memberships; the build
+adds only a compact per-entry year list (`manifest.map`), fetched when the page
+opens. Pinch or ⌘/Ctrl-scroll zooms; double-click zooms in or resets.
+
 ## Problems and mechanisms
 
 `#problems` and `#mechanisms` are separate browsing pages. Each offers a

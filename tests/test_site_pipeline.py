@@ -362,7 +362,8 @@ class CheckCommandTests(unittest.TestCase):
         suites = {command[-1] for command in commands if command[0] == 'node' and command[1] != '--check'}
         self.assertEqual(suites, {'tests/check_assets.mjs', 'tests/atlas-store.test.mjs',
             'tests/field-catalogue.test.mjs', 'tests/problem-explorer.test.mjs',
-            'tests/connection-explorer.test.mjs', 'tests/representation-diagrams.test.mjs'})
+            'tests/connection-explorer.test.mjs', 'tests/representation-diagrams.test.mjs',
+            'tests/atlas-map.test.mjs'})
         save.assert_not_called()
 
     def test_fast_mode_cannot_certify_new_results(self):
@@ -383,7 +384,7 @@ class CheckCommandTests(unittest.TestCase):
         self.assertTrue(any('test_*.py' in command for command in commands))
         self.assertTrue(any('scripts/build_problem_preview.py' in command for command in commands))
         self.assertTrue(any('scripts/build_mechanism_preview.py' in command for command in commands))
-        self.assertEqual(sum(command[0] == 'node' and command[1] != '--check' for command in commands), 6)
+        self.assertEqual(sum(command[0] == 'node' and command[1] != '--check' for command in commands), 7)
 
     def test_failed_full_suite_cannot_certify_a_fresh_build(self):
         with patch.object(pipeline, 'check_calculated_build', return_value={'key': 'fresh-key'}), \
@@ -435,7 +436,7 @@ class ExportIntegrationTests(unittest.TestCase):
             descriptor['sources']['catalogue.json'].update(pipeline.checksum(path))
             put(root, 'atlas/snapshot.json', json.dumps(descriptor))
             for name in ('index.html', 'atlas-store.js', 'atlas-search-worker.js', 'field-catalogue.js',
-                         'problem-explorer.js', 'connection-explorer.js'):
+                         'problem-explorer.js', 'connection-explorer.js', 'atlas-map.js'):
                 shutil.copyfile(repository / 'website' / name, root / 'website' / name)
             for kind, variable in (('problems', 'ATLAS_PROBLEMS'), ('mechanisms', 'ATLAS_MECHANISMS')):
                 data = {'categories': [], kind: [], 'assessed': [], 'links': {}}

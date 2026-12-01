@@ -135,6 +135,17 @@ def public_review(record):
     return result
 
 
+def map_data(entries, papers):
+    """Year of each entry's oldest linked paper, in catalogue entry order.
+
+    The Map view draws the full catalogue at once; this keeps it from loading
+    the bibliography. Years use the same arXiv chronology as the Papers page.
+    """
+    year = {paper['id']: paper_order(paper)[0] for paper in papers}
+    return {'schema_version': 'atlas-map-1',
+            'firstYears': [min((year[p] for p in entry['paperIds']), default=None) for entry in entries]}
+
+
 def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_source=None):
     bundle = Bundle()
     papers = sorted(data['papers'], key=paper_order)
@@ -272,7 +283,7 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
                 'catalogue': bundle.blob(summary), 'annotations': annotation_urls,
                 'records': {key: bundle.blob(value) for key, value in routes.items()}, 'search': bundle.blob(search), 'paperOrder': order,
                 'counts': data['counts'], 'authors': bundle.blob(author_index), 'years': sorted(year_ranges, reverse=True),
-                'pageSize': PAGE_SIZE, 'oversizedRecords': bundle.oversized}
+                'pageSize': PAGE_SIZE, 'oversizedRecords': bundle.oversized, 'map': bundle.blob(map_data(entries, papers))}
     if worker_source:
         worker = 'data/worker-' + sha256(worker_source).hexdigest() + '.js'
         bundle.files[worker] = worker_source

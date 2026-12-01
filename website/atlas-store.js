@@ -83,6 +83,7 @@
    return {bodies:visible.map(e=>e.id),cores:cores.map(core=>core.id),papers:[...new Set(paperIds)]};
   }
   ready(state){
+   if(state.view==='map')return Boolean(this.mapData);
    if(state.view==='authors')return this.authorKey===this.authorStateKey(state)&&Boolean(this.authorResults);
    if(state.view==='sources')return this.paperKey===JSON.stringify([state.paperQuery,state.paperYear,state.paperPage])&&this.paperResults?.rows.every(p=>this.papers.has(p.id));
    if(state.view==='catalogue'&&state.q&&this.entryQuery?.query!==state.q)return false;
@@ -90,6 +91,7 @@
   }
   ensure(state){this.select(state);if(state.q){const cached=this.searches.get('m\n'+normalize(state.q).trim());if(cached)this.entryQuery={query:state.q,ids:new Set(cached.map(i=>this.data.entries[i].id))};}if(this.ready(state))return null;const copy=JSON.parse(JSON.stringify(state));return this.prepare(copy);}
   async prepare(state){
+   if(state.view==='map'){this.mapData=this.manifest.map?await this.json(this.manifest.map):{firstYears:[]};return;}
    if(state.view==='authors'){
     const index=(this.manifest.authors?await this.json(this.manifest.authors):[]).filter(author=>/\p{L}/u.test(String(author.name||'')));
     let result;

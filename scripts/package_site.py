@@ -10,7 +10,7 @@ from bsm_atlas.snapshot import verify
 
 FILES = ['index.html', 'field-catalogue.css', 'atlas-bootstrap.js', 'atlas-store.js',
          'field-catalogue.js', 'field-matrix.js', 'representation-diagrams.js',
-         'problem-explorer.js', 'connection-explorer.js', 'favicon.svg', 'favicon-dark.svg',
+         'problem-explorer.js', 'connection-explorer.js', 'atlas-map.js', 'favicon.svg', 'favicon-dark.svg',
          'social-preview.svg', 'social-preview.png', 'entry.schema.json', 'catalogue.schema.json']
 
 

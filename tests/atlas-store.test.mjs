@@ -162,6 +162,16 @@ for(const [alias,target] of [['minimal-atomic-dark-matter','atomic-dark-matter-s
  context.location.hash='#entry/'+alias;app.route();assert.equal(app.state.open,target);
 }
 
+// The Map fetches one compact year list, never the bibliography, and draws every entry.
+context.location.hash='#map';app.route();assert.equal(app.state.view,'map');
+const beforeMap=requests.length;await store.prepare(app.state);
+assert.deepEqual(requests.slice(beforeMap),[store.manifest.map]);
+assert.equal(store.mapData.firstYears.length,store.data.entries.length);
+const mounted=[];context.AtlasMap={mount:(_holder,options)=>mounted.push(options)};
+app.render();assert.equal(mounted.length,1);assert.equal(mounted[0].firstYears,store.mapData.firstYears);
+assert.equal(mounted[0].data,store.data);assert.equal(nodes.get('page-title').textContent,'Map');
+delete context.AtlasMap;
+
 // Evidence fetches no quotation or paper metadata before disclosure.
 const annotations=store.annotations.problems;
 const [model,term]=Object.entries(annotations.linkCounts).flatMap(([id,terms])=>Object.entries(terms).filter(([,count])=>count>20).map(([term])=>[id,term]))[0];

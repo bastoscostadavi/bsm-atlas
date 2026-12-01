@@ -233,7 +233,7 @@
      const [raw,query='']=location.hash.slice(1).split('?');
      const p=new URLSearchParams(query);
      if(p.has('notation'))state.mode=Object.hasOwn(notationModes,p.get('notation'))?p.get('notation'):'dimensions';
-     state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':raw.startsWith('author/')?'authors':raw==='notation'||raw==='properties'||raw==='conventions'||raw.startsWith('conventions/')?'conventions':['atlas','sources','authors'].includes(raw)?raw:'catalogue';
+     state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':raw.startsWith('author/')?'authors':raw==='notation'||raw==='properties'||raw==='conventions'||raw.startsWith('conventions/')?'conventions':['atlas','sources','authors','map'].includes(raw)?raw:'catalogue';
      state.conventionsSection=raw==='notation'||raw==='conventions/notation'?'notation':raw==='properties'||raw==='conventions/properties'?'properties':'';
      if(connectionExplorer)state.connections=connectionExplorer.parse(location.hash);
      state.panel=['references','problems','mechanisms','properties','attribution'].includes(p.get('panel'))?p.get('panel'):'overview';
@@ -285,6 +285,7 @@
    }
    function url(){
      if(state.view==='conventions'){history.replaceState(null,'','#conventions'+(state.conventionsSection?'/'+state.conventionsSection:''));return;}
+     if(state.view==='map'){history.replaceState(null,'','#map');return;}
      if(connectionExplorer&&['problems','mechanisms'].includes(state.view)){
        history.replaceState(null,'',connectionExplorer.url(state.connections));return;
      }
@@ -452,7 +453,7 @@
    }
    function conventions(){return '<nav class="conventions-navigation" aria-label="Conventions sections"><a href="#conventions/notation">Notation</a><a href="#conventions/properties">Model properties</a></nav>'+notation()+propertiesGuide();}
    function notation(){return '<section id="notation" tabindex="-1" aria-labelledby="notation-heading"><h2 class="conventions-heading" id="notation-heading">Notation</h2><div class="notation-content">'+
-     '<h3>Forces</h3><p>The atlas records the local gauge algebra of each model, its forces. For the Standard Model we write <span class="math">𝔤<sub>SM</sub> = su(3) ⊕ su(2) ⊕ u(1)</span>. Its semisimple part is su(3) ⊕ su(2), obtained by omitting the u(1) factor. These labels do not specify a global gauge group or a quotient by its centre.</p><p>The Standard Model is a comparison baseline. Entries must differ from it in their gauge algebra or matter inventory; changing only interactions or gravitational terms does not create another entry.</p><p>Simple factors are identified by Cartan type and rank, and their order is standardized throughout the database. Each matter representation follows that same order. Swapping factors, together with their representations, therefore does not create a new entry.</p>'+
+     '<h3>Forces</h3><p>The atlas records the local gauge algebra of each model, its forces. For the Standard Model we write <span class="math">𝔤<sub>SM</sub> = su(3) ⊕ su(2) ⊕ u(1)</span>. Its semisimple part is su(3) ⊕ su(2), obtained by omitting the u(1) factor. These labels do not specify a global gauge group or a quotient by its centre.</p><p>Simple factors are identified by Cartan type and rank, and their order is standardized throughout the database. Each matter representation follows that same order. Swapping factors, together with their representations, therefore does not create a new entry.</p>'+
      '<h3>Matter</h3><p>The atlas records the gauge representations of each model, its matter. These specify how the fields transform under gauge symmetry. The tables initially show representations by their dimensions. For <span class="math">𝔤<sub>SM</sub></span>, the tuple <span class="math">(3, 2; 1)</span> denotes an su(3) triplet, an su(2) doublet and u(1) charge +1. Non-Abelian representations appear before the semicolon; Abelian charges follow it.</p><p>Dimensions do not always distinguish representations, so the database stores their highest-weight Dynkin labels. There is one nonnegative integer for each simple-root node, in <a href="'+esc(data.representationConvention.nodeNumberingReference)+'">Bourbaki order</a>. The same example is <span class="math">([1,0], [1]; 1)</span>. For su(3), [1,0] is the fundamental and [0,1] its conjugate; all-zero labels denote a singlet.</p>'+
      '<h3>Spacetime representations</h3><p>The Spacetime column describes how the field transforms under Lorentz symmetry, independently of its gauge representation. In four dimensions we use <span class="math">(j<sub>L</sub>, j<sub>R</sub>)</span>: a scalar is (0,0), a left-handed Weyl fermion (½,0), and a vector (½,½). These are field representations, not counts of on-shell polarizations.</p><p>All independent 4D Weyl fermions are written as left-handed fields. A right-handed field is replaced by its left-handed charge conjugate, which conjugates its non-Abelian representations and negates its u(1) charges. A Dirac fermion contributes two independent Weyl components. The atlas is restricted to four-dimensional models. A paper involving extra dimensions qualifies only when it explicitly specifies a complete four-dimensional effective gauge and matter inventory.</p>'+
      '<h3>Multiplicity</h3><p>Multiplicity counts independent fields with the same Lorentz and gauge representations; it is not the dimension of either representation. The SM quark doublet, for example, has multiplicity 3 because there are three generations, not 6 because it transforms as a colour triplet and a weak doublet.</p><p>Scalars count irreducible real gauge modules. A complex scalar in a real-type gauge representation contributes two such modules; in a complex- or pseudoreal-type representation it contributes one. A neutral complex singlet therefore counts 2, while a charged Higgs doublet counts 1. Conjugate scalar representations describe the same real module; this identification does not apply to Weyl fermions.</p>'+
@@ -613,16 +614,28 @@
        '<div class="results-bar"><span id="result-count"></span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
        '<div id="model-entries" aria-label="Model entries"></div>';
    }
+   function mapYears(){
+     if(data._store)return data._store.mapData?.firstYears||[];
+     return data.entries.map(e=>{const years=(e.paperIds||[]).map(id=>arxivDate(paperById.get(id)||{})?.year).filter(Number.isFinite);return years.length?Math.min(...years):null;});
+   }
+   function mountMap(){
+     const holder=document.getElementById('atlas-map');
+     if(!holder)return;
+     if(!root.AtlasMap){holder.innerHTML='<p class="empty">Map unavailable.</p>';return;}
+     try{root.AtlasMap.mount(holder,{data,firstYears:mapYears()});}
+     catch(error){holder.innerHTML='<p class="empty" role="alert">'+esc(error.message)+'</p>';}
+   }
    function render(){
      if(defer(render))return;
-     const titles={catalogue:'Forces and Matter',atlas:'What is the atlas?',sources:'Papers',authors:'Authors',conventions:'Conventions',problems:'Problems',mechanisms:'Mechanisms'};
+     const titles={catalogue:'Forces and Matter',atlas:'What is the atlas?',map:'Map',sources:'Papers',authors:'Authors',conventions:'Conventions',problems:'Problems',mechanisms:'Mechanisms'};
      document.getElementById('page-title').textContent=state.view==='catalogue'?(level()==='algebras'||level()==='full-algebras'?'Forces':'Forces and Matter'):titles[state.view];
      const key=document.getElementById('notation-key');
      if(key)key.hidden=state.view!=='catalogue'||level()!=='entries'||!state.open;
      const content=document.getElementById('view-content');
      content.className=state.view+'-view';
-     content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='authors'?authors():state.view==='conventions'?conventions():catalogue();
+     content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='map'?'<div id="atlas-map"></div>':state.view==='sources'?sources():state.view==='authors'?authors():state.view==='conventions'?conventions():catalogue();
      if(state.view==='catalogue')rows();else updateCatalogueNavigation();
+     if(state.view==='map')mountMap();
      if(state.view==='conventions'){if(state.conventionsSection){const section=document.getElementById(state.conventionsSection==='properties'?'model-properties':'notation');section?.scrollIntoView?.({block:'start'});section?.focus?.({preventScroll:true});}else root.scrollTo?.({top:0});}
      if(state.problemLayer){
        const layer=document.getElementById('problems-layer');

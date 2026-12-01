@@ -217,10 +217,10 @@ def write_outputs(data,check=False):
         fallback={'field-catalogue':'downloads/field-catalogue.csv','catalogue':'catalogue.json'}
         html=re.sub(r'(<a data-download="(catalogue|field-catalogue)" href=")[^"]*(")',
                     lambda match:match[1]+downloads.get(match[2],fallback[match[2]])+match[3],html)
-        assets={name:(outputs.get('website/'+name) or (ROOT/'website'/name).read_bytes()) for name in ['atlas-bootstrap.js','atlas-store.js','field-catalogue.js','problem-explorer.js','connection-explorer.js']}
+        assets={name:(outputs.get('website/'+name) or (ROOT/'website'/name).read_bytes()) for name in ['atlas-bootstrap.js','atlas-store.js','field-catalogue.js','problem-explorer.js','connection-explorer.js','atlas-map.js']}
     else:
         assets={'field-catalogue-data.js':outputs['website/field-catalogue-data.js'].encode('utf-8'),'field-catalogue.js':(ROOT/'website/field-catalogue.js').read_bytes(),
-                **{name:(ROOT/'website'/name).read_bytes() for name in ('problem-data.js','mechanism-data.js','problem-explorer.js','connection-explorer.js') if (ROOT/'website'/name).exists()}}
+                **{name:(ROOT/'website'/name).read_bytes() for name in ('problem-data.js','mechanism-data.js','problem-explorer.js','connection-explorer.js','atlas-map.js') if (ROOT/'website'/name).exists()}}
     outputs['website/index.html']=version_script_assets(html,assets)
     expected_data={name for name in outputs if name.startswith('website/data/')}
     actual_data={str(path.relative_to(ROOT)) for path in (ROOT/'website/data').rglob('*') if path.is_file()} if (ROOT/'website/data').exists() else set()
