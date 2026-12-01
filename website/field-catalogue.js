@@ -238,6 +238,7 @@
      if(connectionExplorer)state.connections=connectionExplorer.parse(location.hash);
      state.panel=['references','problems','mechanisms','properties','attribution'].includes(p.get('panel'))?p.get('panel'):'overview';
      state.problemLayer=['problems','mechanisms'].includes(state.view)&&p.get('about')==='layer';
+     state.authorAbout=state.view==='authors'&&!raw.startsWith('author/')&&p.get('about')==='entry-authors';
      if(state.view==='problems'){
        state.problem=raw.startsWith('problems/')?decodeURIComponent(raw.slice(9)):'';
        state.problemQuery=(p.get('search')||'').trim();
@@ -463,7 +464,6 @@
      '<h3>Display and diagrams</h3><p>The notation selector changes how a representation is displayed, not how it is stored. Choose Dimensions, Dynkin labels, Young diagrams or Compare notations to see the alternatives together. Young diagrams are available for A-series representations; an unavailable diagram does not mean the representation is unknown. The small Dynkin diagrams in column headings describe the gauge algebra, not an individual matter representation.</p>'+
      '<h3>SM shorthand</h3><p>We use <span class="math">R<sub>SM</sub> = F<sub>SM</sub> ⊕ H<sub>SM</sub></span> to avoid repeating the SM matter content in every entry. F<sub>SM</sub> contains three generations of left-handed Weyl fermions, and H<sub>SM</sub> is one complex Higgs doublet. No right-handed neutrino is included. Gauge connections are already implied by the algebra and are not additional matter rows.</p><p>The supersymmetric baseline <span class="math">R<sub>MSSM</sub></span> replaces R<sub>SM</sub>; it is not added to it. Its chiral multiplets each contain one complex scalar and one left-handed Weyl fermion.</p><details id="sm-reference"><summary>SM matter table</summary>'+templateTable(data.templates.R_SM)+'</details>'+
      '<details id="mssm-reference"><summary>MSSM matter table</summary><p>The MSSM contains three chiral matter families, two Higgs chiral multiplets and the gauge-adjoint gauginos.</p>'+templateTable(data.templates.R_MSSM)+'</details>'+
-     '<h3>Entry authors</h3><p>We list the authors of the earliest paper currently linked to an entry as its authors, and use that paper’s date. This convention does not establish who first proposed the model. Contributions to the atlas record, such as adding or reviewing it, are tracked separately.</p>'+
      '<p><a href="https://github.com/bastoscostadavi/bsm-atlas/blob/main/atlas/FIELD_CONTENT_CONVENTIONS.md">Full conventions ↗</a></p></div></section>';}
 
    function propertiesGuide(){return `<section id="model-properties" class="properties-guide" tabindex="-1" aria-labelledby="model-properties-heading"><h2 class="conventions-heading" id="model-properties-heading">Model properties</h2>
@@ -558,19 +558,21 @@
        '<span>Page '+result.page+' of '+result.pages+'</span>'+
        (result.page<result.pages?'<a rel="next" href="'+esc(authorsLink(result.page+1))+'">Next →</a>':'<span aria-disabled="true">Next →</span>')+'</nav>':'';
      const sourceLink=source=>/^https:\/\/[^\s]+$/i.test(source?.url||'')?'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title||'Source paper')+' ↗</a>':esc(source?.title||'');
+     const policyLink='<a href="#authors?about=entry-authors">How entry authors are assigned</a>';
      if(state.author){
        const a=result.author;
        if(!a)return '<section id="authors"><a href="'+esc(authorsLink(1,''))+'">← All authors</a><p class="empty">This author listing is not available in this snapshot.</p></section>';
        const metadata=a.orcid?'<a href="https://orcid.org/'+esc(encodeURIComponent(a.orcid))+'">ORCID '+esc(a.orcid)+' ↗</a>':'';
        return '<section id="authors"><a class="author-back" href="'+esc(authorsLink(1,''))+'">← All authors</a><header class="author-heading"><h2>'+esc(a.name)+'</h2>'+(metadata?'<p class="reference-meta">'+metadata+'</p>':'')+'</header>'+
-         '<p class="section-note">'+a.entryCount+' atlas '+(a.entryCount===1?'entry':'entries')+'</p>'+
+         '<p class="section-note">'+a.entryCount+' atlas '+(a.entryCount===1?'entry':'entries')+' · '+policyLink+'</p>'+
          '<div id="author-results" tabindex="-1" role="region" aria-label="Author entries"><div class="author-credits">'+result.rows.map(row=>'<article class="author-credit"><h3><a href="#entry/'+esc(encodeURIComponent(row.entry_id))+'">'+esc(row.entry_name)+'</a></h3><p class="paper-meta">'+(row.date?'<time datetime="'+esc(row.date)+'">'+esc(row.date)+'</time>':'<span>Date not recorded</span>')+'</p>'+
            (row.source?.title?'<p class="author-source">'+sourceLink(row.source)+'</p>':'')+'</article>').join('')+'</div>'+pager+'</div></section>';
      }
-     return '<section id="authors"><p class="section-note">Authors of atlas entries.</p>'+
+     return '<section id="authors"><p class="section-note">Authors of atlas entries. '+policyLink+'</p>'+
        '<form id="author-search-form" class="toolbar paper-search" role="search" aria-label="Author search"><label class="search-label"><span class="sr-only">Author name</span><input id="author-search" type="search" placeholder="Author name" value="'+esc(state.authorQuery)+'"></label><button type="submit" class="search-button">Search</button></form>'+
        '<div id="author-results" tabindex="-1" role="region" aria-label="Author results"><div class="results-bar"><span>'+result.total+' '+(result.total===1?'author':'authors')+'</span>'+(state.authorQuery?'<a href="#authors">Clear search</a>':'')+'</div>'+
        (result.total?'<div class="author-list">'+result.rows.map(a=>'<article class="author-item"><div><h2><a href="'+esc(authorsLink(1,a.id))+'">'+esc(a.name)+'</a></h2>'+'</div><p class="paper-meta"><span>'+a.entryCount+' atlas '+(a.entryCount===1?'entry':'entries')+'</span></p></article>').join('')+'</div>'+pager:'<p class="empty">'+(state.authorQuery?'No authors match this search. Try another recorded name or initials.':'No entry authors are available in this snapshot.')+'</p>')+'</div>'+
+       '<section id="entry-authors" class="author-credit" tabindex="-1" aria-labelledby="entry-authors-heading"><h3 id="entry-authors-heading">Entry authors</h3><p>We list the authors of the earliest paper currently linked to an entry as its authors, and use that paper’s date. This convention does not establish who first proposed the model. Contributions to the atlas record, such as adding or reviewing it, are tracked separately.</p></section>'+
        '<p class="author-downloads"><a href="'+esc(downloadLink('authors'))+'" download>Authors · CSV ↘</a><a href="'+esc(downloadLink('entry-authors'))+'" download>Entry authors · CSV ↘</a></p></section>';
    }
    function atlasIntroduction(){
@@ -637,6 +639,7 @@
      if(state.view==='catalogue')rows();else updateCatalogueNavigation();
      if(state.view==='map')mountMap();
      if(state.view==='conventions'){if(state.conventionsSection){const section=document.getElementById(state.conventionsSection==='properties'?'model-properties':'notation');section?.scrollIntoView?.({block:'start'});section?.focus?.({preventScroll:true});}else root.scrollTo?.({top:0});}
+     if(state.authorAbout){const section=document.getElementById('entry-authors');section?.scrollIntoView?.({block:'start'});section?.focus?.({preventScroll:true});}
      if(state.problemLayer){
        const layer=document.getElementById('problems-layer');
        if(layer){layer.open=true;layer.scrollIntoView?.({block:'start'});layer.querySelector?.('summary')?.focus?.({preventScroll:true});}
@@ -681,7 +684,7 @@
 
      content.addEventListener('submit',e=>{
        if(e.target.id==='author-search-form'){
-         e.preventDefault();state.authorQuery=document.getElementById('author-search').value.trim();state.author='';state.authorPage=1;url();render();return;
+         e.preventDefault();state.authorAbout=false;state.authorQuery=document.getElementById('author-search').value.trim();state.author='';state.authorPage=1;url();render();return;
        }
        if(e.target.id==='property-filter-form'){
          e.preventDefault();

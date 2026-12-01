@@ -141,15 +141,11 @@ Routes include `#catalogue`, `#full-algebras`, `#algebra/<id>`, `#full-algebra/<
 
 A direct entry link loads the first visible model page and the selected entry, without loading every intervening model.
 
-Each entry has an **Attribution** button alongside its other panels. The shaded
-panel shows authors, the proposal date, the paper and a brief attribution status.
-**Research notes** keeps quotations, research and review details, earlier leads
-and recorded atlas history collapsed. Unknown catalogue history is omitted.
-Literature research based only on the oldest linked paper remains explicitly
-labeled; unresolved earlier leads receive no proposer credit. Literature dates
-and atlas contribution timestamps stay separate. Direct links can use
-`#entry/ID?panel=attribution`. The Download menu includes
-**Authors · CSV** and **Entry authors · CSV** alongside the SQLite database.
+Each entry has an **Attribution** button alongside its other panels. It shows
+its oldest linked paper's authors, the paper date and source link. Atlas addition
+and review history is separate from literature credit. Direct links can use
+`#entry/ID?panel=attribution`. The Download menu includes **Authors · CSV** and
+**Entry authors · CSV** alongside the SQLite database.
 
 Each full entry has one References toggle showing the number of linked papers. It opens the linked titles, authors and arXiv URLs in oldest-first order, 20 references per page. Paper IDs remain internal keys, not visible labels. The paper browser and filters use the same chronological order.
 
@@ -157,12 +153,12 @@ The Papers page opens with an empty bibliography search. Submit a title, author 
 
 The **Authors** page sits beside Papers at `#authors`. It loads a separate name
 directory on demand, with accent-insensitive prefix search and 20 names per page.
-Each name links to paged credits with the entry, source paper, date and review
-status. Identical recorded names share a display listing; the underlying
-source-scoped author identities remain distinct. ORCIDs and exact AI provider/model
-identities are retained when supplied. Unresolved or rejected attributions create
-no proposer credit, and first-pass credits are labeled separately from Terra
-reviews. Direct links use `#author/<id>?page=...`; directory searches use
+Each author links to their atlas entries, with the source paper and date. The
+**Entry authors** passage on this page explains the oldest-linked-paper rule and
+separate atlas contribution history. A **How entry authors are assigned** link
+on the directory and individual author pages opens `#authors?about=entry-authors`,
+scrolling to and focusing that passage. This explanation is not part of Notation.
+Direct profiles use `#author/<id>?page=...`; directory searches use
 `#authors?search=...&page=...`. Neither view loads field bodies or the bibliography.
 
 Dates use the first-submission month encoded in the [arXiv identifier](https://info.arxiv.org/help/arxiv_identifier.html). Papers are ordered by month, then by sequence number within an archive; cross-archive ties use a deterministic archive order. Dates are displayed with month precision.
