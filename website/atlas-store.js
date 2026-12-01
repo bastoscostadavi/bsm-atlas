@@ -77,7 +77,7 @@
   requirements(state){
    if(state.view!=='catalogue')return {bodies:[],cores:[],papers:[]};
    // The Map display draws from bootstrap memberships; it loads no field tables.
-   if(state.display==='map')return {bodies:state.pin&&this.byId.has(state.pin)?[this.byId.get(state.pin).id]:[],cores:[],papers:state.paper?[state.paper]:[]};
+   if(state.display==='map')return {bodies:state.pin&&this.byId.has(state.pin)?[this.byId.get(state.pin).id]:[],cores:state.browse==='cores'&&state.core&&this.coreById.has(state.core)?[state.core]:[],papers:state.paper?[state.paper]:[]};
    const entries=this.filtered(state),visible=state.browse==='entries'?this.visibleEntries(entries,state).filter(entry=>entry.id===state.open):[];
    const matched=new Set(entries.map(entry=>entry.id)),cores=state.browse==='cores'?this.data.cores.filter(core=>core.entryIds.some(id=>matched.has(id))).slice(0,state.limit||20):[];
    const paperIds=state.paper?[state.paper]:[],entry=this.byId.get(state.open);

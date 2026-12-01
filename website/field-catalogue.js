@@ -664,8 +664,20 @@
    // Map clicks drill down within the current page and display, keeping filters;
    // a spike opens its entry in the list.
    // A spike pins its model beside the map; the map keeps its zoom and filters.
+   // In the semisimple matter map, where entries are not drawn, a selected
+   // matter spectrum lists its table and every entry that shares it.
+   function corePanel(panel){
+     const c=coreById.get(state.core);panel.hidden=!c;if(!c){panel.innerHTML='';return;}
+     const members=orderedEntryIds(c.entryIds).map(id=>entryById.get(id)).filter(Boolean),close=browseLink(c.semisimpleId?'algebra/'+encodeURIComponent(c.semisimpleId):'cores');
+     panel.innerHTML='<header class="map-entry-heading"><h2 class="math">'+math(c.algebra)+'</h2><a class="icon-button" href="'+esc(close)+'" aria-label="Close">×</a></header>'+
+       '<p class="subtle">Matter with u(1) factors omitted · '+members.length+' entr'+(members.length===1?'y':'ies')+'</p>'+
+       (c.regime?matrix({id:c.id,name:c.algebra},c.regime):'<p class="subtle" role="status">Loading…</p>')+
+       '<ul class="map-entry-list">'+members.map(e=>'<li><a href="#entry/'+encodeURIComponent(e.id)+'">'+esc(e.name)+'</a> <span class="subtle math">'+math(e.algebraExpanded)+'</span></li>').join('')+'</ul>';
+     root.AtlasDiagrams?.render(document);
+   }
    function pinPanel(){
      const panel=document.getElementById('map-entry');if(!panel)return;
+     if(level()==='cores')return corePanel(panel);
      const e=entryById.get(state.pin);panel.hidden=!e;
      if(!e){panel.innerHTML='';return;}
      const n=e.referenceCount??e.references?.length??e.paperIds?.length??0;
@@ -701,7 +713,8 @@
      const figure=document.getElementById('map-figure')||holder;
      try{mapView=root.AtlasMap.mount(figure,{data,selected:entryById.get(state.pin)?.id||null,firstYears:store.firstYears||mapYears(),dimensions:store.dimensions||[],
        mode:['algebras','full-algebras'].includes(level())?'forces':'matter',semisimpleOnly:['algebras','cores'].includes(level()),
-       highlight:entries.length===data.entries.length?null:new Set(entries.map(e=>e.id)),navigate:mapNavigate});pinPanel();}
+       highlight:entries.length===data.entries.length?null:new Set(entries.map(e=>e.id)),
+       scope:{semisimple:state.semisimple,fullAlgebra:state.fullAlgebra,core:state.core},navigate:mapNavigate});pinPanel();}
      catch(error){holder.innerHTML='<p class="empty" role="alert">'+esc(error.message)+'</p>';}
    }
    function render(){

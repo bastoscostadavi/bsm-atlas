@@ -131,6 +131,13 @@ assert.equal((cores.view.toSVG().match(/<path /g)||[]).length,2+3,'Semisimple ma
 assert.equal(cores.point(300,.1),null);assert.equal(cores.view.select('e1'),null);
 assert(!cores.holder.innerHTML.includes('Spike length')&&!cores.holder.innerHTML.includes('First paper'));
 assert(cores.holder.innerHTML.includes('Matter dimension'));
+// A drilled-down scope lights its arcs whole, with the layers that contain it.
+const scoped=mounted({semisimpleOnly:true,highlight:new Set(['e3','e2','e4']),scope:{core:'c1'}});
+const scopedFills=[...scoped.view.toSVG().matchAll(/<path d="[^"]*" fill="([^"]+)"/g)].map(m=>m[1]);
+// 2 faded semisimple arcs, then its re-lit matches and the whole su(3)⊕su(2) arc.
+assert.equal(scopedFills.length,2+2+3+2);assert.equal(scopedFills[3],'rgb(37,52,148)');
+const fullScope=mounted({highlight:new Set(['e3','e2']),scope:{fullAlgebra:'A1'}}).view.toSVG();
+assert((fullScope.match(/fill="rgb\(37,52,148\)"/g)||[]).length>=2,'The containing semisimple arc is lit');
 // Pinning outlines one model; unknown ids and the Forces display pin nothing.
 assert.equal(filtered.view.select('e1'),2);assert.equal(filtered.view.select('missing'),null);assert.equal(forces.view.select('e1'),null);
 assert.equal(mounted({selected:'e5'}).view.select('e5'),4);

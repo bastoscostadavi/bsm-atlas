@@ -82,7 +82,9 @@
  // mode 'matter' draws everything; 'forces' only the algebra rings (just the
  // semisimple one when semisimpleOnly). highlight: Set of matching entry ids,
  // or null when nothing is filtered; other wedges and empty arcs are dimmed.
- function mount(container,{data,firstYears=[],dimensions=[],mode='matter',semisimpleOnly=false,highlight=null,selected=null,navigate=hash=>{root.location.hash=hash;}}){
+ // scope: the drilled-down {semisimple, fullAlgebra, core}; its arcs light whole,
+ // together with every layer that contains them.
+ function mount(container,{data,firstYears=[],dimensions=[],mode='matter',semisimpleOnly=false,highlight=null,selected=null,scope=null,navigate=hash=>{root.location.hash=hash;}}){
    // Semisimple views omit u(1) factors: the full-algebra ring merges into the
    // semisimple one, and matter cells become semisimple matter spectra.
    const matter=mode!=='forces',fullRing=!semisimpleOnly,byCore=matter&&semisimpleOnly,RA=fullRing?R1:[R1[0],R2[1]];
@@ -98,7 +100,12 @@
    L.sems.forEach((x,k)=>semAt.fill(k,x.start,x.end));L.fulls.forEach((x,k)=>fullAt.fill(k,x.start,x.end));
    const runs=[];if(highlight)for(let p=0;p<N;p++)if(lit[p]){if(runs.length&&runs[runs.length-1][1]===p)runs[runs.length-1][1]=p+1;else runs.push([p,p+1]);}
    function litSpans(at){const out=[];for(const [a,b] of runs){let p=a;while(p<b){const k=at[p];let q=p+1;while(q<b&&at[q]===k)q++;if(k>=0)out.push([k,p,q]);p=q;}}return out;}
-   const litSem=litSpans(semAt),litFull=litSpans(fullAt),litCell=litSpans(L.cellAt);
+   const scopeSem=new Set(),scopeFull=new Set(),scopeCell=new Set();
+   if(scope?.core)L.cells.forEach((c,k)=>{if(c.core===scope.core){scopeCell.add(k);scopeSem.add(c.sem);if(c.full!=null)scopeFull.add(c.full);}});
+   if(scope?.fullAlgebra)L.fulls.forEach((f,k)=>{if(f.group.id===scope.fullAlgebra){scopeFull.add(k);scopeSem.add(f.sem);}});
+   if(scope?.semisimple)L.sems.forEach((x,k)=>{if(x.group.id===scope.semisimple)scopeSem.add(k);});
+   const whole=(arcs,set)=>[...set].map(k=>[k,arcs[k].start,arcs[k].end]);
+   const litSem=[...litSpans(semAt),...whole(L.sems,scopeSem)],litFull=[...litSpans(fullAt),...whole(L.fulls,scopeFull)],litCell=[...litSpans(L.cellAt),...whole(L.cells,scopeCell)];
    const maxRefs=Math.max(1,...entries.map(references));
    // Every entry keeps a visible base; length above it is log(papers) relative to the maximum, so the base of the log cancels.
    const spike=p=>SPIKE_BASE+(LS-SPIKE_BASE)*Math.log(Math.max(1,p))/Math.log(Math.max(10,maxRefs));

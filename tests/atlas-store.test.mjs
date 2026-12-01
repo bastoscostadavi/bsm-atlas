@@ -215,7 +215,15 @@ context.location.hash='#cores?display=map';app.route();app.render();
 assert.equal(mounted.at(-1).mode,'matter');assert.equal(mounted.at(-1).semisimpleOnly,true);
 mounted.at(-1).navigate('#cores?core='+core0);app.route();
 assert.equal(app.state.browse,'cores');assert.equal(app.state.core,core0);assert.equal(app.state.display,'map');
-app.render();assert.deepEqual([...mounted.at(-1).highlight].sort(),[...store.data.cores[0].entryIds].sort());
+await store.prepare(app.state);app.render();assert.deepEqual([...mounted.at(-1).highlight].sort(),[...store.data.cores[0].entryIds].sort());
+// The semisimple matter map lists the selected spectrum's table and entries.
+assert.equal(mounted.at(-1).scope.core,core0);
+assert.deepEqual(JSON.parse(JSON.stringify(store.requirements(app.state))).cores,[core0]);
+nodes.set('map-entry',{setAttribute(){},hidden:true,innerHTML:''});
+await store.prepare(app.state);app.render();
+const corePanelHTML=nodes.get('map-entry').innerHTML;
+assert.equal(nodes.get('map-entry').hidden,false);assert(corePanelHTML.includes('Matter with u(1) factors omitted'));
+for(const id of store.data.cores[0].entryIds)assert(corePanelHTML.includes('href="#entry/'+encodeURIComponent(id)+'"'),id);
 // On Forces and Matter a matter cell selects every entry sharing that semisimple
 // matter, across full algebras, rather than one full algebra.
 const shared=store.data.cores.find(c=>new Set(c.entryIds.map(id=>store.byId.get(id).fullAlgebraId)).size>1);

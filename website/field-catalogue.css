@@ -535,3 +535,6 @@ a,button{transition:color .15s ease,background .15s ease}
 .rep-card-row{display:flex;align-items:center;gap:10px}
 .rep-card-row>.notation-label{flex:0 0 52px;font-size:10px;color:var(--muted)}
 .rep-tooltip .young-block{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.map-entry-list{list-style:none;margin:16px 0 0;padding:0;columns:2 280px;column-gap:28px;font-size:12px}
+.map-entry-list li{break-inside:avoid;padding:3px 0}
+.map-entry-list .math{font-size:12px;margin-left:6px}
