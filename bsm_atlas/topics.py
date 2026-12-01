@@ -216,7 +216,11 @@ def preview(kind, source=SOURCE, metadata=METADATA, dictionary=DICTIONARY):
     for pid in sorted(linked):
         paper = papers[pid]
         record = records.get(pid)
-        if record is None or record['arxiv'] != paper.get('arxiv'):
+        if not paper.get('arxiv'):
+            # Historical non-arXiv references remain in the catalogue, but are
+            # outside this title/abstract arXiv navigation index.
+            record = {'title': None, 'abstract': None, 'arxiv': None}
+        elif record is None or record['arxiv'] != paper.get('arxiv'):
             record = {'title': paper['title'], 'abstract': None, 'arxiv': paper.get('arxiv')}
         paper_matches[pid] = (record, matches(record, terms)[kind])
     layer = definitions[kind]

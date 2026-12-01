@@ -62,6 +62,14 @@ preserved. Omit the flag only for an explicitly unfiltered publication.
 
 GitHub Actions restores and verifies those exact sources, builds, runs the checks and packages only the runtime assets, schemas, vendored diagrams and static chunks into `.build/site`. Bulk research exports, worker receipts, prompts and paper text do not enter the Pages artifact. `scripts/package_site.py` rejects a package whose source hash differs from the pinned snapshot.
 
+Navigation topics can also be refreshed through the existing **Update published
+Atlas display** workflow with `refresh_topics` enabled (the default). It reuses
+the latest successful main-branch publication, verifies the pinned catalogue
+checksum, and runs the topic matcher tests. `scripts/refresh_published_topics.py`
+then replaces only topic records and their display scripts. Scientific record
+routes, model identities, properties, paper references and search indexes remain
+unchanged. This avoids repeating physics calculations for a keyword-only update.
+
 The [synthetic scale test](../benchmarks/README.md) exercises 100,000 papers, a large catalogue, and a model with thousands of references. It tests delivery and indexing; it does not measure scientific extraction quality or browser rendering speed.
 
 ## Deployment speed

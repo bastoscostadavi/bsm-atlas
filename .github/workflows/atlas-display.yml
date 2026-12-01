@@ -10,6 +10,10 @@ on:
         description: Rebuild author identities and entry links from the same pinned catalogue
         type: boolean
         default: false
+      refresh_topics:
+        description: Rebuild title-and-abstract navigation topics from the same checked catalogue
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -63,8 +67,8 @@ jobs:
           tar -xf previous-publication/artifact.tar -C public-site
       - name: Apply and check display-only changes
         run: python3 -B scripts/update_published_display.py public-site
-      - name: Refresh author records from the same published catalogue
-        if: inputs.refresh_authors
+      - name: Load the exact checked catalogue for metadata refreshes
+        if: inputs.refresh_authors || inputs.refresh_topics
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -82,7 +86,14 @@ jobs:
           if len(raw)!=source['bytes'] or sha256(raw).hexdigest()!=source['sha256']:raise SystemExit('Catalogue checksum mismatch')
           Path('author-source/catalogue.json').write_bytes(raw)
           PY
-          python3 -B scripts/refresh_published_authors.py public-site author-source/catalogue.json
+      - name: Refresh author records from the same published catalogue
+        if: inputs.refresh_authors
+        run: python3 -B scripts/refresh_published_authors.py public-site author-source/catalogue.json
+      - name: Refresh paper topics without recalculating scientific records
+        if: inputs.refresh_topics
+        run: |
+          python3 -B -m unittest tests.test_topics tests.test_web_bundle tests.test_build_assets tests.test_topic_refresh
+          python3 -B scripts/refresh_published_topics.py public-site author-source/catalogue.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

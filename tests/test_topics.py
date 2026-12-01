@@ -49,10 +49,12 @@ class TopicTests(unittest.TestCase):
             catalogue = {'entries': [
                 {'id': 'one', 'references': [{'paper_id': 'p'}, {'paper_id': 'q'}]},
                 {'id': 'two', 'references': [{'paper_id': 'p'}]},
-                {'id': 'none', 'references': [{'paper_id': 'r'}]}],
+                {'id': 'none', 'references': [{'paper_id': 'r'}]},
+                {'id': 'historical', 'references': [{'paper_id': 'h'}]}],
                 'papers': [{'id': 'p', 'arxiv': '2401.00001v1', 'title': 'Dark matter'},
                            {'id': 'q', 'arxiv': '2401.00002v1', 'title': 'Neutrino masses'},
-                           {'id': 'r', 'arxiv': '2401.00003v1', 'title': 'Unrelated'}]}
+                           {'id': 'r', 'arxiv': '2401.00003v1', 'title': 'Unrelated'},
+                           {'id': 'h', 'arxiv': None, 'title': 'Dark matter'}]}
             source = root/'catalogue.json'; source.write_text(json.dumps(catalogue))
             metadata = root/'metadata.gz'
             metadata.write_bytes(gzip.compress(json.dumps({'papers': {
@@ -63,6 +65,7 @@ class TopicTests(unittest.TestCase):
             self.assertEqual(payload['links']['one']['dark_matter'], payload['links']['two']['dark_matter'])
             self.assertIn('neutrino_masses', payload['links']['one'])
             self.assertNotIn('none', payload['links'])
+            self.assertNotIn('historical', payload['links'])
             self.assertEqual(payload['assessed'], ['two'])
             self.assertEqual(payload['coverage']['one'], {'papers': 2, 'complete': 1})
             row = payload['links']['one']['dark_matter'][0]

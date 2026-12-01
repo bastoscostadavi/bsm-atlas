@@ -155,6 +155,46 @@ def map_data(entries, papers):
             'dimensions': [dimension(entry) for entry in entries]}
 
 
+def annotation_layers(bundle, annotations, paper_positions):
+    """Build navigation records without recalculating scientific catalogue data."""
+    routes = {}
+    annotation_urls = {}
+    for kind in ['problems', 'mechanisms']:
+        original = annotations[kind]
+        compact = {key: deepcopy(original[key]) for key in ('categories', kind, 'assessed')}
+        for key in ('method', 'dictionaryVersion', 'dictionarySha256', 'metadataSha256', 'coverage', 'summary'):
+            if key in original:
+                compact[key] = deepcopy(original[key])
+        compact.update(links={}, linkCounts={}, reviewCounts={}, pageCounts={}, paperCounts={})
+        term_papers = defaultdict(set)
+        evidence_records = {}
+        for entry_id, terms in original['links'].items():
+            compact['links'][entry_id] = {}
+            for field in ['linkCounts', 'reviewCounts', 'pageCounts']:
+                compact[field][entry_id] = {}
+            for term, rows in terms.items():
+                # Membership alone is enough for catalogue intersections. It is
+                # never interpreted as evidence by the asynchronous renderer.
+                compact['links'][entry_id][term] = [{}]
+                compact['linkCounts'][entry_id][term] = len(rows)
+                compact['reviewCounts'][entry_id][term] = sum(bool(row.get('needsReview')) for row in rows)
+                term_papers[term].update(row['paperId'] for row in rows)
+                ordered = sorted(rows, key=lambda row: (bool(row.get('needsReview')), paper_positions[row['paperId']]))
+                chunks = pages(ordered)
+                compact['pageCounts'][entry_id][term] = len(chunks)
+                offset = 0
+                for number, chunk in enumerate(chunks, 1):
+                    key = '\n'.join([entry_id, term, str(number)])
+                    evidence_records[key] = {'rows': chunk, 'page': number,
+                                             'pages': len(chunks), 'total': len(rows), 'offset': offset}
+                    offset += len(chunk)
+        compact['paperCounts'] = {key: len(value) for key, value in term_papers.items()}
+        annotation_urls[kind] = bundle.blob(compact)
+        routes['evidence_' + kind] = bundle.shards(evidence_records)
+
+    return annotation_urls, routes
+
+
 def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_source=None):
     bundle = Bundle()
     papers = sorted(data['papers'], key=paper_order)
@@ -218,39 +258,8 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
                 'author': author, 'rows': rows, 'page': number,
                 'pages': len(chunks), 'total': author['entryCount']}
     routes['author_credits'] = bundle.shards(author_pages)
-    annotation_urls = {}
-    for kind in ['problems', 'mechanisms']:
-        original = annotations[kind]
-        compact = {key: deepcopy(original[key]) for key in ('categories', kind, 'assessed')}
-        for key in ('method', 'dictionaryVersion', 'dictionarySha256', 'metadataSha256', 'coverage', 'summary'):
-            if key in original:
-                compact[key] = deepcopy(original[key])
-        compact.update(links={}, linkCounts={}, reviewCounts={}, pageCounts={}, paperCounts={})
-        term_papers = defaultdict(set)
-        evidence_records = {}
-        for entry_id, terms in original['links'].items():
-            compact['links'][entry_id] = {}
-            for field in ['linkCounts', 'reviewCounts', 'pageCounts']:
-                compact[field][entry_id] = {}
-            for term, rows in terms.items():
-                # Membership alone is enough for catalogue intersections. It is
-                # never interpreted as evidence by the asynchronous renderer.
-                compact['links'][entry_id][term] = [{}]
-                compact['linkCounts'][entry_id][term] = len(rows)
-                compact['reviewCounts'][entry_id][term] = sum(bool(row.get('needsReview')) for row in rows)
-                term_papers[term].update(row['paperId'] for row in rows)
-                ordered = sorted(rows, key=lambda row: (bool(row.get('needsReview')), paper_positions[row['paperId']]))
-                chunks = pages(ordered)
-                compact['pageCounts'][entry_id][term] = len(chunks)
-                offset = 0
-                for number, chunk in enumerate(chunks, 1):
-                    key = '\n'.join([entry_id, term, str(number)])
-                    evidence_records[key] = {'rows': chunk, 'page': number,
-                                             'pages': len(chunks), 'total': len(rows), 'offset': offset}
-                    offset += len(chunk)
-        compact['paperCounts'] = {key: len(value) for key, value in term_papers.items()}
-        annotation_urls[kind] = bundle.blob(compact)
-        routes['evidence_' + kind] = bundle.shards(evidence_records)
+    annotation_urls, evidence_routes = annotation_layers(bundle, annotations, paper_positions)
+    routes.update(evidence_routes)
 
     # Each query word is a prefix. Postings union matching word prefixes, then
     # intersect across query words. Model postings include linked bibliography
