@@ -47,7 +47,7 @@ assert(html.includes('id="nav-matter" href="#entries"'));
 assert(!html.includes('id="catalogue-menu"'));
 assert(!html.includes('src="mechanism-data.js?'));
 assert(html.includes('src="connection-explorer.js?'));
-assert(html.includes('href="#map"'));
+assert(!html.includes('href="#map"'),'The Map is a display of the catalogue pages, not a page of its own');
 assert(html.includes('src="atlas-map.js?'));
 const repository=new URL('../',website);
 for(const file of ['README.md','BSM_ATLAS_AGENT_PROMPT.md','atlas/README.md','atlas/FIELD_CONTENT_CONVENTIONS.md','website/README.md']){

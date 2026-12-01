@@ -498,3 +498,6 @@ a,button{transition:color .15s ease,background .15s ease}
 .map-gradient{width:88px;height:8px;margin:0 4px;border-radius:4px}
 .map-download{margin-left:auto}
 .map-note{flex-basis:100%}
+.display-toggle{display:inline-flex;gap:12px;margin-left:auto}
+.display-toggle .text-button{color:var(--muted)}
+.display-toggle .text-button[aria-pressed=true]{color:var(--ink);text-decoration:none;cursor:default}

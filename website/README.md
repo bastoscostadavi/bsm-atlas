@@ -177,21 +177,25 @@ The website shows only complete specifications. Its dimension labels and diagram
 
 GitHub Actions restores the pinned input snapshot, builds and checks all exports, and publishes the package from `.build/site`. Reading new arXiv papers and adding their specifications is a separate ingestion step. A local ingestion update does not change the public snapshot until a new data release and descriptor are published.
 
-## Map
+## Map display
 
-`#map` draws every entry as one equal wedge, in a single canvas. Rings partition
+Forces and Forces and Matter each offer a **List · Map** switch, kept in the URL
+as `display=map`. The map draws every entry as one equal wedge: rings partition
 the same angular order by semisimple algebra, full gauge algebra and
 (full algebra, matter core) cells, whose entries differ only in u(1) charges.
-Spike length is log₁₀ of linked papers; the matter ring's grey shows the log
-of the real matter dimension over 10²–10⁴. Spike colour is the year of the oldest
-linked paper. Clicking a ring or spike opens the matching catalogue view or entry.
-`atlas-map.js` derives the partition from the bootstrap memberships; the build
-adds compact per-entry year and matter-dimension lists (`manifest.map`), fetched
-when the page opens. Pinch or ⌘/Ctrl-scroll zooms; double-click zooms in or resets.
+Forces shows only the algebra rings (only the semisimple ring when **Semisimple
+part only** is selected); Forces and Matter adds the matter ring, shaded by the
+log of the real matter dimension over 10²–10⁴, and spikes whose length is the log
+of linked papers, coloured by the oldest paper's year. Rank colours use one
+sequential scale in both algebra rings.
 
-The browser-tab icons and social preview use a static rendering of the same map.
-The light and dark SVG icons embed a compact 128-pixel thumbnail; the link-preview
-PNG is 1200 × 630. Their URLs are versioned when the images change.
+Search, filters and drill-down apply: matching wedges keep their colours, the rest
+fade, and tooltips count matches. Clicking an arc drills down without leaving the
+map; clicking a spike opens the entry. `atlas-map.js` derives the partition from
+the bootstrap memberships; the build adds only a compact per-entry list of years
+and matter dimensions (`manifest.map`), fetched when a map is first shown. The old
+`#map` route opens `#entries?display=map`. Pinch or ⌘/Ctrl-scroll zooms;
+double-click zooms in or resets.
 
 ## Problems and mechanisms
 

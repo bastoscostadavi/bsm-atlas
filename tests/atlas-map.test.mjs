@@ -57,7 +57,7 @@ const root={document:{documentElement:{}},devicePixelRatio:1,requestAnimationFra
 root.window=root;vm.runInNewContext(source.replace("typeof window==='undefined'?globalThis:window",'window'),root);
 const visited=[];
 const view=root.AtlasMap.mount(container,{data:fixture,firstYears:years,dimensions:[1000,188,242,242,50],navigate:hash=>visited.push(hash)});
-assert(container.innerHTML.includes('Matter dimension')&&container.innerHTML.includes('Spike length · log₁₀ papers'));
+assert(container.innerHTML.includes('Matter dimension')&&container.innerHTML.includes('Spike length · log papers'));
 assert.deepEqual(canvasText,[],'The map has no radial number marks');
 assert(!container.innerHTML.includes('su(5)</'),'Algebra names appear only on hover');
 assert(container.innerHTML.includes('>1995</span>')&&container.innerHTML.includes('>2020</span>'));
@@ -89,4 +89,30 @@ const svg=view.toSVG();
 // Same scale in both themes: rank 3 deep blue, rank 5 lighter (YlGnBu, navy to pale).
 assert(svg.includes('fill="rgb(37,52,148)"')&&svg.includes('fill="rgb(29,145,192)"'));
 assert.equal((svg.match(/<path /g)||[]).length,5+2+3+4);
-console.log('Map partition, hit testing and links checks passed.');
+
+// Forces display: only the algebra rings, with filters dimming arcs that hold
+// no matching entry and tooltips counting matches.
+function mounted(options){
+ const canvas=element(),holder=element();canvas.getContext=()=>ctx;holder.clientWidth=1560;
+ const parts={canvas,'.map-tip':element(),'.map-reset':element(),'.map-download':element()};holder.querySelector=s=>parts[s];
+ const view=root.AtlasMap.mount(holder,{data:fixture,firstYears:years,dimensions:[1000,188,242,242,50],navigate(){},...options});
+ const point=(r,f)=>{const a=-Math.PI/2+2*Math.PI*f;return view.hit(...view.screen(600+r*Math.cos(a),600+r*Math.sin(a)));};
+ return {view,holder,point};
+}
+const forces=mounted({mode:'forces',highlight:new Set(['e3','e5'])});
+assert(!forces.holder.innerHTML.includes('Spike length')&&!forces.holder.innerHTML.includes('Matter dimension'));
+assert(forces.holder.innerHTML.includes('Rings: semisimple algebra · full algebra.'));
+assert.equal(forces.point(216,.3),null);assert.equal(forces.point(300,.3),null);
+assert.match(forces.view.describe(forces.point(138,.1)),/Rank 3 · 1 of 4 entries/);
+assert.match(forces.view.describe(forces.point(177,.7)),/Rank 5 · 0 of 1 entries/);
+const forcesSVG=forces.view.toSVG();
+assert.equal((forcesSVG.match(/<path /g)||[]).length,2+3);
+assert(!forcesSVG.includes('fill="rgb(29,145,192)"'),'The unmatched rank-5 arc is dimmed');
+const semisimple=mounted({mode:'forces',semisimpleOnly:true});
+assert.equal(semisimple.point(177,.7),null);assert.equal((semisimple.view.toSVG().match(/<path /g)||[]).length,2);
+assert(semisimple.holder.innerHTML.includes('Ring: semisimple algebra.'));
+// Matter display with a filter: unmatched spikes fade, matched ones keep their colour.
+const filtered=mounted({highlight:new Set(['e1'])});
+assert.match(filtered.view.describe(filtered.point(216,.5)),/1 of 1 entries/);
+assert.equal((filtered.view.toSVG().match(/<path /g)||[]).length,5+2+3+4);
+console.log('Map partition, hit testing, links and display modes checks passed.');

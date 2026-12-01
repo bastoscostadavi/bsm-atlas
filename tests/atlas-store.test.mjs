@@ -162,17 +162,34 @@ for(const [alias,target] of [['minimal-atomic-dark-matter','atomic-dark-matter-s
  context.location.hash='#entry/'+alias;app.route();assert.equal(app.state.open,target);
 }
 
-// The Map fetches one compact year list, never the bibliography, and draws every entry.
-context.location.hash='#map';app.route();assert.equal(app.state.view,'map');
+// The Map display fetches one compact year list, never the bibliography or
+// field tables, and draws every entry. The former #map page redirects to it.
+context.location.hash='#map';app.route();
+assert.equal(app.state.view,'catalogue');assert.equal(app.state.browse,'entries');assert.equal(app.state.display,'map');
+assert.equal(context.location.hash,'#entries?display=map');
 const beforeMap=requests.length;await store.prepare(app.state);
 assert.deepEqual(requests.slice(beforeMap),[store.manifest.map]);
+assert.deepEqual(JSON.parse(JSON.stringify(store.requirements(app.state))),{bodies:[],cores:[],papers:[]});
 assert.equal(store.mapData.firstYears.length,store.data.entries.length);
 assert.equal(store.mapData.dimensions.length,store.data.entries.length);
 // Entries with the same full algebra and core share their real matter dimension.
 const cellDimensions=new Map();store.data.entries.forEach((e,i)=>{const key=e.fullAlgebraId+'|'+e.coreId,d=store.mapData.dimensions[i];if(cellDimensions.has(key))assert.equal(d,cellDimensions.get(key));else cellDimensions.set(key,d);});
 const mounted=[];context.AtlasMap={mount:(_holder,options)=>mounted.push(options)};
 app.render();assert.equal(mounted.length,1);assert.equal(mounted[0].firstYears,store.mapData.firstYears);
-assert.equal(mounted[0].data,store.data);assert.equal(mounted[0].dimensions,store.mapData.dimensions);assert.equal(nodes.get('page-title').textContent,'Map');
+assert.equal(mounted[0].data,store.data);assert.equal(mounted[0].dimensions,store.mapData.dimensions);
+assert.equal(mounted[0].mode,'matter');assert.equal(mounted[0].highlight,null);assert.equal(nodes.get('page-title').textContent,'Forces and Matter');
+assert(nodes.get('view-content').innerHTML.includes('data-display="map" aria-pressed="true"'));
+// Filters highlight their entries; the Forces page draws only the algebra rings.
+const anomalous=store.data.entries.filter(e=>e.propertySummary?.perturbative==='nonzero').map(e=>e.id);
+context.location.hash='#full-algebras?display=map&anomalyFree=0';app.route();await store.prepare(app.state);app.render();
+assert.equal(mounted.at(-1).mode,'forces');assert.equal(mounted.at(-1).semisimpleOnly,false);
+assert.deepEqual([...mounted.at(-1).highlight].sort(),[...anomalous].sort());
+assert.equal(nodes.get('page-title').textContent,'Forces');
+// Clicking a semisimple arc on Forces and Matter stays on that page and display.
+context.location.hash='#entries?display=map';app.route();app.render();
+mounted.at(-1).navigate('#full-algebras?semisimple='+store.data.semisimpleAlgebras[0].id);
+assert.equal(context.location.hash,'#entries?display=map&semisimple='+store.data.semisimpleAlgebras[0].id);
+mounted.at(-1).navigate('#entry/'+store.data.entries[0].id);assert.equal(context.location.hash,'#entry/'+store.data.entries[0].id);
 delete context.AtlasMap;
 
 // Paper links fetch no bibliography records before disclosure.

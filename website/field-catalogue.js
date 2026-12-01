@@ -194,7 +194,7 @@
  }
 
  function create(data,document){
-   const state={q:'',algebra:'',paper:'',open:'',panel:'overview',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
+   const state={display:'',q:'',algebra:'',paper:'',open:'',panel:'overview',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
    Object.assign(state,Object.fromEntries(propertyFilterKeys.map(key=>[key,''])));
    Object.assign(state,{author:'',authorQuery:'',authorPage:1,conventionsSection:''});
    const problemExplorer=root.ProblemExplorer?.create(data,root.ATLAS_PROBLEMS);
@@ -246,6 +246,9 @@
        moved=true;
      }
      if(moved)history.replaceState(null,'','#'+raw+(p.size?'?'+p:''));
+     // The former Map page is now the Map display of Forces and Matter.
+     if(raw==='map'){raw='entries';p.set('display','map');history.replaceState(null,'','#entries?'+p);}
+     state.display=p.get('display')==='map'?'map':'';
      if(p.has('notation'))state.mode=Object.hasOwn(notationModes,p.get('notation'))?p.get('notation'):'dimensions';
      state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':raw.startsWith('author/')?'authors':raw==='notation'||raw==='properties'||raw==='conventions'||raw.startsWith('conventions/')?'conventions':['atlas','sources','authors','map'].includes(raw)?raw:'catalogue';
      state.conventionsSection=raw==='notation'?'notation':raw==='properties'?'properties':raw.startsWith('conventions/')&&['notation','properties','authors','problems','mechanisms'].includes(raw.slice(12))?raw.slice(12):'';
@@ -298,7 +301,6 @@
    }
    function url(){
      if(state.view==='conventions'){history.replaceState(null,'','#conventions'+(state.conventionsSection?'/'+state.conventionsSection:''));return;}
-     if(state.view==='map'){history.replaceState(null,'','#map');return;}
      if(connectionExplorer&&['problems','mechanisms'].includes(state.view)){
        history.replaceState(null,'',connectionExplorer.url(state.connections));return;
      }
@@ -320,6 +322,7 @@
      if(state.browse==='entries'&&state.semisimple&&!state.core)p.set('semisimple',state.semisimple);
      if(['algebras','full-algebras'].includes(state.browse)&&state.semisimple)p.set('semisimple',state.semisimple);
      if(state.mode!=='dimensions')p.set('notation',state.mode);
+     if(state.display&&!state.open)p.set('display',state.display);
      const target=state.view!=='catalogue'?state.view:state.open?'entry/'+encodeURIComponent(state.open):state.browse==='entries'?(state.core?'core/'+encodeURIComponent(state.core):state.fullAlgebra?'full-algebra/'+encodeURIComponent(state.fullAlgebra):'entries'):state.browse==='cores'?(state.semisimple?'algebra/'+encodeURIComponent(state.semisimple):'cores'):state.browse==='full-algebras'?'full-algebras':'catalogue';
      history.replaceState(null,'','#'+target+(p.size?'?'+p:''));
    }
@@ -328,6 +331,7 @@
      const p=new URLSearchParams();appendConnections(p);
      for(const key of catalogueFilterKeys)if(state[key])p.set(key,state[key]);
      if(state.mode!=='dimensions')p.set('notation',state.mode);
+     if(state.display)p.set('display',state.display);
      for(const [key,value] of Object.entries(extra))if(value)p.set(key,value);
      return '#'+target+(p.size?'?'+p:'');
    }
@@ -443,6 +447,7 @@
      const reset=document.getElementById('reset-filters');
      if(reset)reset.hidden=!catalogueFilterKeys.some(k=>state[k])&&!state.connections.problems.length&&!state.connections.mechanisms.length;
      const entries=currentEntries(),openIndex=entries.findIndex(e=>e.id===state.open);
+     if(state.display==='map')return mapDisplay(entries);
      if(level()==='algebras')return algebraCards(entries);
      if(level()==='full-algebras')return fullAlgebraCards(entries);
      if(level()==='cores')return coreCards(entries);
@@ -633,35 +638,53 @@
        cores:'The semisimple part of the gauge algebra and its matter representations, with u(1) factors omitted.',
        entries:'Gauge algebras and matter representations'};
      return '<div class="catalogue-view-controls"><p class="section-note">'+descriptions[current]+'</p></div>'+(context?'<p class="layer-context">'+context+'</p>':'')+'<div class="toolbar" role="search" aria-label="Catalogue search"><label class="search-label"><span class="sr-only">Catalogue search</span><input type="search" id="entry-search" placeholder="Gauge algebra, representation, model or paper" value="'+esc(state.q)+'"></label>'+
-       (!isGauge?'<label class="notation-select"><span class="notation-control-label">Matter representation notation</span><select id="notation-select">'+Object.entries(notationModes).map(([id,label])=>'<option value="'+id+'"'+(state.mode===id?' selected':'')+'>'+label+'</option>').join('')+'</select></label>':'')+
+       (!isGauge&&state.display!=='map'?'<label class="notation-select"><span class="notation-control-label">Matter representation notation</span><select id="notation-select">'+Object.entries(notationModes).map(([id,label])=>'<option value="'+id+'"'+(state.mode===id?' selected':'')+'>'+label+'</option>').join('')+'</select></label>':'')+
        '<details class="filter-panel"'+(active||semisimpleOnly?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+'</div></details>'+
        '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Entry authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Entry authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
        (p?'<div class="selected-paper">'+paperDate(p)+'<a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></div>':'')+
-       '<div class="results-bar"><span id="result-count"></span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
+       '<div class="results-bar"><span id="result-count"></span><span class="display-toggle" role="group" aria-label="Display">'+[['','List'],['map','Map']].map(([value,label])=>'<button type="button" class="text-button" data-display="'+value+'" aria-pressed="'+(state.display===value)+'">'+label+'</button>').join('')+'</span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
        '<div id="model-entries" aria-label="Model entries"></div>';
    }
    function mapYears(){
-     if(data._store)return data._store.mapData?.firstYears||[];
+     if(data._store)return [];
      return data.entries.map(e=>{const years=(e.paperIds||[]).map(id=>arxivDate(paperById.get(id)||{})?.year).filter(Number.isFinite);return years.length?Math.min(...years):null;});
    }
-   function mountMap(){
-     const holder=document.getElementById('atlas-map');
-     if(!holder)return;
+   function resultCount(entries){
+     const matched=new Set(entries.map(e=>e.id)),groups=list=>(list||[]).filter(g=>g.entryIds.some(id=>matched.has(id))).length;
+     const n=level()==='algebras'?groups(data.semisimpleAlgebras):level()==='full-algebras'?groups(data.fullAlgebras):level()==='cores'?groups(data.cores):entries.length;
+     const [one,many]={algebras:['semisimple part','semisimple parts'],'full-algebras':['full gauge algebra','full gauge algebras'],cores:['semisimple matter spectrum','semisimple matter spectra'],entries:['entry','entries']}[level()];
+     return n+' '+(n===1?one:many);
+   }
+   // Map clicks drill down within the current page and display, keeping filters;
+   // a spike opens its entry in the list.
+   function mapNavigate(hash){
+     if(hash.startsWith('#entry/')){root.location.hash=hash;return;}
+     let [target,query='']=hash.slice(1).split('?');const extra=Object.fromEntries(new URLSearchParams(query));
+     if(target==='full-algebras'&&level()==='entries')target='entries';
+     if(target==='full-algebras'&&level()==='cores'){target='algebra/'+encodeURIComponent(extra.semisimple);delete extra.semisimple;}
+     root.location.hash=browseLink(target,extra);
+   }
+   function mapDisplay(entries){
+     document.getElementById('result-count').textContent=resultCount(entries);
+     const key=document.getElementById('notation-key');if(key)key.hidden=true;
+     const holder=document.getElementById('model-entries');
      if(!root.AtlasMap){holder.innerHTML='<p class="empty">Map unavailable.</p>';return;}
-     try{root.AtlasMap.mount(holder,{data,firstYears:mapYears(),dimensions:data._store?.mapData?.dimensions||[]});}
+     const store=data._store?.mapData||{};
+     try{root.AtlasMap.mount(holder,{data,firstYears:store.firstYears||mapYears(),dimensions:store.dimensions||[],
+       mode:['algebras','full-algebras'].includes(level())?'forces':'matter',semisimpleOnly:level()==='algebras',
+       highlight:entries.length===data.entries.length?null:new Set(entries.map(e=>e.id)),navigate:mapNavigate});}
      catch(error){holder.innerHTML='<p class="empty" role="alert">'+esc(error.message)+'</p>';}
    }
    function render(){
      if(defer(render))return;
-     const titles={catalogue:'Forces and Matter',atlas:'What is the atlas?',map:'Map',sources:'Papers',authors:'Authors',conventions:'Conventions',problems:'Problems',mechanisms:'Mechanisms'};
+     const titles={catalogue:'Forces and Matter',atlas:'What is the atlas?',sources:'Papers',authors:'Authors',conventions:'Conventions',problems:'Problems',mechanisms:'Mechanisms'};
      document.getElementById('page-title').textContent=state.view==='catalogue'?(level()==='algebras'||level()==='full-algebras'?'Forces':'Forces and Matter'):titles[state.view];
      const key=document.getElementById('notation-key');
      if(key)key.hidden=state.view!=='catalogue'||level()!=='entries'||!state.open;
      const content=document.getElementById('view-content');
      content.className=state.view+'-view';
-     content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='map'?'<div id="atlas-map"></div>':state.view==='sources'?sources():state.view==='authors'?authors():state.view==='conventions'?conventions():catalogue();
+     content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='authors'?authors():state.view==='conventions'?conventions():catalogue();
      if(state.view==='catalogue')rows();else updateCatalogueNavigation();
-     if(state.view==='map')mountMap();
      if(state.view==='conventions'){if(state.conventionsSection){const section=document.getElementById(conventionIds[state.conventionsSection]);if(section)section.open=true;section?.scrollIntoView?.({block:'start'});section?.querySelector?.('summary')?.focus?.({preventScroll:true});}else root.scrollTo?.({top:0});}
      root.AtlasDiagrams?.render(document);
      if(document.querySelectorAll)document.querySelectorAll('.site-header nav > a').forEach(a=>{if(!['nav-forces','nav-matter'].includes(a.id))a.setAttribute('aria-current',a.getAttribute('href')==='#'+state.view?'page':'false');});
@@ -760,6 +783,8 @@
      });
      content.addEventListener('click',e=>{
        if(e.target.closest('[data-load-retry]')){render();return;}
+       const display=e.target.closest('[data-display]');
+       if(display){if(state.display!==display.dataset.display){state.display=display.dataset.display;url();render();}return;}
        if(e.target.closest('[data-reload-catalogue]')){root.location.reload();return;}
        const toggle=e.target.closest('[data-entry-toggle]');
        if(toggle){state.open=state.open===toggle.dataset.entryToggle?'':toggle.dataset.entryToggle;state.panel='overview';state.referencePage=1;url();rows();document.querySelector?.('[data-entry-toggle="'+toggle.dataset.entryToggle+'"]')?.focus?.({preventScroll:true});return;}

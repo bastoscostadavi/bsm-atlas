@@ -76,6 +76,8 @@
   visibleEntries(entries,state){const visible=entries.slice(0,state.limit||20),opened=entries.find(entry=>entry.id===state.open);if(opened&&!visible.includes(opened))visible.push(opened);return visible;}
   requirements(state){
    if(state.view!=='catalogue')return {bodies:[],cores:[],papers:[]};
+   // The Map display draws from bootstrap memberships; it loads no field tables.
+   if(state.display==='map')return {bodies:[],cores:[],papers:state.paper?[state.paper]:[]};
    const entries=this.filtered(state),visible=state.browse==='entries'?this.visibleEntries(entries,state).filter(entry=>entry.id===state.open):[];
    const matched=new Set(entries.map(entry=>entry.id)),cores=state.browse==='cores'?this.data.cores.filter(core=>core.entryIds.some(id=>matched.has(id))).slice(0,state.limit||20):[];
    const paperIds=state.paper?[state.paper]:[],entry=this.byId.get(state.open);
@@ -83,7 +85,7 @@
    return {bodies:visible.map(e=>e.id),cores:cores.map(core=>core.id),papers:[...new Set(paperIds)]};
   }
   ready(state){
-   if(state.view==='map')return Boolean(this.mapData);
+   if(state.view==='catalogue'&&state.display==='map'&&!this.mapData)return false;
    if(state.view==='authors')return this.authorKey===this.authorStateKey(state)&&Boolean(this.authorResults);
    if(state.view==='sources')return this.paperKey===JSON.stringify([state.paperQuery,state.paperYear,state.paperPage])&&this.paperResults?.rows.every(p=>this.papers.has(p.id));
    if(state.view==='catalogue'&&state.q&&this.entryQuery?.query!==state.q)return false;
@@ -91,7 +93,7 @@
   }
   ensure(state){this.select(state);if(state.q){const cached=this.searches.get('m\n'+normalize(state.q).trim());if(cached)this.entryQuery={query:state.q,ids:new Set(cached.map(i=>this.data.entries[i].id))};}if(this.ready(state))return null;const copy=JSON.parse(JSON.stringify(state));return this.prepare(copy);}
   async prepare(state){
-   if(state.view==='map'){this.mapData=this.manifest.map?await this.json(this.manifest.map):{firstYears:[]};return;}
+   if(state.view==='catalogue'&&state.display==='map'&&!this.mapData)this.mapData=this.manifest.map?await this.json(this.manifest.map):{firstYears:[],dimensions:[]};
    if(state.view==='authors'){
     const index=(this.manifest.authors?await this.json(this.manifest.authors):[]).filter(author=>/\p{L}/u.test(String(author.name||'')));
     let result;
