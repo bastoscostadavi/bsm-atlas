@@ -119,6 +119,8 @@
    // One caption reads the rings from the centre out, each with its count;
    // spikes are entries, and arcs are sized by their entries.
    const plural=(n,one,many)=>fmt(n)+' '+(n===1?one:many);
+   // Legend keys: a small label above each scale.
+   const key=(label,scale)=>'<span class="map-key"><span class="map-key-label">'+label+'</span><span class="map-key-scale">'+scale+'</span></span>';
    function caption(){
      const rings=[plural(L.sems.length,'semisimple algebra','semisimple algebras')];
      if(fullRing)rings.push(plural(L.fulls.length,'full gauge algebra','full gauge algebras'));
@@ -128,9 +130,9 @@
    }
    container.innerHTML='<figure class="atlas-map"><div class="map-stage"><canvas role="img" aria-label="Map of all atlas entries by gauge algebra, matter core and linked papers"></canvas>'+
      '<div class="map-tip" role="status" hidden></div><button type="button" class="map-reset text-button" hidden>Reset zoom</button></div>'+
-     '<figcaption class="map-legend"><span class="map-key">'+RANK_LABELS.map(label=>'<span class="map-swatch" title="Rank '+label+'">'+label+'</span>').join('')+'<span>Rank</span></span>'+
-     (withSpikes&&L.y0!=null?'<span class="map-key"><span class="map-year">'+(L.y0<y0?'≤':'')+y0+'</span><span class="map-gradient" style="background:'+gradient+'"></span><span class="map-year">'+L.y1+'</span><span>First paper</span></span>':'')+
-     (matter&&sized?'<span class="map-key"><span class="map-year">≤10²</span><span class="map-gradient map-size-gradient"></span><span class="map-year">≥10⁴</span><span>Matter dimension</span></span>':'')+
+     '<figcaption class="map-legend">'+key('Rank',RANK_LABELS.map(label=>'<span class="map-swatch" title="Rank '+label+'">'+label+'</span>').join(''))+
+     (withSpikes&&L.y0!=null?key('First paper','<span class="map-year">'+(L.y0<y0?'≤':'')+y0+'</span><span class="map-gradient" style="background:'+gradient+'"></span><span class="map-year">'+L.y1+'</span>'):'')+
+     (matter&&sized?key('Matter dimension','<span class="map-year">≤10²</span><span class="map-gradient map-size-gradient"></span><span class="map-year">≥10⁴</span>'):'')+
      '<a class="map-download" href="#" download="bsm-atlas-map.svg">SVG</a>'+
      '<span class="map-note">'+caption()+'</span></figcaption></figure>';
    const canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d'),tip=container.querySelector('.map-tip'),reset=container.querySelector('.map-reset');

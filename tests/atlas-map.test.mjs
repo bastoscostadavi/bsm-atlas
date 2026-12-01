@@ -85,7 +85,7 @@ assert.match(view.describe(probe(216,.1)),/Matter up to u\(1\) charges · dimens
 assert.match(view.describe(probe(216,.5)),/Matter up to u\(1\) charges · dimension 188 · 1 entry</);
 assert.match(view.describe(probe(138,.9)),/Rank 4 · 1 entry<\/span>$/);
 assert.match(view.describe(probe(177,.7)),/Rank 5 · 1 entry<\/span>$/);
-assert(container.innerHTML.includes("<span>Rank</span>"));
+assert(container.innerHTML.includes("<span class=\"map-key-label\">Rank</span>"),"Scale labels sit above their scales");
 canvas.listeners.pointerdown({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1],pointerId:1});
 canvas.listeners.pointerup({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1]});
 assert.deepEqual(plain(visited),['#entry/e1']);
