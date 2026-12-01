@@ -1,18 +1,8 @@
-/* Provisional paper-specific annotations, separate from the structural catalogue. */
+/* Navigation topics matched in linked papers' titles and abstracts. */
 (function(root){
  'use strict';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const number=n=>n.toLocaleString('en-US');
- const flagLabels={quote_found:'Quote not found',quote_near_locator:'Quote not near cited lines',
-   quote_within_35_words:'Quote exceeds 35 words',locator_has_valid_line:'Missing or invalid line reference',
-   limited_text_coverage:'Limited text coverage',model_not_confirmed:'Model identification uncertain',
-   scientific_uncertainty:'Uncertain association',mechanical_checks_missing_or_mismatched:'Source checks incomplete'};
- function sourceChecks(a){
-   const reasons=[...new Set(a.reviewReasons||[])];
-   if(!a.needsReview&&!reasons.length)return ' <span class="evidence-status">Automated checks passed</span>';
-   if(!reasons.length)reasons.push('mechanical_checks_missing_or_mismatched');
-   return reasons.map(reason=>' <span class="evidence-flag">'+esc(flagLabels[reason]||'Unrecognized source check flag')+'</span>').join('');
- }
  function create(catalogue,annotations,options={}){
    const supplied=annotations||{categories:[],problems:[],assessed:[],links:{}};
    const data={...supplied,problems:supplied.problems||supplied.mechanisms||[]},links=data.links;
@@ -36,7 +26,7 @@
    function searchForm(value,placeholder){return '<form id="problem-search-form" class="problem-search" role="search"><label class="search-label"><span class="sr-only">'+esc(placeholder)+'</span><input id="problem-search" type="search" placeholder="'+esc(placeholder)+'" value="'+esc(value)+'"></label><button class="problem-search-button" type="submit">Search</button></form>';}
    function overview(){
      if(!data.problems.length)return '<p class="empty">Problem annotations are unavailable.</p>';
-     return '<p class="section-note problem-intro">Explore the problems studied with each model. <a href="#conventions/problems">About this layer →</a></p>'+
+     return '<p class="section-note problem-intro">Explore topics mentioned in linked papers’ titles and abstracts. <a href="#conventions/problems">About this layer →</a></p>'+
        '<div class="problem-grid">'+data.problems.map(p=>{
          const models=members(p.id);
          return '<article class="problem-card"><p class="problem-eyebrow">'+esc(categories.get(p.category_id)?.label)+'</p><h2><a href="'+esc(problemLink(p.id))+'">'+esc(p.label)+'</a></h2><a class="problem-browse" href="'+esc(problemLink(p.id))+'" aria-label="Explore models for '+esc(p.label)+'"><span>'+number(models.length)+' model '+(models.length===1?'entry':'entries')+'</span><span aria-hidden="true">→</span></a></article>';
@@ -44,7 +34,7 @@
    }
    function source(a,pagePapers){
      const p=pagePapers?.get?.(a.paperId)||papers.get(a.paperId);if(!p)return '';
-     return '<li class="problem-source"><a href="https://arxiv.org/abs/'+esc(p.arxiv)+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a><p class="reference-meta">arXiv:'+esc(p.arxiv)+sourceChecks(a)+'</p><p class="problem-rationale">'+esc(a.rationale)+'</p>'+a.evidence.map(e=>'<blockquote>'+esc(e.quote)+'<cite>'+esc(e.locator)+'</cite></blockquote>').join('')+'</li>';
+     return '<li class="problem-source"><a href="https://arxiv.org/abs/'+esc(p.arxiv)+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a><p class="reference-meta">arXiv:'+esc(p.arxiv)+'</p>'+(a.matches||[]).map(m=>'<p class="problem-rationale">Matched “'+esc(m.alias)+'” in the '+esc(m.field)+'.</p>').join('')+(a.evidence||[]).map(e=>'<blockquote>'+esc(e.quote)+'<cite>'+esc(e.locator)+'</cite></blockquote>').join('')+'</li>';
    }
    function evidence(id,problem){
      if(catalogue._store){
@@ -54,13 +44,13 @@
        const pagination=loaded.pages>1?'<nav class="paper-pagination" aria-label="Supporting paper pages">'+(loaded.page>1?'<button type="button" class="text-button" data-evidence-page="'+(loaded.page-1)+'">← Previous</button>':'<span></span>')+'<span>Page '+loaded.page+' of '+loaded.pages+'</span>'+(loaded.page<loaded.pages?'<button type="button" class="text-button" data-evidence-page="'+(loaded.page+1)+'">Next →</button>':'<span></span>')+'</nav>':'';
        return '<div'+attributes+' data-loaded="true"><ol class="problem-sources" start="'+(loaded.offset+1)+'">'+loaded.rows.map(row=>source(row,loaded.paperRecords)).join('')+'</ol>'+pagination+'</div>';
      }
-     const associations=[...(links[id]?.[problem]||[])].sort((a,b)=>Number(a.needsReview)-Number(b.needsReview)||a.paperId.localeCompare(b.paperId));
+     const associations=[...(links[id]?.[problem]||[])].sort((a,b)=>a.paperId.localeCompare(b.paperId));
      return '<ol class="problem-sources">'+associations.slice(0,3).map(source).join('')+'</ol>'+(associations.length>3?'<details class="problem-more-sources"><summary>Show '+(associations.length-3)+' more supporting papers</summary><ol class="problem-sources">'+associations.slice(3).map(source).join('')+'</ol></details>':'');
    }
    function entry(id){
-     if(!assessed.has(id))return '<section class="entry-detail problem-entry-panel"><h2>'+plural+'</h2><p class="problem-empty">This entry has no valid paper assessment in the Luna run. It is unassessed, rather than an entry with no detected connections.</p><a href="#conventions/'+base+'">About '+plural+' →</a></section>';
      const terms=data.problems.filter(p=>links[id]?.[p.id]);
-     return '<section class="entry-detail problem-entry-panel"><div class="detail-heading"><h2>'+(mechanism?'Mechanism':'Problem')+' associations</h2></div><p class="problem-panel-note">Detected across this entry’s papers.</p>'+(!terms.length?'<p class="problem-empty">No “'+(mechanism?'implements':'addresses')+'” associations were detected in the valid paper assessments. This does not establish that the model has no relevant applications.</p>':'')+terms.map(p=>'<details class="problem-association"><summary><span>'+esc(p.label)+'</span><span class="problem-paper-count">'+associationCount(id,p.id)+' '+(associationCount(id,p.id)===1?'paper':'papers')+'</span></summary><p class="problem-definition">'+esc(p.include)+'</p>'+evidence(id,p.id)+'</details>').join('')+'<a class="problem-panel-link" href="#conventions/'+base+'">About '+plural+' →</a></section>';
+     const coverage=data.coverage?.[id],incomplete=coverage&&coverage.complete<coverage.papers;
+     return '<section class="entry-detail problem-entry-panel"><div class="detail-heading"><h2>'+plural+' mentioned in linked papers</h2></div><p class="problem-panel-note">Keyword matches in titles and abstracts. These topics help navigate the atlas; they do not describe what this entry implements or explains.</p>'+(incomplete?'<p class="problem-empty">Abstract coverage: '+coverage.complete+' of '+coverage.papers+' linked papers. Available titles are also searched.</p>':'')+(!terms.length?'<p class="problem-empty">No listed keywords found'+(incomplete?' in the available titles and abstracts': ' in linked papers’ titles and abstracts')+'.</p>':'')+terms.map(p=>'<details class="problem-association"><summary><span>'+esc(p.label)+'</span><span class="problem-paper-count">'+associationCount(id,p.id)+' '+(associationCount(id,p.id)===1?'paper':'papers')+'</span></summary><p class="problem-definition">'+esc(p.include)+'</p>'+evidence(id,p.id)+'</details>').join('')+'<a class="problem-panel-link" href="#conventions/'+base+'">About '+plural+' →</a></section>';
    }
    function problem(id,q='',limit=20){
      const p=byProblem.get(id);

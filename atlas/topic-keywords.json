@@ -1,0 +1,574 @@
+{
+  "schema_version": "atlas-topic-keywords-1",
+  "version": "2026-12-01",
+  "scope": [
+    "title",
+    "abstract"
+  ],
+  "meaning": "Keywords mentioned in the title or abstract of a linked paper; no model-specific scientific attribution.",
+  "problems": {
+    "categories": [
+      {
+        "id": "empirical_incompleteness",
+        "label": "Empirical incompleteness",
+        "question": "What observed phenomena require physics beyond the minimal Standard Model?"
+      },
+      {
+        "id": "theoretical_consistency_scope",
+        "label": "Theoretical consistency and scope",
+        "question": "Where does our framework cease to provide an adequate description?"
+      },
+      {
+        "id": "naturalness",
+        "label": "Naturalness problems",
+        "question": "Why do parameters have values that appear unusually sensitive or finely adjusted?"
+      },
+      {
+        "id": "structural_explanatory",
+        "label": "Structural and explanatory puzzles",
+        "question": "Why this particular theory and these parameters?"
+      }
+    ],
+    "terms": [
+      {
+        "id": "neutrino_masses",
+        "label": "Neutrino masses",
+        "category_id": "empirical_incompleteness",
+        "aliases": [
+          "neutrino mass",
+          "neutrino masses",
+          "massive neutrino",
+          "massive neutrinos"
+        ]
+      },
+      {
+        "id": "dark_matter",
+        "label": "Dark matter",
+        "category_id": "empirical_incompleteness",
+        "aliases": [
+          "dark matter",
+          "dark-matter",
+          "WIMP",
+          "WIMPs",
+          "FIMP",
+          "FIMPs",
+          "weakly interacting massive particle",
+          "feebly interacting massive particle"
+        ]
+      },
+      {
+        "id": "matter_antimatter_asymmetry",
+        "label": "Matter–antimatter asymmetry",
+        "category_id": "empirical_incompleteness",
+        "aliases": [
+          "baryon asymmetry",
+          "baryonic asymmetry",
+          "baryon asymmetries",
+          "matter antimatter asymmetry",
+          "baryogenesis",
+          "leptogenesis",
+          "baryon to photon ratio"
+        ]
+      },
+      {
+        "id": "quantum_gravity",
+        "label": "Quantum gravity",
+        "category_id": "theoretical_consistency_scope",
+        "aliases": [
+          "quantum gravity",
+          "quantum gravitational",
+          "quantum theory of gravity",
+          "quantization of gravity"
+        ]
+      },
+      {
+        "id": "ultraviolet_completion",
+        "label": "Ultraviolet completion",
+        "category_id": "theoretical_consistency_scope",
+        "aliases": [
+          "ultraviolet completion",
+          "ultraviolet completions",
+          "ultraviolet complete",
+          "UV completion",
+          "UV completions",
+          "UV complete"
+        ]
+      },
+      {
+        "id": "higgs_hierarchy",
+        "label": "Higgs hierarchy",
+        "category_id": "naturalness",
+        "aliases": [
+          "hierarchy problem",
+          "electroweak hierarchy",
+          "Higgs hierarchy",
+          "gauge hierarchy",
+          "electroweak naturalness",
+          "Higgs naturalness",
+          "electroweak fine tuning",
+          "Higgs fine tuning"
+        ]
+      },
+      {
+        "id": "strong_cp",
+        "label": "Strong CP",
+        "category_id": "naturalness",
+        "aliases": [
+          "strong CP",
+          "strong CP problem",
+          "strong CP violation"
+        ]
+      },
+      {
+        "id": "cosmological_constant",
+        "label": "Cosmological constant",
+        "category_id": "naturalness",
+        "aliases": [
+          "cosmological constant",
+          "cosmological constants",
+          "vacuum energy",
+          "vacuum energies"
+        ]
+      },
+      {
+        "id": "gauge_structure",
+        "label": "Gauge structure",
+        "category_id": "structural_explanatory",
+        "aliases": [
+          "gauge structure",
+          "gauge group",
+          "gauge groups",
+          "gauge symmetry",
+          "gauge symmetries",
+          "origin of gauge symmetry"
+        ]
+      },
+      {
+        "id": "matter_representations",
+        "label": "Matter representations",
+        "category_id": "structural_explanatory",
+        "aliases": [
+          "matter representation",
+          "matter representations",
+          "fermion representation",
+          "fermion representations",
+          "charge quantization",
+          "hypercharge quantization",
+          "origin of hypercharge"
+        ]
+      },
+      {
+        "id": "three_generations",
+        "label": "Three generations",
+        "category_id": "structural_explanatory",
+        "aliases": [
+          "three generations",
+          "three fermion generations",
+          "three families",
+          "three fermion families",
+          "number of generations",
+          "number of fermion generations",
+          "number of families"
+        ]
+      },
+      {
+        "id": "flavor_patterns",
+        "label": "Flavor patterns",
+        "category_id": "structural_explanatory",
+        "aliases": [
+          "flavor structure",
+          "flavor pattern",
+          "flavor patterns",
+          "flavor puzzle",
+          "flavor problem",
+          "flavor symmetry",
+          "flavor symmetries",
+          "fermion mass hierarchy",
+          "fermion mass hierarchies",
+          "Yukawa hierarchy",
+          "Yukawa hierarchies",
+          "fermion mass texture",
+          "fermion mass textures",
+          "quark mixing",
+          "lepton mixing",
+          "neutrino mixing"
+        ]
+      },
+      {
+        "id": "unification",
+        "label": "Unification",
+        "category_id": "structural_explanatory",
+        "aliases": [
+          "grand unification",
+          "grand unified",
+          "grand unified theory",
+          "grand unified theories",
+          "gauge unification",
+          "gauge coupling unification",
+          "coupling unification",
+          "quark lepton unification",
+          "GUT model",
+          "GUT models",
+          "GUT scale"
+        ]
+      }
+    ]
+  },
+  "mechanisms": {
+    "categories": [
+      {
+        "id": "symmetry_breaking_mass",
+        "label": "Symmetry breaking and mass generation"
+      },
+      {
+        "id": "neutrino_masses",
+        "label": "Neutrino mass generation"
+      },
+      {
+        "id": "flavor_mixing_cp",
+        "label": "Flavor, mixing, and CP"
+      },
+      {
+        "id": "baryogenesis",
+        "label": "Baryogenesis"
+      },
+      {
+        "id": "dark_matter_production",
+        "label": "Dark matter production"
+      },
+      {
+        "id": "hierarchy_scale_generation",
+        "label": "Hierarchy and scale generation"
+      }
+    ],
+    "terms": [
+      {
+        "id": "higgs_beh",
+        "label": "Higgs / BEH mechanism",
+        "category_id": "symmetry_breaking_mass",
+        "aliases": [
+          "Higgs mechanism",
+          "BEH mechanism",
+          "Brout Englert Higgs",
+          "Englert Brout Higgs",
+          "Higgs Kibble mechanism",
+          "Anderson Higgs mechanism"
+        ]
+      },
+      {
+        "id": "coleman_weinberg",
+        "label": "Coleman–Weinberg mechanism",
+        "category_id": "symmetry_breaking_mass",
+        "aliases": [
+          "Coleman Weinberg",
+          "CW mechanism",
+          "CW potential"
+        ]
+      },
+      {
+        "id": "dynamical_symmetry_breaking",
+        "label": "Dynamical symmetry breaking",
+        "category_id": "symmetry_breaking_mass",
+        "aliases": [
+          "dynamical symmetry breaking",
+          "dynamical electroweak symmetry breaking",
+          "dynamical chiral symmetry breaking",
+          "chiral symmetry breaking",
+          "technicolor",
+          "technicolour"
+        ]
+      },
+      {
+        "id": "stueckelberg",
+        "label": "Stückelberg mechanism",
+        "category_id": "symmetry_breaking_mass",
+        "aliases": [
+          "Stueckelberg",
+          "Stückelberg",
+          "Stuckelberg"
+        ]
+      },
+      {
+        "id": "type_i_seesaw",
+        "label": "Type-I seesaw",
+        "category_id": "neutrino_masses",
+        "aliases": [
+          "type I seesaw",
+          "seesaw type I"
+        ]
+      },
+      {
+        "id": "type_ii_seesaw",
+        "label": "Type-II seesaw",
+        "category_id": "neutrino_masses",
+        "aliases": [
+          "type II seesaw",
+          "seesaw type II",
+          "scalar triplet seesaw",
+          "Higgs triplet seesaw"
+        ]
+      },
+      {
+        "id": "type_iii_seesaw",
+        "label": "Type-III seesaw",
+        "category_id": "neutrino_masses",
+        "aliases": [
+          "type III seesaw",
+          "seesaw type III",
+          "fermion triplet seesaw"
+        ]
+      },
+      {
+        "id": "inverse_seesaw",
+        "label": "Inverse seesaw",
+        "category_id": "neutrino_masses",
+        "aliases": [
+          "inverse seesaw"
+        ]
+      },
+      {
+        "id": "linear_seesaw",
+        "label": "Linear seesaw",
+        "category_id": "neutrino_masses",
+        "aliases": [
+          "linear seesaw"
+        ]
+      },
+      {
+        "id": "radiative_neutrino_mass",
+        "label": "Radiative neutrino mass",
+        "category_id": "neutrino_masses",
+        "aliases": [
+          "radiative neutrino mass",
+          "radiative neutrino masses",
+          "radiative generation of neutrino mass",
+          "radiatively generated neutrino mass",
+          "radiatively generated neutrino masses",
+          "loop induced neutrino mass",
+          "loop induced neutrino masses",
+          "loop generated neutrino mass",
+          "loop generated neutrino masses",
+          "Zee model",
+          "Zee Babu",
+          "Babu Zee",
+          "scotogenic"
+        ]
+      },
+      {
+        "id": "gim",
+        "label": "GIM mechanism",
+        "category_id": "flavor_mixing_cp",
+        "aliases": [
+          "GIM",
+          "Glashow Iliopoulos Maiani"
+        ]
+      },
+      {
+        "id": "kobayashi_maskawa",
+        "label": "Kobayashi–Maskawa mechanism",
+        "category_id": "flavor_mixing_cp",
+        "aliases": [
+          "Kobayashi Maskawa",
+          "Cabibbo Kobayashi Maskawa",
+          "CKM"
+        ]
+      },
+      {
+        "id": "froggatt_nielsen",
+        "label": "Froggatt–Nielsen mechanism",
+        "category_id": "flavor_mixing_cp",
+        "aliases": [
+          "Froggatt Nielsen",
+          "FN mechanism",
+          "FN model",
+          "FN models"
+        ]
+      },
+      {
+        "id": "msw",
+        "label": "MSW mechanism",
+        "category_id": "flavor_mixing_cp",
+        "aliases": [
+          "MSW",
+          "Mikheyev Smirnov Wolfenstein",
+          "matter enhanced neutrino oscillation",
+          "matter enhanced neutrino oscillations",
+          "matter enhanced neutrino conversion"
+        ]
+      },
+      {
+        "id": "peccei_quinn",
+        "label": "Peccei–Quinn mechanism",
+        "category_id": "flavor_mixing_cp",
+        "aliases": [
+          "Peccei Quinn",
+          "PQ mechanism",
+          "PQ symmetry"
+        ]
+      },
+      {
+        "id": "nelson_barr",
+        "label": "Nelson–Barr mechanism",
+        "category_id": "flavor_mixing_cp",
+        "aliases": [
+          "Nelson Barr"
+        ]
+      },
+      {
+        "id": "leptogenesis",
+        "label": "Leptogenesis",
+        "category_id": "baryogenesis",
+        "aliases": [
+          "leptogenesis"
+        ]
+      },
+      {
+        "id": "electroweak_baryogenesis",
+        "label": "Electroweak baryogenesis",
+        "category_id": "baryogenesis",
+        "aliases": [
+          "electroweak baryogenesis",
+          "electro weak baryogenesis",
+          "EW baryogenesis",
+          "EWBG"
+        ]
+      },
+      {
+        "id": "affleck_dine",
+        "label": "Affleck–Dine mechanism",
+        "category_id": "baryogenesis",
+        "aliases": [
+          "Affleck Dine",
+          "AD baryogenesis",
+          "AD leptogenesis",
+          "AD mechanism"
+        ]
+      },
+      {
+        "id": "gut_baryogenesis",
+        "label": "GUT baryogenesis",
+        "category_id": "baryogenesis",
+        "aliases": [
+          "GUT baryogenesis",
+          "GUT scale baryogenesis",
+          "grand unified baryogenesis",
+          "grand unification baryogenesis"
+        ]
+      },
+      {
+        "id": "ars",
+        "label": "ARS mechanism",
+        "category_id": "baryogenesis",
+        "aliases": [
+          "Akhmedov Rubakov Smirnov",
+          "ARS mechanism",
+          "ARS leptogenesis",
+          "ARS baryogenesis",
+          "baryogenesis via neutrino oscillations",
+          "baryogenesis from neutrino oscillations",
+          "leptogenesis via sterile neutrino oscillations",
+          "leptogenesis from sterile neutrino oscillations"
+        ]
+      },
+      {
+        "id": "thermal_freeze_out",
+        "label": "Freeze-out",
+        "category_id": "dark_matter_production",
+        "aliases": [
+          "freeze out",
+          "freezeout",
+          "thermal relic",
+          "thermal relics"
+        ]
+      },
+      {
+        "id": "freeze_in",
+        "label": "Freeze-in",
+        "category_id": "dark_matter_production",
+        "aliases": [
+          "freeze in",
+          "freezein"
+        ]
+      },
+      {
+        "id": "misalignment",
+        "label": "Misalignment mechanism",
+        "category_id": "dark_matter_production",
+        "aliases": [
+          "misalignment mechanism",
+          "vacuum misalignment",
+          "axion misalignment",
+          "misalignment production",
+          "misalignment dark matter",
+          "misalignment angle"
+        ]
+      },
+      {
+        "id": "coannihilation",
+        "label": "Coannihilation",
+        "category_id": "dark_matter_production",
+        "aliases": [
+          "coannihilation",
+          "coannihilations",
+          "co annihilation",
+          "co annihilations"
+        ]
+      },
+      {
+        "id": "asymmetric_dark_matter",
+        "label": "Asymmetric dark matter",
+        "category_id": "dark_matter_production",
+        "aliases": [
+          "asymmetric dark matter",
+          "asymmetric DM",
+          "dark matter asymmetry",
+          "dark sector asymmetry"
+        ]
+      },
+      {
+        "id": "dimensional_transmutation",
+        "label": "Dimensional transmutation",
+        "category_id": "hierarchy_scale_generation",
+        "aliases": [
+          "dimensional transmutation"
+        ]
+      },
+      {
+        "id": "little_higgs",
+        "label": "Little Higgs / collective symmetry breaking",
+        "category_id": "hierarchy_scale_generation",
+        "aliases": [
+          "little Higgs",
+          "littlest Higgs",
+          "collective symmetry breaking"
+        ]
+      },
+      {
+        "id": "twin_higgs",
+        "label": "Twin Higgs",
+        "category_id": "hierarchy_scale_generation",
+        "aliases": [
+          "twin Higgs"
+        ]
+      },
+      {
+        "id": "relaxion",
+        "label": "Relaxion mechanism",
+        "category_id": "hierarchy_scale_generation",
+        "aliases": [
+          "relaxion",
+          "relaxions"
+        ]
+      },
+      {
+        "id": "giudice_masiero",
+        "label": "Giudice–Masiero mechanism",
+        "category_id": "hierarchy_scale_generation",
+        "aliases": [
+          "Giudice Masiero",
+          "GM mechanism"
+        ]
+      }
+    ]
+  }
+}
