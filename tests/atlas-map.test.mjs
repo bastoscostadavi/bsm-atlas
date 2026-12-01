@@ -42,6 +42,9 @@ if(fs.existsSync(built)){
  assert.equal(M.cells.reduce((t,c)=>t+c.end-c.start,0),N);
  assert.equal(new Set(M.cells.map(c=>c.core+'|'+c.full)).size,M.cells.length);
  for(const c of M.cells)for(let p=c.start;p<c.end;p++){const e=data.entries[M.order[p]];assert.equal(e.coreId,c.core);assert.equal(e.fullAlgebraId,M.fulls[c.full].group.id);}
+ // Semisimple matter: exactly one contiguous cell per matter core.
+ const K=layout(data,[],true);assert.equal(K.cells.length,data.cores.length);assert.equal(new Set(K.cells.map(c=>c.core)).size,data.cores.length);
+ for(const c of K.cells)for(let p=c.start;p<c.end;p++)assert.equal(data.entries[K.order[p]].coreId,c.core);
 }
 
 // Mounted view: hit testing is exact by angle and links into the explorer.
@@ -109,12 +112,22 @@ const forcesSVG=forces.view.toSVG();
 assert.equal((forcesSVG.match(/<path /g)||[]).length,2+3);
 assert(!forcesSVG.includes('fill="rgb(29,145,192)"'),'The unmatched rank-5 arc is dimmed');
 const semisimple=mounted({mode:'forces',semisimpleOnly:true});
-assert.equal(semisimple.point(177,.7),null);assert.equal((semisimple.view.toSVG().match(/<path /g)||[]).length,2);
+assert.equal(semisimple.point(177,.7).type,'sem','Without u(1) factors the semisimple ring takes the full-algebra band');assert.equal((semisimple.view.toSVG().match(/<path /g)||[]).length,2);
 assert(semisimple.holder.innerHTML.includes('Ring: semisimple algebra.'));
 // Matter display with a filter: unmatched spikes fade, matched ones keep their colour.
 const filtered=mounted({highlight:new Set(['e1'])});
 assert.match(filtered.view.describe(filtered.point(216,.5)),/1 of 1 entries/);
 assert.equal((filtered.view.toSVG().match(/<path /g)||[]).length,5+2+3+4);
+// Semisimple matter: cells are matter cores across full algebras; no full ring.
+const C=layout(fixture,years,true);
+assert.deepEqual(plain(C.order.map(i=>fixture.entries[i].id)),['e3','e2','e4','e1','e5']);
+assert.deepEqual(plain(C.cells.map(c=>[c.core,c.sem,c.start,c.end])),[['c1',0,0,3],['c2',0,3,4],['c3',1,4,5]]);
+const cores=mounted({semisimpleOnly:true});
+assert.equal(cores.point(177,.1).type,'sem');
+assert.equal(cores.view.target(cores.point(216,.1)),'#cores?core=c1');
+assert.match(cores.view.describe(cores.point(216,.1)),/Matter, u\(1\) factors omitted · dimension 242 · 3 entries/);
+assert(cores.holder.innerHTML.includes('Rings: semisimple algebra · matter, u(1) factors omitted.'));
+assert.equal((cores.view.toSVG().match(/<path /g)||[]).length,5+2+3);
 // Pinning outlines one model; unknown ids and the Forces display pin nothing.
 assert.equal(filtered.view.select('e1'),2);assert.equal(filtered.view.select('missing'),null);assert.equal(forces.view.select('e1'),null);
 assert.equal(mounted({selected:'e5'}).view.select('e5'),4);

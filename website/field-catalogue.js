@@ -677,12 +677,13 @@
      if(!state.pin||!data._store)return;
      const wanted=state.pin;
      try{await data._store.body(wanted);}catch(error){const panel=document.getElementById('map-entry');if(panel&&state.pin===wanted)panel.innerHTML='<p role="alert">'+esc(error.message)+'</p>';return;}
-     if(state.pin===wanted)pinPanel();
+     if(state.pin===wanted){pinPanel();document.getElementById('map-entry')?.scrollIntoView?.({behavior:'smooth',block:'nearest'});}
    }
    function mapNavigate(hash){
      if(hash.startsWith('#entry/'))return pin(decodeURIComponent(hash.slice(7)));
      let [target,query='']=hash.slice(1).split('?');const extra=Object.fromEntries(new URLSearchParams(query));
      if(target==='full-algebras'&&level()==='entries')target='entries';
+     if(target==='full-algebras'&&level()==='algebras')target='catalogue';
      if(target==='full-algebras'&&level()==='cores'){target='algebra/'+encodeURIComponent(extra.semisimple);delete extra.semisimple;}
      root.location.hash=browseLink(target,extra);
    }
@@ -695,7 +696,7 @@
      holder.innerHTML='<div class="map-layout"><div id="map-figure"></div><aside id="map-entry" class="map-entry" aria-label="Pinned model" hidden></aside></div>';
      const figure=document.getElementById('map-figure')||holder;
      try{mapView=root.AtlasMap.mount(figure,{data,selected:entryById.get(state.pin)?.id||null,firstYears:store.firstYears||mapYears(),dimensions:store.dimensions||[],
-       mode:['algebras','full-algebras'].includes(level())?'forces':'matter',semisimpleOnly:level()==='algebras',
+       mode:['algebras','full-algebras'].includes(level())?'forces':'matter',semisimpleOnly:['algebras','cores'].includes(level()),
        highlight:entries.length===data.entries.length?null:new Set(entries.map(e=>e.id)),navigate:mapNavigate});pinPanel();}
      catch(error){holder.innerHTML='<p class="empty" role="alert">'+esc(error.message)+'</p>';}
    }

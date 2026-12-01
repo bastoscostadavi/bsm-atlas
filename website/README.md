@@ -183,15 +183,16 @@ Forces and Forces and Matter each offer a **List · Map** switch, kept in the UR
 as `display=map`. The map draws every entry as one equal wedge: rings partition
 the same angular order by semisimple algebra, full gauge algebra and
 (full algebra, matter core) cells, whose entries differ only in u(1) charges.
-Forces shows only the algebra rings (only the semisimple ring when **Semisimple
-part only** is selected); Forces and Matter adds the matter ring, shaded by the
+Forces shows only the algebra rings. With **Semisimple part only**, u(1) factors
+are omitted on both pages: the semisimple ring absorbs the full-algebra band and,
+on Forces and Matter, matter cells are semisimple matter spectra; Forces and Matter adds the matter ring, shaded by the
 log of the real matter dimension over 10²–10⁴, and spikes whose length is the log
 of linked papers, coloured by the oldest paper's year. Rank colours use one
 sequential scale in both algebra rings.
 
 Search, filters and drill-down apply: matching wedges keep their colours, the rest
 fade, and tooltips count matches. Clicking an arc drills down without leaving the
-map; clicking a spike pins that model's matter table beside the map (`pin=<id>`),
+map; clicking a spike pins that model's matter table below the map (`pin=<id>`),
 with a link to the full entry. `atlas-map.js` derives the partition from
 the bootstrap memberships; the build adds only a compact per-entry list of years
 and matter dimensions (`manifest.map`), fetched when a map is first shown. The old

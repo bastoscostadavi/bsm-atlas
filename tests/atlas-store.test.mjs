@@ -204,6 +204,18 @@ assert(pinned.regime,'The pinned record carries its matter table');
 app.route();assert.equal(app.state.pin,pinned.id);
 assert.deepEqual(JSON.parse(JSON.stringify(store.requirements(app.state))).bodies,[pinned.id]);
 app.render();assert.equal(mounted.at(-1).selected,pinned.id);
+// Semisimple views stay semisimple: arcs and matter cells drill into the
+// entries that share that semisimple part, never back to full algebras.
+const sem0=store.data.semisimpleAlgebras[0].id,core0=store.data.cores[0].id;
+context.location.hash='#catalogue?display=map';app.route();app.render();
+assert.equal(mounted.at(-1).mode,'forces');assert.equal(mounted.at(-1).semisimpleOnly,true);
+mounted.at(-1).navigate('#full-algebras?semisimple='+sem0);app.route();
+assert.equal(app.state.browse,'algebras');assert.equal(app.state.semisimple,sem0);assert.equal(app.state.display,'map');
+context.location.hash='#cores?display=map';app.route();app.render();
+assert.equal(mounted.at(-1).mode,'matter');assert.equal(mounted.at(-1).semisimpleOnly,true);
+mounted.at(-1).navigate('#cores?core='+core0);app.route();
+assert.equal(app.state.browse,'cores');assert.equal(app.state.core,core0);assert.equal(app.state.display,'map');
+app.render();assert.deepEqual([...mounted.at(-1).highlight].sort(),[...store.data.cores[0].entryIds].sort());
 delete context.AtlasMap;
 
 // Paper links fetch no bibliography records before disclosure.

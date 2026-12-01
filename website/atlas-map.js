@@ -27,21 +27,37 @@
  const fmt=n=>Number(n).toLocaleString('en-US');
 
  function references(e){return e.referenceCount??e.references?.length??e.paperIds?.length??0;}
- function layout(data,firstYears=[]){
+ // byCore: the semisimple view of matter. Cells are matter cores (u(1) factors
+ // omitted) inside each semisimple algebra, with no full-algebra ring.
+ function layout(data,firstYears=[],byCore=false){
    const entries=data.entries,coreRank=new Map((data.cores||[]).map((c,i)=>[c.id,i]));
+   const fullRank=new Map((data.fullAlgebras||[]).map((f,i)=>[f.id,i]));
    const byFull=new Map(),fullsBySem=new Map();
    entries.forEach((e,i)=>{if(!byFull.has(e.fullAlgebraId))byFull.set(e.fullAlgebraId,[]);byFull.get(e.fullAlgebraId).push(i);});
    for(const f of data.fullAlgebras||[]){if(!fullsBySem.has(f.semisimpleId))fullsBySem.set(f.semisimpleId,[]);fullsBySem.get(f.semisimpleId).push(f);}
    const order=[],sems=[],fulls=[],cells=[];
    const compare=(a,b)=>(coreRank.get(entries[a].coreId)??Infinity)-(coreRank.get(entries[b].coreId)??Infinity)||
      references(entries[b])-references(entries[a])||(entries[a].id<entries[b].id?-1:entries[a].id>entries[b].id?1:0);
+   const byId=(a,b)=>entries[a].id<entries[b].id?-1:entries[a].id>entries[b].id?1:0;
+   const coresBySem=new Map(),byCoreId=new Map();
+   if(byCore){
+     entries.forEach((e,i)=>{if(!byCoreId.has(e.coreId))byCoreId.set(e.coreId,[]);byCoreId.get(e.coreId).push(i);});
+     const fullSem=new Map((data.fullAlgebras||[]).map(f=>[f.id,f.semisimpleId]));
+     for(const c of data.cores||[]){const members=byCoreId.get(c.id)||[],sem=c.semisimpleId??(members.length?fullSem.get(entries[members[0]].fullAlgebraId):null);
+       if(!coresBySem.has(sem))coresBySem.set(sem,[]);coresBySem.get(sem).push(c);}
+   }
    for(const s of data.semisimpleAlgebras||[]){
      const start=order.length,rank=(s.factors||[]).reduce((t,a)=>t+a.rank,0);
-     for(const f of fullsBySem.get(s.id)||[]){
+     if(byCore)for(const c of coresBySem.get(s.id)||[]){
+       const from=order.length;
+       for(const i of [...(byCoreId.get(c.id)||[])].sort((a,b)=>(fullRank.get(entries[a].fullAlgebraId)??Infinity)-(fullRank.get(entries[b].fullAlgebraId)??Infinity)||references(entries[b])-references(entries[a])||byId(a,b)))order.push(i);
+       if(order.length>from)cells.push({core:c.id,group:c,full:null,sem:sems.length,start:from,end:order.length});
+     }
+     else for(const f of fullsBySem.get(s.id)||[]){
        const from=order.length;
        for(const i of [...(byFull.get(f.id)||[])].sort(compare)){
          const last=cells[cells.length-1];
-         if(!last||last.core!==entries[i].coreId||last.full!==fulls.length)cells.push({core:entries[i].coreId,full:fulls.length,start:order.length,end:order.length});
+         if(!last||last.core!==entries[i].coreId||last.full!==fulls.length)cells.push({core:entries[i].coreId,full:fulls.length,sem:sems.length,start:order.length,end:order.length});
          order.push(i);cells[cells.length-1].end=order.length;
        }
        // A full algebra's rank adds one per u(1) factor to its semisimple rank.
@@ -67,8 +83,11 @@
  // semisimple one when semisimpleOnly). highlight: Set of matching entry ids,
  // or null when nothing is filtered; other wedges and empty arcs are dimmed.
  function mount(container,{data,firstYears=[],dimensions=[],mode='matter',semisimpleOnly=false,highlight=null,selected=null,navigate=hash=>{root.location.hash=hash;}}){
-   const L=layout(data,firstYears),N=L.order.length,entries=data.entries;
-   const matter=mode!=='forces',fullRing=matter||!semisimpleOnly,outer=matter?RS+LS:fullRing?R2[1]:R1[1],BOX=box(outer);
+   // Semisimple views omit u(1) factors: the full-algebra ring merges into the
+   // semisimple one, and matter cells become semisimple matter spectra.
+   const matter=mode!=='forces',fullRing=!semisimpleOnly,byCore=matter&&semisimpleOnly,RA=fullRing?R1:[R1[0],R2[1]];
+   const L=layout(data,firstYears,byCore),N=L.order.length,entries=data.entries;
+   const outer=matter?RS+LS:R2[1],BOX=box(outer);
    const lit=L.order.map(i=>!highlight||highlight.has(entries[i].id)),litBefore=[0];lit.forEach(x=>litBefore.push(litBefore[litBefore.length-1]+(x?1:0)));
    const litIn=x=>litBefore[x.end]-litBefore[x.start];
    const maxRefs=Math.max(1,...entries.map(references));
@@ -87,7 +106,7 @@
      (matter&&L.y0!=null?'<span class="map-key"><span class="map-year">'+(L.y0<y0?'≤':'')+y0+'</span><span class="map-gradient" style="background:'+gradient+'"></span><span class="map-year">'+L.y1+'</span><span>First paper</span></span>':'')+
      (matter&&sized?'<span class="map-key"><span class="map-year">≤10²</span><span class="map-gradient map-size-gradient"></span><span class="map-year">≥10⁴</span><span>Matter dimension</span></span>':'')+
      (matter?'<span class="map-key">Spike length · log papers</span>':'')+'<a class="map-download" href="#" download="bsm-atlas-map.svg">SVG</a>'+
-     '<span class="map-note">'+fmt(N)+' entries, one wedge each. '+(matter?'Rings: semisimple algebra · full algebra · matter up to u(1) charges.':fullRing?'Rings: semisimple algebra · full algebra.':'Ring: semisimple algebra.')+'</span></figcaption></figure>';
+     '<span class="map-note">'+fmt(N)+' entries, one wedge each. '+(byCore?'Rings: semisimple algebra · matter, u(1) factors omitted.':matter?'Rings: semisimple algebra · full algebra · matter up to u(1) charges.':fullRing?'Rings: semisimple algebra · full algebra.':'Ring: semisimple algebra.')+'</span></figcaption></figure>';
    const canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d'),tip=container.querySelector('.map-tip'),reset=container.querySelector('.map-reset');
    let cssW=0,cssH=0,dpr=1,vb=BOX,view={s:1,x:0,y:0},hover=null,colours=null,pinned=null;
    const position=new Map(L.order.map((i,p)=>[entries[i].id,p]));
@@ -121,15 +140,15 @@
      ctx.lineWidth=px;ctx.font=font(10);ctx.textBaseline='middle';ctx.textAlign='left';
      const tiny=k<2?1e-4:0;
      if(matter)for(let p=0;p<N;p++){ctx.fillStyle=c.spikes[p];wedge(ctx,ang(p),ang(p+1)+tiny,RS,RS+spike(references(entries[L.order[p]])));ctx.fill();}
-     L.sems.forEach((s,i)=>{ctx.fillStyle=c.sem[i];wedge(ctx,ang(s.start),ang(s.end),R1[0],R1[1]);ctx.fill();});
+     L.sems.forEach((s,i)=>{ctx.fillStyle=c.sem[i];wedge(ctx,ang(s.start),ang(s.end),RA[0],RA[1]);ctx.fill();});
      if(fullRing)L.fulls.forEach((f,i)=>{ctx.fillStyle=c.full[i];wedge(ctx,ang(f.start),ang(f.end),R2[0],R2[1]);ctx.fill();});
      if(matter)L.cells.forEach((x,i)=>{ctx.fillStyle=c.cell[i];wedge(ctx,ang(x.start),ang(x.end)+tiny,R3[0],R3[1]);ctx.fill();});
      // Boundaries only where both neighbouring arcs remain visible.
      const wide=(n,r)=>2*Math.PI*r*n/N*k*dpr>3;
      ctx.strokeStyle=rgb(c.bg);ctx.lineWidth=Math.max(px*.9,.35/k);
      const rule=(p,r0,r1)=>{const a=ang(p);ctx.beginPath();ctx.moveTo(CX+r0*Math.cos(a),CY+r0*Math.sin(a));ctx.lineTo(CX+r1*Math.cos(a),CY+r1*Math.sin(a));ctx.stroke();};
-     const ringEnd=matter?R3[1]:fullRing?R2[1]:R1[1];
-     L.sems.forEach((s,i)=>{if(L.sems.length>1&&wide(s.end-s.start,R1[0]+40)&&wide((L.sems[i-1]||L.sems.at(-1)).end-(L.sems[i-1]||L.sems.at(-1)).start,R1[0]+40))rule(s.start,R1[0],ringEnd);});
+     const ringEnd=matter?R3[1]:R2[1];
+     L.sems.forEach((s,i)=>{if(L.sems.length>1&&wide(s.end-s.start,R1[0]+40)&&wide((L.sems[i-1]||L.sems.at(-1)).end-(L.sems[i-1]||L.sems.at(-1)).start,R1[0]+40))rule(s.start,RA[0],ringEnd);});
      if(fullRing)L.fulls.forEach(f=>{if(wide(f.end-f.start,R2[0]))rule(f.start,R2[0],ringEnd);});
      if(matter)L.cells.forEach(x=>{if(wide(x.end-x.start,R3[0]))rule(x.start,R3[0],R3[1]);});
      if(pinned)outline(pinned,k,px);
@@ -138,8 +157,8 @@
    function outline(h,k,px){
      ctx.save();ctx.strokeStyle=rgb(colours.ink);ctx.lineWidth=1.5*px;
      if(h.type==='entry'){
-       const cell=L.cells[L.cellAt[h.p]],full=L.fulls[cell.full],sem=L.sems[full.sem],a=ang(h.p+.5);
-       for(const [x,r] of [[sem,R1],[full,R2],[cell,R3]]){wedge(ctx,ang(x.start),ang(x.end),r[0],r[1]);ctx.stroke();}
+       const cell=L.cells[L.cellAt[h.p]],full=cell.full==null?null:L.fulls[cell.full],sem=L.sems[cell.sem],a=ang(h.p+.5);
+       for(const [x,r] of [[sem,RA],[full,R2],[cell,R3]])if(x){wedge(ctx,ang(x.start),ang(x.end),r[0],r[1]);ctx.stroke();}
        const r=RS+spike(references(entries[L.order[h.p]]))+8*px;
        ctx.beginPath();ctx.moveTo(CX+(R3[1]+3*px)*Math.cos(a),CY+(R3[1]+3*px)*Math.sin(a));ctx.lineTo(CX+r*Math.cos(a),CY+r*Math.sin(a));ctx.stroke();
        ctx.fillStyle=rgb(colours.ink);ctx.beginPath();ctx.arc(CX+r*Math.cos(a),CY+r*Math.sin(a),2.6*px,0,2*Math.PI);ctx.fill();
@@ -151,10 +170,9 @@
      const [x,y]=world(px,py),r=Math.hypot(x-CX,y-CY);
      if(r<R1[0]||r>(matter?RS+LS+12:outer+2))return null;
      let a=Math.atan2(y-CY,x-CX)+Math.PI/2;if(a<0)a+=2*Math.PI;
-     const p=Math.min(N-1,Math.floor(a/(2*Math.PI)*N)),cell=L.cells[L.cellAt[p]],full=L.fulls[cell.full],sem=L.sems[full.sem];
-     if(r<=R1[1]+2)return{type:'sem',x:sem,r:R1};
-     if(!fullRing)return null;
-     if(r<=R2[1]+2)return{type:'full',x:full,r:R2};
+     const p=Math.min(N-1,Math.floor(a/(2*Math.PI)*N)),cell=L.cells[L.cellAt[p]],full=cell.full==null?null:L.fulls[cell.full],sem=L.sems[cell.sem];
+     if(r<=RA[1]+2)return{type:'sem',x:sem,r:RA};
+     if(fullRing&&r<=R2[1]+2)return{type:'full',x:full,r:R2};
      if(!matter)return null;
      if(r<=R3[1]+5)return{type:'cell',x:cell,r:R3};
      return{type:'entry',p};
@@ -164,15 +182,16 @@
    const count=x=>{const n=x.end-x.start,k=litIn(x);return(highlight?fmt(k)+' of ':'')+fmt(n)+' entr'+(n===1&&!highlight?'y':'ies');};
    function describe(h){
      if(h.type==='entry'){const e=entries[L.order[h.p]],y=L.years[h.p],n=references(e);
-       return '<strong>'+esc(e.name)+'</strong><span class="math">'+esc(data.fullAlgebras?L.fulls[L.cells[L.cellAt[h.p]].full].group.algebra:e.algebraExpanded)+'</span><span>'+fmt(n)+' paper'+(n===1?'':'s')+(y?' · since '+y:'')+'</span>';}
+       return '<strong>'+esc(e.name)+'</strong><span class="math">'+esc(L.cells[L.cellAt[h.p]].full!=null?L.fulls[L.cells[L.cellAt[h.p]].full].group.algebra:e.algebraExpanded)+'</span><span>'+fmt(n)+' paper'+(n===1?'':'s')+(y?' · since '+y:'')+'</span>';}
      const n=h.x.end-h.x.start;
-     if(h.type==='cell'){const full=L.fulls[h.x.full].group;return '<span class="math">'+esc(full.algebra)+'</span><span>Matter up to u(1) charges · '+(cellSize[L.cellAt[h.x.start]]!=null?'dimension '+fmt(cellSize[L.cellAt[h.x.start]])+' · ':'')+count(h.x)+'</span>';}
+     if(h.type==='cell'){const label=h.x.full==null?L.sems[h.x.sem].group.algebra:L.fulls[h.x.full].group.algebra;return '<span class="math">'+esc(label)+'</span><span>'+(h.x.full==null?'Matter, u(1) factors omitted · ':'Matter up to u(1) charges · ')+(cellSize[L.cellAt[h.x.start]]!=null?'dimension '+fmt(cellSize[L.cellAt[h.x.start]])+' · ':'')+count(h.x)+'</span>';}
      return '<span class="math">'+esc(h.x.group.algebra)+'</span><span>Rank '+h.x.rank+' · '+count(h.x)+' · '+share(n)+'</span>';
    }
    function target(h){
      if(h.type==='entry')return '#entry/'+encodeURIComponent(entries[L.order[h.p]].id);
      if(h.type==='sem')return '#full-algebras?semisimple='+encodeURIComponent(h.x.group.id);
      if(h.type==='full')return '#full-algebra/'+encodeURIComponent(h.x.group.id);
+     if(h.x.full==null)return '#cores?core='+encodeURIComponent(h.x.core);
      return '#core/'+encodeURIComponent(h.x.core)+'?fullAlgebra='+encodeURIComponent(L.fulls[h.x.full].group.id);
    }
    function show(h,px,py){
@@ -219,7 +238,7 @@
        return 'M'+p(r1,a0)+'A'+r1+' '+r1+' 0 '+L1+' 1 '+p(r1,a1)+'L'+p(r0,a1)+'A'+r0+' '+r0+' 0 '+L1+' 0 '+p(r0,a0)+'Z';};
      out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[BOX.x,BOX.y,BOX.w,BOX.h].join(' ')+'"><rect x="'+BOX.x+'" y="'+BOX.y+'" width="'+BOX.w+'" height="'+BOX.h+'" fill="'+rgb(c.bg)+'"/>');
      if(matter)for(let p=0;p<N;p++){const e=entries[L.order[p]];out.push('<path d="'+path(ang(p),ang(p+1),RS,RS+spike(references(e)))+'" fill="'+c.spikes[p]+'"><title>'+esc(e.name)+'</title></path>');}
-     L.sems.forEach((s,i)=>out.push('<path d="'+path(ang(s.start),ang(s.end),R1[0],R1[1])+'" fill="'+c.sem[i]+'"><title>'+esc(s.group.algebra)+'</title></path>'));
+     L.sems.forEach((s,i)=>out.push('<path d="'+path(ang(s.start),ang(s.end),RA[0],RA[1])+'" fill="'+c.sem[i]+'"><title>'+esc(s.group.algebra)+'</title></path>'));
      if(fullRing)L.fulls.forEach((x,i)=>out.push('<path d="'+path(ang(x.start),ang(x.end),R2[0],R2[1])+'" fill="'+c.full[i]+'"><title>'+esc(x.group.algebra)+'</title></path>'));
      if(matter)L.cells.forEach((x,i)=>out.push('<path d="'+path(ang(x.start),ang(x.end),R3[0],R3[1])+'" fill="'+c.cell[i]+'"/>'));
      return out.join('')+'</svg>';
