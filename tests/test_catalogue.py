@@ -90,7 +90,12 @@ class CatalogueTests(unittest.TestCase):
         for pid,decision in withdrawn.items():
             self.assertEqual(papers[pid]['arxiv'],decision['arxiv'])
             self.assertEqual(papers[pid]['entryIds'],[])
+        entry_withdrawals=json.loads((ROOT/'tests/fixtures/catalogue-entry-withdrawals.json').read_text())
+        self.assertFalse(set(entry_withdrawals) & set(current))
         for key,expected in baseline.items():
+            if key in entry_withdrawals:
+                self.assertEqual(expected['fingerprint'],entry_withdrawals[key]['fingerprint'])
+                continue
             actual=current[key]
             self.assertEqual(actual['identity']['fingerprint'],expected['fingerprint'])
             for layer in ['coreId','semisimpleId','fullAlgebraId']:self.assertEqual(actual[layer],expected[layer])

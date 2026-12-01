@@ -10,6 +10,14 @@ Complete here means the gauge algebra, Lorentz and gauge representations, and mu
 
 The gauge–matter specification identifies a discrete field-content slot. Higher-dimensional operators and their Wilson coefficients are not stored as new entries and do not disqualify a fully specified inventory. SM-only operator EFTs add no BSM field content; an explicit matter extension or independent neutral sector can qualify even when its masses or phenomenology use effective operators. Do not infer missing UV fields from those operators or substitute broken-phase labels or nonlinear coordinates for unspecified linear gauge representations.
 
+## Four-dimensional scope
+
+Atlas model entries are restricted to four spacetime dimensions. Every stored matter row must have Lorentz dimension 4. Five- or higher-dimensional bulk inventories, and lower-dimensional toy models, are out of scope even if their gauge and matter assignments are complete.
+
+A paper involving extra dimensions remains eligible only when it explicitly specifies a separate four-dimensional effective gauge algebra and complete matter inventory. Store that source-defined 4D regime only. Do not relabel bulk spinors as 4D fields, invent a compactification, infer an unprovided zero-mode spectrum, or mix bulk and brane fields. A discussion of three generations alone is insufficient. Four-dimensional effective operators are still allowed under the existing field-content rules; operator dimension is not spacetime dimension.
+
+If the paper supplies only an out-of-scope higher-dimensional inventory, return `skip` with the dimensional-scope reason, rather than `retry`. Keep the paper in the bibliography. Historical higher-dimensional extraction receipts and specifications remain preserved as research records and must not be republished as atlas entries.
+
 ## Source and scope
 
 Read actual pinned arXiv field definitions, equations, tables and surrounding context. A reference may include a short page, section, equation or table locator. Abstracts alone are insufficient. Resolve source notation before ingestion; do not silently convert an ambiguous label or source misprint into a normalized fact.
@@ -48,7 +56,7 @@ In four dimensions use Spin+(1,3) field representations `(j_L,j_R)`: scalar `(0,
 
 All independent 4D Weyl fields are left-handed. Conjugating a RH field conjugates every non-Abelian factor and negates every Abelian charge. A Dirac multiplet becomes two independent LH rows. A Majorana field supplies one independent Weyl row; dependent Hermitian conjugates are not new matter.
 
-Higher-dimensional fields retain the appropriate B/D Lorentz Dynkin labels. The source-selected 5D UED branch uses B2 spinors `[0,1]` and scalar `[0,0]`, with physical source gauge representations. No 4D chirality conversion or invented KK decomposition is applied.
+Archived higher-dimensional specifications retain their original B/D Lorentz labels for history and mathematical calculations. They are outside current atlas admission and publication scope. Do not convert those labels into a 4D inventory without an explicitly specified four-dimensional source regime.
 
 **Multiplicity** counts repetitions of a Lorentz × gauge representation, not its dimension. It is stored in the `copies` field. Distinct family charges become separate rows, not an array-valued charge or identical copies.
 

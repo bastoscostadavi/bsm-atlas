@@ -32,12 +32,13 @@ RESOLUTION PASS: avoid repeating formal encoding failures.
   Do not invent missing multiplicities, representations or scalar reality;
   retain retry when the paper cannot establish those facts. A repeated attempt
   is not permission to weaken validation or the original admission criteria.
-- Lorentz dimension is spacetime dimension. For d=4 use scheme jL_jR with exact
-  rational spins. For d!=4 use B<d//2>_Dynkin (odd d) or D<d//2>_Dynkin (even d),
-  integer highest weights of that rank, and the actual source-selected field
-  representation. Scalars have the all-zero weight. Never encode a higher-
-  dimensional spinor using 4D spins, and never guess its chirality or a missing
-  compactification branch. The trusted 5D UED example uses B2 spinor [0,1].
+- Atlas entries are four-dimensional only: use Lorentz dimension 4 and scheme
+  jL_jR with exact rational spins. A higher-dimensional paper qualifies only
+  through an explicitly source-specified, complete 4D effective inventory.
+  Never reinterpret bulk spinors as 4D fields, invent a compactification or
+  infer unspecified zero modes. If only a higher-dimensional inventory is
+  supplied, return skip for dimensional scope, not retry. Preserve the paper
+  and old paid results; do not publish historical bulk inventories.
 - Source-complex scalars with parameter-dependent Abelian charges can have
   different real-module counts where all charges vanish. Preserve the full
   source domain: if necessary return separate exhaustive zero/nonzero branches
