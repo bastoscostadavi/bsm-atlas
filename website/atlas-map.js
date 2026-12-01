@@ -214,7 +214,6 @@
      if(r<=R3[1]+5)return{type:'cell',x:cell,r:R3};
      return withSpikes?{type:'entry',p}:null;
    }
-   const share=n=>(100*n/N).toFixed(n/N<.01?2:1)+'%';
    // With a filter, arcs report how many of their entries match.
    const count=x=>{const n=x.end-x.start,k=litIn(x);return fmt(n)+' entr'+(n===1?'y':'ies')+(highlight?' · '+(k?fmt(k)+' match'+(k===1?'es':''):'none match')+' the current selection':'');};
    function describe(h){
@@ -222,7 +221,7 @@
        return '<strong>'+esc(e.name)+'</strong><span class="math">'+esc(L.cells[L.cellAt[h.p]].full!=null?L.fulls[L.cells[L.cellAt[h.p]].full].group.algebra:e.algebraExpanded)+'</span><span>'+fmt(n)+' paper'+(n===1?'':'s')+(y?' · since '+y:'')+'</span>';}
      const n=h.x.end-h.x.start;
      if(h.type==='cell'){const label=h.x.full==null?L.sems[h.x.sem].group.algebra:L.fulls[h.x.full].group.algebra;return '<span class="math">'+esc(label)+'</span><span>'+(h.x.full==null?'Matter, u(1) factors omitted · ':'Matter up to u(1) charges · ')+(cellSize[L.cellAt[h.x.start]]!=null?'dimension '+fmt(cellSize[L.cellAt[h.x.start]])+' · ':'')+count(h.x)+'</span>';}
-     return '<span class="math">'+esc(h.x.group.algebra)+'</span><span>Rank '+h.x.rank+' · '+count(h.x)+' · '+share(n)+'</span>';
+     return '<span class="math">'+esc(h.x.group.algebra)+'</span><span>Rank '+h.x.rank+' · '+count(h.x)+'</span>';
    }
    function target(h){
      if(h.type==='entry')return '#entry/'+encodeURIComponent(entries[L.order[h.p]].id);
