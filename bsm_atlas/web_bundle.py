@@ -162,6 +162,9 @@ def annotation_layers(bundle, annotations, paper_positions):
     for kind in ['problems', 'mechanisms']:
         original = annotations[kind]
         compact = {key: deepcopy(original[key]) for key in ('categories', kind, 'assessed')}
+        if original.get('method') == 'title-abstract-keywords-1':
+            compact[kind] = [{key: term[key] for key in ('id', 'label', 'category_id')}
+                             for term in original[kind]]
         for key in ('method', 'dictionaryVersion', 'dictionarySha256', 'metadataSha256', 'coverage', 'summary'):
             if key in original:
                 compact[key] = deepcopy(original[key])

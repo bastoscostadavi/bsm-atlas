@@ -105,7 +105,7 @@ if desired; the initial list preserves the 13 currently public Problems.
 | affleck_dine | Affleck–Dine mechanism | Affleck Dine; AD baryogenesis; AD leptogenesis; AD mechanism |
 | gut_baryogenesis | GUT baryogenesis | GUT baryogenesis; GUT scale baryogenesis; grand unified baryogenesis; grand unification baryogenesis |
 | ars | ARS mechanism | Akhmedov Rubakov Smirnov; ARS mechanism; ARS leptogenesis; ARS baryogenesis; baryogenesis via neutrino oscillations; baryogenesis from neutrino oscillations; leptogenesis via sterile neutrino oscillations; leptogenesis from sterile neutrino oscillations |
-| thermal_freeze_out | Thermal freeze-out | freeze out; freezeout; thermal relic; thermal relics |
+| thermal_freeze_out | Freeze-out | freeze out; freezeout; thermal relic; thermal relics |
 | freeze_in | Freeze-in | freeze in; freezein |
 | misalignment | Misalignment mechanism | misalignment mechanism; vacuum misalignment; axion misalignment; misalignment production; misalignment dark matter; misalignment angle |
 | coannihilation | Coannihilation | coannihilation; coannihilations; co annihilation; co annihilations |

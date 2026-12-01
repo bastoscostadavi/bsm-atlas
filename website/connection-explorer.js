@@ -55,11 +55,11 @@
        const layer=layers[kind];
        const categories=layer.data.categories||[];
        const groups=categories.map(category=>{
-         const terms=layer.terms.filter(t=>t.category_id===category.id&&(!query||text(t.label+' '+(t.main_idea||t.include)+' '+category.label).includes(query)));
+         const terms=layer.terms.filter(t=>t.category_id===category.id&&(!query||text(t.label+' '+category.label).includes(query)));
          if(!terms.length)return '';
          return '<fieldset class="connection-category"><legend>'+esc(category.label)+'</legend>'+terms.map(term=>{
            const selected=state[kind].includes(term.id),count=layer.members.get(term.id).size;
-           return '<label class="connection-option'+(selected?' is-selected':'')+'"><input type="checkbox" data-connection-kind="'+kind+'" value="'+esc(term.id)+'"'+(selected?' checked':'')+'><span title="'+esc(term.main_idea||term.include)+'">'+esc(term.label)+'</span><span class="connection-option-count" aria-label="'+number(count)+' linked entries">'+number(count)+'</span></label>';
+           return '<label class="connection-option'+(selected?' is-selected':'')+'"><input type="checkbox" data-connection-kind="'+kind+'" value="'+esc(term.id)+'"'+(selected?' checked':'')+'><span>'+esc(term.label)+'</span><span class="connection-option-count" aria-label="'+number(count)+' linked entries">'+number(count)+'</span></label>';
          }).join('')+'</fieldset>';
        }).join('');
        return '<section class="connection-filter-layer" data-filter-layer="'+kind+'"><h3>'+layer.label+' <span>'+layer.terms.length+'</span></h3>'+(!layer.terms.length?'<p class="subtle">Annotations unavailable.</p>':groups||'<p class="subtle">No matching '+kind+'.</p>')+'</section>';

@@ -59,6 +59,9 @@ class RefreshTests(unittest.TestCase):
             mechanisms = json.loads((site/result['annotations']['mechanisms']).read_bytes())
             self.assertIn('dark_matter', problems['links']['model'])
             self.assertIn('thermal_freeze_out', mechanisms['links']['model'])
+            for kind, layer in [('problems', problems), ('mechanisms', mechanisms)]:
+                for term in layer[kind]:
+                    self.assertEqual(set(term), {'id', 'label', 'category_id'})
             for kind, term in [('problems', 'dark_matter'), ('mechanisms', 'thermal_freeze_out')]:
                 routes = json.loads((site/result['records']['evidence_'+kind]).read_bytes())
                 records = json.loads((site/routes['']).read_bytes())

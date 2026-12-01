@@ -55,7 +55,7 @@
      const p=byProblem.get(id);
      if(!p)return '<p class="empty">Problem not found. <a href="#problems">Browse all problems</a></p>';
      const all=members(id),models=members(id,q),visible=models.slice(0,limit);
-     return '<a class="problem-back" href="#problems">← All problems</a><div class="problem-focus-heading"><p class="problem-eyebrow">'+esc(categories.get(p.category_id)?.label)+'</p><h2>'+esc(p.label)+'</h2><p>'+esc(p.include)+'</p></div>'+
+     return '<a class="problem-back" href="#problems">← All problems</a><div class="problem-focus-heading"><p class="problem-eyebrow">'+esc(categories.get(p.category_id)?.label)+'</p><h2>'+esc(p.label)+'</h2></div>'+
        '<div class="problem-result-toolbar">'+searchForm(q,'Search linked models')+'<span>'+number(models.length)+' model '+(models.length===1?'entry':'entries')+(q?' matching':'')+' · '+number(paperCount(id))+' supporting papers in total</span></div>'+
        '<div class="problem-models">'+visible.map(e=>'<article class="problem-model"><div class="problem-model-heading"><h3><a href="'+esc(entryLink(e.id))+'">'+esc(e.name)+'</a></h3><a class="problem-entry-link" href="'+esc(entryLink(e.id))+'">View entry →</a></div><p class="problem-model-meta">'+associationCount(e.id,id)+' supporting '+(associationCount(e.id,id)===1?'paper':'papers')+'</p><details class="problem-model-evidence"><summary>Linked papers</summary>'+evidence(e.id,id)+'</details></article>').join('')+'</div>'+(!models.length?'<p class="empty">'+(all.length?'No linked models match this search.':'No matching linked papers found for this topic.')+'</p>':'')+(models.length>limit?'<button class="load-more" data-problem-more>Show more models ('+(models.length-limit)+' remaining)</button>':'')+method();
    }

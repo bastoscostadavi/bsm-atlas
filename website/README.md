@@ -107,8 +107,8 @@ the cache. GitHub retains the latest pending deployment.
 Notation, Model properties, Authors, Problems and Mechanisms. All start closed;
 direct links such as `#conventions/properties` open the requested section.
 The other section keys are `notation`, `authors`, `problems` and `mechanisms`.
-Problems and Mechanisms explain title/abstract keyword matching and show the
-complete keyword and alias tables beneath **How we build it**.
+Problems and Mechanisms each explain title/abstract matching in one paragraph,
+list the topics used, and link to the repository for keyword and alias details.
 The old `#notation`, `#properties` and authorship-guidance links still open
 the corresponding section. Entry calculation-method links open Model properties.
 
@@ -203,7 +203,7 @@ problem layer retains its 13 visible definitions, omitting the established-theor
 dynamics category from the original experiment.
 
 Entry panels show the matching papers as title links, grouped by topic.
-Matching rules and keyword lists appear only in Conventions; entries show no
+Matching rules appear in Conventions, with keyword and alias lists in the repository; entries show no
 matched-phrase reports, excerpts, interpretation claims or review flags.
 Paper references are fetched only when their disclosure is opened and paginated by at
 most 20 paper matches and a target byte budget per page. Entry details offer
