@@ -115,4 +115,7 @@ assert(semisimple.holder.innerHTML.includes('Ring: semisimple algebra.'));
 const filtered=mounted({highlight:new Set(['e1'])});
 assert.match(filtered.view.describe(filtered.point(216,.5)),/1 of 1 entries/);
 assert.equal((filtered.view.toSVG().match(/<path /g)||[]).length,5+2+3+4);
-console.log('Map partition, hit testing, links and display modes checks passed.');
+// Pinning outlines one model; unknown ids and the Forces display pin nothing.
+assert.equal(filtered.view.select('e1'),2);assert.equal(filtered.view.select('missing'),null);assert.equal(forces.view.select('e1'),null);
+assert.equal(mounted({selected:'e5'}).view.select('e5'),4);
+console.log('Map partition, hit testing, links, display modes and pinning checks passed.');

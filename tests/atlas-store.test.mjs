@@ -189,7 +189,21 @@ assert.equal(nodes.get('page-title').textContent,'Forces');
 context.location.hash='#entries?display=map';app.route();app.render();
 mounted.at(-1).navigate('#full-algebras?semisimple='+store.data.semisimpleAlgebras[0].id);
 assert.equal(context.location.hash,'#entries?display=map&semisimple='+store.data.semisimpleAlgebras[0].id);
-mounted.at(-1).navigate('#entry/'+store.data.entries[0].id);assert.equal(context.location.hash,'#entry/'+store.data.entries[0].id);
+// A spike pins its model beside the map: the page, display and filters stay,
+// the URL records the pin, and only that model's record is fetched.
+const pinned=store.data.entries[0];
+nodes.set('map-entry',{setAttribute(){},hidden:true,innerHTML:''});
+const beforePin=requests.length;await mounted.at(-1).navigate('#entry/'+pinned.id);
+assert.equal(app.state.view,'catalogue');assert.equal(app.state.display,'map');assert.equal(app.state.pin,pinned.id);
+assert.equal(context.location.hash,'#entries?display=map&pin='+pinned.id);
+assert(requests.slice(beforePin).every(name=>name.startsWith('data/blobs/')));
+assert.equal(nodes.get('map-entry').hidden,false);
+assert(nodes.get('map-entry').innerHTML.includes(context.FieldCatalogue.esc(pinned.name))&&nodes.get('map-entry').innerHTML.includes('open entry →'));
+assert(pinned.regime,'The pinned record carries its matter table');
+// A shared link reopens the map with the same model pinned.
+app.route();assert.equal(app.state.pin,pinned.id);
+assert.deepEqual(JSON.parse(JSON.stringify(store.requirements(app.state))).bodies,[pinned.id]);
+app.render();assert.equal(mounted.at(-1).selected,pinned.id);
 delete context.AtlasMap;
 
 // Paper links fetch no bibliography records before disclosure.

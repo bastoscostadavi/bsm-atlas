@@ -191,7 +191,8 @@ sequential scale in both algebra rings.
 
 Search, filters and drill-down apply: matching wedges keep their colours, the rest
 fade, and tooltips count matches. Clicking an arc drills down without leaving the
-map; clicking a spike opens the entry. `atlas-map.js` derives the partition from
+map; clicking a spike pins that model's matter table beside the map (`pin=<id>`),
+with a link to the full entry. `atlas-map.js` derives the partition from
 the bootstrap memberships; the build adds only a compact per-entry list of years
 and matter dimensions (`manifest.map`), fetched when a map is first shown. The old
 `#map` route opens `#entries?display=map`. Pinch or ⌘/Ctrl-scroll zooms;

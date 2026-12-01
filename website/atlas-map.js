@@ -66,7 +66,7 @@
  // mode 'matter' draws everything; 'forces' only the algebra rings (just the
  // semisimple one when semisimpleOnly). highlight: Set of matching entry ids,
  // or null when nothing is filtered; other wedges and empty arcs are dimmed.
- function mount(container,{data,firstYears=[],dimensions=[],mode='matter',semisimpleOnly=false,highlight=null,navigate=hash=>{root.location.hash=hash;}}){
+ function mount(container,{data,firstYears=[],dimensions=[],mode='matter',semisimpleOnly=false,highlight=null,selected=null,navigate=hash=>{root.location.hash=hash;}}){
    const L=layout(data,firstYears),N=L.order.length,entries=data.entries;
    const matter=mode!=='forces',fullRing=matter||!semisimpleOnly,outer=matter?RS+LS:fullRing?R2[1]:R1[1],BOX=box(outer);
    const lit=L.order.map(i=>!highlight||highlight.has(entries[i].id)),litBefore=[0];lit.forEach(x=>litBefore.push(litBefore[litBefore.length-1]+(x?1:0)));
@@ -89,7 +89,10 @@
      (matter?'<span class="map-key">Spike length · log papers</span>':'')+'<a class="map-download" href="#" download="bsm-atlas-map.svg">SVG</a>'+
      '<span class="map-note">'+fmt(N)+' entries, one wedge each. '+(matter?'Rings: semisimple algebra · full algebra · matter up to u(1) charges.':fullRing?'Rings: semisimple algebra · full algebra.':'Ring: semisimple algebra.')+'</span></figcaption></figure>';
    const canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d'),tip=container.querySelector('.map-tip'),reset=container.querySelector('.map-reset');
-   let cssW=0,cssH=0,dpr=1,vb=BOX,view={s:1,x:0,y:0},hover=null,colours=null;
+   let cssW=0,cssH=0,dpr=1,vb=BOX,view={s:1,x:0,y:0},hover=null,colours=null,pinned=null;
+   const position=new Map(L.order.map((i,p)=>[entries[i].id,p]));
+   // A pinned model stays outlined while the pointer moves elsewhere.
+   function select(id){pinned=matter&&id!=null&&position.has(id)?{type:'entry',p:position.get(id)}:null;request();return pinned?.p??null;}
 
    function theme(){
      const css=root.getComputedStyle(root.document.documentElement),v=name=>parse(css.getPropertyValue(name)||'#888');
@@ -129,6 +132,7 @@
      L.sems.forEach((s,i)=>{if(L.sems.length>1&&wide(s.end-s.start,R1[0]+40)&&wide((L.sems[i-1]||L.sems.at(-1)).end-(L.sems[i-1]||L.sems.at(-1)).start,R1[0]+40))rule(s.start,R1[0],ringEnd);});
      if(fullRing)L.fulls.forEach(f=>{if(wide(f.end-f.start,R2[0]))rule(f.start,R2[0],ringEnd);});
      if(matter)L.cells.forEach(x=>{if(wide(x.end-x.start,R3[0]))rule(x.start,R3[0],R3[1]);});
+     if(pinned)outline(pinned,k,px);
      if(hover)outline(hover,k,px);
    }
    function outline(h,k,px){
@@ -182,10 +186,11 @@
    function resize(){
      if(!canvas.isConnected){observer?.disconnect();themeObserver?.disconnect();return;}
      const width=Math.round(container.clientWidth||0);if(!width||width===cssW&&dpr===(root.devicePixelRatio||1))return;
-     cssW=Math.min(width,matter?MAX_WIDTH:FORCES_WIDTH);vb=BOX;if(canvas.parentNode?.style)canvas.parentNode.style.width=cssW+'px';
+     // Keep the zoomed view when the layout narrows, e.g. as a model is pinned.
+     const before=cssW;cssW=Math.min(width,matter?MAX_WIDTH:FORCES_WIDTH);vb=BOX;if(canvas.parentNode?.style)canvas.parentNode.style.width=cssW+'px';
      cssH=Math.round(cssW*vb.h/vb.w);dpr=root.devicePixelRatio||1;
      canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);
-     view={s:1,x:0,y:0};reset.hidden=true;draw();
+     if(before){const ratio=cssW/before;view.x*=ratio;view.y*=ratio;}else{view={s:1,x:0,y:0};reset.hidden=true;}draw();
    }
    function zoom(px,py,factor){
      const s=Math.min(300,Math.max(1,view.s*factor)),ratio=s/view.s;
@@ -225,7 +230,8 @@
    themeObserver?.observe(root.document.documentElement,{attributes:true,attributeFilter:['data-theme']});
    resize();
    const screen=(x,y)=>{const k=scale();return[(x-vb.x)*k+view.x,(y-vb.y)*k+view.y];};
-   return {layout:L,hit,screen,target,describe,toSVG,redraw:draw};
+   if(selected!=null)select(selected);
+   return {layout:L,hit,screen,target,describe,toSVG,select,redraw:draw};
  }
  root.AtlasMap={layout,mount};
 })(typeof window==='undefined'?globalThis:window);

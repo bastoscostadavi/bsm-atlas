@@ -501,3 +501,10 @@ a,button{transition:color .15s ease,background .15s ease}
 .display-toggle{display:inline-flex;gap:12px;margin-left:auto}
 .display-toggle .text-button{color:var(--muted)}
 .display-toggle .text-button[aria-pressed=true]{color:var(--ink);text-decoration:none;cursor:default}
+.map-layout{display:flex;gap:32px;align-items:flex-start}
+#map-figure{flex:1 1 auto;min-width:0}
+.map-entry{flex:0 0 360px;max-width:360px;max-height:calc(100vh - 48px);overflow:auto;position:sticky;top:24px;font-size:13px}
+.map-entry-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.map-entry-heading h2{font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
+.map-entry-open{margin:16px 0 0;font-size:12px}
+@media(max-width:1000px){.map-layout{flex-direction:column}.map-entry{flex-basis:auto;max-width:none;max-height:none;position:static;width:100%}}
