@@ -223,25 +223,17 @@ shareable URLs, using repeated `problem` and `mechanism` parameters. For example
 #entries?problem=dark_matter&mechanism=thermal_freeze_out&mechanism=coannihilation
 ```
 
-Only positive `addresses` (problem) and `implements` (mechanism) decisions create
-links. Absence, ambiguous decisions and failed processing create no links. Matching
-several selections is an entry-level intersection across papers; it does not imply
-the connections are realized together in the same paper or parameter choice.
-All classifications remain machine-extracted and provisional. Review flags are
-preserved, including those affecting model identification. Passing the automated
-checks does not verify the scientific interpretation.
+A link requires a literal keyword match in a linked paper’s title or abstract.
+Missing abstracts have incomplete coverage, while a complete search with no
+matches creates no links. There are no scientific classifications or review
+flags in this navigation layer.
 
-These layers are separate from the structural catalogue and its downloads.
-Luna associations retain their canonical inventory bindings when Terra reviews
-the model entries. Claims for replaced or withdrawn inventories are retained
-in `detached_models` in the literature store; the public layer includes claims
-with a matching current inventory and paper reference.
-The local research exports `problem-data.js` and `mechanism-data.js` are generated from the compact published
-baseline in `atlas/literature_baseline.json` and new paper-specific associations
-in `atlas/literature_links.json`. Neither paper text nor raw extraction responses
-are needed to reproduce these assets. The public site receives only their small
-membership/count indexes and demand-loaded evidence pages. Refresh all website data with `make build`,
-or rebuild the annotations separately with:
+These tables are separate from the structural catalogue and its downloads.
+The local exports `problem-data.js` and `mechanism-data.js` are generated from
+`atlas/topic-keywords.json` and `atlas/topic-metadata.json.gz`. Historical
+Luna judgments remain archived and are not merged into these assets. The public
+site receives membership/count indexes and demand-loaded matching passages.
+Refresh all website data with `make build`, or rebuild the topic tables with:
 
 ```sh
 python3 -B scripts/build_problem_preview.py
@@ -249,10 +241,10 @@ python3 -B scripts/build_mechanism_preview.py
 make build
 ```
 
-Both exporters reject changed baseline specifications and missing paper references
-for positive annotations, and omit removed catalogue entries. Each supports
-`--check` for verification without rewriting its asset. `make check` verifies
-that both assets match their compact inputs and tests evidence,
+Both exporters join matches only to current entry references and ignore metadata
+for a different arXiv version. Each supports `--check` for verification without
+rewriting its asset. `make check` verifies that both assets match their frozen
+keyword and metadata inputs and tests matching passages,
 multiple-selection intersections, catalogue integration, routes and controls.
 `make serve` previews the site locally. GitHub Pages publishes the website through
 the existing workflow; no server-side runtime is needed.
