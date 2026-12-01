@@ -1,0 +1,278 @@
+{
+  "minimal-fermion-scalar-preon-model": {
+    "fingerprint": "490b03ceb66f60724892055b7fd67a2932a4d3fd6cfc67ce5c24d301466e967a",
+    "reason": "Explicit user-requested withdrawal of the minimal fermion-scalar preon entry from the atlas. Preserve the source paper and original reviews; do not restore this inventory from automated approvals."
+  },
+  "one-family-neutral-right-handed-neutrino": {
+    "fingerprint": "af77b9da8dad23087dfa25a486200fbc85ea8c45fe03d9d18b878c786b0af6e1",
+    "reason": "Curator excludes this reviewed Higgsless or reduced-SM-generation inventory; do not restore it from historical extraction approvals."
+  },
+  "one-family-dirac-neutrino-hypercharge-family": {
+    "fingerprint": "72d49fce40dd6c6be74e8e2cc810665edeed9582a0d8c5fdcbd387da674a6162",
+    "reason": "Curator excludes this reviewed Higgsless or reduced-SM-generation inventory; do not restore it from historical extraction approvals."
+  },
+  "five-dimensional-point-interaction-sm-complex-singlet": {
+    "fingerprint": "ae5320d3e1cc6026dce5b4cbea358050a486665c25b9f7c7032d7ff1980ba6c2",
+    "reason": "4D-only atlas scope"
+  },
+  "five-dimensional-two-higgs-generation-toy-model": {
+    "fingerprint": "2cc9a28051b4dabc8d6a2c66e3df63b664cb922cc4190c02b33666091a5d1b4e",
+    "reason": "4D-only atlas scope"
+  },
+  "two-generation-type-i-seesaw": {
+    "fingerprint": "b57b157b15d95536e4bc53ed3f0ddcfbbc194816c01f7363458c557fe7f9f0f3",
+    "reason": "Curator excludes this reviewed Higgsless or reduced-SM-generation inventory; do not restore it from historical extraction approvals."
+  },
+  "five-dimensional-point-interactions-sm-singlet-neutrino-scalar": {
+    "fingerprint": "211e98da5b878cd90b902b7f3516dde1a317264268136f3081ac67aef97455a9",
+    "reason": "4D-only atlas scope"
+  },
+  "electroweak-model-without-higgs-particle": {
+    "fingerprint": "08bdec43a8bf0d6b33cd9b0cc2a946f86f947d158203d978d0414dc6dcfaff91",
+    "reason": "Curator excludes this reviewed Higgsless or reduced-SM-generation inventory; do not restore it from historical extraction approvals."
+  },
+  "sm-three-right-handed-neutrinos-neutrino-condensation": {
+    "fingerprint": "44dc17ded932ab4da3834aecce13c64a48647d1a5c10b5e950fd75e5db59cd91",
+    "reason": "Curator excludes this reviewed Higgsless or reduced-SM-generation inventory; do not restore it from historical extraction approvals."
+  },
+  "top-seesaw-four-fermion-eft": {
+    "fingerprint": "20d4c54dc9cb9441b8ffb72834f76ad2eae8ac5f4e8885336e9406243a18d3e9",
+    "reason": "Curator excludes this reviewed Higgsless or reduced-SM-generation inventory; do not restore it from historical extraction approvals."
+  },
+  "fermion-condensate-electroweak-model": {
+    "fingerprint": "7fc2d2a8ad6b819c2b1e036a9327ee289ac145813c6e7c1cb6ecb1f45bbaa889",
+    "reason": "Curator excludes this reviewed Higgsless or reduced-SM-generation inventory; do not restore it from historical extraction approvals."
+  },
+  "top-condensation-seesaw-fermionic-eft": {
+    "fingerprint": "35f754a7e210d60e2a38233099ed3e4dac99fd032578f77084679fdd69657720",
+    "reason": "Curator excludes this reviewed Higgsless or reduced-SM-generation inventory; do not restore it from historical extraction approvals."
+  },
+  "qcd-dual-electric-sm": {
+    "fingerprint": "9caff4f8d291a78904dcb45e1bd01f881e08bf6fb639ccf5e5c8a3f4ddd434d0",
+    "reason": "Curator excludes this reviewed Higgsless or reduced-SM-generation inventory; do not restore it from historical extraction approvals."
+  },
+  "sm-sextet-quark-doublet-no-higgs": {
+    "fingerprint": "854be69f36cdd5ca8d073f9f14665494e477497ee941e8532df0faefe25cc933",
+    "reason": "Curator excludes this reviewed Higgsless or reduced-SM-generation inventory; do not restore it from historical extraction approvals."
+  },
+  "warped-bulk-sm-fermions": {
+    "fingerprint": "6139c7c152e1e73fd7b7456673936a292e88388c281f126d52fc9319d49f0737",
+    "reason": "4D-only atlas scope"
+  },
+  "ued-orbifold-framework": {
+    "fingerprint": "e4cc75f4d32d28ff0e6b8b1628b913fa545de093820b6429b87db89d01cd6c89",
+    "reason": "4D-only atlas scope"
+  },
+  "five-dimensional-universal-extra-dimensions-sm-7518ce8d77e5": {
+    "fingerprint": "7518ce8d77e53973be8950401d7514318a581f873e31c049c713c6817dc783c3",
+    "reason": "4D-only atlas scope"
+  },
+  "five-dimensional-split-fermions-real-localizer": {
+    "fingerprint": "a4c79029020c79b7d495398d7aca5ec443046a007ac1f63524c3a4c97ac4ca24",
+    "reason": "4D-only atlas scope"
+  },
+  "five-dimensional-sm-one-flavon": {
+    "fingerprint": "d8c1076be7f17e4c9c72bd7516bec2566745d07926f6418471f3232bc65b8f3b",
+    "reason": "4D-only atlas scope"
+  },
+  "sued-one-singlet-fermion-real-scalar": {
+    "fingerprint": "0f1e255d95c69b485e011789128c1a9f1d8578f861e4f01dd4e2c955e268faea",
+    "reason": "4D-only atlas scope"
+  },
+  "five-dimensional-supersymmetric-sm-one-higgs-hypermultiplet": {
+    "fingerprint": "e80a55609abc93da309b753a846c484cf587ff4fcad7ba6c1239ad461b71db3a",
+    "reason": "4D-only atlas scope"
+  },
+  "point-interaction-5d-u1-prime-majorana": {
+    "fingerprint": "bd6c5c0987edff30457c5059fdcdc038b9ea7acba6c700e4c87a4cb525cf449e",
+    "reason": "4D-only atlas scope"
+  },
+  "six-dimensional-local-vortex-three-generations": {
+    "fingerprint": "5a3adc719de99b44c6968b25f1b6849af435d69a65a3a8f4f7f43c49dd8a1375",
+    "reason": "4D-only atlas scope"
+  },
+  "5d-ued-u1x-one-higgs": {
+    "fingerprint": "a5953cb391e55eb8f145accfb4b392d257b6404a7ff5864e9a29674948c2d8bd",
+    "reason": "4D-only atlas scope"
+  },
+  "5d-ued-u1x-two-higgs": {
+    "fingerprint": "3c53be5ebd75d74adae2336af44d3aaac9dd12656dd9305558ab9f77b8b973e7",
+    "reason": "4D-only atlas scope"
+  },
+  "warped-custodial-bulk-higgs": {
+    "fingerprint": "b50d660cff82819eb28af8400e26bfb5478e06d23407a99eea98cb7ac52a01aa",
+    "reason": "4D-only atlas scope"
+  },
+  "mchm14-five-dimensional-bulk": {
+    "fingerprint": "d80e71f72265ecbcbd539cfd7df670c3023a0430a6d01f07f7af2b929041b57c",
+    "reason": "4D-only atlas scope"
+  },
+  "gut-inspired-ghu-b-bulk-nf2-nv2": {
+    "fingerprint": "f75f992ed79ea7013dba2ffbb2a30835db1089de2510cf0e39a9127141cae873",
+    "reason": "4D-only atlas scope"
+  },
+  "gut-inspired-ghu-b-bulk-nf2-nv4": {
+    "fingerprint": "47f80218786d11720d4b9b8906e692b7fbf54f7cc165778ecafbfab82a262598",
+    "reason": "4D-only atlas scope"
+  },
+  "gut-inspired-ghu-b-bulk-nf4-nv2": {
+    "fingerprint": "d54282783d672eb85fa02fe7f9d5b552b0d03b873aa5fc2932804e9a1e2656fc",
+    "reason": "4D-only atlas scope"
+  },
+  "mchm-msw-five-dimensional-bulk": {
+    "fingerprint": "c244a5cd4fb7c32d5a7cde72cfeae4416e5883a239bac677cc7ece042e00f3d0",
+    "reason": "4D-only atlas scope"
+  },
+  "su5-five-dimensional-one-generation-baseline": {
+    "fingerprint": "51239ffe9760bbce27016d65ab9f2ff7064650c505e41c1890bdc19d3fefd5ec",
+    "reason": "4D-only atlas scope"
+  },
+  "su5-domain-wall-one-family-5d": {
+    "fingerprint": "154e58ab1f3ccf15e5f6a870d34502b83f6cb959184db5c041805d7b2b0f5682",
+    "reason": "4D-only atlas scope"
+  },
+  "five-dimensional-su5-domain-wall-three-generations": {
+    "fingerprint": "c5eb0d763f6158013fab1452622ff504f169c7ef8bf0fff7964a87c8c8d0f9c2",
+    "reason": "4D-only atlas scope"
+  },
+  "su5-a4-domain-wall-5d": {
+    "fingerprint": "abd575ce35e5c5a0f98e2b2b986d12ca6d142356979166f4b031ef910bbb257b",
+    "reason": "4D-only atlas scope"
+  },
+  "su5-five-dimensional-simple-anomaly-free-set": {
+    "fingerprint": "5994f1cba96e873308bcc13d8573a4cf747c8e41b37e496eb2686985d032ef97",
+    "reason": "4D-only atlas scope"
+  },
+  "su5-five-dimensional-minimal-anomaly-free-set": {
+    "fingerprint": "692960a0ac57549bcb93f584761990ca3708df377265c64f6c505252da37a5cc",
+    "reason": "4D-only atlas scope"
+  },
+  "su5-five-dimensional-orbifold-gut-hypermultiplets": {
+    "fingerprint": "8d68d30e2d9f8f51f509971299491350f8020ba776ea8faa71f50c23afb78cb3",
+    "reason": "4D-only atlas scope"
+  },
+  "su6-5d-gauge-higgs": {
+    "fingerprint": "e2bf5aa1e987c40df15447803e23b9594f6576b6165f0396373fa57f0cbd9e1d",
+    "reason": "4D-only atlas scope"
+  },
+  "su6-5d-grand-gauge-higgs-no-adjoint": {
+    "fingerprint": "1f3686770d20986d44728da78076be60952f2fa426122fb088bc69da76d73bd6",
+    "reason": "4D-only atlas scope"
+  },
+  "su6-five-dimensional-gauge-higgs-grand-unification": {
+    "fingerprint": "f59ea8cddae50e97a809007815b482eee1e3f70429d59ee4d711b259e10eb9ff",
+    "reason": "4D-only atlas scope"
+  },
+  "su6-5d-grand-gauge-higgs-one-adjoint": {
+    "fingerprint": "6a027a748c99a449b37c9fb4534727108040cd526e49402de5ecf8934dd078d0",
+    "reason": "4D-only atlas scope"
+  },
+  "su6-5d-grand-gauge-higgs-two-adjoints": {
+    "fingerprint": "365117ec82e718dffb7c9c57d69a262da07433920d744357a06943de75ae615a",
+    "reason": "4D-only atlas scope"
+  },
+  "su6-5d-grand-gauge-higgs-three-adjoints": {
+    "fingerprint": "cbb01bb3e70ed50d7ef4bdf7c0c1cf2f503890f97df6e98444ee2cf84f066eb1",
+    "reason": "4D-only atlas scope"
+  },
+  "su6-5d-grand-gauge-higgs-four-adjoints": {
+    "fingerprint": "a72864b45490627c52cdbccf405e2f7b9cd4f7a1a3442134ec6705b482689792",
+    "reason": "4D-only atlas scope"
+  },
+  "su6-5d-grand-gauge-higgs-twenty-adjoints": {
+    "fingerprint": "da5d8806d9ff2d46d16348237bf6f555f5afe81b0cbfb119b8cd764659f5228b",
+    "reason": "4D-only atlas scope"
+  },
+  "su6-5d-grand-gauge-higgs-twenty-one-adjoints": {
+    "fingerprint": "62dcb6216a637a48d8f85bbadab0eca8a4f3ac31bb2314768be53e998e1cd003",
+    "reason": "4D-only atlas scope"
+  },
+  "5d-so10-two-complex-vector-higgs": {
+    "fingerprint": "f7e51584dc05a82808364b72b4debdf314608876191a04cbb2e560025aabd971",
+    "reason": "4D-only atlas scope"
+  },
+  "so10-five-dimensional-domain-wall": {
+    "fingerprint": "0ed170222d165cfcd7e2541d40b588a83a5b6b0c2331abdd857259fec1aa3233",
+    "reason": "4D-only atlas scope"
+  },
+  "so10-gghu-one-vector-one-adjoint": {
+    "fingerprint": "a3b98690ac9a96a00837666b797991adaf34885a5e76491238646840bae75f5b",
+    "reason": "4D-only atlas scope"
+  },
+  "so10-gghu-two-vector-one-adjoint": {
+    "fingerprint": "2e231ef46fabeefcb60f34930ff9a37a75eec1de8b8210bc2383151b0944a644",
+    "reason": "4D-only atlas scope"
+  },
+  "six-dimensional-so10-two-hypermultiplets": {
+    "fingerprint": "f36b48199813bf116fe4b81ef59deb35a3c01349abde5d73d0f82c205203aacd",
+    "reason": "4D-only atlas scope"
+  },
+  "so11-six-dimensional-bulk": {
+    "fingerprint": "2b5dfc1444390a6e3d121e0839d748a6f781b2aefc6f71054d812e73e35db45a",
+    "reason": "4D-only atlas scope"
+  },
+  "qllr-five-dimensional-split-fermions": {
+    "fingerprint": "ca856cbcfc440eea30518abc74ff1fa11d3d3dc2766ea5f2a104c35e39e79c5e",
+    "reason": "4D-only atlas scope"
+  },
+  "su7-six-dimensional-two-adjoint-scalars": {
+    "fingerprint": "7aa4c7f6d96cf521875bde9aed1e6dd2f84f281bcd091320c1123e7a7872ff8c",
+    "reason": "4D-only atlas scope"
+  },
+  "su7-six-dimensional-21-35-scalars": {
+    "fingerprint": "d8201da4cf1d6042fdf38cb8fca0d3d5a5bf785b9939c5b2c4dea538a0b4420e",
+    "reason": "4D-only atlas scope"
+  },
+  "su7-5d-gauge-higgs": {
+    "fingerprint": "45ffbf99d22eb1f2a7a218a421d790d11d19c350734c67f6927078a7b1fbe2cb",
+    "reason": "4D-only atlas scope"
+  },
+  "su7-gghu-two-symmetric-fermions": {
+    "fingerprint": "f2d22244472dfe9d6aaf65a3bacbe57c41fa26e3253c6faac40664d59f5794fa",
+    "reason": "4D-only atlas scope"
+  },
+  "su7-gghu-fundamental-antisymmetric-adjoint": {
+    "fingerprint": "abb0e0a3d955dc63dd7a922383920b5541e26326d0d07e68e0654ea97764bb17",
+    "reason": "4D-only atlas scope"
+  },
+  "e6-gghu-two-27-three-adjoint": {
+    "fingerprint": "a6880787b363396438036437441b73070a9b735b780fc0a97428947ffa6b16e8",
+    "reason": "4D-only atlas scope"
+  },
+  "e6-gghu-four-27-three-adjoint": {
+    "fingerprint": "9e7a05fdcf404820122b7050e5b4a4a8cdd030b1a508ea8debe6898c0a4ba8c6",
+    "reason": "4D-only atlas scope"
+  },
+  "su8-gghu-two-symmetric-fermions": {
+    "fingerprint": "854aac11e5b8ed27350d8e406bf51016e5b7f9d238fdb57d885af6b53de1709c",
+    "reason": "4D-only atlas scope"
+  },
+  "su8-gghu-fundamental-antisymmetric-adjoint": {
+    "fingerprint": "4c08279588a1e98b7ef5832a1b30824adcbfaf4578cf05af4b6d89ffd0ddf95b",
+    "reason": "4D-only atlas scope"
+  },
+  "su8-six-dimensional-vectorlike-56": {
+    "fingerprint": "dc004576e0cab384635372ac484d8fd8bef4e96aa1e56182f3d0b09115c651eb",
+    "reason": "4D-only atlas scope"
+  },
+  "su9-six-dimensional-vectorlike-84": {
+    "fingerprint": "64acc12acd49a8a7583e8281b34057317626683763b63eafc81c223e366380bb",
+    "reason": "4D-only atlas scope"
+  },
+  "su14-6d-family-gauge-higgs": {
+    "fingerprint": "1fa5233593d57b5b278efbce856c251fa9dba4c3e17ebce995d26e6014f72482",
+    "reason": "4D-only atlas scope"
+  },
+  "su16-six-dimensional-bulk": {
+    "fingerprint": "58d06a2a693cc9af926b9121fc882dfffb9535bbcc7d8695b353a6daffd7f015",
+    "reason": "4D-only atlas scope"
+  },
+  "so32-six-dimensional-bulk-three-weyl-pairs": {
+    "fingerprint": "4c56dc50ac97b87ecb6e5e9b7d02e419b86f1f9242896d927101239f8b410076",
+    "reason": "4D-only atlas scope"
+  },
+  "su19-six-dimensional-bulk-four-weyl-171": {
+    "fingerprint": "fd683bf25be133f155b10ca462c28060134838c031c1f756ea36f4279c4bfe43",
+    "reason": "4D-only atlas scope"
+  }
+}
