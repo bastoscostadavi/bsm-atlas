@@ -60,7 +60,8 @@ const root={document:{documentElement:{}},devicePixelRatio:1,requestAnimationFra
 root.window=root;vm.runInNewContext(source.replace("typeof window==='undefined'?globalThis:window",'window'),root);
 const visited=[];
 const view=root.AtlasMap.mount(container,{data:fixture,firstYears:years,dimensions:[1000,188,242,242,50],navigate:hash=>visited.push(hash)});
-assert(container.innerHTML.includes('Matter dimension')&&container.innerHTML.includes('Spike length · log papers'));
+assert(container.innerHTML.includes('Matter dimension'));
+assert(container.innerHTML.includes('Rings: 2 semisimple algebras · 3 full gauge algebras · 4 matter classes up to u(1) charges · 5 entries, one spike each, length log of linked papers.'));
 assert.deepEqual(canvasText,[],'The map has no radial number marks');
 assert(!container.innerHTML.includes('su(5)</'),'Algebra names appear only on hover');
 assert(container.innerHTML.includes('>1995</span>')&&container.innerHTML.includes('>2020</span>'));
@@ -104,8 +105,8 @@ function mounted(options){
 }
 const forces=mounted({mode:'forces',highlight:new Set(['e3','e5'])});
 assert(!forces.holder.innerHTML.includes('Spike length')&&!forces.holder.innerHTML.includes('Matter dimension'));
-assert(forces.holder.innerHTML.includes('Rings: semisimple algebra · full algebra.'));
-assert(!forces.holder.innerHTML.includes('one wedge each'),'Forces counts algebras, so the entry caption is omitted');
+assert(forces.holder.innerHTML.includes('Rings: 2 semisimple algebras · 3 full gauge algebras. Arcs are sized by their entries.'));
+assert(!forces.holder.innerHTML.includes('spike'));
 assert.equal(forces.point(216,.3),null);assert.equal(forces.point(300,.3),null);
 assert.match(forces.view.describe(forces.point(138,.1)),/Rank 3 · 4 entries · 1 matches the current selection/);
 assert.match(forces.view.describe(forces.point(177,.7)),/Rank 5 · 1 entry · none match the current selection/);
@@ -114,7 +115,7 @@ assert.equal((forcesSVG.match(/<path /g)||[]).length,2+3+4,'Matching wedges are 
 assert(!forcesSVG.includes('fill="rgb(29,145,192)"'),'The unmatched rank-5 arc is dimmed');
 const semisimple=mounted({mode:'forces',semisimpleOnly:true});
 assert.equal(semisimple.point(177,.7).type,'sem','Without u(1) factors the semisimple ring takes the full-algebra band');assert.equal((semisimple.view.toSVG().match(/<path /g)||[]).length,2);
-assert(semisimple.holder.innerHTML.includes('Ring: semisimple algebra.'));
+assert(semisimple.holder.innerHTML.includes('Ring: 2 semisimple algebras. Arcs are sized by their entries.'));
 // Matter display with a filter: unmatched spikes fade, matched ones keep their colour.
 const filtered=mounted({highlight:new Set(['e1'])});
 assert.match(filtered.view.describe(filtered.point(216,.5)),/1 entry · 1 matches the current selection/);
@@ -127,7 +128,7 @@ const cores=mounted({semisimpleOnly:true});
 assert.equal(cores.point(177,.1).type,'sem');
 assert.equal(cores.view.target(cores.point(216,.1)),'#cores?core=c1');
 assert.match(cores.view.describe(cores.point(216,.1)),/Matter, u\(1\) factors omitted · dimension 242 · 3 entries/);
-assert(cores.holder.innerHTML.includes('Rings: semisimple algebra · matter, u(1) factors omitted.'));
+assert(cores.holder.innerHTML.includes('Rings: 2 semisimple algebras · 3 semisimple matter spectra. Arcs are sized by their entries.'));
 assert.equal((cores.view.toSVG().match(/<path /g)||[]).length,2+3,'Semisimple matter draws rings only, no entry spikes');
 assert.equal(cores.point(300,.1),null);assert.equal(cores.view.select('e1'),null);
 assert(!cores.holder.innerHTML.includes('Spike length')&&!cores.holder.innerHTML.includes('First paper'));
