@@ -105,6 +105,7 @@ function mounted(options){
 const forces=mounted({mode:'forces',highlight:new Set(['e3','e5'])});
 assert(!forces.holder.innerHTML.includes('Spike length')&&!forces.holder.innerHTML.includes('Matter dimension'));
 assert(forces.holder.innerHTML.includes('Rings: semisimple algebra · full algebra.'));
+assert(!forces.holder.innerHTML.includes('one wedge each'),'Forces counts algebras, so the entry caption is omitted');
 assert.equal(forces.point(216,.3),null);assert.equal(forces.point(300,.3),null);
 assert.match(forces.view.describe(forces.point(138,.1)),/Rank 3 · 4 entries · 1 matches the current selection/);
 assert.match(forces.view.describe(forces.point(177,.7)),/Rank 5 · 1 entry · none match the current selection/);

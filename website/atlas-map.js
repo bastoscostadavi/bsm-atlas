@@ -122,7 +122,7 @@
      (withSpikes&&L.y0!=null?'<span class="map-key"><span class="map-year">'+(L.y0<y0?'≤':'')+y0+'</span><span class="map-gradient" style="background:'+gradient+'"></span><span class="map-year">'+L.y1+'</span><span>First paper</span></span>':'')+
      (matter&&sized?'<span class="map-key"><span class="map-year">≤10²</span><span class="map-gradient map-size-gradient"></span><span class="map-year">≥10⁴</span><span>Matter dimension</span></span>':'')+
      (withSpikes?'<span class="map-key">Spike length · log papers</span>':'')+'<a class="map-download" href="#" download="bsm-atlas-map.svg">SVG</a>'+
-     '<span class="map-note">'+fmt(N)+' entries, one wedge each. '+(byCore?'Rings: semisimple algebra · matter, u(1) factors omitted.':matter?'Rings: semisimple algebra · full algebra · matter up to u(1) charges.':fullRing?'Rings: semisimple algebra · full algebra.':'Ring: semisimple algebra.')+'</span></figcaption></figure>';
+     '<span class="map-note">'+(matter?fmt(N)+' entries, one wedge each. ':'')+(byCore?'Rings: semisimple algebra · matter, u(1) factors omitted.':matter?'Rings: semisimple algebra · full algebra · matter up to u(1) charges.':fullRing?'Rings: semisimple algebra · full algebra.':'Ring: semisimple algebra.')+'</span></figcaption></figure>';
    const canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d'),tip=container.querySelector('.map-tip'),reset=container.querySelector('.map-reset');
    let cssW=0,cssH=0,dpr=1,vb=BOX,view={s:1,x:0,y:0},hover=null,colours=null,pinned=null;
    const position=new Map(L.order.map((i,p)=>[entries[i].id,p]));
