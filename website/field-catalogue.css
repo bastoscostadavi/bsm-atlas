@@ -498,12 +498,7 @@ a,button{transition:color .15s ease,background .15s ease}
 .map-gradient{width:88px;height:8px;margin:0 4px;border-radius:4px}
 .map-download{margin-left:auto}
 .map-note{flex-basis:100%}
-.display-toggle{display:inline-flex;gap:12px}
-.notation-toggle{display:inline-flex;gap:12px;margin-left:auto;padding-right:14px;border-right:1px solid var(--line)}
-.notation-toggle[hidden]+.display-toggle{margin-left:auto}
-.notation-toggle .text-button{color:var(--muted)}
-.notation-toggle .text-button[aria-pressed=true]{color:var(--ink);text-decoration:none;cursor:default}
-@media(max-width:640px){.notation-toggle{order:5;flex-basis:100%;margin-left:0;padding:6px 0 0;border:0;gap:14px}}
+.display-toggle{display:inline-flex;gap:12px;margin-left:auto}
 .display-toggle .text-button{color:var(--muted)}
 .display-toggle .text-button[aria-pressed=true]{color:var(--ink);text-decoration:none;cursor:default}
 .map-entry{max-width:760px;margin:28px auto 0;font-size:13px;scroll-margin-bottom:24px}
@@ -533,3 +528,10 @@ a,button{transition:color .15s ease,background .15s ease}
 .filter-fields .connection-picker-options{position:absolute;z-index:6;top:calc(100% + 6px);left:0;width:max(100%,300px);max-height:340px;background:var(--paper);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 30px #0000001f;padding:0 0 10px}
 @media(max-width:900px){.filter-panel[open]>.filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-fields .connection-selection{grid-column:1/-1;justify-content:flex-start}.filter-fields .semisimple-toggle{grid-column:1/-1}}
 @media(max-width:560px){.filter-panel[open]>.filter-fields{grid-template-columns:1fr;padding:16px}.filter-fields .connection-picker-options{width:100%}}
+.rep-hover{cursor:help;border-bottom:1px dotted transparent}
+.rep-hover:hover,.rep-hover:focus{border-bottom-color:var(--muted);outline:0}
+.rep-tooltip{position:fixed;z-index:20;display:flex;flex-direction:column;gap:8px;max-width:360px;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 30px #0000001f;font-size:12px;pointer-events:none}
+.rep-tooltip[hidden]{display:none}
+.rep-card-row{display:flex;align-items:center;gap:10px}
+.rep-card-row>.notation-label{flex:0 0 52px;font-size:10px;color:var(--muted)}
+.rep-tooltip .young-block{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}

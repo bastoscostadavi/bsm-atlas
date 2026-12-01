@@ -119,10 +119,9 @@ opening another model replaces the expanded one. Field records load only for
 the expanded entry. `#entry/ID` opens its overview; `?panel=references` (or
 `properties`, `problems`, `mechanisms`) also opens the corresponding panel.
 
-A text switch beside **List · Map** chooses how matter representations are shown —
-Dimensions, Dynkin labels, Young diagrams or Compare — wherever matter tables
-appear (the list, or a model pinned below the map); the choice is kept as
-`notation=` in the URL. “Download”
+Matter tables show representations by their dimensions; hovering or focusing a
+representation shows its Dynkin labels and Young diagram in a small card. Older
+links with `notation=dynkin`, `young` or `compare` still render that notation. “Download”
 opens complete dataset downloads: CSV for all groups or entries in the current
 view, plus the full catalogue in JSON or SQLite. Search and filter selections
 are not applied to these files; problem and mechanism annotations are excluded.

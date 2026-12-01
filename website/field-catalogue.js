@@ -4,7 +4,6 @@
  const math=x=>esc(x).replace(/bar\(([^()]*)\)/g,(_,label)=>'<span class="rep-conjugate" aria-label="conjugate '+label+'">'+label+'</span>');
  const shorthand=x=>({'g_SM':'𝔤<sub>SM</sub>','R_SM':'R<sub>SM</sub>','F_SM':'F<sub>SM</sub>','H_SM':'H<sub>SM</sub>','R_MSSM':'R<sub>MSSM</sub>'}[x]||math(x));
  const notationModes={dimensions:'Dimensions',dynkin:'Dynkin labels',young:'Young diagrams',compare:'Compare notations'};
- const notationShort={dimensions:'Dimensions',dynkin:'Dynkin',young:'Young',compare:'Compare'};
  const sourceURL=p=>p.url||'https://arxiv.org/abs/'+p.arxiv;
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  function arxivDate(paper){
@@ -112,7 +111,10 @@
    if(mode==='dynkin')return weights;
    if(mode==='young')return diagrams;
    if(mode==='compare')return '<div class="representation-compare">'+readable+'<span class="dynkin-alternative"><span class="notation-label">Dynkin</span>'+weights+'</span>'+diagrams+'</div>';
-   return readable;
+   // Tables show dimensions; hovering or focusing a representation shows its
+   // Dynkin labels and Young diagram in a floating card (see repCard below).
+   const card='<span class="rep-card" hidden><span class="rep-card-row"><span class="notation-label">Dynkin</span>'+weights+'</span><span class="rep-card-row"><span class="notation-label">Young</span>'+diagrams+'</span></span>';
+   return '<span class="rep-hover" tabindex="0"><span class="math">'+math(d)+'</span>'+card+'</span>';
  }
  function templateTable(template){return '<div class="matrix-wrap"><table class="template-table" aria-label="'+esc(template.name)+' reference"><thead><tr><th>Spacetime</th><th>𝔤<sub>SM</sub> · dimensions / Dynkin</th><th>Multiplicity</th></tr></thead><tbody>'+template.rows.map(row=>'<tr><td class="math">'+esc(row.lorentz.label).replaceAll('1/2','½')+'</td><td>'+representationMarkup(row.components,'dimensions')+'<span class="baseline-dynkin math">'+esc(dynkinTuple(row.components))+'</span></td><td>'+row.copies+'</td></tr>').join('')+'</tbody></table></div>';}
 
@@ -623,12 +625,6 @@
      const semisimple='<label class="semisimple-toggle" title="Compare semisimple parts with u(1) factors omitted"><input id="semisimple-only" type="checkbox"'+(['algebras','cores'].includes(level())?' checked':'')+'><span>Semisimple part only</span></label>';
      return '<form id="property-filter-form" class="property-filters" aria-label="Property filters">'+anomaly+range('physical','Physical parameters')+semisimple+'<button type="submit" class="sr-only">Apply filters</button></form>';
    }
-   // Matter notation: a text switch beside List · Map, shown only where matter
-   // tables appear (the list, or a model pinned below the map).
-   function notationToggle(isGauge){
-     return '<span class="notation-toggle" role="group" aria-label="Matter representation notation"'+(isGauge||state.display==='map'&&!state.pin?' hidden':'')+'>'+
-       Object.keys(notationModes).map(id=>'<button type="button" class="text-button" data-notation="'+id+'" title="'+notationModes[id]+'" aria-pressed="'+(state.mode===id)+'">'+notationShort[id]+'</button>').join('')+'</span>';
-   }
    function catalogue(){
      const current=level(),isCores=current==='cores',isAlgebras=current==='algebras',isFullAlgebras=current==='full-algebras',isGauge=isAlgebras||isFullAlgebras;
      const semisimpleOnly=isAlgebras||isCores;
@@ -651,7 +647,7 @@
        '<details class="filter-panel"'+(active||semisimpleOnly?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+'</div></details>'+
        '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Entry authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Entry authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
        (p?'<div class="selected-paper">'+paperDate(p)+'<a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></div>':'')+
-       '<div class="results-bar"><span id="result-count"></span>'+notationToggle(isGauge)+'<span class="display-toggle" role="group" aria-label="Display">'+[['','List'],['map','Map']].map(([value,label])=>'<button type="button" class="text-button" data-display="'+value+'" aria-pressed="'+(state.display===value)+'">'+label+'</button>').join('')+'</span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
+       '<div class="results-bar"><span id="result-count"></span><span class="display-toggle" role="group" aria-label="Display">'+[['','List'],['map','Map']].map(([value,label])=>'<button type="button" class="text-button" data-display="'+value+'" aria-pressed="'+(state.display===value)+'">'+label+'</button>').join('')+'</span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
        '<div id="model-entries" aria-label="Model entries"></div>';
    }
    function mapYears(){
@@ -681,7 +677,6 @@
    }
    async function pin(id){
      state.pin=entryById.get(id)?.id||'';url();mapView?.select?.(state.pin||null);pinPanel();
-     const toggle=document.querySelector?.('.notation-toggle');if(toggle)toggle.hidden=!state.pin;
      if(!state.pin||!data._store)return;
      const wanted=state.pin;
      try{await data._store.body(wanted);}catch(error){const panel=document.getElementById('map-entry');if(panel&&state.pin===wanted)panel.innerHTML='<p role="alert">'+esc(error.message)+'</p>';return;}
@@ -821,10 +816,6 @@
      });
      content.addEventListener('click',e=>{
        if(e.target.closest('[data-load-retry]')){render();return;}
-       const notation=e.target.closest('[data-notation]');
-       if(notation){if(state.mode!==notation.dataset.notation){state.mode=notation.dataset.notation;url();
-         document.querySelectorAll?.('[data-notation]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.notation===state.mode)));
-         if(state.display==='map')pinPanel();else rows();}return;}
        const display=e.target.closest('[data-display]');
        if(display){if(state.display!==display.dataset.display){state.display=display.dataset.display;url();render();}return;}
        if(e.target.closest('[data-reload-catalogue]')){root.location.reload();return;}
@@ -862,6 +853,22 @@
        }else if(e.target.closest('[data-close]')){state.panel='overview';url();rows();}
        else if(e.target.closest('[data-reset]')){Object.assign(state,Object.fromEntries(catalogueFilterKeys.map(key=>[key,''])),{open:'',limit:20});state.connections.problems=[];state.connections.mechanisms=[];url();render();}
      });
+     // One floating card for representation details, positioned in the
+     // viewport so scrolling table wrappers never clip it.
+     let repCard=null;
+     const hideRep=()=>{if(repCard)repCard.hidden=true;};
+     const showRep=target=>{
+       const cell=target?.closest?.('.rep-hover'),source=cell?.querySelector?.('.rep-card');if(!source||!document.body)return hideRep();
+       if(!repCard){repCard=document.createElement('div');repCard.className='rep-tooltip';repCard.setAttribute('role','tooltip');document.body.appendChild(repCard);}
+       repCard.innerHTML=source.innerHTML;repCard.hidden=false;
+       const box=cell.getBoundingClientRect(),w=repCard.offsetWidth,h=repCard.offsetHeight,vw=root.innerWidth||document.documentElement.clientWidth;
+       repCard.style.left=Math.max(8,Math.min(vw-w-8,box.left+box.width/2-w/2))+'px';
+       repCard.style.top=(box.top-h-8>8?box.top-h-8:box.bottom+8)+'px';
+     };
+     content.addEventListener('mouseover',e=>{if(e.target.closest?.('.rep-hover'))showRep(e.target);});
+     content.addEventListener('mouseout',e=>{if(e.target.closest?.('.rep-hover')&&!e.relatedTarget?.closest?.('.rep-hover'))hideRep();});
+     content.addEventListener('focusin',e=>showRep(e.target));content.addEventListener('focusout',hideRep);
+     root.addEventListener?.('scroll',hideRep,{passive:true});
      // Topic dropdowns close on an outside click or Escape.
      const closePickers=target=>document.querySelectorAll?.('.connection-picker[open]').forEach(picker=>{if(!target||!picker.contains(target))picker.open=false;});
      document.addEventListener?.('click',e=>closePickers(e.target));
