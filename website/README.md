@@ -95,12 +95,14 @@ the cache. GitHub retains the latest pending deployment.
 
 ## Interface
 
-**Conventions** (`#conventions`) combines the Notation and Model properties
-sections in one column, with shared text width, typography and heading spacing.
-In-page links use `#conventions/notation` and
-`#conventions/properties`; the old `#notation` and `#properties` links still
-open the corresponding section. Entry calculation-method links point directly
-to Model properties. The main navigation has a single Conventions link.
+**Conventions** (`#conventions`) has five independently expandable sections:
+Notation, Model properties, Authors, Problems and Mechanisms. All start closed;
+direct links such as `#conventions/properties` open the requested section.
+The other section keys are `notation`, `authors`, `problems` and `mechanisms`.
+Problems and Mechanisms contain short descriptions and deliberately empty
+`data-layer-build` slots beneath **How we build it**, ready for the construction
+text. The old `#notation`, `#properties` and authorship-guidance links still open
+the corresponding section. Entry calculation-method links open Model properties.
 
 Forces and Matter initially lists model names only. Selecting a name expands
 its gauge algebra, matter table, attribution and controls for properties,
@@ -156,6 +158,8 @@ directory on demand, with accent-insensitive prefix search and 20 names per page
 Each author links to their atlas entries, with the source paper and date. The
 page contains the searchable directory, entry counts and download links;
 individual profiles list the author's entries and supporting papers.
+The authorship convention is explained at `#conventions/authors`; the previous
+`#authors?about=entry-authors` link redirects there.
 Direct profiles use `#author/<id>?page=...`; directory searches use
 `#authors?search=...&page=...`. Neither view loads field bodies or the bibliography.
 
@@ -183,20 +187,22 @@ PNG is 1200 × 630. Their URLs are versioned when the images change.
 
 ## Problems and mechanisms
 
-`#problems` and `#mechanisms` are separate browsing pages. Each offers a
-searchable, category-grouped list of checkboxes and a list of matching model
-entries in catalogue order. Selecting several terms retains only entries linked
-to every selected term. The mechanism layer includes all 31 definitions; the
+The main navigation no longer has standalone Problems or Mechanisms pages.
+Their descriptions are in Conventions; model browsing uses the searchable,
+category-grouped selectors inside catalogue Filters. Selecting several terms
+retains only entries linked to every selected term. The mechanism layer includes all 31 definitions; the
 problem layer retains its 13 visible definitions, omitting the established-theory
 dynamics category from the original experiment.
 
-Both pages retain rationales, short source quotations, locators and the specific
+Entry panels retain rationales, short source quotations, locators and the specific
 automated source-check flags. Evidence is fetched only when its disclosure is opened,
 and is paginated by at most 20 associations and a target byte budget per page. Entry details offer separate Problems and
 Mechanisms buttons. An unassessed entry is distinguished from an assessed entry
 with no detected positive links. `#entry/<id>?panel=mechanisms` opens the mechanism
 evidence directly; the existing Problems panel and old single-problem URLs remain
-supported. `#problems?about=layer` explains both annotation layers.
+supported. Bare `#problems` and `#mechanisms` links open their Conventions
+sections. Old links carrying selections open the same selections in Forces and
+Matter; `#problems?about=layer` opens the Problems explanation.
 
 The Catalogue's **Filters** disclosure includes Problems and Mechanisms pickers.
 All selections are intersected with each other and with the catalogue search

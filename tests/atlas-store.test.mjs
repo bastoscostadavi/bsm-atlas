@@ -106,7 +106,7 @@ assert(!authorNodes.get('view-content').innerHTML.includes('earliest paper linke
 assert(authorNodes.get('view-content').innerHTML.includes('href="#entry/'));
 assert.equal(authorNodes.get('page-title').textContent,'Authors');
 context.location.hash='#conventions/notation';authorApp.route();authorApp.render();
-assert(authorNodes.get('view-content').innerHTML.includes('<h3>Entry authors</h3>'));
+assert(authorNodes.get('view-content').innerHTML.includes('data-conventions-section="authors"'));
 assert(authorNodes.get('view-content').innerHTML.includes('authors of the earliest paper currently linked to an entry'));
 context.location.hash='#authors?search=Ma&page=2';authorApp.route();
 assert.equal(authorApp.state.author,'');assert.equal(authorApp.state.authorQuery,'Ma');assert.equal(authorApp.state.authorPage,2);

@@ -230,14 +230,27 @@
    function downloadLink(name){return data.downloads?.[name]||({catalogue:'catalogue.json',sqlite:'downloads/field-catalogue.sqlite'}[name]||'downloads/'+name+'.csv');}
    function route(){
      ++renderGeneration;root.clearTimeout?.(entrySearchTimer);state.referencePage=1;
-     const [raw,query='']=location.hash.slice(1).split('?');
+     let [raw,query='']=location.hash.slice(1).split('?');
      const p=new URLSearchParams(query);
+     let moved=false;
+     if(raw==='authors/guide'||raw==='authors'&&p.get('about')==='entry-authors'){
+       raw='conventions/authors';p.delete('about');p.delete('search');p.delete('page');moved=true;
+     }
+     const oldLayer=raw.split('/')[0];
+     if(['problems','mechanisms'].includes(oldLayer)){
+       const term=raw.includes('/')?decodeURIComponent(raw.slice(oldLayer.length+1)):'';
+       if(term)p.append(oldLayer==='problems'?'problem':'mechanism',term);
+       if(term||p.has('problem')||p.has('mechanism')||p.get('search')){
+         raw='entries';if(p.get('search'))p.set('q',p.get('search'));p.delete('search');p.delete('about');p.delete('category');
+       }else{raw='conventions/'+oldLayer;p.delete('about');}
+       moved=true;
+     }
+     if(moved)history.replaceState(null,'','#'+raw+(p.size?'?'+p:''));
      if(p.has('notation'))state.mode=Object.hasOwn(notationModes,p.get('notation'))?p.get('notation'):'dimensions';
      state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':raw.startsWith('author/')?'authors':raw==='notation'||raw==='properties'||raw==='conventions'||raw.startsWith('conventions/')?'conventions':['atlas','sources','authors','map'].includes(raw)?raw:'catalogue';
-     state.conventionsSection=raw==='notation'||raw==='conventions/notation'?'notation':raw==='properties'||raw==='conventions/properties'?'properties':'';
+     state.conventionsSection=raw==='notation'?'notation':raw==='properties'?'properties':raw.startsWith('conventions/')&&['notation','properties','authors','problems','mechanisms'].includes(raw.slice(12))?raw.slice(12):'';
      if(connectionExplorer)state.connections=connectionExplorer.parse(location.hash);
      state.panel=['references','problems','mechanisms','properties','attribution'].includes(p.get('panel'))?p.get('panel'):'overview';
-     state.problemLayer=['problems','mechanisms'].includes(state.view)&&p.get('about')==='layer';
      if(state.view==='problems'){
        state.problem=raw.startsWith('problems/')?decodeURIComponent(raw.slice(9)):'';
        state.problemQuery=(p.get('search')||'').trim();
@@ -451,8 +464,15 @@
      }).join('')+(entries.length>visible.length?'<button class="load-more" data-more>Show more models ('+(entries.length-visible.length)+' remaining)</button>':'')+(!entries.length?'<p class="empty">No entries match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
-   function conventions(){return '<nav class="conventions-navigation" aria-label="Conventions sections"><a href="#conventions/notation">Notation</a><a href="#conventions/properties">Model properties</a></nav>'+notation()+propertiesGuide();}
-   function notation(){return '<section id="notation" tabindex="-1" aria-labelledby="notation-heading"><h2 class="conventions-heading" id="notation-heading">Notation</h2><div class="notation-content">'+
+   const conventionIds={notation:'notation',properties:'model-properties',authors:'entry-authors',problems:'problems-guide',mechanisms:'mechanisms-guide'};
+   function conventions(){
+     const section=(key,title,body)=>'<details class="conventions-section" id="'+conventionIds[key]+'" data-conventions-section="'+key+'"'+(state.conventionsSection===key?' open':'')+'><summary><h2 class="conventions-heading" id="'+conventionIds[key]+'-heading">'+title+'</h2></summary><div class="conventions-content">'+body+'</div></details>';
+     return section('notation','Notation',notation())+section('properties','Model properties',propertiesGuide())+
+       section('authors','Authors','<p>We list the authors of the earliest paper currently linked to an entry as its authors, and use that paper’s date. This convention does not establish who first proposed the model. Contributions to the atlas record, such as adding or reviewing it, are tracked separately.</p>')+
+       section('problems','Problems','<p>Problems are particle-physics questions that models are studied to address, such as dark matter or neutrino masses. This layer connects atlas entries to those questions and to the papers that study them.</p><h3>How we build it</h3><div data-layer-build="problems"></div>')+
+       section('mechanisms','Mechanisms','<p>Mechanisms are the physical processes used by models, such as radiative mass generation or spontaneous symmetry breaking. This layer connects atlas entries to those processes and to the papers that study them.</p><h3>How we build it</h3><div data-layer-build="mechanisms"></div>');
+   }
+   function notation(){return '<div class="notation-content">'+
      '<h3>Forces</h3><p>The atlas records the local gauge algebra of each model, its forces. For the Standard Model we write <span class="math">𝔤<sub>SM</sub> = su(3) ⊕ su(2) ⊕ u(1)</span>. Its semisimple part is su(3) ⊕ su(2), obtained by omitting the u(1) factor. These labels do not specify a global gauge group or a quotient by its centre.</p><p>Simple factors are identified by Cartan type and rank, and their order is standardized throughout the database. Each matter representation follows that same order. Swapping factors, together with their representations, therefore does not create a new entry.</p>'+
      '<h3>Matter</h3><p>The atlas records the gauge representations of each model, its matter. These specify how the fields transform under gauge symmetry. The tables initially show representations by their dimensions. For <span class="math">𝔤<sub>SM</sub></span>, the tuple <span class="math">(3, 2; 1)</span> denotes an su(3) triplet, an su(2) doublet and u(1) charge +1. Non-Abelian representations appear before the semicolon; Abelian charges follow it.</p><p>Dimensions do not always distinguish representations, so the database stores their highest-weight Dynkin labels. There is one nonnegative integer for each simple-root node, in <a href="'+esc(data.representationConvention.nodeNumberingReference)+'">Bourbaki order</a>. The same example is <span class="math">([1,0], [1]; 1)</span>. For su(3), [1,0] is the fundamental and [0,1] its conjugate; all-zero labels denote a singlet.</p>'+
      '<h3>Spacetime representations</h3><p>The Spacetime column describes how the field transforms under Lorentz symmetry, independently of its gauge representation. In four dimensions we use <span class="math">(j<sub>L</sub>, j<sub>R</sub>)</span>: a scalar is (0,0), a left-handed Weyl fermion (½,0), and a vector (½,½). These are field representations, not counts of on-shell polarizations.</p><p>All independent 4D Weyl fermions are written as left-handed fields. A right-handed field is replaced by its left-handed charge conjugate, which conjugates its non-Abelian representations and negates its u(1) charges. A Dirac fermion contributes two independent Weyl components. The atlas is restricted to four-dimensional models. A paper involving extra dimensions qualifies only when it explicitly specifies a complete four-dimensional effective gauge and matter inventory.</p>'+
@@ -463,9 +483,9 @@
      '<h3>Display and diagrams</h3><p>The notation selector changes how a representation is displayed, not how it is stored. Choose Dimensions, Dynkin labels, Young diagrams or Compare notations to see the alternatives together. Young diagrams are available for A-series representations; an unavailable diagram does not mean the representation is unknown. The small Dynkin diagrams in column headings describe the gauge algebra, not an individual matter representation.</p>'+
      '<h3>SM shorthand</h3><p>We use <span class="math">R<sub>SM</sub> = F<sub>SM</sub> ⊕ H<sub>SM</sub></span> to avoid repeating the SM matter content in every entry. F<sub>SM</sub> contains three generations of left-handed Weyl fermions, and H<sub>SM</sub> is one complex Higgs doublet. No right-handed neutrino is included. Gauge connections are already implied by the algebra and are not additional matter rows.</p><p>The supersymmetric baseline <span class="math">R<sub>MSSM</sub></span> replaces R<sub>SM</sub>; it is not added to it. Its chiral multiplets each contain one complex scalar and one left-handed Weyl fermion.</p><details id="sm-reference"><summary>SM matter table</summary>'+templateTable(data.templates.R_SM)+'</details>'+
      '<details id="mssm-reference"><summary>MSSM matter table</summary><p>The MSSM contains three chiral matter families, two Higgs chiral multiplets and the gauge-adjoint gauginos.</p>'+templateTable(data.templates.R_MSSM)+'</details>'+
-     '<p><a href="https://github.com/bastoscostadavi/bsm-atlas/blob/main/atlas/FIELD_CONTENT_CONVENTIONS.md">Full conventions ↗</a></p></div></section>';}
+     '<p><a href="https://github.com/bastoscostadavi/bsm-atlas/blob/main/atlas/FIELD_CONTENT_CONVENTIONS.md">Full conventions ↗</a></p></div>';}
 
-   function propertiesGuide(){return `<section id="model-properties" class="properties-guide" tabindex="-1" aria-labelledby="model-properties-heading"><h2 class="conventions-heading" id="model-properties-heading">Model properties</h2>
+   function propertiesGuide(){return `<div class="properties-guide">
      <p>The quantities shown in each entry are calculated from its recorded gauge algebra, matter representations and multiplicities, using the <a href="#conventions/notation">notation and charge conventions above</a>.</p>
      <h3>Perturbative anomalies</h3>
      <p>In four dimensions, these anomalies come from chiral fermions. The sums run over independent left-handed Weyl fields, including multiplicities and representation dimensions under the other gauge factors. Ordinary scalars and vectors contribute zero.</p>
@@ -508,7 +528,7 @@
        <tr><th scope="row">SM + a second Higgs doublet, general Yukawas</th><td>127</td><td>80</td></tr>
      </tbody></table></div>
      <p>Further reading: <a href="https://arxiv.org/abs/0802.0634">anomalies ↗</a>, <a href="https://renatofonseca.net/sym2int/">interaction counting ↗</a> and <a href="https://arxiv.org/abs/1504.07549">physical parameter counting ↗</a>.</p>
-   </section>`;}
+   </div>`;}
    function sourcesLink(page){
      const p=new URLSearchParams();
      if(state.paperQuery.trim())p.set('search',state.paperQuery.trim());
@@ -574,7 +594,7 @@
    }
    function atlasIntroduction(){
      return '<article class="about-data"><p>Gauge symmetry and the representations of matter are the defining ingredients of the Standard Model. It can seem ungainly, even arbitrary, in its particulars, yet beautiful in its workings: gauge anomalies cancel exactly, and its dynamics span confinement, spontaneous symmetry breaking and weakly coupled scattering. In its minimal form, with massless neutrinos, the theory has just 19 free parameters, yet makes infinitely many predictions once their values are fixed. BSM Atlas takes these defining ingredients as a starting point for charting extensions of the Standard Model. Each entry gives the gauge algebra, the Lorentz and gauge representations of the matter fields, and their multiplicities, using a common notation and linking to the papers in which they are studied.</p>'+
-       '<h2>How we build it</h2><p>We construct the atlas by ingesting arXiv papers, extracting complete gauge–matter specifications and expressing them in common conventions. Papers studying the same structure are linked to one entry. The <a href="#problems">Problems</a> and <a href="#mechanisms">Mechanisms</a> layers help navigate this space through the physics questions and processes studied in those papers.</p>'+
+       '<h2>How we build it</h2><p>We construct the atlas by ingesting arXiv papers, extracting complete gauge–matter specifications and expressing them in common conventions. Papers studying the same structure are linked to one entry. The <a href="#conventions/problems">Problems</a> and <a href="#conventions/mechanisms">Mechanisms</a> layers help navigate this space through the physics questions and processes studied in those papers.</p>'+
        '<h2>Prospective applications</h2><ul>'+
        '<li><strong><a href="https://github.com/bastoscostadavi/bsm-ai-search">BSM AI Search</a>.</strong> Use the atlas to guide AI agents in proposing new gauge–matter structures and investigating them through the BSM research workflow: constructing interactions, exploring parameter spaces, calculating observables and comparing predictions with experiments. Our hope is to uncover unexplored regions of model space with interesting physical features.</li>'+
        '<li><strong><a href="https://github.com/bastoscostadavi/bsm-foundation-model">BSM Foundation Model</a>.</strong> Use atlas entries to organize diverse simulations across theories, parameters and experimental settings. Map this into a supervised learning classification task: given simulated observations, identify the underlying gauge algebra and matter representations. Standard searches often seek clear signals that distinguish theories, but a subtler signal may be hidden across diverse experimental datasets and revealed only by correlating them.</li>'+
@@ -635,11 +655,7 @@
      content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='map'?'<div id="atlas-map"></div>':state.view==='sources'?sources():state.view==='authors'?authors():state.view==='conventions'?conventions():catalogue();
      if(state.view==='catalogue')rows();else updateCatalogueNavigation();
      if(state.view==='map')mountMap();
-     if(state.view==='conventions'){if(state.conventionsSection){const section=document.getElementById(state.conventionsSection==='properties'?'model-properties':'notation');section?.scrollIntoView?.({block:'start'});section?.focus?.({preventScroll:true});}else root.scrollTo?.({top:0});}
-     if(state.problemLayer){
-       const layer=document.getElementById('problems-layer');
-       if(layer){layer.open=true;layer.scrollIntoView?.({block:'start'});layer.querySelector?.('summary')?.focus?.({preventScroll:true});}
-     }
+     if(state.view==='conventions'){if(state.conventionsSection){const section=document.getElementById(conventionIds[state.conventionsSection]);if(section)section.open=true;section?.scrollIntoView?.({block:'start'});section?.querySelector?.('summary')?.focus?.({preventScroll:true});}else root.scrollTo?.({top:0});}
      root.AtlasDiagrams?.render(document);
      if(document.querySelectorAll)document.querySelectorAll('.site-header nav > a').forEach(a=>{if(!['nav-forces','nav-matter'].includes(a.id))a.setAttribute('aria-current',a.getAttribute('href')==='#'+state.view?'page':'false');});
    }
@@ -671,6 +687,12 @@
        catch(error){if(holder.isConnected){const reload=error instanceof root.AtlasStore.SnapshotChangedError;holder.innerHTML='<p role="alert">'+esc(error.message)+' <button type="button" class="text-button" '+(reload?'data-reload-catalogue':'data-evidence-page="'+page+'"')+'>'+(reload?'Reload catalogue':'Retry')+'</button></p>';}}
      }
      content.addEventListener('toggle',event=>{
+       const section=event.target.dataset?.conventionsSection;
+       if(section&&state.view==='conventions'){
+         if(event.target.open)state.conventionsSection=section;
+         else if(state.conventionsSection===section)state.conventionsSection='';
+         url();return;
+       }
        if(!event.target.open||!data._store)return;
        for(const holder of event.target.querySelectorAll('[data-lazy-evidence]'))if(!holder.dataset.loaded)loadEvidence(holder);
      },true);

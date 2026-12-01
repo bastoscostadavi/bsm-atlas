@@ -112,11 +112,14 @@ code{font:11px/1.5 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}
 .author-downloads{display:flex;gap:24px;margin-top:32px;font-size:13px}
 #author-results{scroll-margin-top:24px}
 @media(max-width:640px){.author-item{flex-wrap:wrap;gap:6px}.author-item>div{flex-basis:100%}.author-item>.paper-meta{justify-content:flex-start}.author-heading h2{font-size:20px}.author-downloads{flex-wrap:wrap;gap:12px 24px}}
-.conventions-navigation{display:flex;flex-wrap:wrap;gap:12px 28px;font-size:13px;margin:0 0 32px}
 .conventions-view{max-width:760px}
-.conventions-heading{font-size:22px;line-height:1.35;letter-spacing:-.025em;font-weight:500;margin:0 0 24px}
-.conventions-view>section{scroll-margin-top:24px;font-size:15px;line-height:1.7}
-.conventions-view>section+section{border-top:1px solid var(--line);padding-top:32px;margin-top:32px}
+.conventions-heading{font-size:20px;line-height:1.4;letter-spacing:-.025em;font-weight:400;margin:0}
+.conventions-section{scroll-margin-top:24px;border-top:1px solid var(--line);font-size:15px;line-height:1.7}
+.conventions-section>summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0;list-style:none}
+.conventions-section>summary::-webkit-details-marker{display:none}
+.conventions-section>summary::after{content:'+';font-size:16px;color:var(--muted)}
+.conventions-section[open]>summary::after{content:'−'}
+.conventions-content{padding:0 0 24px}
 .conventions-view h3{font-size:17px;line-height:1.35;letter-spacing:-.02em;font-weight:500;margin:30px 0 12px}
 .notation-content>h3:first-child{margin-top:0}
 .conventions-view p{color:var(--muted);margin:0 0 22px}

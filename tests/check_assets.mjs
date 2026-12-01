@@ -35,13 +35,13 @@ for(const file of fs.readdirSync(website))assert(!/\.py$|\.test\.mjs$/.test(file
 const css=read('field-catalogue.css');
 assert(css.includes('.conventions-view p .math{font:inherit}'));
 assert(css.includes('.conventions-view p sub{font-size:.75em;line-height:0}'));
-assert(html.includes('href="#problems"'));
+assert(!html.includes('href="#problems"'));
 assert(!html.includes('src="problem-data.js?'));
 assert(html.includes('src="atlas-bootstrap.js?'));
 assert(html.includes('src="atlas-store.js?'));
 assert(!html.includes('src="field-catalogue-data.js?'));
 assert(html.includes('src="problem-explorer.js?'));
-assert(html.includes('href="#mechanisms"'));
+assert(!html.includes('href="#mechanisms"'));
 assert(html.includes('id="nav-forces" href="#full-algebras"'));
 assert(html.includes('id="nav-matter" href="#entries"'));
 assert(!html.includes('id="catalogue-menu"'));

@@ -88,22 +88,22 @@ render('#entries?problem=dark_matter&mechanism=thermal_freeze_out&q=nuMSM');
 const searchCount=explorer.filterEntries(context.FieldCatalogue.findEntries(data,{q:'nuMSM'}),{problems:['dark_matter'],mechanisms:['thermal_freeze_out']}).length;
 assert.equal(nodes.get('result-count').textContent,searchCount+' '+(searchCount===1?'entry':'entries'));
 render('#mechanisms?mechanism=thermal_freeze_out&mechanism=coannihilation');
-assert.equal(nodes.get('page-title').textContent,'Mechanisms');
-assert(nodes.get('view-content').innerHTML.includes(explorer.find(multipleMechanisms).length+' entries'));
+assert.equal(nodes.get('page-title').textContent,'Forces and Matter');
+assert.equal(nodes.get('result-count').textContent,explorer.find(multipleMechanisms).length+' entries');
 render('#problems?problem=dark_matter&problem=neutrino_masses');
-assert.equal(nodes.get('page-title').textContent,'Problems');
-assert(nodes.get('view-content').innerHTML.includes(explorer.find(multipleProblems).length+' entries'));
+assert.equal(nodes.get('page-title').textContent,'Forces and Matter');
+assert.equal(nodes.get('result-count').textContent,explorer.find(multipleProblems).length+' entries');
 render('#entry/numsm?panel=mechanisms');
 assert(nodes.get('model-entries').innerHTML.includes('Mechanism associations'));
 app.url();assert(context.location.hash.includes('panel=mechanisms'));
 
 // Exercise delegated checkbox, removal, clear and pagination handlers.
-render('#mechanisms');app.start();
+render('#entries');app.start();
 const content=nodes.get('view-content');
 const change=(kind,value,checked)=>content.events.get('change')({target:{type:'checkbox',dataset:{connectionKind:kind},value,checked,closest(){return {classList:{toggle(){}}};}}});
 change('mechanisms','thermal_freeze_out',true);change('mechanisms','coannihilation',true);
 assert.equal(app.state.connections.mechanisms.length,2);
-assert(nodes.get('connection-results').innerHTML.includes(explorer.find(multipleMechanisms).length+' entries'));
+assert.equal(nodes.get('result-count').textContent,explorer.find(multipleMechanisms).length+' entries');
 change('mechanisms','coannihilation',false);assert.equal(app.state.connections.mechanisms.length,1);
 content.events.get('click')({target:{closest(selector){return selector==='[data-connection-clear]'?{}:null;}}});
 assert.equal(app.state.connections.mechanisms.length,0);
