@@ -128,7 +128,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertFalse(any(a['algebra']=='su(2)' for a in DATA['semisimpleAlgebras']))
 
     def test_bad_objects_cannot_be_stored(self):
-        for change in ['extras','partial','copies','weight','charge-array','charge-float','charge-unknown','unnormalized','unknown-paper','duplicate','wrong-rank','unversioned','duplicate-alias']:
+        for change in ['extras','partial','copies','weight','charge-array','charge-float','charge-unknown','unnormalized','unknown-paper','duplicate','wrong-rank','unversioned','duplicate-alias','control-name','control-author']:
             bad=deepcopy(SOURCE);e=bad['entries'][0];s=e['specification'];f=s['matter'][0]
             if change=='extras':e['interactions']=[]
             if change=='partial':s['inventory_complete']=False
@@ -146,6 +146,8 @@ class CatalogueTests(unittest.TestCase):
             if change=='wrong-rank':s['gauge_factors'][0]['rank']=True
             if change=='unversioned':bad['papers'][0]['arxiv']='1905.13729'
             if change=='duplicate-alias':e['aliases']=[{'id':bad['entries'][-1]['id'],'name':'duplicate'}]
+            if change=='control-name':e['name']='Model with \x1b[0meta replication'
+            if change=='control-author':bad['papers'][0]['authors']='R. R\x7fontsch'
             with self.subTest(change=change),self.assertRaises((ValueError,TypeError)):validate(bad)
 
     def test_numeric_identity_invariances(self):

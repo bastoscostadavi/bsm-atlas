@@ -78,9 +78,16 @@ def normalize(spec):
     return normalize_spec(spec)
 
 
+CONTROL_CHARACTERS = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
+
+
 def text(value):
     if not isinstance(value, str) or not value.strip():
         raise IncompleteContent('Expected a nonempty string')
+    # Stray escapes (terminal colour codes, mangled TeX) have entered names and
+    # bibliography text before; they are invisible and break XML exports.
+    if CONTROL_CHARACTERS.search(value):
+        raise IncompleteContent('Text contains control characters: ' + repr(value))
 
 
 def validate(data, *, _specification_cache=None):
