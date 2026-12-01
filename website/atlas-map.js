@@ -7,7 +7,7 @@
  // Proportions (outer radius 490): an open centre of ~0.3R, three rings of
  // equal width (each a partition of equal standing, coarse to fine outward,
  // where finer cells get more arc length), and the widest band for the only
- // radial quantity, log papers.
+ // radial quantity, log₁₀ papers.
  const R1=[120,156],R2=[159,195],R3=[198,234],RS=242,LS=248;
  // The figure is the disc itself; algebra names live in the tooltips.
  const PAD=24,BOX={x:CX-RS-LS-PAD,y:CY-RS-LS-PAD,w:2*(RS+LS+PAD),h:2*(RS+LS+PAD)};
@@ -79,7 +79,7 @@
      '<figcaption class="map-legend"><span class="map-key">'+RANK_LABELS.map(label=>'<span class="map-swatch" title="Rank '+label+'">'+label+'</span>').join('')+'<span>Rank</span></span>'+
      (L.y0!=null?'<span class="map-key"><span class="map-year">'+(L.y0<y0?'≤':'')+y0+'</span><span class="map-gradient" style="background:'+gradient+'"></span><span class="map-year">'+L.y1+'</span><span>First paper</span></span>':'')+
      (sized?'<span class="map-key"><span class="map-year">≤10²</span><span class="map-gradient map-size-gradient"></span><span class="map-year">≥10⁴</span><span>Matter dimension</span></span>':'')+
-     '<span class="map-key">Spike length · log papers</span><a class="map-download" href="#" download="bsm-atlas-map.svg">SVG</a>'+
+     '<span class="map-key">Spike length · log₁₀ papers</span><a class="map-download" href="#" download="bsm-atlas-map.svg">SVG</a>'+
      '<span class="map-note">'+fmt(N)+' entries, one wedge each. Rings: semisimple algebra · full algebra · matter up to u(1) charges.</span></figcaption></figure>';
    const canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d'),tip=container.querySelector('.map-tip'),reset=container.querySelector('.map-reset');
    let cssW=0,cssH=0,dpr=1,vb=BOX,view={s:1,x:0,y:0},hover=null,colours=null;
@@ -107,11 +107,6 @@
      ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(view.x-vb.x*k),dpr*(view.y-vb.y*k));
      const font=size=>size*px+'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
      ctx.lineWidth=px;ctx.font=font(10);ctx.textBaseline='middle';ctx.textAlign='left';
-     for(const [p,label] of [[1,'1'],[10,'10'],[100,'10²'],[1000,'10³'],[10000,'10⁴']]){
-       if(p>maxRefs*1.5)break;const r=RS+spike(p);ctx.strokeStyle=rgb(c.line);ctx.beginPath();ctx.arc(CX,CY,r,0,2*Math.PI);ctx.stroke();
-       // Labels sit just before 12 o'clock, where the sparse high-rank algebras end.
-       const a=-Math.PI/2-.035;ctx.fillStyle=rgb(c.muted);ctx.textAlign='right';ctx.fillText(label,CX+(r+2*px)*Math.cos(a),CY+(r+2*px)*Math.sin(a));
-     }
      const tiny=k<2?1e-4:0;
      for(let p=0;p<N;p++){ctx.fillStyle=c.spikes[p];wedge(ctx,ang(p),ang(p+1)+tiny,RS,RS+spike(references(entries[L.order[p]])));ctx.fill();}
      L.sems.forEach((s,i)=>{ctx.fillStyle=c.sem[i];wedge(ctx,ang(s.start),ang(s.end),R1[0],R1[1]);ctx.fill();});

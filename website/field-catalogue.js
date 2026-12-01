@@ -782,7 +782,7 @@
        document.documentElement.dataset.theme=t;
        button.setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' theme');
        button.setAttribute('title','Switch to '+(t==='dark'?'light':'dark')+' theme');
-       document.getElementById('atlas-favicon')?.setAttribute('href',(t==='dark'?'favicon-dark.svg':'favicon.svg')+'?v=20261023-01');
+       document.getElementById('atlas-favicon')?.setAttribute('href',(t==='dark'?'favicon-dark.svg':'favicon.svg')+'?v=20261201-map-1');
        document.getElementById('theme-color')?.setAttribute('content',t==='dark'?'#1f1e1d':'#ffffff');
      };
      setTheme(theme==='dark'?'dark':'light');

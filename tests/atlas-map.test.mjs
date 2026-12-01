@@ -48,7 +48,8 @@ if(fs.existsSync(built)){
 function element(){return {style:{},hidden:false,innerHTML:'',isConnected:true,offsetWidth:120,offsetHeight:40,listeners:{},
  addEventListener(type,f){this.listeners[type]=f;},querySelector(){return null;}};}
 const canvas=element(),tip=element(),reset=element(),download=element(),container=element();
-const ctx=new Proxy({},{get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)});
+const canvasText=[];
+const ctx=new Proxy({fillText:text=>canvasText.push(text)},{get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)});
 canvas.getContext=()=>ctx;container.clientWidth=1560;
 container.querySelector=s=>({canvas,'.map-tip':tip,'.map-reset':reset,'.map-download':download})[s];
 const root={document:{documentElement:{}},devicePixelRatio:1,requestAnimationFrame:f=>f(),
@@ -56,7 +57,8 @@ const root={document:{documentElement:{}},devicePixelRatio:1,requestAnimationFra
 root.window=root;vm.runInNewContext(source.replace("typeof window==='undefined'?globalThis:window",'window'),root);
 const visited=[];
 const view=root.AtlasMap.mount(container,{data:fixture,firstYears:years,dimensions:[1000,188,242,242,50],navigate:hash=>visited.push(hash)});
-assert(container.innerHTML.includes('Matter dimension')&&container.innerHTML.includes('Spike length · log papers'));
+assert(container.innerHTML.includes('Matter dimension')&&container.innerHTML.includes('Spike length · log₁₀ papers'));
+assert.deepEqual(canvasText,[],'The map has no radial number marks');
 assert(!container.innerHTML.includes('su(5)</'),'Algebra names appear only on hover');
 assert(container.innerHTML.includes('>1995</span>')&&container.innerHTML.includes('>2020</span>'));
 assert.equal(container.innerHTML.split('5 entries').length,2,'The entry count appears once, in the caption');

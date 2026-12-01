@@ -64,11 +64,18 @@ for(const match of html.matchAll(/(?:src|href)="([^"#]+)"/g)){
 assert(html.includes('data-diagram="s-channel"'));
 assert.equal((html.match(/data-fermion-arrow=/g)||[]).length,4);
 const lightIcon=read('favicon.svg'),darkIcon=read('favicon-dark.svg');
-assert(lightIcon.includes('color="#1d1d1f"'));
-assert(lightIcon.includes('fill="#fff"'));
-assert(darkIcon.includes('color="#f5f5f7"'));
-assert(darkIcon.includes('fill="#1f1e1d"'));
-assert.equal(darkIcon.replace('color="#f5f5f7"','color="#1d1d1f"').replace('fill="#1f1e1d"','fill="#fff"'),lightIcon);
+for(const icon of [lightIcon,darkIcon]){
+ assert(icon.includes('data-atlas-map="true"'));
+ assert(Buffer.byteLength(icon)<64*1024,'Tab icon exceeded its size budget');
+ const png=Buffer.from(icon.match(/href="data:image\/png;base64,([^"]+)"/)[1],'base64');
+ assert.equal(png.subarray(1,4).toString(),'PNG');
+ assert.equal(png.readUInt32BE(16),128);assert.equal(png.readUInt32BE(20),128);
+}
+assert.notEqual(lightIcon,darkIcon);
+const preview=fs.readFileSync(new URL('social-preview.png',website));
+assert.equal(preview.subarray(1,4).toString(),'PNG');
+assert.equal(preview.readUInt32BE(16),1200);assert.equal(preview.readUInt32BE(20),630);
+assert(html.includes('social-preview.png?v=20261201-map-1'));
 for(const file of ['field-catalogue.sqlite','field-catalogue.csv','nonabelian-cores.csv','semisimple-algebras.csv','full-gauge-algebras.csv','authors.csv','entry-authors.csv'])assert(fs.existsSync(new URL('downloads/'+file,website)));
 for(const file of ['problems.csv','model-problems.csv','entry-problems.csv'])assert(!fs.existsSync(new URL('downloads/'+file,website)));
 console.log('Static assets and catalogue exports agree.');
