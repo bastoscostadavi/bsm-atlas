@@ -117,8 +117,15 @@
    const canvas=container.querySelector('canvas'),ctx=canvas.getContext('2d'),tip=container.querySelector('.map-tip'),reset=container.querySelector('.map-reset');
    let cssW=0,cssH=0,dpr=1,vb=BOX,view={s:1,x:0,y:0},hover=null,colours=null,pinned=null;
    const position=new Map(L.order.map((i,p)=>[entries[i].id,p]));
-   // A pinned model stays outlined while the pointer moves elsewhere.
+   // A pinned model lights its whole chain — semisimple algebra, full algebra,
+   // matter cell and its own spike — and fades the rest, over any filter.
    function select(id){pinned=matter&&id!=null&&position.has(id)?{type:'entry',p:position.get(id)}:null;request();return pinned?.p??null;}
+   function focus(){
+     if(pinned){const p=pinned.p,whole=(arcs,k)=>k>=0?[[k,arcs[k].start,arcs[k].end]]:[];
+       return {active:true,sem:whole(L.sems,semAt[p]),full:whole(L.fulls,fullAt[p]),cell:whole(L.cells,L.cellAt[p]),spike:q=>q===p};}
+     if(highlight)return {active:true,sem:litSem,full:litFull,cell:litCell,spike:q=>lit[q]};
+     return {active:false,sem:[],full:[],cell:[],spike:()=>true};
+   }
 
    function theme(){
      const css=root.getComputedStyle(root.document.documentElement),v=name=>parse(css.getPropertyValue(name)||'#888');
@@ -126,15 +133,15 @@
      // One rank scale for both algebra rings; equal neighbours are split by
      // background rules only, so lightness always means rank.
      const scale=RANK_RAMP.map(hex),greys=SIZE,sizeColour=d=>d==null?null:rampColour(greys,sizeLevel(d));
-     // Arcs without a matching entry, and unmatched spikes, fade into the page.
-     const fade=colour=>highlight?mix(colour,bg,.82):colour;
+     // Outside the current selection, arcs and spikes fade into the page.
+     const fade=colour=>mix(colour,bg,.82);
      const semOn=L.sems.map(s=>scale[rankBin(s.rank)]),fullOn=L.fulls.map(f=>scale[rankBin(f.rank)]);
      // Ring 3 carries no rank: neutral tones mark cells shared by several entries.
      const cellOn=L.cells.map((c,i)=>sizeColour(cellSize[i])||(c.end-c.start>1?mix(muted,bg,.15):mix(line,bg,.1)));
      container.querySelectorAll?.('.map-swatch').forEach((swatch,i)=>{swatch.style.background=rgb(scale[i]);swatch.style.color=luminance(scale[i])>.55?'#1d1d1f':'#fff';});
      container.querySelectorAll?.('.map-size-gradient').forEach(bar=>{bar.style.background='linear-gradient(90deg,'+greys.join(',')+')';});
-     const spikes=L.years.map((y,p)=>rgb(lit[p]||!highlight?yearColour(y)||muted:mix(yearColour(y)||muted,bg,.82)));
-     const both=list=>({base:list.map(c=>rgb(fade(c))),on:list.map(rgb)});
+     const both=list=>({dim:list.map(c=>rgb(fade(c))),on:list.map(rgb)});
+     const spikes=both(L.years.map(y=>yearColour(y)||muted));
      return {bg,ink,muted,line,sem:both(semOn),full:both(fullOn),cell:both(cellOn),spikes};
    }
    function wedge(g,a0,a1,r0,r1){g.beginPath();g.arc(CX,CY,r1,a0,a1);g.arc(CX,CY,r0,a1,a0,true);g.closePath();}
@@ -147,12 +154,13 @@
      const font=size=>size*px+'px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif';
      ctx.lineWidth=px;ctx.font=font(10);ctx.textBaseline='middle';ctx.textAlign='left';
      const tiny=k<2?1e-4:0;
-     if(matter)for(let p=0;p<N;p++){ctx.fillStyle=c.spikes[p];wedge(ctx,ang(p),ang(p+1)+tiny,RS,RS+spike(references(entries[L.order[p]])));ctx.fill();}
-     const ring=(arcs,colours,spans,r,pad)=>{arcs.forEach((x,i)=>{ctx.fillStyle=colours.base[i];wedge(ctx,ang(x.start),ang(x.end)+pad,r[0],r[1]);ctx.fill();});
+     const F=focus();
+     if(matter)for(let p=0;p<N;p++){ctx.fillStyle=(F.spike(p)?c.spikes.on:c.spikes.dim)[p];wedge(ctx,ang(p),ang(p+1)+tiny,RS,RS+spike(references(entries[L.order[p]])));ctx.fill();}
+     const ring=(arcs,colours,spans,r,pad)=>{arcs.forEach((x,i)=>{ctx.fillStyle=(F.active?colours.dim:colours.on)[i];wedge(ctx,ang(x.start),ang(x.end)+pad,r[0],r[1]);ctx.fill();});
        for(const [i,a,b] of spans){ctx.fillStyle=colours.on[i];wedge(ctx,ang(a),ang(b)+tiny,r[0],r[1]);ctx.fill();}};
-     ring(L.sems,c.sem,litSem,RA,0);
-     if(fullRing)ring(L.fulls,c.full,litFull,R2,0);
-     if(matter)ring(L.cells,c.cell,litCell,R3,tiny);
+     ring(L.sems,c.sem,F.sem,RA,0);
+     if(fullRing)ring(L.fulls,c.full,F.full,R2,0);
+     if(matter)ring(L.cells,c.cell,F.cell,R3,tiny);
      // Boundaries only where both neighbouring arcs remain visible.
      const wide=(n,r)=>2*Math.PI*r*n/N*k*dpr>3;
      ctx.strokeStyle=rgb(c.bg);ctx.lineWidth=Math.max(px*.9,.35/k);
@@ -245,15 +253,15 @@
      link.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));setTimeout(()=>URL.revokeObjectURL(link.href),4000);
    });
    function toSVG(){
-     const c=colours,f=v=>v.toFixed(3),out=[];
+     const c=colours,f=v=>v.toFixed(3),out=[],F=focus(),base=colours=>F.active?colours.dim:colours.on;
      const path=(a0,a1,r0,r1)=>{const L1=a1-a0>Math.PI?1:0,p=(r,a)=>f(CX+r*Math.cos(a))+' '+f(CY+r*Math.sin(a));
        return 'M'+p(r1,a0)+'A'+r1+' '+r1+' 0 '+L1+' 1 '+p(r1,a1)+'L'+p(r0,a1)+'A'+r0+' '+r0+' 0 '+L1+' 0 '+p(r0,a0)+'Z';};
      out.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[BOX.x,BOX.y,BOX.w,BOX.h].join(' ')+'"><rect x="'+BOX.x+'" y="'+BOX.y+'" width="'+BOX.w+'" height="'+BOX.h+'" fill="'+rgb(c.bg)+'"/>');
-     if(matter)for(let p=0;p<N;p++){const e=entries[L.order[p]];out.push('<path d="'+path(ang(p),ang(p+1),RS,RS+spike(references(e)))+'" fill="'+c.spikes[p]+'"><title>'+esc(e.name)+'</title></path>');}
+     if(matter)for(let p=0;p<N;p++){const e=entries[L.order[p]];out.push('<path d="'+path(ang(p),ang(p+1),RS,RS+spike(references(e)))+'" fill="'+(F.spike(p)?c.spikes.on:c.spikes.dim)[p]+'"><title>'+esc(e.name)+'</title></path>');}
      const lift=(spans,colours,r)=>spans.forEach(([i,a,b])=>out.push('<path d="'+path(ang(a),ang(b),r[0],r[1])+'" fill="'+colours.on[i]+'"/>'));
-     L.sems.forEach((s,i)=>out.push('<path d="'+path(ang(s.start),ang(s.end),RA[0],RA[1])+'" fill="'+c.sem.base[i]+'"><title>'+esc(s.group.algebra)+'</title></path>'));lift(litSem,c.sem,RA);
-     if(fullRing)L.fulls.forEach((x,i)=>out.push('<path d="'+path(ang(x.start),ang(x.end),R2[0],R2[1])+'" fill="'+c.full.base[i]+'"><title>'+esc(x.group.algebra)+'</title></path>'));if(fullRing)lift(litFull,c.full,R2);
-     if(matter)L.cells.forEach((x,i)=>out.push('<path d="'+path(ang(x.start),ang(x.end),R3[0],R3[1])+'" fill="'+c.cell.base[i]+'"/>'));if(matter)lift(litCell,c.cell,R3);
+     L.sems.forEach((s,i)=>out.push('<path d="'+path(ang(s.start),ang(s.end),RA[0],RA[1])+'" fill="'+base(c.sem)[i]+'"><title>'+esc(s.group.algebra)+'</title></path>'));lift(F.sem,c.sem,RA);
+     if(fullRing)L.fulls.forEach((x,i)=>out.push('<path d="'+path(ang(x.start),ang(x.end),R2[0],R2[1])+'" fill="'+base(c.full)[i]+'"><title>'+esc(x.group.algebra)+'</title></path>'));if(fullRing)lift(F.full,c.full,R2);
+     if(matter)L.cells.forEach((x,i)=>out.push('<path d="'+path(ang(x.start),ang(x.end),R3[0],R3[1])+'" fill="'+base(c.cell)[i]+'"/>'));if(matter)lift(F.cell,c.cell,R3);
      return out.join('')+'</svg>';
    }
    colours=theme();

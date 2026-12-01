@@ -131,4 +131,12 @@ assert.equal((cores.view.toSVG().match(/<path /g)||[]).length,5+2+3);
 // Pinning outlines one model; unknown ids and the Forces display pin nothing.
 assert.equal(filtered.view.select('e1'),2);assert.equal(filtered.view.select('missing'),null);assert.equal(forces.view.select('e1'),null);
 assert.equal(mounted({selected:'e5'}).view.select('e5'),4);
+// A pinned model lights its semisimple algebra, full algebra and matter cell
+// whole, plus its own spike; everything else fades.
+const pinnedView=mounted({selected:'e1'}).view,pinnedSVG=pinnedView.toSVG();
+assert.equal((pinnedSVG.match(/<path /g)||[]).length,5+2+3+4+3);
+const fills=[...pinnedSVG.matchAll(/<path d="[^"]*" fill="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(fills.slice(5,7).filter(f=>f==='rgb(37,52,148)').length,0,'Rings start faded');
+// Order: 5 spikes, 2 semisimple arcs + 1 re-lit, 3 full arcs + 1 re-lit, 4 cells + 1 re-lit.
+assert.equal(fills[7],'rgb(37,52,148)');assert.equal(fills[11],'rgb(34,94,168)');
 console.log('Map partition, hit testing, links, display modes and pinning checks passed.');
