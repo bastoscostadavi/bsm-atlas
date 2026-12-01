@@ -216,6 +216,13 @@ assert.equal(mounted.at(-1).mode,'matter');assert.equal(mounted.at(-1).semisimpl
 mounted.at(-1).navigate('#cores?core='+core0);app.route();
 assert.equal(app.state.browse,'cores');assert.equal(app.state.core,core0);assert.equal(app.state.display,'map');
 app.render();assert.deepEqual([...mounted.at(-1).highlight].sort(),[...store.data.cores[0].entryIds].sort());
+// On Forces and Matter a matter cell selects every entry sharing that semisimple
+// matter, across full algebras, rather than one full algebra.
+const shared=store.data.cores.find(c=>new Set(c.entryIds.map(id=>store.byId.get(id).fullAlgebraId)).size>1);
+context.location.hash='#entries?display=map';app.route();app.render();
+mounted.at(-1).navigate('#core/'+shared.id);app.route();
+assert.equal(app.state.core,shared.id);assert.equal(app.state.fullAlgebra,'');assert.equal(app.state.display,'map');
+app.render();assert.deepEqual([...mounted.at(-1).highlight].sort(),[...shared.entryIds].sort());
 delete context.AtlasMap;
 
 // Paper links fetch no bibliography records before disclosure.
