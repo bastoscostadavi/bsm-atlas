@@ -33,7 +33,9 @@ def intake_candidate(entry):
     result=deepcopy(entry)
     result.pop('completion_assumed',None)
     result.pop('contributions',None)
-    for ref in result['references']:ref.pop('assumed_parts',None)
+    for ref in result['references']:
+        ref.pop('assumed_parts',None)
+        ref.pop('inventory_witness',None)
     return result
 
 
