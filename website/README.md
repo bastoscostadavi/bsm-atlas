@@ -24,8 +24,12 @@ Global anomaly classification is outside the explorer's scope. A shared Properti
 page (`#properties`) explains calculation methods, assumptions and coverage.
 Full properties travel with the entry body and share its bounded cache. Compact
 anomaly statuses and available counts also appear in the bootstrap so filters
-cover the whole atlas before field tables load. Filters combine perturbative
-anomaly cancellation with inclusive renormalizable-operator/physical-parameter ranges and preserve
+cover the whole atlas before field tables load. Filters place **Semisimple part
+only** beside an **Anomaly-free** selector: **Yes** selects vanishing checked
+perturbative anomalies, **No** selects a nonzero checked coefficient, and
+**Not selected** includes every status, including unresolved or unavailable results.
+An inclusive **Physical parameters** range is also available; the renormalizable
+operator count remains in Properties. Filter selections preserve
 their values in the URL. The build derives them from the full specification, including
 coverage limits and provenance. See [calculation conventions](../atlas/DERIVED_PROPERTIES.md).
 

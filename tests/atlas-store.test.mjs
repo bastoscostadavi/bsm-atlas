@@ -40,6 +40,11 @@ const state={view:'catalogue',browse:'full-algebras',q:'',core:'',semisimple:'',
 // Property metadata filters the entire snapshot before loading visible bodies.
 const propertyState={...state,browse:'entries',anomalyFree:'1',physicalMin:'34',physicalMax:'56'};
 const expectedProperties=context.FieldCatalogue.findEntries(full,propertyState).map(e=>e.id);
+const nonzeroState={...state,browse:'entries',anomalyFree:'0'};
+const nonzeroEntries=store.filtered(nonzeroState);
+assert(nonzeroEntries.length>0);
+assert(nonzeroEntries.every(e=>e.propertySummary.perturbative==='nonzero'));
+assert.deepEqual(Array.from(nonzeroEntries,e=>e.id),Array.from(context.FieldCatalogue.findEntries(full,nonzeroState),e=>e.id));
 assert(expectedProperties.length>20);
 assert.deepEqual(Array.from(store.filtered(propertyState),e=>e.id),Array.from(expectedProperties));
 const propertyRequirements=store.requirements(propertyState);
@@ -264,8 +269,8 @@ console.log('Disclosure events, evidence page controls and pinned page metadata 
 // Applying ranges, rejecting reversed bounds and resetting use the real controls.
 context.location.hash='#entries';controlled.route();
 const submitProperties=()=>{for(const listener of controls.get('view-content').events.get('submit'))listener({target:{id:'property-filter-form'},preventDefault(){}});};
-controlDocument.getElementById('anomaly-free').checked=true;
-for(const [key,value] of Object.entries({totalMin:'',totalMax:'',physicalMin:'34',physicalMax:'56'}))controlDocument.getElementById(key).value=value;
+controlDocument.getElementById('anomaly-free').value='1';
+for(const [key,value] of Object.entries({physicalMin:'34',physicalMax:'56'}))controlDocument.getElementById(key).value=value;
 submitProperties();
 assert.equal(controlled.state.anomalyFree,'1');assert.equal(controlled.state.physicalMin,'34');assert.equal(controlled.state.physicalMax,'56');
 assert(context.location.hash.includes('anomalyFree=1&physicalMin=34&physicalMax=56'));
@@ -274,6 +279,12 @@ assert(controlDocument.getElementById('physicalMax').reported);
 assert.equal(controlled.state.physicalMax,'56','Invalid range changed the active filter');
 for(const listener of controls.get('view-content').events.get('input'))listener({target:{id:'physicalMin'}});
 assert.equal(controlDocument.getElementById('physicalMax').validationMessage,'');
+controlDocument.getElementById('physicalMax').value='56';
+controlDocument.getElementById('anomaly-free').value='0';submitProperties();
+assert.equal(controlled.state.anomalyFree,'0');assert(context.location.hash.includes('anomalyFree=0'));
+controlDocument.getElementById('anomaly-free').value='';submitProperties();
+assert.equal(controlled.state.anomalyFree,'');assert(!context.location.hash.includes('anomalyFree='));
+controlDocument.getElementById('anomaly-free').value='1';submitProperties();
 const resetProperties={closest(selector){return selector==='[data-reset]'?this:null;}};
 for(const listener of controls.get('view-content').events.get('click'))listener({target:resetProperties,preventDefault(){}});
 assert.equal(controlled.state.physicalMin,'');assert.equal(controlled.state.physicalMax,'');assert.equal(controlled.state.anomalyFree,'');

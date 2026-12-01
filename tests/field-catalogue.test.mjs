@@ -29,6 +29,9 @@ const propertyEntries=[
 const propertyIds=filters=>Array.from(findEntries({entries:propertyEntries},filters),e=>e.id);
 assert.deepEqual(propertyIds({physicalMin:'34',physicalMax:'56'}),['lower','upper','anomalous']);
 assert.deepEqual(propertyIds({anomalyFree:'1',physicalMin:'34',physicalMax:'56'}),['lower','upper']);
+assert.deepEqual(propertyIds({anomalyFree:'0'}),['anomalous']);
+assert(!context.FieldCatalogue.matchesProperties({propertySummary:{perturbative:'conditions_not_resolved'}},{anomalyFree:'0'}));
+assert(!context.FieldCatalogue.matchesProperties({propertySummary:{}},{anomalyFree:'0'}));
 assert.deepEqual(propertyIds({totalMin:'65',totalMax:'80',physicalMax:'56'}),['upper','anomalous']);
 assert.deepEqual(propertyIds({physicalMin:'56',physicalMax:'56'}),['upper']);
 assert.deepEqual(propertyIds({physicalMin:'56',physicalMax:'34'}),[]);
@@ -113,16 +116,26 @@ assert.equal(findPapers(bibliography,{q:'gauge',year:'1992'}).length,0);
 const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,{setAttribute(name,value){this[name]=value;}});return nodes.get(id);}};
 const app=create(data,document),content=()=>nodes.get('view-content').innerHTML,results=()=>nodes.get('model-entries').innerHTML;
 context.location.hash='#entries?anomalyFree=1&totalMin=0&physicalMin=34&physicalMax=56';app.route();app.render();
-assert.equal(app.state.physicalMin,'34');assert.equal(app.state.physicalMax,'56');assert.equal(app.state.totalMin,'0');
-assert(content().includes('id="anomaly-free" checked'));
+assert.equal(app.state.physicalMin,'34');assert.equal(app.state.physicalMax,'56');assert.equal(app.state.totalMin,undefined);
+assert(content().includes('<option value="1" selected>Yes</option>'));
+assert(!content().includes('id="totalMin"'));
+assert(!content().includes('Renormalizable operators'));
+assert(content().includes('class="property-choices"'));
+assert(content().indexOf('id="semisimple-only"')>content().indexOf('id="property-filter-form"'));
 assert(content().includes('id="physicalMin" placeholder="Min" value="34"'));
-assert(content().includes('Filters · 3'));
+assert(content().includes('Filters · 2'));
 assert(content().includes('>Authors · CSV</strong>'));
 assert(content().includes('href="downloads/authors.csv" download'));
 assert(content().includes('>Entry authors · CSV</strong>'));
 assert(content().includes('href="downloads/entry-authors.csv" download'));
 app.url();assert(context.location.hash.includes('physicalMin=34&physicalMax=56'));
+assert(!context.location.hash.includes('totalMin'));
 assert(nodes.get('nav-forces').href.includes('physicalMin=34'));
+context.location.hash='#entries?anomalyFree=0';app.route();app.render();
+assert.equal(app.state.anomalyFree,'0');
+assert(content().includes('<option value="0" selected>No</option>'));
+app.url();assert(context.location.hash.includes('anomalyFree=0'));
+assert(context.FieldCatalogue.findEntries(data,app.state).every(e=>e.properties.anomalies.perturbative.status==='nonzero'));
 context.location.hash='#entries';app.route();
 assert.equal(app.state.physicalMin,'');assert.equal(app.state.anomalyFree,'');
 const viewTitles={
@@ -145,6 +158,7 @@ for(const [browse,count] of [['algebras',data.semisimpleAlgebras.length],['full-
  assert.equal(nodes.get('nav-forces')['aria-current'],gauge?'page':'false');
  assert.equal(nodes.get('nav-matter')['aria-current'],gauge?'false':'page');
  assert.equal(content().includes('id="semisimple-only" type="checkbox" checked'),browse==='algebras'||browse==='cores');
+ assert.equal((content().match(/id="semisimple-only"/g)||[]).length,1);
  assert(!content().includes('catalogue-back'));
  if(browse==='cores'){
   assert(results().includes('class="representation-matrix'));

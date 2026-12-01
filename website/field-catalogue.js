@@ -58,7 +58,7 @@
    });
  }
  const entryTextIndexes=new WeakMap();
- const propertyFilterKeys=['anomalyFree','totalMin','totalMax','physicalMin','physicalMax'];
+ const propertyFilterKeys=['anomalyFree','physicalMin','physicalMax'];
  const catalogueFilterKeys=['q','algebra','paper','abelianRank',...propertyFilterKeys];
  const countBound=value=>/^\d+$/.test(String(value??''))?String(value).replace(/^0+(?=\d)/,''):'';
  function matchesProperties(entry,filters={}){
@@ -66,7 +66,8 @@
      perturbative:p?.anomalies?.perturbative?.status,
      total:p?.parameters?.total?.status==='computed'?p.parameters.total.value:null,
      physical:p?.parameters?.physical?.status==='certified'?p.parameters.physical.value:null};
-   if(filters.anomalyFree&&summary.perturbative!=='cancels')return false;
+   if(filters.anomalyFree==='1'&&summary.perturbative!=='cancels')return false;
+   if(filters.anomalyFree==='0'&&summary.perturbative!=='nonzero')return false;
    for(const key of ['total','physical']){
      const min=countBound(filters[key+'Min']),max=countBound(filters[key+'Max']);
      if(!min&&!max)continue;
@@ -265,7 +266,7 @@
        state.open=entryById.get(id)?.id||'';
      }
      for(const key of ['q','algebra','paper','abelianRank'])state[key]=p.get(key)||'';
-     state.anomalyFree=p.get('anomalyFree')==='1'?'1':'';
+     state.anomalyFree=['1','0'].includes(p.get('anomalyFree'))?p.get('anomalyFree'):'';
      for(const key of propertyFilterKeys.slice(1))state[key]=countBound(p.get(key));
      if(state.open&&!state.core)state.core=entryById.get(state.open)?.coreId||'';
      if(state.core)state.semisimple=coreById.get(state.core)?.semisimpleId||'';
@@ -582,7 +583,9 @@
    }
    function propertyFilterControls(){
      const range=(key,label)=>'<fieldset class="parameter-range"><legend>'+label+'</legend><div>'+['Min','Max'].map((bound,i)=>'<label><span class="sr-only">'+(i?'Maximum':'Minimum')+' '+label.toLowerCase()+'</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="'+key+bound+'" placeholder="'+bound+'" value="'+esc(state[key+bound])+'"></label>').join('<span aria-hidden="true">–</span>')+'</div></fieldset>';
-     return '<form id="property-filter-form" class="property-filters" aria-label="Property filters"><label class="anomaly-filter" title="Checked perturbative anomalies vanish"><input type="checkbox" id="anomaly-free"'+(state.anomalyFree?' checked':'')+'><span>Anomaly-free</span></label>'+range('total','Renormalizable operators')+range('physical','Physical parameters')+'<button type="submit" class="search-button">Apply</button></form>';
+     const anomaly='<label class="anomaly-filter"><span>Anomaly-free</span><select id="anomaly-free" title="Yes: checked perturbative anomalies vanish. No: a checked coefficient is nonzero. Not selected: all statuses.">'+[['','Not selected'],['1','Yes'],['0','No']].map(([value,label])=>'<option value="'+value+'"'+(state.anomalyFree===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+     const semisimple='<label class="semisimple-toggle" title="Compare semisimple parts with u(1) factors omitted"><input id="semisimple-only" type="checkbox"'+(['algebras','cores'].includes(level())?' checked':'')+'><span>Semisimple part only</span></label>';
+     return '<form id="property-filter-form" class="property-filters" aria-label="Property filters"><div class="property-choices">'+anomaly+semisimple+'</div>'+range('physical','Physical parameters')+'<button type="submit" class="search-button">Apply</button></form>';
    }
    function catalogue(){
      const current=level(),isCores=current==='cores',isAlgebras=current==='algebras',isFullAlgebras=current==='full-algebras',isGauge=isAlgebras||isFullAlgebras;
@@ -591,7 +594,7 @@
      const csvKey=isAlgebras?'semisimple-algebras':isFullAlgebras?'full-gauge-algebras':isCores?'nonabelian-cores':'field-catalogue';
      const csvDescription=isGauge?'One row per gauge algebra.':isCores?'One row per semisimple matter spectrum.':'One row per model, with its exact specification.';
      const connectionCount=state.connections.problems.length+state.connections.mechanisms.length;
-     const active=['algebra','paper','abelianRank','anomalyFree'].filter(k=>state[k]).length+connectionCount+Number(!!(state.totalMin||state.totalMax))+Number(!!(state.physicalMin||state.physicalMax));
+     const active=['algebra','paper','abelianRank','anomalyFree'].filter(k=>state[k]).length+connectionCount+Number(!!(state.physicalMin||state.physicalMax));
      const p=paperById.get(state.paper);
      const core=coreById.get(state.core);
      const fullAlgebra=fullAlgebraById.get(state.fullAlgebra);
@@ -602,9 +605,9 @@
        'full-algebras':'Gauge algebras, with matter representations omitted.',
        cores:'The semisimple part of the gauge algebra and its matter representations, with u(1) factors omitted.',
        entries:'Gauge algebras and matter representations'};
-     return '<div class="catalogue-view-controls"><p class="section-note">'+descriptions[current]+'</p><label class="semisimple-toggle" title="Compare semisimple parts with u(1) factors omitted"><input id="semisimple-only" type="checkbox"'+(semisimpleOnly?' checked':'')+'><span>Semisimple part only</span></label></div>'+(context?'<p class="layer-context">'+context+'</p>':'')+'<div class="toolbar" role="search" aria-label="Catalogue search"><label class="search-label"><span class="sr-only">Catalogue search</span><input type="search" id="entry-search" placeholder="Gauge algebra, representation, model or paper" value="'+esc(state.q)+'"></label>'+
+     return '<div class="catalogue-view-controls"><p class="section-note">'+descriptions[current]+'</p></div>'+(context?'<p class="layer-context">'+context+'</p>':'')+'<div class="toolbar" role="search" aria-label="Catalogue search"><label class="search-label"><span class="sr-only">Catalogue search</span><input type="search" id="entry-search" placeholder="Gauge algebra, representation, model or paper" value="'+esc(state.q)+'"></label>'+
        (!isGauge?'<label class="notation-select"><span class="notation-control-label">Matter representation notation</span><select id="notation-select">'+Object.entries(notationModes).map(([id,label])=>'<option value="'+id+'"'+(state.mode===id?' selected':'')+'>'+label+'</option>').join('')+'</select></label>':'')+
-       '<details class="filter-panel"'+(active?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+'</div></details>'+
+       '<details class="filter-panel"'+(active||semisimpleOnly?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+'</div></details>'+
        '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Entry authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Entry authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
        (p?'<div class="selected-paper">'+paperDate(p)+'<a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></div>':'')+
        '<div class="results-bar"><span id="result-count"></span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
@@ -669,9 +672,10 @@
        }
        if(e.target.id==='property-filter-form'){
          e.preventDefault();
-         const values={anomalyFree:document.getElementById('anomaly-free').checked?'1':''};
+         const selected=document.getElementById('anomaly-free').value;
+         const values={anomalyFree:['1','0'].includes(selected)?selected:''};
          for(const key of propertyFilterKeys.slice(1))values[key]=countBound(document.getElementById(key).value);
-         for(const key of ['total','physical']){
+         for(const key of ['physical']){
            const maximum=document.getElementById(key+'Max'),invalid=values[key+'Min']&&values[key+'Max']&&BigInt(values[key+'Min'])>BigInt(values[key+'Max']);
            maximum.setCustomValidity(invalid?'Maximum must be at least the minimum.':'');
            if(invalid){maximum.reportValidity();return;}
@@ -690,7 +694,7 @@
        document.getElementById('paper-results')?.focus?.({preventScroll:true});
      });
      content.addEventListener('input',e=>{
-       if(propertyFilterKeys.includes(e.target.id))for(const key of ['total','physical'])document.getElementById(key+'Max')?.setCustomValidity('');
+       if(propertyFilterKeys.includes(e.target.id))document.getElementById('physicalMax')?.setCustomValidity('');
        if(connectionExplorer&&e.target.id==='connection-filter-search'){
          state.connections.filterQuery=e.target.value;document.getElementById('connection-filter-groups').innerHTML=connectionExplorer.filterGroups(state.connections,[state.view]);return;
        }
@@ -701,6 +705,8 @@
          const gauge=['algebras','full-algebras'].includes(level());
          state.browse=gauge?(e.target.checked?'algebras':'full-algebras'):(e.target.checked?'cores':'entries');
          state.open='';state.limit=20;url();render();
+         const filters=document.getElementById('semisimple-only')?.closest?.('.filter-panel');
+         if(filters)filters.open=true;
          document.getElementById('semisimple-only')?.focus?.({preventScroll:true});return;
        }
        if(connectionExplorer&&e.target.dataset?.connectionKind&&e.target.type==='checkbox'){

@@ -48,16 +48,18 @@ summary{cursor:pointer;user-select:none}
 .filter-panel[open]>summary{background:var(--soft)}
 .filter-fields{flex-basis:100%;order:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:12px 0 4px}
 .filter-fields label{min-width:0;display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
-.property-filters{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-.filter-fields .anomaly-filter{display:flex;flex-direction:row;align-items:center;gap:8px;color:var(--ink);height:36px}
-.anomaly-filter input{accent-color:var(--accent)}
+.property-filters{grid-column:1/-1;display:grid;grid-template-columns:minmax(320px,1.2fr) minmax(180px,1fr) auto;align-items:end;gap:24px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.property-choices{display:flex;align-items:end;flex-wrap:wrap;gap:16px 24px}
+.filter-fields .anomaly-filter{flex:0 0 132px}
+.anomaly-filter select{height:36px;padding:0 10px;font-size:13px}
+.filter-fields .semisimple-toggle{flex-direction:row;align-items:center;height:36px;color:var(--ink)}
 .parameter-range{border:0;padding:0;margin:0;min-width:0}
 .parameter-range legend{font-size:12px;color:var(--muted);padding:0;margin-bottom:7px}
 .parameter-range>div{display:flex;align-items:center;gap:8px;color:var(--muted)}
 .parameter-range label{flex:1}
 .parameter-range input{width:100%;min-width:0;height:36px;border:1px solid var(--line);border-radius:7px;background:var(--paper);padding:0 10px;font-size:13px}
 .property-filters .search-button{height:36px;padding:0 16px}
-@media(max-width:700px){.property-filters{grid-template-columns:1fr 1fr;gap:16px}.property-filters .anomaly-filter{grid-column:1/-1}.property-filters .search-button{justify-self:start}}
+@media(max-width:800px){.property-filters{grid-template-columns:1fr;gap:16px}.property-filters .search-button{justify-self:start}}
 .download-menu{position:relative;margin-left:auto}
 .download-menu>div{position:absolute;right:0;top:50px;z-index:3;background:var(--paper);border:1px solid var(--line);border-radius:9px;box-shadow:0 8px 24px #00000012;width:300px;max-width:calc(100vw - 40px);padding:6px}
 .download-menu a{display:block;padding:8px 12px;font-size:13px;border-radius:5px}
