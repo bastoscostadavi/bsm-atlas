@@ -501,10 +501,6 @@ a,button{transition:color .15s ease,background .15s ease}
 .display-toggle{display:inline-flex;gap:12px;margin-left:auto}
 .display-toggle .text-button{color:var(--muted)}
 .display-toggle .text-button[aria-pressed=true]{color:var(--ink);text-decoration:none;cursor:default}
-.map-entry{max-width:760px;margin:28px auto 0;font-size:13px;scroll-margin-bottom:24px}
-.map-entry-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.map-entry-heading h2{font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
-.map-entry-open{margin:16px 0 0;font-size:12px}
 /* Filters: one card, one row of labelled fields of equal height, then toggles,
    selections and a single note. Overrides the older per-group layouts above. */
 .filter-panel[open]>.filter-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px;align-items:end;background:var(--soft);border-radius:10px;padding:18px 20px;margin:2px 0 6px}
@@ -535,6 +531,3 @@ a,button{transition:color .15s ease,background .15s ease}
 .rep-card-row{display:flex;align-items:center;gap:10px}
 .rep-card-row>.notation-label{flex:0 0 52px;font-size:10px;color:var(--muted)}
 .rep-tooltip .young-block{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
-.map-entry-list{list-style:none;margin:16px 0 0;padding:0;columns:2 280px;column-gap:28px;font-size:12px}
-.map-entry-list li{break-inside:avoid;padding:3px 0}
-.map-entry-list .math{font-size:12px;margin-left:6px}

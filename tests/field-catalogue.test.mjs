@@ -471,6 +471,10 @@ assert.equal(disclosure.state.open,'nmssm-matter');
 assert.equal(disclosure.state.panel,'overview');
 assert(uiNodes.get('model-entries').innerHTML.includes('representation-matrix'));
 assert(!uiNodes.get('model-entries').innerHTML.includes('class="entry-detail entry-attribution"'));
+// Switching from the map to List opens the model selected on the map.
+disclosure.state.open='';disclosure.state.display='map';disclosure.state.pin='nmssm-matter';
+uiNodes.get('view-content').events.get('click')({target:{closest(selector){return selector==='[data-display]'?{dataset:{display:''}}:null;}}});
+assert.equal(disclosure.state.display,'');assert.equal(disclosure.state.pin,'');assert.equal(disclosure.state.open,'nmssm-matter');
 const attributionClick={target:{closest(selector){return selector==='[data-attribution]'?{dataset:{attribution:'nmssm-matter'}}:null;}}};
 uiNodes.get('view-content').events.get('click')(attributionClick);
 assert.equal(disclosure.state.panel,'attribution');

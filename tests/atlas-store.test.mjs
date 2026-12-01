@@ -189,21 +189,16 @@ assert.equal(nodes.get('page-title').textContent,'Forces');
 context.location.hash='#entries?display=map';app.route();app.render();
 mounted.at(-1).navigate('#full-algebras?semisimple='+store.data.semisimpleAlgebras[0].id);
 assert.equal(context.location.hash,'#entries?display=map&semisimple='+store.data.semisimpleAlgebras[0].id);
-// A spike pins its model beside the map: the page, display and filters stay,
-// the URL records the pin, and only that model's record is fetched.
+// A spike selects its model on the map: page, display and filters stay, the URL
+// records it, and nothing is fetched. List then opens that model; clicking the
+// spike again clears the selection.
 const pinned=store.data.entries[0];
-nodes.set('map-entry',{setAttribute(){},hidden:true,innerHTML:''});
-const beforePin=requests.length;await mounted.at(-1).navigate('#entry/'+pinned.id);
+const beforePin=requests.length;mounted.at(-1).navigate('#entry/'+pinned.id);
 assert.equal(app.state.view,'catalogue');assert.equal(app.state.display,'map');assert.equal(app.state.pin,pinned.id);
-assert.equal(context.location.hash,'#entries?display=map&pin='+pinned.id);
-assert(requests.slice(beforePin).every(name=>name.startsWith('data/blobs/')));
-assert.equal(nodes.get('map-entry').hidden,false);
-assert(nodes.get('map-entry').innerHTML.includes(context.FieldCatalogue.esc(pinned.name))&&nodes.get('map-entry').innerHTML.includes('open entry →'));
-assert(pinned.regime,'The pinned record carries its matter table');
-// A shared link reopens the map with the same model pinned.
-app.route();assert.equal(app.state.pin,pinned.id);
-assert.deepEqual(JSON.parse(JSON.stringify(store.requirements(app.state))).bodies,[pinned.id]);
-app.render();assert.equal(mounted.at(-1).selected,pinned.id);
+assert.equal(context.location.hash,'#entries?display=map&pin='+pinned.id);assert.equal(requests.length,beforePin);
+app.route();assert.equal(app.state.pin,pinned.id);app.render();assert.equal(mounted.at(-1).selected,pinned.id);
+mounted.at(-1).navigate('#entry/'+pinned.id);assert.equal(app.state.pin,'');assert.equal(context.location.hash,'#entries?display=map');
+mounted.at(-1).navigate('#entry/'+pinned.id);
 // Semisimple views stay semisimple: arcs and matter cells drill into the
 // entries that share that semisimple part, never back to full algebras.
 const sem0=store.data.semisimpleAlgebras[0].id,core0=store.data.cores[0].id;
@@ -216,14 +211,7 @@ assert.equal(mounted.at(-1).mode,'matter');assert.equal(mounted.at(-1).semisimpl
 mounted.at(-1).navigate('#cores?core='+core0);app.route();
 assert.equal(app.state.browse,'cores');assert.equal(app.state.core,core0);assert.equal(app.state.display,'map');
 await store.prepare(app.state);app.render();assert.deepEqual([...mounted.at(-1).highlight].sort(),[...store.data.cores[0].entryIds].sort());
-// The semisimple matter map lists the selected spectrum's table and entries.
 assert.equal(mounted.at(-1).scope.core,core0);
-assert.deepEqual(JSON.parse(JSON.stringify(store.requirements(app.state))).cores,[core0]);
-nodes.set('map-entry',{setAttribute(){},hidden:true,innerHTML:''});
-await store.prepare(app.state);app.render();
-const corePanelHTML=nodes.get('map-entry').innerHTML;
-assert.equal(nodes.get('map-entry').hidden,false);assert(corePanelHTML.includes('Matter with u(1) factors omitted'));
-for(const id of store.data.cores[0].entryIds)assert(corePanelHTML.includes('href="#entry/'+encodeURIComponent(id)+'"'),id);
 // On Forces and Matter a matter cell selects every entry sharing that semisimple
 // matter, across full algebras, rather than one full algebra.
 const shared=store.data.cores.find(c=>new Set(c.entryIds.map(id=>store.byId.get(id).fullAlgebraId)).size>1);

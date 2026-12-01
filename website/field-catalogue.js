@@ -661,38 +661,11 @@
      const [one,many]={algebras:['semisimple part','semisimple parts'],'full-algebras':['full gauge algebra','full gauge algebras'],cores:['semisimple matter spectrum','semisimple matter spectra'],entries:['entry','entries']}[level()];
      return n+' '+(n===1?one:many);
    }
-   // Map clicks drill down within the current page and display, keeping filters;
-   // a spike opens its entry in the list.
-   // A spike pins its model beside the map; the map keeps its zoom and filters.
-   // In the semisimple matter map, where entries are not drawn, a selected
-   // matter spectrum lists its table and every entry that shares it.
-   function corePanel(panel){
-     const c=coreById.get(state.core);panel.hidden=!c;if(!c){panel.innerHTML='';return;}
-     const members=orderedEntryIds(c.entryIds).map(id=>entryById.get(id)).filter(Boolean),close=browseLink(c.semisimpleId?'algebra/'+encodeURIComponent(c.semisimpleId):'cores');
-     panel.innerHTML='<header class="map-entry-heading"><h2 class="math">'+math(c.algebra)+'</h2><a class="icon-button" href="'+esc(close)+'" aria-label="Close">×</a></header>'+
-       '<p class="subtle">Matter with u(1) factors omitted · '+members.length+' entr'+(members.length===1?'y':'ies')+'</p>'+
-       (c.regime?matrix({id:c.id,name:c.algebra},c.regime):'<p class="subtle" role="status">Loading…</p>')+
-       '<ul class="map-entry-list">'+members.map(e=>'<li><a href="#entry/'+encodeURIComponent(e.id)+'">'+esc(e.name)+'</a> <span class="subtle math">'+math(e.algebraExpanded)+'</span></li>').join('')+'</ul>';
-     root.AtlasDiagrams?.render(document);
-   }
-   function pinPanel(){
-     const panel=document.getElementById('map-entry');if(!panel)return;
-     if(level()==='cores')return corePanel(panel);
-     const e=entryById.get(state.pin);panel.hidden=!e;
-     if(!e){panel.innerHTML='';return;}
-     const n=e.referenceCount??e.references?.length??e.paperIds?.length??0;
-     panel.innerHTML='<header class="map-entry-heading"><h2>'+esc(e.name)+'</h2><button type="button" class="icon-button" data-unpin aria-label="Close">×</button></header>'+
-       '<p class="entry-algebra"><span>Gauge algebra</span><span class="math">'+math(e.algebraExpanded)+'</span></p>'+
-       (e.regime?matrix(e,e.regime):'<p class="subtle" role="status">Loading…</p>')+
-       '<p class="map-entry-open"><a href="#entry/'+encodeURIComponent(e.id)+'">'+n+' paper'+(n===1?'':'s')+' · open entry →</a></p>';
-     root.AtlasDiagrams?.render(document);
-   }
-   async function pin(id){
-     state.pin=entryById.get(id)?.id||'';url();mapView?.select?.(state.pin||null);pinPanel();
-     if(!state.pin||!data._store)return;
-     const wanted=state.pin;
-     try{await data._store.body(wanted);}catch(error){const panel=document.getElementById('map-entry');if(panel&&state.pin===wanted)panel.innerHTML='<p role="alert">'+esc(error.message)+'</p>';return;}
-     if(state.pin===wanted){pinPanel();document.getElementById('map-entry')?.scrollIntoView?.({behavior:'smooth',block:'nearest'});}
+   // Map clicks drill down within the current page and display, keeping filters.
+   // A spike selects its model (lighting its whole chain); clicking it again
+   // clears the selection, and switching to List opens the selected model.
+   function pin(id){
+     id=entryById.get(id)?.id||'';state.pin=id&&id!==state.pin?id:'';url();mapView?.select?.(state.pin||null);
    }
    function mapNavigate(hash){
      if(hash.startsWith('#entry/'))return pin(decodeURIComponent(hash.slice(7)));
@@ -709,12 +682,10 @@
      if(!root.AtlasMap){holder.innerHTML='<p class="empty">Map unavailable.</p>';return;}
      const store=data._store?.mapData||{};
      if(level()!=='entries')state.pin='';  // only the full matter map draws entries
-     holder.innerHTML='<div class="map-layout"><div id="map-figure"></div><aside id="map-entry" class="map-entry" aria-label="Pinned model" hidden></aside></div>';
-     const figure=document.getElementById('map-figure')||holder;
-     try{mapView=root.AtlasMap.mount(figure,{data,selected:entryById.get(state.pin)?.id||null,firstYears:store.firstYears||mapYears(),dimensions:store.dimensions||[],
+     try{mapView=root.AtlasMap.mount(holder,{data,selected:entryById.get(state.pin)?.id||null,firstYears:store.firstYears||mapYears(),dimensions:store.dimensions||[],
        mode:['algebras','full-algebras'].includes(level())?'forces':'matter',semisimpleOnly:['algebras','cores'].includes(level()),
        highlight:entries.length===data.entries.length?null:new Set(entries.map(e=>e.id)),
-       scope:{semisimple:state.semisimple,fullAlgebra:state.fullAlgebra,core:state.core},navigate:mapNavigate});pinPanel();}
+       scope:{semisimple:state.semisimple,fullAlgebra:state.fullAlgebra,core:state.core},navigate:mapNavigate});}
      catch(error){holder.innerHTML='<p class="empty" role="alert">'+esc(error.message)+'</p>';}
    }
    function render(){
@@ -830,7 +801,7 @@
      content.addEventListener('click',e=>{
        if(e.target.closest('[data-load-retry]')){render();return;}
        const display=e.target.closest('[data-display]');
-       if(display){if(state.display!==display.dataset.display){state.display=display.dataset.display;url();render();}return;}
+       if(display){const value=display.dataset.display;if(state.display!==value){if(!value&&state.pin){state.open=state.pin;state.panel='overview';}state.display=value;state.pin='';url();render();}return;}
        if(e.target.closest('[data-reload-catalogue]')){root.location.reload();return;}
        const toggle=e.target.closest('[data-entry-toggle]');
        if(toggle){state.open=state.open===toggle.dataset.entryToggle?'':toggle.dataset.entryToggle;state.panel='overview';state.referencePage=1;url();rows();document.querySelector?.('[data-entry-toggle="'+toggle.dataset.entryToggle+'"]')?.focus?.({preventScroll:true});return;}
@@ -856,8 +827,7 @@
        const open=e.target.closest('[data-open]');
        if(e.target.closest('[data-more]')){state.limit+=20;rows();return;}
        const base=e.target.closest('[data-baseline]');
-       if(base){state.baselineOpen[base.dataset.baseline]=!state.baselineOpen[base.dataset.baseline];if(state.display==='map')pinPanel();else rows();return;}
-       if(e.target.closest('[data-unpin]')){pin('');return;}
+       if(base){state.baselineOpen[base.dataset.baseline]=!state.baselineOpen[base.dataset.baseline];rows();return;}
        if(open){
          const same=state.open===open.dataset.open&&state.panel==='references';
          state.open=open.dataset.open;
