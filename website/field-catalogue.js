@@ -236,6 +236,10 @@
      let [raw,query='']=location.hash.slice(1).split('?');
      const p=new URLSearchParams(query);
      let moved=false;
+     if(!raw||raw==='map'){
+       if(raw==='map'||!p.has('display'))p.set('display','map');
+       raw='entries';moved=true;
+     }
      if(raw==='authors/guide'||raw==='authors'&&p.get('about')==='entry-authors'){
        raw='conventions/authors';p.delete('about');p.delete('search');p.delete('page');moved=true;
      }
@@ -249,8 +253,6 @@
        moved=true;
      }
      if(moved)history.replaceState(null,'','#'+raw+(p.size?'?'+p:''));
-     // The former Map page is now the Map display of Forces and Matter.
-     if(raw==='map'){raw='entries';p.set('display','map');history.replaceState(null,'','#entries?'+p);}
      // Entry permalinks open their details; catalogue routes default to the map.
      state.display=p.get('display')==='list'||/^(entry|model)\//.test(raw)?'list':'map';
      state.pin=entryById.get(p.get('pin')||'')?.id||'';

@@ -541,7 +541,9 @@ toggleSemisimple(true);disclosure.route();
 assert.deepEqual(findEntries(data,disclosure.state).map(e=>e.id),beforeToggle);
 toggleSemisimple(false);disclosure.route();
 assert.deepEqual(findEntries(data,disclosure.state).map(e=>e.id),beforeToggle);
-context.location.hash='';windowEvents.get('hashchange')();assert.equal(disclosure.state.browse,'full-algebras');
+context.location.hash='';windowEvents.get('hashchange')();
+assert.equal(disclosure.state.browse,'entries');assert.equal(disclosure.state.display,'map');
+assert.equal(context.location.hash,'#entries?display=map');
 
 context.location.hash='#sources?search=example&year=2020&page=3';
 windowEvents.get('hashchange')();
