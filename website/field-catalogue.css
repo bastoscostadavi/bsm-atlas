@@ -522,7 +522,10 @@ a,button{transition:color .15s ease,background .15s ease}
 .filter-fields .parameter-range input{padding:0 10px}
 .filter-fields .semisimple-toggle{order:5;grid-column:span 1;height:32px;flex-direction:row;align-items:center;font-size:12px}
 .filter-fields .connection-selection{order:6;grid-column:span 3;margin:0;min-height:32px;justify-content:flex-end}
-.filter-fields .connection-scope{order:7;grid-column:1/-1;margin:0;font-size:11px;color:var(--muted)}
+.filter-footer{order:7;grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+.filter-fields .connection-scope{flex:1 1 230px;margin:0;font-size:11px;color:var(--muted)}
+.filter-footer [data-clear-filters]{margin-left:auto;white-space:nowrap}
+.filter-footer [data-clear-filters]:disabled{visibility:hidden}
 .filter-fields .connection-picker{position:relative;border:0;overflow:visible}
 .filter-fields .connection-picker>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;cursor:pointer}
 .filter-fields .connection-picker>summary>span{margin:0;font-size:13px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

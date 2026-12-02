@@ -214,7 +214,7 @@
    const orderedEntryIds=ids=>[...ids].sort((a,b)=>(entryOrder.get(a)??Infinity)-(entryOrder.get(b)??Infinity));
    for(const e of data.entries)for(const a of e.aliases||[])entryById.set(a.id,e);
    let renderGeneration=0,entrySearchTimer;
-   function defer(action){
+   function defer(action,{keepResults=false}={}){
      const generation=++renderGeneration;
      if(!data._store)return false;
      const pending=data._store.ensure(state);
@@ -222,7 +222,7 @@
      const container=document.getElementById('model-entries')||document.getElementById('view-content');
      const focusedEntry=document.activeElement?.dataset?.entryToggle;
      container.setAttribute?.('aria-busy','true');
-     container.innerHTML='<p class="subtle" role="status">Loading…</p>';
+     if(!keepResults)container.innerHTML='<p class="subtle" role="status">Loading…</p>';
      pending.then(()=>{if(generation===renderGeneration){container.setAttribute?.('aria-busy','false');action();if(focusedEntry)document.querySelector?.('[data-entry-toggle="'+focusedEntry+'"]')?.focus?.({preventScroll:true});}}).catch(error=>{
        if(generation!==renderGeneration)return;
        const reload=error instanceof root.AtlasStore.SnapshotChangedError;
@@ -636,7 +636,7 @@
      const semisimple='<label class="semisimple-toggle" title="Compare semisimple parts with u(1) factors omitted"><input id="semisimple-only" type="checkbox"'+(['algebras','cores'].includes(level())?' checked':'')+'><span>Semisimple part only</span></label>';
      return '<form id="property-filter-form" class="property-filters" aria-label="Property filters">'+anomaly+range('physical','Physical parameters')+semisimple+'<button type="submit" class="sr-only">Apply filters</button></form>';
    }
-   function catalogue(){
+   function catalogue(filterPanelOpen){
      const current=level(),isCores=current==='cores',isAlgebras=current==='algebras',isFullAlgebras=current==='full-algebras',isGauge=isAlgebras||isFullAlgebras;
      const semisimpleOnly=isAlgebras||isCores;
      const csvLabel=isAlgebras?'All semisimple algebras':isFullAlgebras?'All full gauge algebras':isCores?'All semisimple matter spectra':'All model entries';
@@ -644,6 +644,10 @@
      const csvDescription=isGauge?'One row per gauge algebra.':isCores?'One row per semisimple matter spectrum.':'One row per model, with its exact specification.';
      const connectionCount=state.connections.problems.length+state.connections.mechanisms.length;
      const active=['algebra','paper','abelianRank','anomalyFree'].filter(k=>state[k]).length+connectionCount+Number(!!(state.physicalMin||state.physicalMax));
+     const filtersOpen=filterPanelOpen??Boolean(active||semisimpleOnly);
+     const filterFooter='<div class="filter-footer">'+
+       (connectionExplorer?'<p class="connection-scope">Problems and mechanisms are topics mentioned in linked papers’ titles and abstracts. Entries must connect to every selection; matches may come from different papers.</p>':'')+
+       '<button type="button" class="text-button" data-clear-filters'+(active||semisimpleOnly?'':' disabled')+'>Clear filters</button></div>';
      const p=paperById.get(state.paper);
      const core=coreById.get(state.core);
      const fullAlgebra=fullAlgebraById.get(state.fullAlgebra);
@@ -655,7 +659,7 @@
        cores:'The semisimple part of the gauge algebra and its matter representations, with u(1) factors omitted.',
        entries:'Gauge algebras and matter representations'};
      return '<div class="catalogue-view-controls"><p class="section-note">'+descriptions[current]+'</p></div>'+(context?'<p class="layer-context">'+context+'</p>':'')+'<div class="toolbar" role="search" aria-label="Catalogue search"><label class="search-label"><span class="sr-only">Catalogue search</span><input type="search" id="entry-search" placeholder="Gauge algebra, representation, model or paper" value="'+esc(state.q)+'"></label>'+
-       '<details class="filter-panel"'+(active||semisimpleOnly?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+'</div></details>'+
+       '<details class="filter-panel"'+(filtersOpen?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+filterFooter+'</div></details>'+
        '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Entry authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Entry authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
        (p?'<div class="selected-paper">'+paperDate(p)+'<a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></div>':'')+
        '<div class="results-bar"><span id="result-count"></span><span class="display-toggle" role="group" aria-label="Display">'+[['map','Map'],['list','List']].map(([value,label])=>'<button type="button" class="text-button" data-display="'+value+'" aria-pressed="'+(state.display===value)+'">'+label+'</button>').join('')+'</span></div>'+
@@ -721,32 +725,50 @@
        scope:{semisimple:state.semisimple,fullAlgebra:state.fullAlgebra,core:state.core},navigate:mapNavigate,resetSelection:restoreCatalogue});}
      catch(error){holder.innerHTML='<p class="empty" role="alert">'+esc(error.message)+'</p>';}
    }
-   function render(){
-     if(defer(render))return;
+   function render(filterPanelOpen){
+     if(defer(()=>render(filterPanelOpen)))return;
      const titles={catalogue:'Forces and Matter',atlas:'What is the atlas?',sources:'Papers',authors:'Authors',conventions:'Conventions',problems:'Problems',mechanisms:'Mechanisms'};
      document.getElementById('page-title').textContent=state.view==='catalogue'?(level()==='algebras'||level()==='full-algebras'?'Forces':'Forces and Matter'):titles[state.view];
      const key=document.getElementById('notation-key');
      if(key)key.hidden=state.view!=='catalogue'||level()!=='entries'||!state.open;
      const content=document.getElementById('view-content');
      content.className=state.view+'-view';
-     content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='authors'?authors():state.view==='conventions'?conventions():catalogue();
+     content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='authors'?authors():state.view==='conventions'?conventions():catalogue(filterPanelOpen);
      if(state.view==='catalogue')rows();else updateCatalogueNavigation();
      if(state.view==='conventions'){if(state.conventionsSection){const section=document.getElementById(conventionIds[state.conventionsSection]);if(section)section.open=true;section?.scrollIntoView?.({block:'start'});section?.querySelector?.('summary')?.focus?.({preventScroll:true});}else root.scrollTo?.({top:0});}
      root.AtlasDiagrams?.render(document);
      if(document.querySelectorAll)document.querySelectorAll('.site-header nav > a').forEach(a=>{if(!['nav-forces','nav-matter'].includes(a.id))a.setAttribute('aria-current',a.getAttribute('href')==='#'+state.view?'page':'false');});
    }
+   function refreshCatalogueFilters(){
+     url();
+     if(defer(refreshCatalogueFilters,{keepResults:true}))return;
+     const panel=document.querySelector?.('.filter-panel');
+     const focused=document.activeElement;
+     const {scrollX,scrollY}=root;
+     const pickers=new Map(Array.from(panel?.querySelectorAll('.connection-picker')||[],picker=>[
+       picker.dataset.picker,{open:picker.open,scrollTop:picker.querySelector('.connection-picker-options').scrollTop}
+     ]));
+     render(panel?.open);
+     document.querySelectorAll?.('.filter-panel .connection-picker').forEach(picker=>{
+       const previous=pickers.get(picker.dataset.picker);
+       if(!previous)return;
+       picker.open=previous.open;
+       picker.querySelector('.connection-picker-options').scrollTop=previous.scrollTop;
+     });
+     if(focused&&panel?.contains(focused)){
+       const {connectionKind}=focused.dataset;
+       const replacement=connectionKind
+         ? Array.from(document.querySelectorAll('input[data-connection-kind]')).find(input=>input.dataset.connectionKind===connectionKind&&input.value===focused.value)
+         : focused.id&&document.getElementById(focused.id);
+       if(focused.hasAttribute('data-clear-filters'))document.querySelector('.filter-panel > summary')?.focus({preventScroll:true});
+       else replacement?.focus?.({preventScroll:true});
+     }
+     if(scrollY!==root.scrollY||scrollX!==root.scrollX)root.scrollTo(scrollX,scrollY);
+   }
    function refreshConnections(){
+     if(state.view==='catalogue'){refreshCatalogueFilters();return;}
      url();
      if(defer(refreshConnections))return;
-     if(state.view==='catalogue'){
-       const focused=document.activeElement,kind=focused?.dataset?.connectionKind,value=focused?.value;
-       const scrolls=new Map(Array.from(document.querySelectorAll?.('.connection-picker')||[],picker=>[picker.dataset.picker,picker.querySelector('.connection-picker-options').scrollTop]));
-       const opened=new Set(Array.from(document.querySelectorAll?.('.connection-picker[open]')||[],picker=>picker.dataset.picker));
-       render();
-       document.querySelectorAll?.('.connection-picker').forEach(picker=>{if(opened.has(picker.dataset.picker))picker.open=true;picker.querySelector('.connection-picker-options').scrollTop=scrolls.get(picker.dataset.picker)||0;});
-       if(kind)Array.from(document.querySelectorAll?.('input[data-connection-kind]')||[]).find(input=>input.dataset.connectionKind===kind&&input.value===value)?.focus({preventScroll:true});
-       return;
-     }
      const results=document.getElementById('connection-results'),selection=document.getElementById('connection-selection');
      if(results)results.innerHTML=connectionExplorer.results(state.connections);
      if(selection)selection.outerHTML=connectionExplorer.chips(state.connections);
@@ -791,7 +813,7 @@
            maximum.setCustomValidity(invalid?'Maximum must be at least the minimum.':'');
            if(invalid){maximum.reportValidity();return;}
          }
-         Object.assign(state,values,{open:'',limit:20});url();render();return;
+         Object.assign(state,values,{open:'',limit:20});refreshCatalogueFilters();return;
        }
        if(e.target.id==='problem-search-form'){
          e.preventDefault();state.problemQuery=document.getElementById('problem-search').value.trim();state.problemLimit=20;url();render();return;
@@ -819,10 +841,7 @@
        if(e.target.id==='semisimple-only'){
          const gauge=['algebras','full-algebras'].includes(level());
          state.browse=gauge?(e.target.checked?'algebras':'full-algebras'):(e.target.checked?'cores':'entries');
-         state.open='';state.limit=20;url();render();
-         const filters=document.getElementById('semisimple-only')?.closest?.('.filter-panel');
-         if(filters)filters.open=true;
-         document.getElementById('semisimple-only')?.focus?.({preventScroll:true});return;
+         state.open='';state.limit=20;refreshCatalogueFilters();return;
        }
        if(connectionExplorer&&e.target.dataset?.connectionKind&&e.target.type==='checkbox'){
          const kind=e.target.dataset.connectionKind,ids=new Set(state.connections[kind]);
@@ -848,12 +867,27 @@
        const referencePage=e.target.closest('[data-reference-page]');
        if(referencePage){state.referencePage=Number(referencePage.dataset.referencePage);rows();return;}
 
+       if(e.target.closest('[data-clear-filters]')){
+         for(const key of catalogueFilterKeys)if(key!=='q')state[key]='';
+         state.connections.problems=[];state.connections.mechanisms=[];
+         if(level()==='algebras')state.browse='full-algebras';
+         if(level()==='cores')state.browse='entries';
+         state.open='';state.limit=20;
+         refreshCatalogueFilters();return;
+       }
        const remove=e.target.closest('[data-connection-remove]');
        if(connectionExplorer&&remove){
          const kind=remove.dataset.connectionKind;state.connections[kind]=state.connections[kind].filter(id=>id!==remove.dataset.connectionRemove);
-         url();render();return;
+         if(state.view==='catalogue')refreshCatalogueFilters();
+         else{url();render();}
+         return;
        }
-       if(connectionExplorer&&e.target.closest('[data-connection-clear]')){state.connections.problems=[];state.connections.mechanisms=[];state.connections.limit=20;state.limit=20;url();render();return;}
+       if(connectionExplorer&&e.target.closest('[data-connection-clear]')){
+         state.connections.problems=[];state.connections.mechanisms=[];state.connections.limit=20;state.limit=20;
+         if(state.view==='catalogue')refreshCatalogueFilters();
+         else{url();render();}
+         return;
+       }
        if(connectionExplorer&&e.target.closest('[data-connection-more]')){state.connections.limit+=20;refreshConnections();return;}
        const property=e.target.closest('[data-properties]');
        if(property){state.panel=state.open===property.dataset.properties&&state.panel==='properties'?'overview':'properties';state.open=property.dataset.properties;url();rows();return;}

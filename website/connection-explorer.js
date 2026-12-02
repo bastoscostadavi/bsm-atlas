@@ -65,9 +65,9 @@
        return '<section class="connection-filter-layer" data-filter-layer="'+kind+'"><h3>'+layer.label+' <span>'+layer.terms.length+'</span></h3>'+(!layer.terms.length?'<p class="subtle">Annotations unavailable.</p>':groups||'<p class="subtle">No matching '+kind+'.</p>')+'</section>';
      }).join('');
    }
-   function chips(state){
+   function chips(state,showClear=true){
      const selected=selections(state);
-     return '<div class="connection-selection" id="connection-selection">'+(selected.length?selected.map(s=>'<button type="button" class="connection-chip '+s.kind+'" data-connection-remove="'+esc(s.id)+'" data-connection-kind="'+s.kind+'" aria-label="Remove '+esc(s.term?.label||s.id)+'"><span class="connection-chip-kind">'+layers[s.kind].singular+'</span>'+esc(s.term?.label||s.id)+' <span aria-hidden="true">×</span></button>').join('')+'<button type="button" class="text-button" data-connection-clear>Clear selection</button>':'<p class="connection-selection-hint">Select one or more '+state.view+'.</p>')+'</div>';
+     return '<div class="connection-selection" id="connection-selection">'+(selected.length?selected.map(s=>'<button type="button" class="connection-chip '+s.kind+'" data-connection-remove="'+esc(s.id)+'" data-connection-kind="'+s.kind+'" aria-label="Remove '+esc(s.term?.label||s.id)+'"><span class="connection-chip-kind">'+layers[s.kind].singular+'</span>'+esc(s.term?.label||s.id)+' <span aria-hidden="true">×</span></button>').join('')+(showClear?'<button type="button" class="text-button" data-connection-clear>Clear selection</button>':''):'<p class="connection-selection-hint">Select one or more '+state.view+'.</p>')+'</div>';
    }
    function resultCard(entry,state){
      const selected=selections(state),annotations=[];
@@ -106,7 +106,7 @@
      // Pickers read like the other filter fields: a label above a dropdown.
      const summary=kind=>{const ids=state[kind];if(!ids.length)return 'Any';if(ids.length>1)return ids.length+' selected';return layers[kind].terms.find(t=>t.id===ids[0])?.label||ids[0];};
      return '<section class="connection-catalogue-filters" aria-label="Problem and mechanism filters">'+Object.entries(layers).map(([kind,layer])=>'<div class="filter-field connection-field"><span class="filter-label">'+layer.label+'</span><details class="connection-picker" data-picker="'+kind+'"><summary><span>'+esc(summary(kind))+'</span></summary><div class="connection-picker-options">'+filterGroups(state,[kind])+'</div></details></div>').join('')+
-       (selections(state).length?chips(state):'')+'<p class="connection-scope">Problems and mechanisms are topics mentioned in linked papers’ titles and abstracts. Entries must connect to every selection; matches may come from different papers.</p></section>';
+       (selections(state).length?chips(state,false):'')+'</section>';
    }
    function page(state={}){
      state=normalize(state);state[state.view==='problems'?'mechanisms':'problems']=[];

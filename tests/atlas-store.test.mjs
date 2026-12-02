@@ -394,10 +394,12 @@ assert.equal(controlled.state.anomalyFree,'0');assert(context.location.hash.incl
 controlDocument.getElementById('anomaly-free').value='';submitProperties();
 assert.equal(controlled.state.anomalyFree,'');assert(!context.location.hash.includes('anomalyFree='));
 controlDocument.getElementById('anomaly-free').value='1';submitProperties();
-const resetProperties={closest(selector){return selector==='[data-reset]'?this:null;}};
+assert(controls.get('view-content').innerHTML.includes('data-clear-filters>Clear filters'));
+const resetProperties={closest(selector){return selector==='[data-clear-filters]'?this:null;}};
 for(const listener of controls.get('view-content').events.get('click'))listener({target:resetProperties,preventDefault(){}});
 assert.equal(controlled.state.physicalMin,'');assert.equal(controlled.state.physicalMax,'');assert.equal(controlled.state.anomalyFree,'');
 assert(!context.location.hash.includes('physicalMin'));
+assert(controls.get('view-content').innerHTML.includes('data-clear-filters disabled>Clear filters'));
 console.log('Property filter controls apply inclusive ranges, reject reversed bounds and reset.');
 
 // Browsing does not keep every previously opened field table in memory.
