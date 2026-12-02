@@ -84,7 +84,7 @@
  // or null when nothing is filtered; other wedges and empty arcs are dimmed.
  // scope: the drilled-down {semisimple, fullAlgebra, core}; its arcs light whole,
  // together with every layer that contains them.
- function mount(container,{data,firstYears=[],dimensions=[],mode='matter',semisimpleOnly=false,highlight=null,selected=null,scope=null,navigate=hash=>{root.location.hash=hash;}}){
+ function mount(container,{data,firstYears=[],dimensions=[],mode='matter',semisimpleOnly=false,highlight=null,selected=null,scope=null,navigate=hash=>{root.location.hash=hash;},resetSelection=()=>{}}){
    // Semisimple views omit u(1) factors: the full-algebra ring merges into the
    // semisimple one, and matter cells become semisimple matter spectra.
    const matter=mode!=='forces',fullRing=!semisimpleOnly,byCore=matter&&semisimpleOnly,RA=fullRing?R1:[R1[0],R2[1]];
@@ -128,7 +128,7 @@
      if(withSpikes)rings.push(plural(N,'entry','entries')+', one spike each, length log of linked papers');
      return (rings.length>1?'Rings: ':'Ring: ')+rings.join(' · ')+'.'+(withSpikes?'':' Arcs are sized by their entries.');
    }
-   container.innerHTML='<figure class="atlas-map"><div class="map-stage"><canvas role="img" aria-label="Map of all atlas entries by gauge algebra, matter core and linked papers"></canvas>'+
+   container.innerHTML='<figure class="atlas-map"><div class="map-stage"><canvas role="img" tabindex="0" aria-keyshortcuts="Escape" aria-label="Map of all atlas entries by gauge algebra, matter core and linked papers. Click the centre or press Escape to show all entries."></canvas>'+
      '<div class="map-tip" role="status" hidden></div><button type="button" class="map-reset text-button" hidden>Reset zoom</button></div>'+
      '<figcaption class="map-legend">'+key('Rank',RANK_LABELS.map(label=>'<span class="map-swatch" title="Rank '+label+'">'+label+'</span>').join(''))+
      (withSpikes&&L.y0!=null?key('First paper','<span class="map-year">'+(L.y0<y0?'≤':'')+y0+'</span><span class="map-gradient" style="background:'+gradient+'"></span><span class="map-year">'+L.y1+'</span>'):'')+
@@ -205,6 +205,7 @@
      ctx.restore();
    }
    function world(px,py){const k=scale();return[(px-view.x)/k+vb.x,(py-view.y)/k+vb.y];}
+   function inCentre(px,py){const [x,y]=world(px,py);return Math.hypot(x-CX,y-CY)<R1[0];}
    function hit(px,py){
      const [x,y]=world(px,py),r=Math.hypot(x-CX,y-CY);
      if(r<R1[0]||r>(withSpikes?RS+LS+12:outer+5))return null;
@@ -260,10 +261,12 @@
    canvas.addEventListener('pointerdown',e=>{drag={x:e.offsetX,y:e.offsetY,vx:view.x,vy:view.y,moved:false};canvas.setPointerCapture?.(e.pointerId);});
    canvas.addEventListener('pointermove',e=>{
      if(drag&&view.s>1){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;if(drag.moved){view.x=drag.vx+dx;view.y=drag.vy+dy;show(null);request();return;}}
-     show(hit(e.offsetX,e.offsetY),e.offsetX,e.offsetY);request();
+     show(hit(e.offsetX,e.offsetY),e.offsetX,e.offsetY);
+     const centre=inCentre(e.offsetX,e.offsetY);if(centre)canvas.style.cursor='pointer';canvas.title=centre?'Show all entries':'';request();
    });
-   canvas.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved){const h=hit(e.offsetX,e.offsetY);if(h)navigate(target(h));}});
-   canvas.addEventListener('pointerleave',()=>{if(!drag){show(null);request();}});
+   canvas.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved){if(inCentre(e.offsetX,e.offsetY)){resetSelection();return;}const h=hit(e.offsetX,e.offsetY);if(h)navigate(target(h));}});
+   canvas.addEventListener('pointerleave',()=>{if(!drag){show(null);canvas.title='';request();}});
+   canvas.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();resetSelection();}});
    // Page scrolling is left alone; pinch or ⌘/Ctrl-scroll zooms.
    canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.01));},{passive:false});
    canvas.addEventListener('dblclick',e=>{e.preventDefault();zoom(e.offsetX,e.offsetY,view.s<24?4:1/view.s);});

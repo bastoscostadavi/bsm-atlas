@@ -452,14 +452,9 @@
      }).join('')+(cores.length>visible.length?'<button class="load-more" data-more>Show more cores ('+(cores.length-visible.length)+' remaining)</button>':'')+(!cores.length?'<p class="empty">No matter spectra match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
-   function updateReset(){
-     const reset=document.getElementById('reset-filters');
-     if(reset)reset.hidden=!state.pin&&!catalogueFilterKeys.some(k=>state[k])&&!state.connections.problems.length&&!state.connections.mechanisms.length;
-   }
    function rows(){
      if(defer(rows))return;
      updateCatalogueNavigation();
-     updateReset();
      const entries=currentEntries(),openIndex=entries.findIndex(e=>e.id===state.open);
      if(state.display==='map')return mapDisplay(entries);
      if(level()==='algebras')return algebraCards(entries);
@@ -663,7 +658,7 @@
        '<details class="filter-panel"'+(active||semisimpleOnly?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+'</div></details>'+
        '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Entry authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Entry authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
        (p?'<div class="selected-paper">'+paperDate(p)+'<a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></div>':'')+
-       '<div class="results-bar"><span id="result-count"></span><span class="display-toggle" role="group" aria-label="Display">'+[['map','Map'],['list','List']].map(([value,label])=>'<button type="button" class="text-button" data-display="'+value+'" aria-pressed="'+(state.display===value)+'">'+label+'</button>').join('')+'</span><button id="reset-filters" class="text-button" data-reset'+(state.pin||catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
+       '<div class="results-bar"><span id="result-count"></span><span class="display-toggle" role="group" aria-label="Display">'+[['map','Map'],['list','List']].map(([value,label])=>'<button type="button" class="text-button" data-display="'+value+'" aria-pressed="'+(state.display===value)+'">'+label+'</button>').join('')+'</span></div>'+
        '<div id="model-entries" aria-label="Model entries"></div>';
    }
    function mapYears(){
@@ -682,7 +677,11 @@
    // clears the selection, and switching to List opens the selected model.
    function pin(id){
      id=entryById.get(id)?.id||'';state.pin=id&&id!==state.pin?id:'';url();mapView?.select?.(state.pin||null);
-     document.getElementById('result-count').textContent=resultCount(currentEntries());updateReset();
+     document.getElementById('result-count').textContent=resultCount(currentEntries());
+   }
+   function restoreCatalogue(){
+     Object.assign(state,Object.fromEntries(catalogueFilterKeys.map(key=>[key,''])),{open:'',pin:'',solo:false,core:'',fullAlgebra:'',semisimple:'',panel:'overview',limit:20});
+     state.connections.problems=[];state.connections.mechanisms=[];url();render();
    }
    function mapNavigate(hash){
      if(hash.startsWith('#entry/'))return pin(decodeURIComponent(hash.slice(7)));
@@ -701,7 +700,7 @@
      try{mapView=root.AtlasMap.mount(holder,{data,selected:entryById.get(state.pin)?.id||null,firstYears:store.firstYears||mapYears(),dimensions:store.dimensions||[],
        mode:['algebras','full-algebras'].includes(level())?'forces':'matter',semisimpleOnly:['algebras','cores'].includes(level()),
        highlight:entries.length===data.entries.length?null:new Set(entries.map(e=>e.id)),
-       scope:{semisimple:state.semisimple,fullAlgebra:state.fullAlgebra,core:state.core},navigate:mapNavigate});}
+       scope:{semisimple:state.semisimple,fullAlgebra:state.fullAlgebra,core:state.core},navigate:mapNavigate,resetSelection:restoreCatalogue});}
      catch(error){holder.innerHTML='<p class="empty" role="alert">'+esc(error.message)+'</p>';}
    }
    function render(){
@@ -857,7 +856,7 @@
          state.panel=same?'overview':'references';state.referencePage=1;
          url();rows();
        }else if(e.target.closest('[data-close]')){state.panel='overview';url();rows();}
-       else if(e.target.closest('[data-reset]')){Object.assign(state,Object.fromEntries(catalogueFilterKeys.map(key=>[key,''])),{open:'',pin:'',solo:false,limit:20});state.connections.problems=[];state.connections.mechanisms=[];url();render();}
+       else if(e.target.closest('[data-reset]'))restoreCatalogue();
      });
      // One floating card for representation details, positioned in the
      // viewport so scrolling table wrappers never clip it.

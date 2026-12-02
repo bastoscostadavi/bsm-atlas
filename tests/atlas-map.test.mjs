@@ -58,8 +58,8 @@ container.querySelector=s=>({canvas,'.map-tip':tip,'.map-reset':reset,'.map-down
 const root={document:{documentElement:{}},devicePixelRatio:1,requestAnimationFrame:f=>f(),
  getComputedStyle:()=>({getPropertyValue:name=>({'--bg':'#ffffff','--ink':'#1d1d1f','--muted':'#6e6e73','--line':'#e8e8ed'})[name]})};
 root.window=root;vm.runInNewContext(source.replace("typeof window==='undefined'?globalThis:window",'window'),root);
-const visited=[];
-const view=root.AtlasMap.mount(container,{data:fixture,firstYears:years,dimensions:[1000,188,242,242,50],navigate:hash=>visited.push(hash)});
+const visited=[];let restored=0;
+const view=root.AtlasMap.mount(container,{data:fixture,firstYears:years,dimensions:[1000,188,242,242,50],navigate:hash=>visited.push(hash),resetSelection:()=>restored++});
 assert(container.innerHTML.includes('Matter dimension'));
 assert(container.innerHTML.includes('Rings: 2 semisimple algebras · 3 full gauge algebras · 4 matter classes up to u(1) charges · 5 entries, one spike each, length log of linked papers.'));
 assert.deepEqual(canvasText,[],'The map has no radial number marks');
@@ -89,6 +89,15 @@ assert(container.innerHTML.includes("<span class=\"map-key-label\">Rank</span>")
 canvas.listeners.pointerdown({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1],pointerId:1});
 canvas.listeners.pointerup({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1]});
 assert.deepEqual(plain(visited),['#entry/e1']);
+const clickAt=point=>{const [offsetX,offsetY]=point;canvas.listeners.pointerdown({offsetX,offsetY,pointerId:1});canvas.listeners.pointerup({offsetX,offsetY});};
+clickAt(view.screen(600,600));assert.equal(restored,1);assert.equal(visited.length,1);
+clickAt(view.screen(0,0));assert.equal(restored,1,'Blank space outside the disc must not restore the map');
+canvas.listeners.wheel({ctrlKey:true,offsetX:100,offsetY:100,deltaY:-100,preventDefault(){}});
+clickAt(view.screen(600,600));assert.equal(restored,2,'The clickable centre must follow zoom and pan');
+const [offsetX,offsetY]=view.screen(600,600);
+canvas.listeners.pointerdown({offsetX,offsetY,pointerId:1});canvas.listeners.pointermove({offsetX:offsetX+20,offsetY});canvas.listeners.pointerup({offsetX:offsetX+20,offsetY});
+assert.equal(restored,2,'Dragging across the centre must not restore the map');
+canvas.listeners.keydown({key:'Escape',preventDefault(){}});assert.equal(restored,3);
 const svg=view.toSVG();
 // Same scale in both themes: rank 3 deep blue, rank 5 lighter (YlGnBu, navy to pale).
 assert(svg.includes('fill="rgb(37,52,148)"')&&svg.includes('fill="rgb(29,145,192)"'));
