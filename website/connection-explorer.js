@@ -1,4 +1,4 @@
-/* Filter Atlas entries through topics in linked titles and abstracts. */
+/* Filter Atlas theories through topics in linked titles and abstracts. */
 (function(root){
  'use strict';
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -59,7 +59,7 @@
          if(!terms.length)return '';
          return '<fieldset class="connection-category"><legend>'+esc(category.label)+'</legend>'+terms.map(term=>{
            const selected=state[kind].includes(term.id),count=layer.members.get(term.id).size;
-           return '<label class="connection-option'+(selected?' is-selected':'')+'"><input type="checkbox" data-connection-kind="'+kind+'" value="'+esc(term.id)+'"'+(selected?' checked':'')+'><span>'+esc(term.label)+'</span><span class="connection-option-count" aria-label="'+number(count)+' linked entries">'+number(count)+'</span></label>';
+           return '<label class="connection-option'+(selected?' is-selected':'')+'"><input type="checkbox" data-connection-kind="'+kind+'" value="'+esc(term.id)+'"'+(selected?' checked':'')+'><span>'+esc(term.label)+'</span><span class="connection-option-count" aria-label="'+number(count)+' linked theories">'+number(count)+'</span></label>';
          }).join('')+'</fieldset>';
        }).join('');
        return '<section class="connection-filter-layer" data-filter-layer="'+kind+'"><h3>'+layer.label+' <span>'+layer.terms.length+'</span></h3>'+(!layer.terms.length?'<p class="subtle">Annotations unavailable.</p>':groups||'<p class="subtle">No matching '+kind+'.</p>')+'</section>';
@@ -79,16 +79,16 @@
      const paperIds=new Set(relevant.flatMap(a=>a.rows.map(r=>r.paperId)));
      const associationCount=relevant.reduce((n,a)=>n+(layers[a.kind].data.linkCounts?.[entry.id]?.[a.term.id]??a.rows.length),0);
      const matched=selected.filter(s=>matches(entry.id,s)).length;
-     return '<article class="connection-result"><div class="connection-result-heading"><h3><a href="#entry/'+encodeURIComponent(entry.id)+'">'+esc(entry.name)+'</a></h3><a class="problem-entry-link" href="#entry/'+encodeURIComponent(entry.id)+'">View entry →</a></div><p class="connection-result-algebra">'+esc(entry.algebraExpanded||'')+'</p>'+
+     return '<article class="connection-result"><div class="connection-result-heading"><h3><a href="#theory/'+encodeURIComponent(entry.id)+'">'+esc(entry.name)+'</a></h3><a class="problem-entry-link" href="#theory/'+encodeURIComponent(entry.id)+'">View theory →</a></div><p class="connection-result-algebra">'+esc(entry.algebraExpanded||'')+'</p>'+
        '<div class="connection-result-tags">'+relevant.map(a=>'<a class="connection-result-tag '+a.kind+'" href="'+esc(url({...state,view:a.kind,[a.kind]:[a.term.id],[a.kind==='problems'?'mechanisms':'problems']:[],q:''}))+'"><span>'+layers[a.kind].singular+'</span>'+esc(a.term.label)+'</a>').join('')+'</div>'+
        '<p class="connection-result-meta">'+(selected.length?matched+' of '+selected.length+' selected filters · ':'')+(catalogue._store?number(associationCount)+' paper–topic '+(associationCount===1?'match':'matches'):number(paperIds.size)+' supporting '+(paperIds.size===1?'paper':'papers'))+'</p>'+
        '<details class="connection-evidence"><summary>Linked papers</summary>'+relevant.map(a=>'<section class="connection-evidence-term"><h4>'+esc(a.term.label)+'</h4>'+layers[a.kind].renderer.evidence(entry.id,a.term.id)+'</section>').join('')+'</details></article>';
    }
    function results(state={}){
      state=normalize(state);const entries=find(state),selected=selections(state);
-     return '<div class="connection-results-heading"><h2 id="connection-result-count" tabindex="-1">'+number(entries.length)+' '+(entries.length===1?'entry':'entries')+'</h2><span>'+(selected.length?'Connected to all '+selected.length+' selected filters':'With detected connections')+'</span></div>'+
-       (entries.length?entries.slice(0,state.limit).map(e=>resultCard(e,state)).join(''):'<div class="connection-empty"><h3>No entries match these filters</h3><p>'+(selected.length>1?'Remove a filter to broaden the results, or try another model search.':'Try another selection or model search.')+'</p><button type="button" class="text-button" data-connection-clear>Clear selection</button></div>')+
-       (entries.length>state.limit?'<button type="button" class="load-more" data-connection-more>Show more entries ('+number(entries.length-state.limit)+' remaining)</button>':'');
+     return '<div class="connection-results-heading"><h2 id="connection-result-count" tabindex="-1">'+number(entries.length)+' '+(entries.length===1?'theory':'theories')+'</h2><span>'+(selected.length?'Connected to all '+selected.length+' selected filters':'With detected connections')+'</span></div>'+
+       (entries.length?entries.slice(0,state.limit).map(e=>resultCard(e,state)).join(''):'<div class="connection-empty"><h3>No theories match these filters</h3><p>'+(selected.length>1?'Remove a filter to broaden the results, or try another theory search.':'Try another selection or theory search.')+'</p><button type="button" class="text-button" data-connection-clear>Clear selection</button></div>')+
+       (entries.length>state.limit?'<button type="button" class="load-more" data-connection-more>Show more theories ('+number(entries.length-state.limit)+' remaining)</button>':'');
    }
    function method(){return '<p class="problem-method-link"><a href="#conventions/problems">About Problems</a> · <a href="#conventions/mechanisms">About Mechanisms</a></p>';}
    function filterEntries(entries,state={}){
@@ -99,7 +99,7 @@
      state=normalize(state);const p=new URLSearchParams();
      state.problems.forEach(id=>p.append('problem',id));state.mechanisms.forEach(id=>p.append('mechanism',id));
      if(state.q)p.set('q',state.q);
-     return '#entries'+(p.size?'?'+p:'');
+     return '#theories'+(p.size?'?'+p:'');
    }
    function catalogueFilters(state={}){
      state=normalize(state);
@@ -110,10 +110,10 @@
    }
    function page(state={}){
      state=normalize(state);state[state.view==='problems'?'mechanisms':'problems']=[];
-     const layer=layers[state.view],description='Find entries whose linked papers mention the selected topics in their titles or abstracts.';
+     const layer=layers[state.view],description='Find theories whose linked papers mention the selected topics in their titles or abstracts.';
      return '<div class="connection-intro"><p>'+description+'</p><a href="'+esc(catalogueURL(state))+'">Combine problems & mechanisms in the catalogue →</a></div>'+
        '<div class="connection-layout"><aside class="connection-filters" aria-label="'+layer.label+' filters"><div class="connection-filter-heading"><h2>Select '+state.view+'</h2><label><span class="sr-only">Find a '+layer.singular.toLowerCase()+'</span><input id="connection-filter-search" type="search" placeholder="Find a '+layer.singular.toLowerCase()+'" value="'+esc(state.filterQuery)+'"></label></div><div class="connection-filter-groups" id="connection-filter-groups">'+filterGroups(state,[state.view])+'</div></aside>'+
-       '<section class="connection-main" aria-label="Matching model entries"><div class="connection-controls"><p>Entries must connect to <strong>all</strong> selected '+state.view+'.</p><label class="connection-model-search"><span class="sr-only">Search matching entries</span><input id="connection-model-search" type="search" placeholder="Search matching entries" value="'+esc(state.q)+'"></label></div>'+chips(state)+
+       '<section class="connection-main" aria-label="Matching theories"><div class="connection-controls"><p>Theories must connect to <strong>all</strong> selected '+state.view+'.</p><label class="connection-model-search"><span class="sr-only">Search matching theories</span><input id="connection-model-search" type="search" placeholder="Search matching theories" value="'+esc(state.q)+'"></label></div>'+chips(state)+
        '<p class="connection-scope">Matches may come from different linked papers.</p><div id="connection-results" aria-live="polite">'+results(state)+'</div></section></div>'+method();
    }
 

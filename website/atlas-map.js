@@ -1,8 +1,8 @@
 (function(root){
  'use strict';
- // One equal wedge per entry. Rings partition the same angular sequence by
+ // One equal wedge per theory. Rings partition the same angular sequence by
  // semisimple algebra, full algebra, and (full algebra, matter core) cells:
- // entries in one cell differ only in their u(1) charges. Nothing is binned.
+ // theories in one cell differ only in their u(1) charges. Nothing is binned.
  const CX=600,CY=600,MAX_WIDTH=860,FORCES_WIDTH=560;
  // Proportions (outer radius 490): an open centre of ~0.3R, three rings of
  // equal width (each a partition of equal standing, coarse to fine outward,
@@ -107,20 +107,20 @@
    const whole=(arcs,set)=>[...set].map(k=>[k,arcs[k].start,arcs[k].end]);
    const litSem=[...litSpans(semAt),...whole(L.sems,scopeSem)],litFull=[...litSpans(fullAt),...whole(L.fulls,scopeFull)],litCell=[...litSpans(L.cellAt),...whole(L.cells,scopeCell)];
    const maxRefs=Math.max(1,...entries.map(references));
-   // Every entry keeps a visible base; length above it is log(papers) relative to the maximum, so the base of the log cancels.
+   // Every theory keeps a visible base; length above it is log(papers) relative to the maximum, so the base of the log cancels.
    const spike=p=>SPIKE_BASE+(LS-SPIKE_BASE)*Math.log(Math.max(1,p))/Math.log(Math.max(10,maxRefs));
    const y0=L.y0==null?null:Math.max(L.y0,Math.min(YEAR_FLOOR,L.y1));
    const ang=i=>-Math.PI/2+2*Math.PI*i/N;
    const yearColour=y=>y==null||y0==null?null:rampColour(YEAR,L.y1===y0?1:(y-y0)/(L.y1-y0));
    const gradient='linear-gradient(90deg,'+YEAR.join(',')+')';
-   // Entries in one cell share their non-Abelian matter, hence its real dimension.
+   // Theories in one cell share their non-Abelian matter, hence its real dimension.
    const cellSize=L.cells.map(c=>dimensions[L.order[c.start]]??null),sized=cellSize.some(d=>d!=null);
    const sizeLevel=d=>Math.min(1,Math.max(0,(Math.log10(d)-SIZE_LOG[0])/(SIZE_LOG[1]-SIZE_LOG[0])));
    // One caption reads the rings from the centre out, each with its count;
-   // spikes are entries, and arcs are sized by their entries.
+   // spikes represent theories, and arc sizes show their counts.
    const plural=(n,one,many)=>fmt(n)+' '+(n===1?one:many);
    const [centreCount,centreSingular,centrePlural]=matter
-     ? [N,'entry','entries']
+     ? [N,'theory','theories']
      : fullRing
        ? [L.fulls.length,'full gauge algebra','full gauge algebras']
        : [L.sems.length,'semisimple algebra','semisimple algebras'];
@@ -131,10 +131,10 @@
      const rings=[plural(L.sems.length,'semisimple algebra','semisimple algebras')];
      if(fullRing)rings.push(plural(L.fulls.length,'full gauge algebra','full gauge algebras'));
      if(matter)rings.push(byCore?plural(L.cells.length,'semisimple matter spectrum','semisimple matter spectra'):plural(L.cells.length,'matter class up to u(1) charges','matter classes up to u(1) charges'));
-     if(withSpikes)rings.push(plural(N,'entry','entries')+', one spike each, length log of linked papers');
-     return (rings.length>1?'Rings: ':'Ring: ')+rings.join(' · ')+'.'+(withSpikes?'':' Arcs are sized by their entries.');
+     if(withSpikes)rings.push(plural(N,'theory','theories')+', one spike each, length log of linked papers');
+     return (rings.length>1?'Rings: ':'Ring: ')+rings.join(' · ')+'.'+(withSpikes?'':' Arc sizes show the number of theories.');
    }
-   const mapLabel=matter?'Map of atlas entries by gauge algebra, matter core and linked papers':'Map of atlas '+centrePlural;
+   const mapLabel=matter?'Map of atlas theories by gauge algebra, matter core and linked papers':'Map of atlas '+centrePlural;
    container.innerHTML='<figure class="atlas-map"><div class="map-stage"><canvas role="img" tabindex="0" aria-keyshortcuts="Escape" aria-label="'+mapLabel+'. Click the centre or press Escape to '+centreLabel.toLowerCase()+'."></canvas>'+
      '<div class="map-tip" role="status" hidden></div><button type="button" class="map-reset text-button" hidden>Reset zoom</button></div>'+
      '<figcaption class="map-legend">'+key('Rank',RANK_LABELS.map(label=>'<span class="map-swatch" title="Rank '+label+'">'+label+'</span>').join(''))+
@@ -164,7 +164,7 @@
      // Outside the current selection, arcs and spikes fade into the page.
      const fade=colour=>mix(colour,bg,.82);
      const semOn=L.sems.map(s=>scale[rankBin(s.rank)]),fullOn=L.fulls.map(f=>scale[rankBin(f.rank)]);
-     // Ring 3 carries no rank: neutral tones mark cells shared by several entries.
+     // Ring 3 carries no rank: neutral tones mark cells shared by several theories.
      const cellOn=L.cells.map((c,i)=>sizeColour(cellSize[i])||(c.end-c.start>1?mix(muted,bg,.15):mix(line,bg,.1)));
      container.querySelectorAll?.('.map-swatch').forEach((swatch,i)=>{swatch.style.background=rgb(scale[i]);swatch.style.color=luminance(scale[i])>.55?'#1d1d1f':'#fff';});
      container.querySelectorAll?.('.map-size-gradient').forEach(bar=>{bar.style.background='linear-gradient(90deg,'+greys.join(',')+')';});
@@ -232,8 +232,8 @@
      if(r<=R3[1]+5)return{type:'cell',x:cell,r:R3};
      return withSpikes?{type:'entry',p}:null;
    }
-   // With a filter, arcs report how many of their entries match.
-   const count=x=>{const n=x.end-x.start,k=litIn(x);return fmt(n)+' entr'+(n===1?'y':'ies')+(highlight?' · '+(k?fmt(k)+' match'+(k===1?'es':''):'none match')+' the current selection':'');};
+   // With a filter, arcs report how many of their theories match.
+   const count=x=>{const n=x.end-x.start,k=litIn(x);return plural(n,'theory','theories')+(highlight?' · '+(k?fmt(k)+' match'+(k===1?'es':''):'none match')+' the current selection':'');};
    function describe(h){
      if(h.type==='centre')return '<strong>'+centreLabel+'</strong><span>'+plural(centreCount,centreSingular,centrePlural)+' in the atlas</span>';
      if(h.type==='entry'){const e=entries[L.order[h.p]],y=L.years[h.p],n=references(e);
@@ -243,10 +243,10 @@
      return '<span class="math">'+esc(h.x.group.algebra)+'</span><span>Rank '+h.x.rank+' · '+count(h.x)+'</span>';
    }
    function target(h){
-     if(h.type==='entry')return '#entry/'+encodeURIComponent(entries[L.order[h.p]].id);
+     if(h.type==='entry')return '#theory/'+encodeURIComponent(entries[L.order[h.p]].id);
      if(h.type==='sem')return '#full-algebras?semisimple='+encodeURIComponent(h.x.group.id);
      if(h.type==='full')return '#full-algebra/'+encodeURIComponent(h.x.group.id);
-     // A matter cell selects every entry sharing its semisimple matter, across
+     // A matter cell selects every theory sharing its semisimple matter, across
      // full algebras; semisimple views keep their own page.
      if(h.x.full==null)return '#cores?core='+encodeURIComponent(h.x.core);
      return '#core/'+encodeURIComponent(h.x.core);

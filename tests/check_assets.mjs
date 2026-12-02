@@ -43,7 +43,7 @@ assert(!html.includes('src="field-catalogue-data.js?'));
 assert(html.includes('src="problem-explorer.js?'));
 assert(!html.includes('href="#mechanisms"'));
 assert(html.includes('id="nav-forces" href="#full-algebras"'));
-assert(html.includes('id="nav-matter" href="#entries"'));
+assert(html.includes('id="nav-matter" href="#theories"'));
 assert(!html.includes('id="catalogue-menu"'));
 assert(!html.includes('src="mechanism-data.js?'));
 assert(html.includes('src="connection-explorer.js?'));

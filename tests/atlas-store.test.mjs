@@ -103,11 +103,11 @@ context.location.hash='#author/'+prolific.id+'?page=2';authorApp.route();await a
 assert.equal(authorApp.state.view,'authors');assert.equal(authorApp.state.authorPage,2);
 assert(!authorNodes.get('view-content').innerHTML.includes('About entry authors'));
 assert(!authorNodes.get('view-content').innerHTML.includes('earliest paper linked to it'));
-assert(authorNodes.get('view-content').innerHTML.includes('href="#entry/'));
+assert(authorNodes.get('view-content').innerHTML.includes('href="#theory/'));
 assert.equal(authorNodes.get('page-title').textContent,'Authors');
 context.location.hash='#conventions/notation';authorApp.route();authorApp.render();
 assert(authorNodes.get('view-content').innerHTML.includes('data-conventions-section="authors"'));
-assert(authorNodes.get('view-content').innerHTML.includes('authors of the earliest paper currently linked to an entry'));
+assert(authorNodes.get('view-content').innerHTML.includes('authors of the earliest paper currently linked to a theory'));
 context.location.hash='#authors?search=Ma&page=2';authorApp.route();
 assert.equal(authorApp.state.author,'');assert.equal(authorApp.state.authorQuery,'Ma');assert.equal(authorApp.state.authorPage,2);
 
@@ -166,7 +166,7 @@ for(const [alias,target] of [['minimal-atomic-dark-matter','atomic-dark-matter-s
 // field tables, and draws every entry. The former #map page redirects to it.
 context.location.hash='#map';app.route();
 assert.equal(app.state.view,'catalogue');assert.equal(app.state.browse,'entries');assert.equal(app.state.display,'map');
-assert.equal(context.location.hash,'#entries?display=map');
+assert.equal(context.location.hash,'#theories?display=map');
 const beforeMap=requests.length;await store.prepare(app.state);
 assert.deepEqual(requests.slice(beforeMap),[store.manifest.map]);
 assert.deepEqual(JSON.parse(JSON.stringify(store.requirements(app.state))),{bodies:[],cores:[],papers:[]});
@@ -206,32 +206,32 @@ assert.equal(nodes.get('page-title').textContent,'Forces');
 // Clicking a semisimple arc on Forces and Matter stays on that page and display.
 context.location.hash='#entries?display=map';app.route();app.render();
 mounted.at(-1).navigate('#full-algebras?semisimple='+store.data.semisimpleAlgebras[0].id);
-assert.equal(context.location.hash,'#entries?display=map&semisimple='+store.data.semisimpleAlgebras[0].id);
+assert.equal(context.location.hash,'#theories?display=map&semisimple='+store.data.semisimpleAlgebras[0].id);
 assert.equal(app.state.semisimple,store.data.semisimpleAlgebras[0].id);
 mounted.at(-1).resetSelection();
 // A spike selects its model on the map: page, display and filters stay, the URL
 // records it, and nothing is fetched. List then opens that model; clicking the
 // spike again clears the selection.
 const pinned=store.data.entries[0];
-const beforePin=requests.length;mounted.at(-1).navigate('#entry/'+pinned.id);
+const beforePin=requests.length;mounted.at(-1).navigate('#theory/'+pinned.id);
 assert.equal(app.state.view,'catalogue');assert.equal(app.state.display,'map');assert.equal(app.state.pin,pinned.id);
-assert.equal(context.location.hash,'#entries?display=map&pin='+pinned.id);assert.equal(requests.length,beforePin);
-assert.equal(nodes.get('result-count').textContent,'1 entry');assert(!nodes.get('view-content').innerHTML.includes('id="reset-filters"'));
+assert.equal(context.location.hash,'#theories?display=map&pin='+pinned.id);assert.equal(requests.length,beforePin);
+assert.equal(nodes.get('result-count').textContent,'1 theory');assert(!nodes.get('view-content').innerHTML.includes('id="reset-filters"'));
 assert.deepEqual(Array.from(store.filtered(app.state),e=>e.id),[pinned.id]);
 app.route();assert.equal(app.state.pin,pinned.id);app.render();assert.equal(mounted.at(-1).selected,pinned.id);
 assert.deepEqual([...mounted.at(-1).highlight],[pinned.id]);
-mounted.at(-1).navigate('#entry/'+pinned.id);assert.equal(app.state.pin,'');assert.equal(context.location.hash,'#entries?display=map');
-assert.equal(nodes.get('result-count').textContent,store.data.entries.length+' entries');
-mounted.at(-1).navigate('#entry/'+pinned.id);
+mounted.at(-1).navigate('#theory/'+pinned.id);assert.equal(app.state.pin,'');assert.equal(context.location.hash,'#theories?display=map');
+assert.equal(nodes.get('result-count').textContent,store.data.entries.length+' theories');
+mounted.at(-1).navigate('#theory/'+pinned.id);
 app.state.display='list';app.state.open=pinned.id;app.url();app.route();await store.prepare(app.state);app.render();
-assert.equal(app.state.pin,pinned.id);assert.equal(nodes.get('result-count').textContent,'1 entry');
+assert.equal(app.state.pin,pinned.id);assert.equal(nodes.get('result-count').textContent,'1 theory');
 assert.equal((nodes.get('model-entries').innerHTML.match(/class="model-entry model-disclosure\b/g)||[]).length,1);
 assert.deepEqual(Array.from(store.filtered(app.state),e=>e.id),[pinned.id]);
 app.state.display='map';app.state.open='';app.render();
 app.state.q='singlet';app.state.fullAlgebra=pinned.fullAlgebraId;app.state.core=pinned.coreId;
 mounted.at(-1).resetSelection();
 assert.equal(app.state.pin,'');assert.equal(app.state.q,'');assert.equal(app.state.fullAlgebra,'');assert.equal(app.state.core,'');assert.equal(app.state.semisimple,'');
-assert.equal(nodes.get('result-count').textContent,store.data.entries.length+' entries');
+assert.equal(nodes.get('result-count').textContent,store.data.entries.length+' theories');
 // Semisimple views stay semisimple: arcs and matter cells drill into the
 // entries that share that semisimple part, never back to full algebras.
 const sem0=store.data.semisimpleAlgebras[0].id,core0=store.data.cores[0].id;

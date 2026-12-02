@@ -25,7 +25,7 @@ assert(overview.includes('href="#conventions/problems"'));
 assert(!overview.includes('Problems layer'));
 assert(!overview.includes('To construct this layer'));
 // Problem lists retain the mathematical catalogue order, including across algebras.
-const linkedOrder=Array.from(explorer.problem('dark_matter','',data.entries.length).matchAll(/<h3><a href="#entry\/([^?]+)\?panel=problems/g),m=>decodeURIComponent(m[1]));
+const linkedOrder=Array.from(explorer.problem('dark_matter','',data.entries.length).matchAll(/<h3><a href="#theory\/([^?]+)\?panel=problems/g),m=>decodeURIComponent(m[1]));
 assert.deepEqual(linkedOrder,data.entries.filter(e=>annotations.links[e.id]?.dark_matter).map(e=>e.id));
 assert.equal(explorer.count('mssm-matter'),Object.keys(annotations.links['mssm-matter']||{}).length);
 const unassessed=data.entries.find(e=>!explorer.assessed(e.id));
@@ -35,7 +35,7 @@ assert(explorer.entry(zero.id).includes('No matching linked papers found'));
 assert(explorer.problem('qcd_mass_gap').includes('Problem not found'));
 assert(!explorer.entry('mssm-matter').includes('>Confinement</span>'));
 assert(explorer.problem('dark_matter','nuMSM').includes(darkMatterPaperLabel));
-assert(!explorer.problem('dark_matter','nuMSM').includes('<h3><a href="#entry/mssm-matter'));
+assert(!explorer.problem('dark_matter','nuMSM').includes('<h3><a href="#theory/mssm-matter'));
 assert(explorer.entry('numsm').includes('https://arxiv.org/abs/'));
 for(const removed of ['Matched “','<blockquote','problem-definition','problem-panel-note'])assert(!explorer.entry('numsm').includes(removed));
 assert(!explorer.entry('numsm').includes('Automated checks passed'));

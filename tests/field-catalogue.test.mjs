@@ -11,7 +11,7 @@ const navigation=fs.readFileSync(new URL('index.html',website),'utf8').match(/<n
 assert(!navigation.includes('href="#problems"'));assert(!navigation.includes('href="#mechanisms"'));
 assert(navigation.indexOf('href="#sources"')<navigation.indexOf('href="#authors"'));
 assert(navigation.indexOf('href="#authors"')<navigation.indexOf('href="#conventions"'));
-assert(fs.readFileSync(new URL('index.html',website),'utf8').includes('class="wordmark" href="#entries?display=map"'));
+assert(fs.readFileSync(new URL('index.html',website),'utf8').includes('class="wordmark" href="#theories?display=map"'));
 assert(!navigation.includes('href="#properties"'));
 assert(!navigation.includes('href="#notation"'));
 const referenceCount=id=>data.entries.find(e=>e.id===id).references.length;
@@ -134,7 +134,7 @@ assert(content().includes('id="physicalMin" placeholder="Min" value="34"'));
 assert(content().includes('Filters · 2'));
 assert(content().includes('>Authors · CSV</strong>'));
 assert(content().includes('href="downloads/authors.csv" download'));
-assert(content().includes('>Entry authors · CSV</strong>'));
+assert(content().includes('>Theory authors · CSV</strong>'));
 assert(content().includes('href="downloads/entry-authors.csv" download'));
 app.url();assert(context.location.hash.includes('physicalMin=34&physicalMax=56'));
 assert(!context.location.hash.includes('totalMin'));
@@ -260,7 +260,7 @@ assert.equal(nodes.get('page-title').textContent,'Conventions');
 for(const title of ['Perturbative anomalies','Renormalizable operators','Physical parameters'])assert(content().includes('<h3>'+title+'</h3>'));
 assert.equal((content().match(/<h2(?:\s[^>]*)?>/g)||[]).length,5);
 assert(content().includes('id="notation-heading">Notation</h2>'));
-assert(content().includes('id="model-properties-heading">Model properties</h2>'));
+assert(content().includes('id="model-properties-heading">Theory properties</h2>'));
 assert(content().includes('Reference checks of renormalizable operator and physical parameter counts'));
 assert(content().includes('<td>61</td><td>19</td>'));
 assert(!content().includes('<h2>Global anomalies</h2>'));
@@ -330,13 +330,13 @@ for(const phrase of ['Bourbaki','all-zero labels denote a singlet','left-handed 
 assert(content().includes('([0,1], [0]; -4)'));
 assert(!content().includes('id="notation-guide"'));
 assert(content().includes('data-conventions-section="authors"'));
-assert(content().includes('This convention does not establish who first proposed the model.'));
+assert(content().includes('This convention does not establish who first proposed the theory.'));
 app.url();assert.equal(context.location.hash,'#conventions/notation');
 for(const [route,section] of [['#conventions',''],['#conventions/notation','notation'],['#conventions/properties','properties'],['#conventions/authors','authors'],['#conventions/problems','problems'],['#conventions/mechanisms','mechanisms']]){
  context.location.hash=route;app.route();app.render();
  assert.equal(app.state.view,'conventions');assert.equal(app.state.conventionsSection,section);
  assert(content().includes('id="notation"'));assert(content().includes('id="model-properties"'));
- assert.deepEqual(Array.from(content().matchAll(/<summary><h2[^>]*>([^<]+)<\/h2><\/summary>/g),m=>m[1]),['Notation','Model properties','Authors','Problems','Mechanisms']);
+ assert.deepEqual(Array.from(content().matchAll(/<summary><h2[^>]*>([^<]+)<\/h2><\/summary>/g),m=>m[1]),['Notation','Theory properties','Authors','Problems','Mechanisms']);
  if(!section)assert.equal((content().match(/data-conventions-section="[^"]+" open/g)||[]).length,0);
  else assert(content().includes('data-conventions-section="'+section+'" open'));
  app.url();assert.equal(context.location.hash,route);
@@ -357,7 +357,7 @@ assert.equal((content().match(/class="paper-item"/g)||[]).length,20);
 assert(content().includes('1–20 of 100 papers'));
 assert(content().includes('Page 1 of 5'));
 assert(content().includes('href="#sources?search=example&amp;page=2" rel="next"'));
-assert(content().includes('href="#entry/'+manyEntry.id+'"'));
+assert(content().includes('href="#theory/'+manyEntry.id+'"'));
 assert(content().indexOf('2001.00001v1')<content().indexOf('2001.00020v1'));
 assert(!content().includes('2001.00021v1'));
 context.location.hash='#sources?search=example&year=2020&page=5';manyApp.route();manyApp.render();
@@ -383,7 +383,7 @@ assert.equal(manyApp.state.paperQuery,'');assert.equal(manyApp.state.paperYear,'
 assert(!content().includes('class="paper-item"'));
 const unlinked=create({...many,papers:[{...many.papers[0],entryIds:[],title:'<script>unsafe</script>'}]},document);
 unlinked.state.view='sources';unlinked.state.paperQuery='unsafe';unlinked.render();
-assert(content().includes('No linked atlas entries.'));
+assert(content().includes('No linked atlas theories.'));
 assert(content().includes('&lt;script&gt;unsafe&lt;/script&gt;'));
 assert(!content().includes('<script>'));
 app.state.view='atlas';app.render();
@@ -414,7 +414,7 @@ for(const [hash,browse] of [['#catalogue','algebras'],['#full-algebras?semisimpl
 }
 // The two navigation links always open a full view, clearing drill-down grouping.
 const menuHrefs=()=>['nav-forces','nav-matter'].map(id=>nodes.get(id).href);
-const menuTargets=['#full-algebras','#entries'];
+const menuTargets=['#full-algebras','#theories'];
 app.state.mode='dimensions';
 for(const hash of [
  '#full-algebra/2198b5a34a3b9308100b195aa59bd4e51b773bf46ce03c92905a34b6ca973c54',
@@ -425,7 +425,7 @@ for(const hash of [
   context.location.hash=target;app.route();app.render();
   for(const key of ['core','fullAlgebra','semisimple','open'])assert.equal(app.state[key],'');
  }
- assert.equal(nodes.get('result-count').textContent,data.entries.length+' entries');
+ assert.equal(nodes.get('result-count').textContent,data.entries.length+' theories');
 }
 context.location.hash='#full-algebra/'+smFull.id+'?q=vector-like&paper=P15&abelianRank=1&notation=compare';
 app.route();app.render();
@@ -438,15 +438,16 @@ for(const [i,href] of menuHrefs().entries()){
 context.location.hash='#algebra/'+smAlgebra+'?display=list&fullAlgebra='+smFull.id;
 app.route();app.render();assert(results().includes('fullAlgebra='+smFull.id));
 context.location.hash='#core/'+core+'?fullAlgebra='+smFull.id+'&notation=compare';
-app.route();app.render();assert.equal(nodes.get('result-count').textContent,findEntries(data,{core,fullAlgebra:smFull.id}).length+' entries');
+app.route();app.render();assert.equal(nodes.get('result-count').textContent,findEntries(data,{core,fullAlgebra:smFull.id}).length+' theories');
 assert.equal(app.state.mode,'compare');
 app.state.q='vector-like';app.url();app.route();
 assert.equal(app.state.core,core);assert.equal(app.state.fullAlgebra,smFull.id);assert.equal(app.state.q,'vector-like');
 context.location.hash='#entry/lns-single-singlet-quarks';app.route();assert.equal(app.state.open,'nmssm-matter');
-context.location.hash='#full-algebra/not-real';app.route();app.render();assert.equal(nodes.get('result-count').textContent,'0 entries');
+assert.equal(context.location.hash,'#theory/lns-single-singlet-quarks');
+context.location.hash='#full-algebra/not-real';app.route();app.render();assert.equal(nodes.get('result-count').textContent,'0 theories');
 // A direct entry link shows that entry alone, without shared-matter suggestions.
 context.location.hash='#entry/nmssm-matter';app.route();app.render();
-assert.equal(app.state.solo,true);assert.equal(app.state.core,'');assert.equal(nodes.get('result-count').textContent,'1 entry');
+assert.equal(app.state.solo,true);assert.equal(app.state.core,'');assert.equal(nodes.get('result-count').textContent,'1 theory');
 const nmssmCore=data.cores.find(c=>c.id===data.entries.find(e=>e.id==='nmssm-matter').coreId);
 assert(!nodes.get('model-entries').innerHTML.includes('entries share this matter'));
 // Inside a drilled-down list the context stays.
@@ -483,9 +484,9 @@ assert(!uiNodes.get('model-entries').innerHTML.includes('class="entry-detail ent
 disclosure.state.open='';disclosure.state.display='map';disclosure.state.pin='nmssm-matter';
 uiNodes.get('view-content').events.get('click')({target:{closest(selector){return selector==='[data-display]'?{dataset:{display:'list'}}:null;}}});
 assert.equal(disclosure.state.display,'list');assert.equal(disclosure.state.pin,'nmssm-matter');assert.equal(disclosure.state.open,'nmssm-matter');
-assert.equal(uiNodes.get('result-count').textContent,'1 entry');
+assert.equal(uiNodes.get('result-count').textContent,'1 theory');
 assert.equal((uiNodes.get('model-entries').innerHTML.match(/class="model-entry model-disclosure\b/g)||[]).length,1);
-disclosure.route();disclosure.render();assert.equal(uiNodes.get('result-count').textContent,'1 entry');
+disclosure.route();disclosure.render();assert.equal(uiNodes.get('result-count').textContent,'1 theory');
 // Returning to Map keeps the selected model, with a URL that reloads as a map.
 const displayClick=value=>({target:{closest(selector){return selector==='[data-display]'?{dataset:{display:value}}:null;}}});
 uiNodes.get('view-content').events.get('click')(displayClick('map'));
@@ -504,7 +505,7 @@ uiNodes.get('view-content').events.get('click')(attributionClick);
 assert.equal(disclosure.state.panel,'overview');
 assert(!uiNodes.get('model-entries').innerHTML.includes('class="entry-detail entry-attribution"'));
 assert(!uiNodes.get('model-entries').innerHTML.includes('class="reference-list"'));
-assert(context.location.hash.includes('#entry/nmssm-matter'));
+assert(context.location.hash.includes('#theory/nmssm-matter'));
 const referenceClick={target:{closest(selector){return selector==='[data-open]'?{dataset:{open:'nmssm-matter'}}:null;}}};
 uiNodes.get('view-content').events.get('click')(referenceClick);
 assert.equal(disclosure.state.open,'nmssm-matter');
@@ -543,7 +544,7 @@ toggleSemisimple(false);disclosure.route();
 assert.deepEqual(findEntries(data,disclosure.state).map(e=>e.id),beforeToggle);
 context.location.hash='';windowEvents.get('hashchange')();
 assert.equal(disclosure.state.browse,'entries');assert.equal(disclosure.state.display,'map');
-assert.equal(context.location.hash,'#entries?display=map');
+assert.equal(context.location.hash,'#theories?display=map');
 
 context.location.hash='#sources?search=example&year=2020&page=3';
 windowEvents.get('hashchange')();
@@ -570,13 +571,13 @@ assert.equal(authorView.state.view,'authors');assert.equal(authorView.state.auth
 let authorHTML=uiNodes.get('view-content').innerHTML;
 assert(authorHTML.includes('&lt;Author&gt;'));assert(!authorHTML.includes('credits'));assert(!authorHTML.includes('paperCount'));assert(!authorHTML.includes('<Author>'));
 assert(authorHTML.includes('value="&lt;Name&gt;"'));assert(authorHTML.includes('href="#author/author-safe'));
-assert(authorHTML.includes('Authors of atlas entries.'));assert(!authorHTML.includes('How entry authors are assigned'));assert(!authorHTML.includes('id="entry-authors"'));assert(!authorHTML.includes('This convention does not establish who first proposed the model.'));assert(authorHTML.includes('placeholder="Author name"'));assert(!authorHTML.includes('About entry authors'));
+assert(authorHTML.includes('Authors of atlas theories.'));assert(!authorHTML.includes('How theory authors are assigned'));assert(!authorHTML.includes('id="entry-authors"'));assert(!authorHTML.includes('This convention does not establish who first proposed the theory.'));assert(authorHTML.includes('placeholder="Author name"'));assert(!authorHTML.includes('About entry authors'));
 authorStore.authorResults={author:authorRow,rows:[{entry_id:'model',entry_name:'<Entry>',role:'original_proposer',date:'2001',assessment:'first_pass',source:{url:'javascript:bad()',title:'<Paper>'}}],total:1,pages:1,page:1};
 context.location.hash='#author/author-safe';authorView.route();authorView.render();authorHTML=uiNodes.get('view-content').innerHTML;
-assert(authorHTML.includes('&lt;Entry&gt;'));assert(authorHTML.includes('&lt;Paper&gt;'));assert(!authorHTML.includes('First pass'));assert(authorHTML.includes('1 atlas entry'));assert(!authorHTML.includes('1 credit'));assert(!authorHTML.includes('About entry authors'));assert(!authorHTML.includes('earliest paper linked to it'));
+assert(authorHTML.includes('&lt;Entry&gt;'));assert(authorHTML.includes('&lt;Paper&gt;'));assert(!authorHTML.includes('First pass'));assert(authorHTML.includes('1 atlas theory'));assert(!authorHTML.includes('1 credit'));assert(!authorHTML.includes('About entry authors'));assert(!authorHTML.includes('earliest paper linked to it'));
 assert(authorHTML.includes('datetime="2001"'));assert(!authorHTML.includes('href="javascript:'));
 assert.equal(uiNodes.get('page-title').textContent,'Authors');
-assert(!authorHTML.includes('How entry authors are assigned'));
+assert(!authorHTML.includes('How theory authors are assigned'));
 assert(!authorHTML.includes('id="entry-authors"'));
 authorStore.authorResults={rows:[authorRow],total:1,page:1,pages:1};
 let policyScrolled=false,policyFocused=false;
