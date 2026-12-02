@@ -708,7 +708,8 @@
      else render();
    }
    function mapNavigate(hash){
-     if(hash.startsWith('#theory/'))return pin(decodeURIComponent(hash.slice(7)));
+     const theoryPrefix='#theory/';
+     if(hash.startsWith(theoryPrefix))return pin(decodeURIComponent(hash.slice(theoryPrefix.length)));
      let [target,query='']=hash.slice(1).split('?');const extra=Object.fromEntries(new URLSearchParams(query));
      if(target==='full-algebras'&&level()==='entries')target='theories';
      if(target==='full-algebras'&&level()==='algebras')target='catalogue';
