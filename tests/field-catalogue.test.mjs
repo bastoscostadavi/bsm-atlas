@@ -482,7 +482,10 @@ assert(!uiNodes.get('model-entries').innerHTML.includes('class="entry-detail ent
 // Switching from the map to List opens the model selected on the map.
 disclosure.state.open='';disclosure.state.display='map';disclosure.state.pin='nmssm-matter';
 uiNodes.get('view-content').events.get('click')({target:{closest(selector){return selector==='[data-display]'?{dataset:{display:'list'}}:null;}}});
-assert.equal(disclosure.state.display,'list');assert.equal(disclosure.state.pin,'');assert.equal(disclosure.state.open,'nmssm-matter');
+assert.equal(disclosure.state.display,'list');assert.equal(disclosure.state.pin,'nmssm-matter');assert.equal(disclosure.state.open,'nmssm-matter');
+assert.equal(uiNodes.get('result-count').textContent,'1 entry');
+assert.equal((uiNodes.get('model-entries').innerHTML.match(/class="model-entry model-disclosure\b/g)||[]).length,1);
+disclosure.route();disclosure.render();assert.equal(uiNodes.get('result-count').textContent,'1 entry');
 // Returning to Map keeps the selected model, with a URL that reloads as a map.
 const displayClick=value=>({target:{closest(selector){return selector==='[data-display]'?{dataset:{display:value}}:null;}}});
 uiNodes.get('view-content').events.get('click')(displayClick('map'));
@@ -514,6 +517,8 @@ assert(uiNodes.get('model-entries').innerHTML.includes('representation-matrix'))
 uiNodes.get('view-content').events.get('click')(modelClick('nmssm-matter'));
 assert.equal(disclosure.state.open,'');
 assert(!uiNodes.get('model-entries').innerHTML.includes('representation-matrix'));
+uiNodes.get('view-content').events.get('click')({target:{closest(selector){return selector==='[data-reset]'?{}:null;}}});
+assert.equal(disclosure.state.pin,'');assert.equal(disclosure.state.solo,false);
 uiNodes.get('view-content').events.get('click')(modelClick('real-singlet-z2'));
 uiNodes.get('view-content').events.get('click')(modelClick('complex-singlet-portal'));
 assert.equal(disclosure.state.open,'complex-singlet-portal');

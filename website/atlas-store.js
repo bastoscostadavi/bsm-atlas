@@ -70,6 +70,7 @@
   }
   entryMatches(query,id){return !query.trim()||this.entryQuery?.query===query&&this.entryQuery.ids.has(id);}
   filtered(state){
+   if(state.pin&&this.byId.has(state.pin))return [this.byId.get(state.pin)];
    if(state.solo&&state.open&&this.byId.has(state.open))return [this.byId.get(state.open)];
    const q=state.q||'',selected=state.connections||{};
    return this.data.entries.filter(e=>root.FieldCatalogue.matchesProperties(e,state)&&(!q||this.entryMatches(q,e.id))&&(!state.core||e.coreId===state.core)&&(!state.semisimple||e.semisimpleId===state.semisimple)&&(!state.fullAlgebra||e.fullAlgebraId===state.fullAlgebra)&&(!state.paper||e.paperIds.includes(state.paper))&&(state.abelianRank===''||state.abelianRank===undefined||String(e.abelianRank)===String(state.abelianRank))&&(!state.algebra||(state.algebra.startsWith('na:')?this.data.semisimpleAlgebras.some(a=>a.id===e.semisimpleId&&a.algebraSignature===state.algebra.slice(3)):e.algebraSignature===state.algebra))&&['problems','mechanisms'].every(kind=>(selected[kind]||[]).every(term=>Object.hasOwn(this.annotations[kind].links[e.id]||{},term))));

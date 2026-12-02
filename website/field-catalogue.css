@@ -505,9 +505,10 @@ a,button{transition:color .15s ease,background .15s ease}
 .map-gradient{width:88px;height:8px;margin:0 4px;border-radius:4px}
 .map-download{margin-left:auto}
 .map-note{flex-basis:100%}
-.display-toggle{display:inline-flex;gap:12px;margin-left:auto}
-.display-toggle .text-button{color:var(--muted)}
-.display-toggle .text-button[aria-pressed=true]{color:var(--ink);text-decoration:none;cursor:default}
+.display-toggle{display:inline-flex;flex-shrink:0;gap:2px;margin-left:auto;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.display-toggle .text-button{min-width:58px;padding:7px 12px;border-radius:5px;font-size:13px;line-height:1.25;color:var(--muted);text-decoration:none}
+.display-toggle .text-button:hover{color:var(--ink);background:var(--paper);text-decoration:none}
+.display-toggle .text-button[aria-pressed=true]{color:var(--ink);background:var(--paper);box-shadow:0 1px 3px #0000001a;font-weight:500;cursor:default}
 /* Filters: one card, one row of labelled fields of equal height, then toggles,
    selections and a single note. Overrides the older per-group layouts above. */
 .filter-panel[open]>.filter-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px;align-items:end;background:var(--soft);border-radius:10px;padding:18px 20px;margin:2px 0 6px}

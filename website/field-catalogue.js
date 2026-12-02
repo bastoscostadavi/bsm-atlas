@@ -253,7 +253,7 @@
      if(raw==='map'){raw='entries';p.set('display','map');history.replaceState(null,'','#entries?'+p);}
      // Entry permalinks open their details; catalogue routes default to the map.
      state.display=p.get('display')==='list'||/^(entry|model)\//.test(raw)?'list':'map';
-     state.pin=state.display==='map'?p.get('pin')||'':'';
+     state.pin=entryById.get(p.get('pin')||'')?.id||'';
      if(p.has('notation'))state.mode=Object.hasOwn(notationModes,p.get('notation'))?p.get('notation'):'dimensions';
      state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':raw.startsWith('author/')?'authors':raw==='notation'||raw==='properties'||raw==='conventions'||raw.startsWith('conventions/')?'conventions':['atlas','sources','authors'].includes(raw)?raw:'catalogue';
      state.conventionsSection=raw==='notation'?'notation':raw==='properties'?'properties':raw.startsWith('conventions/')&&['notation','properties','authors','problems','mechanisms'].includes(raw.slice(12))?raw.slice(12):'';
@@ -292,9 +292,9 @@
      // A direct entry link (#entry/<id> without drill-down context) shows that
      // entry alone.
      state.solo=Boolean(state.open)&&/^(entry|model)\//.test(raw)&&!['core','fullAlgebra','semisimple'].some(key=>p.has(key));
-     if(state.open&&!state.core&&!state.solo)state.core=entryById.get(state.open)?.coreId||'';
+     if(state.open&&!state.core&&!state.solo&&!state.pin)state.core=entryById.get(state.open)?.coreId||'';
      if(state.core)state.semisimple=coreById.get(state.core)?.semisimpleId||'';
-     else if(state.open)state.semisimple=entryById.get(state.open)?.semisimpleId||'';
+     else if(state.open&&!state.pin)state.semisimple=entryById.get(state.open)?.semisimpleId||'';
      else if(state.fullAlgebra)state.semisimple=fullAlgebraById.get(state.fullAlgebra)?.semisimpleId||'';
      if(entryById.has(state.open))state.open=entryById.get(state.open).id;
 
@@ -304,6 +304,7 @@
      state.connections.mechanisms.forEach(id=>p.append('mechanism',id));
    }
    function currentEntries(){
+     if(entryById.has(state.pin))return [entryById.get(state.pin)];
      if(state.solo&&entryById.has(state.open))return [entryById.get(state.open)];
      const entries=findEntries(data,state);
      return connectionExplorer?connectionExplorer.filterEntries(entries,state.connections):entries;
@@ -332,7 +333,7 @@
      if(['algebras','full-algebras'].includes(state.browse)&&state.semisimple)p.set('semisimple',state.semisimple);
      if(state.mode!=='dimensions')p.set('notation',state.mode);
      if(state.display&&!state.open)p.set('display',state.display);
-     if(state.display==='map'&&!state.open&&state.pin)p.set('pin',state.pin);
+     if(state.pin)p.set('pin',state.pin);
      const target=state.view!=='catalogue'?state.view:state.open?'entry/'+encodeURIComponent(state.open):state.browse==='entries'?(state.core?'core/'+encodeURIComponent(state.core):state.fullAlgebra?'full-algebra/'+encodeURIComponent(state.fullAlgebra):'entries'):state.browse==='cores'?(state.semisimple?'algebra/'+encodeURIComponent(state.semisimple):'cores'):state.browse==='full-algebras'?'full-algebras':'catalogue';
      history.replaceState(null,'','#'+target+(p.size?'?'+p:''));
    }
@@ -451,11 +452,14 @@
      }).join('')+(cores.length>visible.length?'<button class="load-more" data-more>Show more cores ('+(cores.length-visible.length)+' remaining)</button>':'')+(!cores.length?'<p class="empty">No matter spectra match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
+   function updateReset(){
+     const reset=document.getElementById('reset-filters');
+     if(reset)reset.hidden=!state.pin&&!catalogueFilterKeys.some(k=>state[k])&&!state.connections.problems.length&&!state.connections.mechanisms.length;
+   }
    function rows(){
      if(defer(rows))return;
      updateCatalogueNavigation();
-     const reset=document.getElementById('reset-filters');
-     if(reset)reset.hidden=!catalogueFilterKeys.some(k=>state[k])&&!state.connections.problems.length&&!state.connections.mechanisms.length;
+     updateReset();
      const entries=currentEntries(),openIndex=entries.findIndex(e=>e.id===state.open);
      if(state.display==='map')return mapDisplay(entries);
      if(level()==='algebras')return algebraCards(entries);
@@ -515,7 +519,7 @@
      '<p><a href="https://github.com/bastoscostadavi/bsm-atlas/blob/main/atlas/FIELD_CONTENT_CONVENTIONS.md">Full conventions ↗</a></p>')+'</div>';}
 
    function propertiesGuide(){return '<div class="properties-guide">'+conventionSubsections(`
-     <p>The quantities shown in each entry are calculated from its recorded gauge algebra, matter representations and multiplicities, using the <a href="#conventions/notation">notation and charge conventions above</a>.</p>
+     <p>The quantities shown in each entry are calculated from its recorded gauge algebra, matter representations and multiplicities.</p>
      <h3>Perturbative anomalies</h3>
      <p>In four dimensions, these anomalies come from chiral fermions. The sums run over independent left-handed Weyl fields, including multiplicities and representation dimensions under the other gauge factors. Ordinary scalars and vectors contribute zero.</p>
      <p>For each simple factor <span class="math">𝔤<sub>a</sub></span> and Abelian factor <span class="math">u(1)<sub>α</sub></span>, perturbative cancellation requires the following coefficients to vanish:</p>
@@ -659,7 +663,7 @@
        '<details class="filter-panel"'+(active||semisimpleOnly?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+'</div></details>'+
        '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Entry authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Entry authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
        (p?'<div class="selected-paper">'+paperDate(p)+'<a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></div>':'')+
-       '<div class="results-bar"><span id="result-count"></span><span class="display-toggle" role="group" aria-label="Display">'+[['map','Map'],['list','List']].map(([value,label])=>'<button type="button" class="text-button" data-display="'+value+'" aria-pressed="'+(state.display===value)+'">'+label+'</button>').join('')+'</span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
+       '<div class="results-bar"><span id="result-count"></span><span class="display-toggle" role="group" aria-label="Display">'+[['map','Map'],['list','List']].map(([value,label])=>'<button type="button" class="text-button" data-display="'+value+'" aria-pressed="'+(state.display===value)+'">'+label+'</button>').join('')+'</span><button id="reset-filters" class="text-button" data-reset'+(state.pin||catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
        '<div id="model-entries" aria-label="Model entries"></div>';
    }
    function mapYears(){
@@ -678,6 +682,7 @@
    // clears the selection, and switching to List opens the selected model.
    function pin(id){
      id=entryById.get(id)?.id||'';state.pin=id&&id!==state.pin?id:'';url();mapView?.select?.(state.pin||null);
+     document.getElementById('result-count').textContent=resultCount(currentEntries());updateReset();
    }
    function mapNavigate(hash){
      if(hash.startsWith('#entry/'))return pin(decodeURIComponent(hash.slice(7)));
@@ -693,7 +698,6 @@
      const holder=document.getElementById('model-entries');
      if(!root.AtlasMap){holder.innerHTML='<p class="empty">Map unavailable.</p>';return;}
      const store=data._store?.mapData||{};
-     if(level()!=='entries')state.pin='';  // only the full matter map draws entries
      try{mapView=root.AtlasMap.mount(holder,{data,selected:entryById.get(state.pin)?.id||null,firstYears:store.firstYears||mapYears(),dimensions:store.dimensions||[],
        mode:['algebras','full-algebras'].includes(level())?'forces':'matter',semisimpleOnly:['algebras','cores'].includes(level()),
        highlight:entries.length===data.entries.length?null:new Set(entries.map(e=>e.id)),
@@ -816,8 +820,8 @@
        if(display){
          const value=display.dataset.display;
          if(state.display!==value){
-           if(value==='map'){state.pin=state.open;if(state.solo)state.semisimple='';state.open='';state.solo=false;}
-           else{if(state.pin){state.open=state.pin;state.panel='overview';}state.pin='';}
+           if(value==='map'){state.pin=state.open||state.pin;if(state.solo)state.semisimple='';state.open='';state.solo=false;}
+           else if(state.pin){state.open=state.pin;state.panel='overview';}
            state.display=value;url();render();
          }return;
        }
@@ -853,7 +857,7 @@
          state.panel=same?'overview':'references';state.referencePage=1;
          url();rows();
        }else if(e.target.closest('[data-close]')){state.panel='overview';url();rows();}
-       else if(e.target.closest('[data-reset]')){Object.assign(state,Object.fromEntries(catalogueFilterKeys.map(key=>[key,''])),{open:'',limit:20});state.connections.problems=[];state.connections.mechanisms=[];url();render();}
+       else if(e.target.closest('[data-reset]')){Object.assign(state,Object.fromEntries(catalogueFilterKeys.map(key=>[key,''])),{open:'',pin:'',solo:false,limit:20});state.connections.problems=[];state.connections.mechanisms=[];url();render();}
      });
      // One floating card for representation details, positioned in the
      // viewport so scrolling table wrappers never clip it.

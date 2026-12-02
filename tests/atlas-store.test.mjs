@@ -214,9 +214,17 @@ const pinned=store.data.entries[0];
 const beforePin=requests.length;mounted.at(-1).navigate('#entry/'+pinned.id);
 assert.equal(app.state.view,'catalogue');assert.equal(app.state.display,'map');assert.equal(app.state.pin,pinned.id);
 assert.equal(context.location.hash,'#entries?display=map&pin='+pinned.id);assert.equal(requests.length,beforePin);
+assert.equal(nodes.get('result-count').textContent,'1 entry');assert.equal(nodes.get('reset-filters').hidden,false);
+assert.deepEqual(Array.from(store.filtered(app.state),e=>e.id),[pinned.id]);
 app.route();assert.equal(app.state.pin,pinned.id);app.render();assert.equal(mounted.at(-1).selected,pinned.id);
+assert.deepEqual([...mounted.at(-1).highlight],[pinned.id]);
 mounted.at(-1).navigate('#entry/'+pinned.id);assert.equal(app.state.pin,'');assert.equal(context.location.hash,'#entries?display=map');
+assert.equal(nodes.get('result-count').textContent,store.data.entries.length+' entries');
 mounted.at(-1).navigate('#entry/'+pinned.id);
+app.state.display='list';app.state.open=pinned.id;app.url();app.route();await store.prepare(app.state);app.render();
+assert.equal(app.state.pin,pinned.id);assert.equal(nodes.get('result-count').textContent,'1 entry');
+assert.equal((nodes.get('model-entries').innerHTML.match(/class="model-entry model-disclosure\b/g)||[]).length,1);
+assert.deepEqual(Array.from(store.filtered(app.state),e=>e.id),[pinned.id]);
 // Semisimple views stay semisimple: arcs and matter cells drill into the
 // entries that share that semisimple part, never back to full algebras.
 const sem0=store.data.semisimpleAlgebras[0].id,core0=store.data.cores[0].id;
