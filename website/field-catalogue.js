@@ -290,7 +290,7 @@
      state.anomalyFree=['1','0'].includes(p.get('anomalyFree'))?p.get('anomalyFree'):'';
      for(const key of propertyFilterKeys.slice(1))state[key]=countBound(p.get(key));
      // A direct entry link (#entry/<id> without drill-down context) shows that
-     // entry alone; entries sharing its matter are one link away.
+     // entry alone.
      state.solo=Boolean(state.open)&&/^(entry|model)\//.test(raw)&&!['core','fullAlgebra','semisimple'].some(key=>p.has(key));
      if(state.open&&!state.core&&!state.solo)state.core=entryById.get(state.open)?.coreId||'';
      if(state.core)state.semisimple=coreById.get(state.core)?.semisimpleId||'';
@@ -302,10 +302,6 @@
    function appendConnections(p){
      state.connections.problems.forEach(id=>p.append('problem',id));
      state.connections.mechanisms.forEach(id=>p.append('mechanism',id));
-   }
-   function related(entry){
-     const core=entry&&coreById.get(entry.coreId),n=core?.entryIds.length||0;
-     return n>1?'<p class="related-entries"><a href="'+esc(browseLink('core/'+encodeURIComponent(core.id)))+'">'+n+' entries share this matter →</a></p>':'';
    }
    function currentEntries(){
      if(state.solo&&entryById.has(state.open))return [entryById.get(state.open)];
@@ -480,7 +476,7 @@
        const problemLabel='Problems ('+(problemExplorer?.count(e.id)||0)+')';
        const propertiesContent=propertiesPanel(e),propertiesButton=propertiesContent?'<button class="text-button" data-properties="'+esc(e.id)+'" aria-label="Properties for '+esc(e.name)+'" aria-expanded="'+(state.open===e.id&&state.panel==='properties')+'">Properties '+(state.open===e.id&&state.panel==='properties'?'−':'+')+'</button>':'';
        return '<article class="model-entry model-disclosure is-expanded" id="model-'+esc(e.id)+'">'+heading+'<div class="model-content" id="content-'+esc(e.id)+'"><p class="entry-algebra"><span>Gauge algebra</span><span class="math">'+math(e.algebraExpanded)+'</span></p>'+matrix(e,r)+'<div class="entry-actions">'+propertiesButton+'<button class="text-button" data-open="'+esc(e.id)+'" aria-label="References for '+esc(e.name)+' ('+(e.referenceCount??e.references.length)+')" aria-expanded="'+refsOpen+'">References ('+(e.referenceCount??e.references.length)+') '+(refsOpen?'−':'+')+'</button>'+(problemExplorer?'<button class="text-button problem-entry-button" data-problems="'+esc(e.id)+'" aria-label="Problems for '+esc(e.name)+'" aria-expanded="'+problemsOpen+'">'+problemLabel+' '+(problemsOpen?'−':'+')+'</button>':'')+(mechanismExplorer?'<button class="text-button problem-entry-button" data-mechanisms="'+esc(e.id)+'" aria-label="Mechanisms for '+esc(e.name)+'" aria-expanded="'+mechanismsOpen+'">'+mechanismLabel+' '+(mechanismsOpen?'−':'+')+'</button>':'')+'<button class="text-button" data-attribution="'+esc(e.id)+'" aria-label="Attribution for '+esc(e.name)+'" aria-expanded="'+(state.panel==='attribution')+'">Attribution '+(state.panel==='attribution'?'−':'+')+'</button></div>'+(state.panel==='attribution'?attributionPanel(e):state.panel==='properties'?propertiesContent:state.panel==='problems'&&problemExplorer?problemExplorer.entry(e.id):state.panel==='mechanisms'&&mechanismExplorer?mechanismExplorer.entry(e.id):refsOpen?detail(e):'')+'</div></article>';
-     }).join('')+(state.solo?related(entries[0]):'')+(entries.length>visible.length?'<button class="load-more" data-more>Show more models ('+(entries.length-visible.length)+' remaining)</button>':'')+(!entries.length?'<p class="empty">No entries match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
+     }).join('')+(entries.length>visible.length?'<button class="load-more" data-more>Show more models ('+(entries.length-visible.length)+' remaining)</button>':'')+(!entries.length?'<p class="empty">No entries match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
    const conventionIds={notation:'notation',properties:'model-properties',authors:'entry-authors',problems:'problems-guide',mechanisms:'mechanisms-guide'};
@@ -578,7 +574,7 @@
        (state.paperPage>1?'<a href="'+esc(sourcesLink(state.paperPage-1))+'" rel="prev">← Previous</a>':'<span aria-disabled="true">← Previous</span>')+
        '<span>Page '+state.paperPage+' of '+pages+'</span>'+
        (state.paperPage<pages?'<a href="'+esc(sourcesLink(state.paperPage+1))+'" rel="next">Next →</a>':'<span aria-disabled="true">Next →</span>')+'</nav>':'';
-     return '<section id="sources"><p class="section-note">Search the bibliography. References are also available directly from each model.</p>'+
+     return '<section id="sources"><p class="section-note">Search papers by title, author or arXiv ID and find their linked atlas entries.</p>'+
        '<form id="paper-search-form" class="toolbar paper-search" role="search" aria-label="Bibliography search">'+
        '<label class="search-label"><span class="sr-only">Title, author or arXiv identifier</span><input type="search" id="paper-search" placeholder="Title, author or arXiv identifier" value="'+esc(state.paperQuery)+'"></label>'+
        '<label class="paper-year"><span class="sr-only">Year of first arXiv submission</span><select id="paper-year"><option value="">All years</option>'+years.map(year=>'<option value="'+esc(year)+'"'+(state.paperYear===year?' selected':'')+'>'+esc(year)+'</option>').join('')+'</select></label>'+
