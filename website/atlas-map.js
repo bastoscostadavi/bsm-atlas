@@ -119,6 +119,12 @@
    // One caption reads the rings from the centre out, each with its count;
    // spikes are entries, and arcs are sized by their entries.
    const plural=(n,one,many)=>fmt(n)+' '+(n===1?one:many);
+   const [centreCount,centreSingular,centrePlural]=matter
+     ? [N,'entry','entries']
+     : fullRing
+       ? [L.fulls.length,'full gauge algebra','full gauge algebras']
+       : [L.sems.length,'semisimple algebra','semisimple algebras'];
+   const centreLabel='Show all '+centrePlural;
    // Legend keys: a small label above each scale.
    const key=(label,scale)=>'<span class="map-key"><span class="map-key-label">'+label+'</span><span class="map-key-scale">'+scale+'</span></span>';
    function caption(){
@@ -128,7 +134,8 @@
      if(withSpikes)rings.push(plural(N,'entry','entries')+', one spike each, length log of linked papers');
      return (rings.length>1?'Rings: ':'Ring: ')+rings.join(' · ')+'.'+(withSpikes?'':' Arcs are sized by their entries.');
    }
-   container.innerHTML='<figure class="atlas-map"><div class="map-stage"><canvas role="img" tabindex="0" aria-keyshortcuts="Escape" aria-label="Map of all atlas entries by gauge algebra, matter core and linked papers. Click the centre or press Escape to show all entries."></canvas>'+
+   const mapLabel=matter?'Map of atlas entries by gauge algebra, matter core and linked papers':'Map of atlas '+centrePlural;
+   container.innerHTML='<figure class="atlas-map"><div class="map-stage"><canvas role="img" tabindex="0" aria-keyshortcuts="Escape" aria-label="'+mapLabel+'. Click the centre or press Escape to '+centreLabel.toLowerCase()+'."></canvas>'+
      '<div class="map-tip" role="status" hidden></div><button type="button" class="map-reset text-button" hidden>Reset zoom</button></div>'+
      '<figcaption class="map-legend">'+key('Rank',RANK_LABELS.map(label=>'<span class="map-swatch" title="Rank '+label+'">'+label+'</span>').join(''))+
      (withSpikes&&L.y0!=null?key('First paper','<span class="map-year">'+(L.y0<y0?'≤':'')+y0+'</span><span class="map-gradient" style="background:'+gradient+'"></span><span class="map-year">'+L.y1+'</span>'):'')+
@@ -228,7 +235,7 @@
    // With a filter, arcs report how many of their entries match.
    const count=x=>{const n=x.end-x.start,k=litIn(x);return fmt(n)+' entr'+(n===1?'y':'ies')+(highlight?' · '+(k?fmt(k)+' match'+(k===1?'es':''):'none match')+' the current selection':'');};
    function describe(h){
-     if(h.type==='centre')return '<strong>Show all entries</strong><span>'+plural(N,'entry','entries')+' in the atlas</span>';
+     if(h.type==='centre')return '<strong>'+centreLabel+'</strong><span>'+plural(centreCount,centreSingular,centrePlural)+' in the atlas</span>';
      if(h.type==='entry'){const e=entries[L.order[h.p]],y=L.years[h.p],n=references(e);
        return '<strong>'+esc(e.name)+'</strong><span class="math">'+esc(L.cells[L.cellAt[h.p]].full!=null?L.fulls[L.cells[L.cellAt[h.p]].full].group.algebra:e.algebraExpanded)+'</span><span>'+fmt(n)+' paper'+(n===1?'':'s')+(y?' · since '+y:'')+'</span>';}
      const n=h.x.end-h.x.start;

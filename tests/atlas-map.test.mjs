@@ -117,6 +117,8 @@ function mounted(options){
  return {view,holder,point};
 }
 const forces=mounted({mode:'forces',highlight:new Set(['e3','e5'])});
+assert.match(forces.view.describe(forces.point(0,0)),/Show all full gauge algebras.*3 full gauge algebras in the atlas/);
+assert.match(forces.holder.innerHTML,/press Escape to show all full gauge algebras/);
 assert(!forces.holder.innerHTML.includes('Spike length')&&!forces.holder.innerHTML.includes('Matter dimension'));
 assert(forces.holder.innerHTML.includes('Rings: 2 semisimple algebras · 3 full gauge algebras. Arcs are sized by their entries.'));
 assert(!forces.holder.innerHTML.includes('spike'));
@@ -127,6 +129,7 @@ const forcesSVG=forces.view.toSVG();
 assert.equal((forcesSVG.match(/<path /g)||[]).length,2+3+4,'Matching wedges are re-lit inside their arcs');
 assert(!forcesSVG.includes('fill="rgb(29,145,192)"'),'The unmatched rank-5 arc is dimmed');
 const semisimple=mounted({mode:'forces',semisimpleOnly:true});
+assert.match(semisimple.view.describe(semisimple.point(0,0)),/Show all semisimple algebras.*2 semisimple algebras in the atlas/);
 assert.equal(semisimple.point(177,.7).type,'sem','Without u(1) factors the semisimple ring takes the full-algebra band');assert.equal((semisimple.view.toSVG().match(/<path /g)||[]).length,2);
 assert(semisimple.holder.innerHTML.includes('Ring: 2 semisimple algebras. Arcs are sized by their entries.'));
 // Matter display with a filter: unmatched spikes fade, matched ones keep their colour.
