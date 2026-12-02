@@ -6,7 +6,6 @@ import unittest
 from bsm_atlas.atlas_scope import standard_model_only
 from bsm_atlas.catalogue import ROOT, IncompleteContent, identity, ingest, normalize, validate
 from bsm_atlas.publication_filter import reviewed_luna_snapshot
-from scripts.review_sm_only import review
 
 
 class SMOnlyScopeTests(unittest.TestCase):
@@ -103,19 +102,3 @@ class SMOnlyScopeTests(unittest.TestCase):
             {'schema_version':'atlas-literature-links-1','papers':{}},
             {'schema_version':'luna-terra-entry-review-1','papers':{}})
         self.assertEqual([e['id'] for e in result['entries']],['extension'])
-
-    def test_withdrawal_preserves_the_paper_other_models_and_paid_review(self):
-        baseline={'entry_fingerprints':{e['id']:identity(e['specification'])['fingerprint'] for e in self.data['entries']},
-                  **{kind:{'assessed':['gravity-name','extension'],'links':{'gravity-name':{},'extension':{}}}
-                     for kind in ('problems','mechanisms')}}
-        original=deepcopy((self.data,self.links,self.registry,baseline))
-        result,links,registry,frozen,report=review(self.data,self.links,self.registry,baseline)
-        self.assertEqual(result['papers'],self.data['papers'])
-        self.assertEqual(result['entries'],[self.bsm_entry])
-        self.assertEqual(registry['papers']['p']['terra'],self.registry['papers']['p']['terra'])
-        self.assertEqual(len(registry['papers']['p']['manual_exclusions']),2)
-        self.assertEqual([m['entry_id'] for m in links['papers']['p']['models']],['extension'])
-        self.assertEqual([m['model']['entry_id'] for m in links['papers']['p']['detached_models']],['gravity-name'])
-        self.assertEqual(frozen['problems']['assessed'],['extension'])
-        self.assertEqual(report['superseded_entries'],[self.sm_entry])
-        self.assertEqual((self.data,self.links,self.registry,baseline),original)

@@ -100,7 +100,7 @@ python3 -B scripts/data_snapshot.py prepare --freeze --terra-reviewed-luna --upl
 
 The only tracked file the command updates is `atlas/snapshot.json`. Commit and push that descriptor to deploy the new snapshot. It never replaces the live catalogue or reprocesses papers. An interrupted upload can be resumed with `python3 -B scripts/data_snapshot.py upload`; published releases are reused, never overwritten.
 
-See [website architecture](website/README.md) for loading, cache and publication behavior, and [the scale test](benchmarks/README.md) for reproducible synthetic measurements.
+See [website architecture](website/README.md) for loading, cache and publication behavior.
 
 ## Repository map
 
@@ -114,7 +114,6 @@ See [website architecture](website/README.md) for loading, cache and publication
 | `tests/` | Python and JavaScript regressions, with identity fixtures |
 | `website/` | Static explorer source and generated local preview assets |
 | `bsm_atlas/web_bundle.py` | Content-addressed records, membership indexes and search postings |
-| `benchmarks/` | Synthetic transport scale tests and recorded measurements |
 | `scripts/check.py` | The shared local/CI verification command |
 | `atlas/topic-keywords.json`, `atlas/topic-metadata.json.gz` | Public topic dictionary and version-pinned title/abstract inputs |
 | `atlas/problems.json`, `atlas/mechanisms.json` | Historical interpretation definitions, retained for reproducibility |

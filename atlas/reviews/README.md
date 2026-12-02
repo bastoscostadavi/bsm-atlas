@@ -23,15 +23,9 @@ preserved in the review files rather than redirected to an unrelated model.
 
 ## Reproduction and publication
 
-The two review scripts are dry runs by default:
-
-```sh
-python3 -B scripts/review_leading_entries.py
-python3 -B scripts/review_front_page_followup.py
-```
-
-`--write` applies each review once, with fingerprint guards and the shared
-ingestion lock. They preserve the original records before modifying the working
+The two review scripts (retired after application; see Git history before
+commit 463b887) applied each review once, with fingerprint guards and the shared
+ingestion lock. They preserved the original records before modifying the working
 catalogue and literature store. A second application refuses to overwrite the
 saved review or silently alter an already-corrected inventory.
 
@@ -45,7 +39,7 @@ and pinned by `atlas/snapshot.json`. Its local prepared assets are under
 
 ## Inverse-seesaw generation completion, 19 November 2026
 
-`scripts/review_inverse_seesaw_generations.py` restores three SM generations
+The retired `scripts/review_inverse_seesaw_generations.py` restored three SM generations
 in `dcdm-inverse-seesaw` by explicit curator request. The source paper,
 [2509.19596v1, Sec. 3](https://arxiv.org/html/2509.19596v1#S3), uses one
 generation for simplicity and mentions the three-generation SM extension.
@@ -56,8 +50,8 @@ This completed spectrum already exists as `singlet-majoron-double-inverse-seesaw
 the review merges its source reference there and retains the old entry URL as
 an alias rather than adding a duplicate spectrum.
 
-The script is a dry run unless passed `--write`. It guards the original
-fingerprint, reconciles duplicate spectra, and preserves the superseded entry
+The script guarded the original
+fingerprint, reconciled duplicate spectra, and preserved the superseded entry
 and detached annotations in `2026-11-19-inverse-seesaw-generations.json`.
 The reference locator explicitly records the generation completion. The
 published correction is pinned by `atlas/snapshot.json`.
@@ -101,8 +95,7 @@ overridden for every supported gauge-automorphism representative of each
 withdrawn inventory. One- or two-generation **new sectors** added to a complete
 SM are outside this withdrawal.
 
-Reproduce with `python3 -B scripts/review_sm_baseline_scope.py` (dry run by
-default); `--write` requires the original inventory fingerprints and refuses to
-overwrite an earlier audit. The working totals decrease from 9,034 to 9,023
+The retired `scripts/review_sm_baseline_scope.py` (in Git history) required the
+original inventory fingerprints and refused to overwrite an earlier audit. The working totals decrease from 9,034 to 9,023
 entries and from 3,953 to 3,942 entries with exactly the SM gauge algebra. A new
 immutable data release is required to publish these withdrawals.

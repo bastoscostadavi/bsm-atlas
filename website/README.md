@@ -62,8 +62,6 @@ preserved. Omit the flag only for an explicitly unfiltered publication.
 
 GitHub Actions restores and verifies those exact sources, builds, runs the checks and packages only the runtime assets, schemas, vendored diagrams and static chunks into `.build/site`. Bulk research exports, worker receipts, prompts and paper text do not enter the Pages artifact. `scripts/package_site.py` rejects a package whose source hash differs from the pinned snapshot.
 
-The [synthetic scale test](../benchmarks/README.md) exercises 100,000 papers, a large catalogue, and a model with thousands of references. It tests delivery and indexing; it does not measure scientific extraction quality or browser rendering speed.
-
 ## Deployment speed
 
 The Pages workflow caches checked catalogue results after a successful full
