@@ -69,7 +69,7 @@ assert.equal(container.innerHTML.split('5 entries').length,2,'The entry count ap
 // World radius r at a clockwise fraction from 12 o'clock (centre 600, 600), in screen pixels.
 const at=(r,fraction)=>{const a=-Math.PI/2+2*Math.PI*fraction;return view.screen(600+r*Math.cos(a),600+r*Math.sin(a));};
 const probe=(r,f)=>view.hit(...at(r,f));
-assert.equal(probe(100,.1),null);
+assert.equal(probe(100,.1).type,'centre');
 assert.equal(probe(138,.1).x.group.id,'A');
 assert.equal(probe(138,.9).x.group.id,'B');
 assert.equal(probe(177,.7).x.group.id,'A2');
@@ -90,7 +90,11 @@ canvas.listeners.pointerdown({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1],pointe
 canvas.listeners.pointerup({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1]});
 assert.deepEqual(plain(visited),['#entry/e1']);
 const clickAt=point=>{const [offsetX,offsetY]=point;canvas.listeners.pointerdown({offsetX,offsetY,pointerId:1});canvas.listeners.pointerup({offsetX,offsetY});};
-clickAt(view.screen(600,600));assert.equal(restored,1);assert.equal(visited.length,1);
+const [centreX,centreY]=view.screen(600,600);
+canvas.listeners.pointermove({offsetX:centreX,offsetY:centreY});
+assert.equal(tip.hidden,false);
+assert.match(tip.innerHTML,/Show all entries.*5 entries in the atlas/);
+clickAt([centreX,centreY]);assert.equal(restored,1);assert.equal(visited.length,1);
 clickAt(view.screen(0,0));assert.equal(restored,1,'Blank space outside the disc must not restore the map');
 canvas.listeners.wheel({ctrlKey:true,offsetX:100,offsetY:100,deltaY:-100,preventDefault(){}});
 clickAt(view.screen(600,600));assert.equal(restored,2,'The clickable centre must follow zoom and pan');

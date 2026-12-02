@@ -679,9 +679,24 @@
      id=entryById.get(id)?.id||'';state.pin=id&&id!==state.pin?id:'';url();mapView?.select?.(state.pin||null);
      document.getElementById('result-count').textContent=resultCount(currentEntries());
    }
+   function renderMapInteraction(){
+     const previousCanvas=document.querySelector?.('.atlas-map canvas');
+     const top=previousCanvas?.getBoundingClientRect().top;
+     const hadFocus=previousCanvas&&document.activeElement===previousCanvas;
+     render();
+     const canvas=document.querySelector?.('.atlas-map canvas');
+     if(!canvas||top===undefined)return;
+     // The scope and filter controls can change height above the map.
+     // Keep the canvas in the same place in the viewport.
+     const offset=canvas.getBoundingClientRect().top-top;
+     if(Math.abs(offset)>=1)root.scrollBy(0,offset);
+     if(hadFocus)canvas.focus({preventScroll:true});
+   }
    function restoreCatalogue(){
      Object.assign(state,Object.fromEntries(catalogueFilterKeys.map(key=>[key,''])),{open:'',pin:'',solo:false,core:'',fullAlgebra:'',semisimple:'',panel:'overview',limit:20});
-     state.connections.problems=[];state.connections.mechanisms=[];url();render();
+     state.connections.problems=[];state.connections.mechanisms=[];url();
+     if(state.display==='map')renderMapInteraction();
+     else render();
    }
    function mapNavigate(hash){
      if(hash.startsWith('#entry/'))return pin(decodeURIComponent(hash.slice(7)));
@@ -689,7 +704,10 @@
      if(target==='full-algebras'&&level()==='entries')target='entries';
      if(target==='full-algebras'&&level()==='algebras')target='catalogue';
      if(target==='full-algebras'&&level()==='cores'){target='algebra/'+encodeURIComponent(extra.semisimple);delete extra.semisimple;}
-     root.location.hash=browseLink(target,extra);
+     const next=browseLink(target,extra);
+     if(next===location.hash)return;
+     history.pushState(null,'',next);
+     route();renderMapInteraction();
    }
    function mapDisplay(entries){
      document.getElementById('result-count').textContent=resultCount(entries);

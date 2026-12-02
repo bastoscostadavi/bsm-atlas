@@ -6,7 +6,7 @@ import {gzipSync} from 'node:zlib';
 import {completionFixture} from './completion-fixture.mjs';
 const website=new URL('../website/',import.meta.url);
 const full=JSON.parse(fs.readFileSync(new URL('field-catalogue.json',website)));
-const context={URL,URLSearchParams,TextEncoder,crypto:webcrypto,setTimeout,clearTimeout,location:{href:'https://atlas.test/',hash:'#full-algebras'},history:{replaceState(_s,_t,h){context.location.hash=h;}}};context.window=context;context.addEventListener=()=>{};
+const context={URL,URLSearchParams,TextEncoder,crypto:webcrypto,setTimeout,clearTimeout,location:{href:'https://atlas.test/',hash:'#full-algebras'},history:{replaceState(_s,_t,h){context.location.hash=h;},pushState(_s,_t,h){context.location.hash=h;}}};context.window=context;context.addEventListener=()=>{};
 for(const name of ['atlas-bootstrap.js','atlas-store.js','field-matrix.js','problem-explorer.js','connection-explorer.js','field-catalogue.js'])vm.runInNewContext(fs.readFileSync(new URL(name,website),'utf8'),context);
 const requests=[];let failure=null,delay=()=>0;
 const fetcher=async url=>{
@@ -207,6 +207,8 @@ assert.equal(nodes.get('page-title').textContent,'Forces');
 context.location.hash='#entries?display=map';app.route();app.render();
 mounted.at(-1).navigate('#full-algebras?semisimple='+store.data.semisimpleAlgebras[0].id);
 assert.equal(context.location.hash,'#entries?display=map&semisimple='+store.data.semisimpleAlgebras[0].id);
+assert.equal(app.state.semisimple,store.data.semisimpleAlgebras[0].id);
+mounted.at(-1).resetSelection();
 // A spike selects its model on the map: page, display and filters stay, the URL
 // records it, and nothing is fetched. List then opens that model; clicking the
 // spike again clears the selection.

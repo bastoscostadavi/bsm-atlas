@@ -150,7 +150,7 @@
 
    function theme(){
      const css=root.getComputedStyle(root.document.documentElement),v=name=>parse(css.getPropertyValue(name)||'#888');
-     const bg=v('--bg'),ink=v('--ink'),muted=v('--muted'),line=v('--line');
+     const bg=v('--bg'),ink=v('--ink'),muted=v('--muted'),line=v('--line'),accent=v('--accent');
      // One rank scale for both algebra rings; equal neighbours are split by
      // background rules only, so lightness always means rank.
      const scale=RANK_RAMP.map(hex),greys=SIZE,sizeColour=d=>d==null?null:rampColour(greys,sizeLevel(d));
@@ -163,7 +163,7 @@
      container.querySelectorAll?.('.map-size-gradient').forEach(bar=>{bar.style.background='linear-gradient(90deg,'+greys.join(',')+')';});
      const both=list=>({dim:list.map(c=>rgb(fade(c))),on:list.map(rgb)});
      const spikes=both(L.years.map(y=>yearColour(y)||muted));
-     return {bg,ink,muted,line,sem:both(semOn),full:both(fullOn),cell:both(cellOn),spikes};
+     return {bg,ink,muted,line,accent,sem:both(semOn),full:both(fullOn),cell:both(cellOn),spikes};
    }
    function wedge(g,a0,a1,r0,r1){g.beginPath();g.arc(CX,CY,r1,a0,a1);g.arc(CX,CY,r0,a1,a0,true);g.closePath();}
    const scale=()=>cssW/vb.w*view.s;
@@ -182,6 +182,14 @@
      ring(L.sems,c.sem,F.sem,RA,0);
      if(fullRing)ring(L.fulls,c.full,F.full,R2,0);
      if(matter)ring(L.cells,c.cell,F.cell,R3,tiny);
+     const centreHovered=hover?.type==='centre';
+     if(centreHovered||F.active){
+       ctx.beginPath();
+       ctx.arc(CX,CY,R1[0]-px,0,2*Math.PI);
+       ctx.fillStyle=rgb(mix(c.accent,c.bg,centreHovered ? .88 : .97));ctx.fill();
+       ctx.strokeStyle=rgb(centreHovered?c.accent:mix(c.accent,c.bg,.65));
+       ctx.lineWidth=px;ctx.stroke();
+     }
      // Boundaries only where both neighbouring arcs remain visible.
      const wide=(n,r)=>2*Math.PI*r*n/N*k*dpr>3;
      ctx.strokeStyle=rgb(c.bg);ctx.lineWidth=Math.max(px*.9,.35/k);
@@ -191,7 +199,7 @@
      if(fullRing)L.fulls.forEach(f=>{if(wide(f.end-f.start,R2[0]))rule(f.start,R2[0],ringEnd);});
      if(matter)L.cells.forEach(x=>{if(wide(x.end-x.start,R3[0]))rule(x.start,R3[0],R3[1]);});
      if(pinned)outline(pinned,k,px);
-     if(hover)outline(hover,k,px);
+     if(hover&&!centreHovered)outline(hover,k,px);
    }
    function outline(h,k,px){
      ctx.save();ctx.strokeStyle=rgb(colours.ink);ctx.lineWidth=1.5*px;
@@ -205,10 +213,10 @@
      ctx.restore();
    }
    function world(px,py){const k=scale();return[(px-view.x)/k+vb.x,(py-view.y)/k+vb.y];}
-   function inCentre(px,py){const [x,y]=world(px,py);return Math.hypot(x-CX,y-CY)<R1[0];}
    function hit(px,py){
      const [x,y]=world(px,py),r=Math.hypot(x-CX,y-CY);
-     if(r<R1[0]||r>(withSpikes?RS+LS+12:outer+5))return null;
+     if(r<R1[0])return {type:'centre'};
+     if(r>(withSpikes?RS+LS+12:outer+5))return null;
      let a=Math.atan2(y-CY,x-CX)+Math.PI/2;if(a<0)a+=2*Math.PI;
      const p=Math.min(N-1,Math.floor(a/(2*Math.PI)*N)),cell=L.cells[L.cellAt[p]],full=cell.full==null?null:L.fulls[cell.full],sem=L.sems[cell.sem];
      if(r<=RA[1]+2)return{type:'sem',x:sem,r:RA};
@@ -220,6 +228,7 @@
    // With a filter, arcs report how many of their entries match.
    const count=x=>{const n=x.end-x.start,k=litIn(x);return fmt(n)+' entr'+(n===1?'y':'ies')+(highlight?' · '+(k?fmt(k)+' match'+(k===1?'es':''):'none match')+' the current selection':'');};
    function describe(h){
+     if(h.type==='centre')return '<strong>Show all entries</strong><span>'+plural(N,'entry','entries')+' in the atlas</span>';
      if(h.type==='entry'){const e=entries[L.order[h.p]],y=L.years[h.p],n=references(e);
        return '<strong>'+esc(e.name)+'</strong><span class="math">'+esc(L.cells[L.cellAt[h.p]].full!=null?L.fulls[L.cells[L.cellAt[h.p]].full].group.algebra:e.algebraExpanded)+'</span><span>'+fmt(n)+' paper'+(n===1?'':'s')+(y?' · since '+y:'')+'</span>';}
      const n=h.x.end-h.x.start;
@@ -261,11 +270,16 @@
    canvas.addEventListener('pointerdown',e=>{drag={x:e.offsetX,y:e.offsetY,vx:view.x,vy:view.y,moved:false};canvas.setPointerCapture?.(e.pointerId);});
    canvas.addEventListener('pointermove',e=>{
      if(drag&&view.s>1){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;if(drag.moved){view.x=drag.vx+dx;view.y=drag.vy+dy;show(null);request();return;}}
-     show(hit(e.offsetX,e.offsetY),e.offsetX,e.offsetY);
-     const centre=inCentre(e.offsetX,e.offsetY);if(centre)canvas.style.cursor='pointer';canvas.title=centre?'Show all entries':'';request();
+     show(hit(e.offsetX,e.offsetY),e.offsetX,e.offsetY);request();
    });
-   canvas.addEventListener('pointerup',e=>{const d=drag;drag=null;if(d&&!d.moved){if(inCentre(e.offsetX,e.offsetY)){resetSelection();return;}const h=hit(e.offsetX,e.offsetY);if(h)navigate(target(h));}});
-   canvas.addEventListener('pointerleave',()=>{if(!drag){show(null);canvas.title='';request();}});
+   canvas.addEventListener('pointerup',e=>{
+     const previousDrag=drag;drag=null;
+     if(!previousDrag||previousDrag.moved)return;
+     const hitTarget=hit(e.offsetX,e.offsetY);
+     if(hitTarget?.type==='centre')resetSelection();
+     else if(hitTarget)navigate(target(hitTarget));
+   });
+   canvas.addEventListener('pointerleave',()=>{if(!drag){show(null);request();}});
    canvas.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();resetSelection();}});
    // Page scrolling is left alone; pinch or ⌘/Ctrl-scroll zooms.
    canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();zoom(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.01));},{passive:false});
