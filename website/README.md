@@ -107,6 +107,8 @@ the cache. GitHub retains the latest pending deployment.
 Notation, Model properties, Authors, Problems and Mechanisms. All start closed;
 direct links such as `#conventions/properties` open the requested section.
 The other section keys are `notation`, `authors`, `problems` and `mechanisms`.
+Within sections that have subsections, their headings start collapsed and use
+the same **+**/**−** controls to open and close individually.
 Problems and Mechanisms each explain title/abstract matching in one paragraph,
 list the topics used, and link to the repository for keyword and alias details.
 The old `#notation`, `#properties` and authorship-guidance links still open

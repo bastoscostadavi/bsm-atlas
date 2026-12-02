@@ -121,11 +121,17 @@ code{font:11px/1.5 ui-monospace,SFMono-Regular,monospace;overflow-wrap:anywhere}
 .conventions-section[open]>summary::after{content:'−'}
 .conventions-content{padding:0 0 24px}
 .conventions-view h3{font-size:17px;line-height:1.35;letter-spacing:-.02em;font-weight:500;margin:30px 0 12px}
-.notation-content>h3:first-child{margin-top:0}
+.conventions-subsection{border-top:1px solid var(--line)}
+.conventions-subsection>summary{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:15px 0;list-style:none}
+.conventions-subsection>summary::-webkit-details-marker{display:none}
+.conventions-subsection>summary::after{content:'+';font-size:15px;color:var(--muted)}
+.conventions-subsection[open]>summary::after{content:'−'}
+.conventions-subsection>summary h3{margin:0;font-size:15px;font-weight:400}
+.conventions-subsection-content{padding:4px 0 6px 16px}
 .conventions-view p{color:var(--muted);margin:0 0 22px}
 .conventions-view p .math{font:inherit}
 .conventions-view p sub{font-size:.75em;line-height:0}
-.notation-content details{font-size:13px;margin-bottom:22px}
+.notation-content details:not(.conventions-subsection){font-size:13px;margin-bottom:22px}
 .template-table{width:100%;border-collapse:collapse;font-size:12px;margin:14px 0 30px}
 .template-table th,.template-table td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--line)}
 .template-table th{color:var(--muted);font-weight:400}
