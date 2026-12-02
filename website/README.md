@@ -137,7 +137,8 @@ Python implementation files and regression tests live in `bsm_atlas/` and `tests
 
 The main navigation has two direct catalogue links: **Forces** opens all full
 gauge algebras (`#full-algebras`), and **Forces and Matter** opens full entries
-(`#entries`). The home link also opens full gauge algebras. **Semisimple part
+(`#entries`). Both open the map by default; `display=list` selects the list.
+The home link opens `#entries?display=map`. **Semisimple part
 only** switches either page to its semisimple projection, omitting u(1) factors.
 Search, problem/mechanism selections, notation and any current grouping survive
 the toggle. The two main links always reopen their complete full view, clearing
@@ -182,8 +183,12 @@ GitHub Actions restores the pinned input snapshot, builds and checks all exports
 
 ## Map display
 
-Forces and Forces and Matter each offer a **List · Map** switch, kept in the URL
-as `display=map`. The map draws every entry as one equal wedge: rings partition
+Forces and Forces and Matter each offer a **Map · List** switch. The map is the
+default for `#full-algebras` and `#entries`; `display=map` also selects it explicitly.
+Use `#full-algebras?display=list` or `#entries?display=list` for the lists.
+The two main navigation links open the map, retaining search and topic filters.
+Direct `#entry/<id>` links open the model details in the list.
+The map draws every entry as one equal wedge: rings partition
 the same angular order by semisimple algebra, full gauge algebra and
 (full algebra, matter core) cells, whose entries differ only in u(1) charges.
 Forces shows only the algebra rings. With **Semisimple part only**, u(1) factors

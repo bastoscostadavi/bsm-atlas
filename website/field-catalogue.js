@@ -197,7 +197,7 @@
  }
 
  function create(data,document){
-   const state={solo:false,display:'',pin:'',q:'',algebra:'',paper:'',open:'',panel:'overview',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
+   const state={solo:false,display:'map',pin:'',q:'',algebra:'',paper:'',open:'',panel:'overview',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
    Object.assign(state,Object.fromEntries(propertyFilterKeys.map(key=>[key,''])));
    Object.assign(state,{author:'',authorQuery:'',authorPage:1,conventionsSection:''});
    const problemExplorer=root.ProblemExplorer?.create(data,root.ATLAS_PROBLEMS);
@@ -251,8 +251,9 @@
      if(moved)history.replaceState(null,'','#'+raw+(p.size?'?'+p:''));
      // The former Map page is now the Map display of Forces and Matter.
      if(raw==='map'){raw='entries';p.set('display','map');history.replaceState(null,'','#entries?'+p);}
-     state.display=p.get('display')==='map'?'map':'';
-     state.pin=state.display?p.get('pin')||'':'';
+     // Entry permalinks open their details; catalogue routes default to the map.
+     state.display=p.get('display')==='list'||/^(entry|model)\//.test(raw)?'list':'map';
+     state.pin=state.display==='map'?p.get('pin')||'':'';
      if(p.has('notation'))state.mode=Object.hasOwn(notationModes,p.get('notation'))?p.get('notation'):'dimensions';
      state.view=raw==='about'?'atlas':raw==='problems'||raw.startsWith('problems/')?'problems':raw==='mechanisms'||raw.startsWith('mechanisms/')?'mechanisms':raw.startsWith('author/')?'authors':raw==='notation'||raw==='properties'||raw==='conventions'||raw.startsWith('conventions/')?'conventions':['atlas','sources','authors'].includes(raw)?raw:'catalogue';
      state.conventionsSection=raw==='notation'?'notation':raw==='properties'?'properties':raw.startsWith('conventions/')&&['notation','properties','authors','problems','mechanisms'].includes(raw.slice(12))?raw.slice(12):'';
@@ -335,7 +336,7 @@
      if(['algebras','full-algebras'].includes(state.browse)&&state.semisimple)p.set('semisimple',state.semisimple);
      if(state.mode!=='dimensions')p.set('notation',state.mode);
      if(state.display&&!state.open)p.set('display',state.display);
-     if(state.display&&!state.open&&state.pin)p.set('pin',state.pin);
+     if(state.display==='map'&&!state.open&&state.pin)p.set('pin',state.pin);
      const target=state.view!=='catalogue'?state.view:state.open?'entry/'+encodeURIComponent(state.open):state.browse==='entries'?(state.core?'core/'+encodeURIComponent(state.core):state.fullAlgebra?'full-algebra/'+encodeURIComponent(state.fullAlgebra):'entries'):state.browse==='cores'?(state.semisimple?'algebra/'+encodeURIComponent(state.semisimple):'cores'):state.browse==='full-algebras'?'full-algebras':'catalogue';
      history.replaceState(null,'','#'+target+(p.size?'?'+p:''));
    }
@@ -352,7 +353,7 @@
      const gauge=['algebras','full-algebras'].includes(level());
      for(const [id,target,active] of [['nav-forces','full-algebras',gauge],['nav-matter','entries',!gauge]]){
        const link=document.getElementById(id);
-       if(link){link.href=browseLink(target);link.setAttribute?.('aria-current',state.view==='catalogue'&&active?'page':'false');}
+       if(link){link.href=browseLink(target,{display:'map'});link.setAttribute?.('aria-current',state.view==='catalogue'&&active?'page':'false');}
      }
    }
    function completionDetails(e,ref){
@@ -655,7 +656,7 @@
        '<details class="filter-panel"'+(active||semisimpleOnly?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+'</div></details>'+
        '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Entry authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Entry authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
        (p?'<div class="selected-paper">'+paperDate(p)+'<a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></div>':'')+
-       '<div class="results-bar"><span id="result-count"></span><span class="display-toggle" role="group" aria-label="Display">'+[['','List'],['map','Map']].map(([value,label])=>'<button type="button" class="text-button" data-display="'+value+'" aria-pressed="'+(state.display===value)+'">'+label+'</button>').join('')+'</span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
+       '<div class="results-bar"><span id="result-count"></span><span class="display-toggle" role="group" aria-label="Display">'+[['map','Map'],['list','List']].map(([value,label])=>'<button type="button" class="text-button" data-display="'+value+'" aria-pressed="'+(state.display===value)+'">'+label+'</button>').join('')+'</span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
        '<div id="model-entries" aria-label="Model entries"></div>';
    }
    function mapYears(){
@@ -809,7 +810,14 @@
      content.addEventListener('click',e=>{
        if(e.target.closest('[data-load-retry]')){render();return;}
        const display=e.target.closest('[data-display]');
-       if(display){const value=display.dataset.display;if(state.display!==value){if(!value&&state.pin){state.open=state.pin;state.panel='overview';}state.display=value;state.pin='';url();render();}return;}
+       if(display){
+         const value=display.dataset.display;
+         if(state.display!==value){
+           if(value==='map'){state.pin=state.open;if(state.solo)state.semisimple='';state.open='';state.solo=false;}
+           else{if(state.pin){state.open=state.pin;state.panel='overview';}state.pin='';}
+           state.display=value;url();render();
+         }return;
+       }
        if(e.target.closest('[data-reload-catalogue]')){root.location.reload();return;}
        const toggle=e.target.closest('[data-entry-toggle]');
        if(toggle){state.open=state.open===toggle.dataset.entryToggle?'':toggle.dataset.entryToggle;if(!state.open)state.solo=false;state.panel='overview';state.referencePage=1;url();rows();document.querySelector?.('[data-entry-toggle="'+toggle.dataset.entryToggle+'"]')?.focus?.({preventScroll:true});return;}

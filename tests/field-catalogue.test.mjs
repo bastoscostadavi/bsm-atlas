@@ -11,6 +11,7 @@ const navigation=fs.readFileSync(new URL('index.html',website),'utf8').match(/<n
 assert(!navigation.includes('href="#problems"'));assert(!navigation.includes('href="#mechanisms"'));
 assert(navigation.indexOf('href="#sources"')<navigation.indexOf('href="#authors"'));
 assert(navigation.indexOf('href="#authors"')<navigation.indexOf('href="#conventions"'));
+assert(fs.readFileSync(new URL('index.html',website),'utf8').includes('class="wordmark" href="#entries?display=map"'));
 assert(!navigation.includes('href="#properties"'));
 assert(!navigation.includes('href="#notation"'));
 const referenceCount=id=>data.entries.find(e=>e.id===id).references.length;
@@ -143,7 +144,7 @@ assert.equal(app.state.anomalyFree,'0');
 assert(content().includes('<option value="0" selected>No</option>'));
 app.url();assert(context.location.hash.includes('anomalyFree=0'));
 assert(context.FieldCatalogue.findEntries(data,app.state).every(e=>e.properties.anomalies.perturbative.status==='nonzero'));
-context.location.hash='#entries';app.route();
+context.location.hash='#entries?display=list';app.route();
 assert.equal(app.state.physicalMin,'');assert.equal(app.state.anomalyFree,'');
 const viewTitles={
  algebras:'Forces',
@@ -191,7 +192,7 @@ const orderingAlgebras=['su(3) ⊕ su(2)','su(5)','so(10)'].map(label=>data.semi
 const orderingEntries=orderingAlgebras.map((a,i)=>({...data.entries.find(e=>e.semisimpleId===a.id),name:i===1?'Ordering middle':'Ordering visible'}));
 const orderingApp=create({...data,entries:orderingEntries,semisimpleAlgebras:orderingAlgebras},document);
 const algebraCardIds=()=>Array.from(results().matchAll(/href="#algebra\/([^"?]+)/g),m=>m[1]);
-orderingApp.state.browse='algebras';orderingApp.render();
+orderingApp.state.display='list';orderingApp.state.browse='algebras';orderingApp.render();
 for(const id of ['algebra-filter','paper-filter','abelian-rank-filter'])assert(!content().includes('id="'+id+'"'));
 assert.deepEqual(algebraCardIds(),orderingAlgebras.map(a=>a.id));
 orderingApp.state.q='Ordering visible';orderingApp.render();
@@ -201,7 +202,7 @@ assert.deepEqual(algebraCardIds(),[orderingAlgebras[0].id,orderingAlgebras[2].id
 const matterOrderingIds=['real-singlet-z2','complex-singlet-portal','two-higgs-doublets'];
 const matterOrderingEntries=matterOrderingIds.map((id,i)=>({...data.entries.find(e=>e.id===id),name:(i===0?'Z ':i===1?'M ':'A ')+(i===1?'Matter ordering middle':'Matter ordering visible')}));
 const matterOrderingCores=matterOrderingEntries.map(e=>({...data.cores.find(c=>c.id===e.coreId),entryIds:[e.id]}));
-const matterOrderingApp=create({...data,entries:matterOrderingEntries,cores:matterOrderingCores},document);
+const matterOrderingApp=create({...data,entries:matterOrderingEntries,cores:matterOrderingCores},document);matterOrderingApp.state.display='list';
 const matterEntryIds=()=>Array.from(results().matchAll(/<article class="model-entry model-disclosure[^"]*" id="model-([^"]+)"/g),m=>m[1]);
 const matterCoreIds=()=>Array.from(results().matchAll(/class="core-title" href="#core\/([^"?]+)/g),m=>m[1]);
 for(const browse of ['entries','cores']){
@@ -286,7 +287,7 @@ assert(results().includes('<time datetime="1992-12">Dec 1992</time>'));
 assert(results().includes('<time datetime="2009-10">Oct 2009</time>'));
 assert(results().indexOf('class="representation-matrix')<results().indexOf('class="reference-list"'));
 const completionId=completionFixture.data.entries[0].id;
-const completionApp=create(completionFixture.data,document);
+const completionApp=create(completionFixture.data,document);completionApp.state.display='list';
 Object.assign(completionApp.state,{browse:'entries',open:completionId,panel:'references'});completionApp.render();
 assert(results().includes('<summary>Atlas-supplied parts</summary>'));
 assert(results().includes('aria-label="Atlas-supplied parts of this paper inventory"'));
@@ -301,7 +302,7 @@ app.render();assert.equal(data.entries.find(e=>e.id==='nmssm-matter').references
 const many=JSON.parse(JSON.stringify(data)),manyEntry=many.entries.find(e=>e.id==='nmssm-matter');
 many.papers=Array.from({length:100},(_,i)=>({id:'internal-'+i,arxiv:'2001.'+String(100-i).padStart(5,'0')+'v1',title:'Paper '+(100-i),authors:'Example author',entryIds:[manyEntry.id]}));
 manyEntry.paperIds=many.papers.map(p=>p.id);manyEntry.references=many.papers.map(p=>({paper_id:p.id,locators:['main.tex: Eq. (internal-source-marker)']}));many.entries=[manyEntry];
-const manyApp=create(many,document);manyApp.state.browse='entries';manyApp.state.open=manyEntry.id;manyApp.state.panel='references';manyApp.render();
+const manyApp=create(many,document);manyApp.state.display='list';manyApp.state.browse='entries';manyApp.state.open=manyEntry.id;manyApp.state.panel='references';manyApp.render();
 assert.equal((results().match(/data-open=/g)||[]).length,1);
 assert(results().includes('>References (100) −</button>'));
 assert.equal((results().match(/<li><time/g)||[]).length,100);
@@ -419,7 +420,7 @@ for(const hash of [
  '#full-algebra/2198b5a34a3b9308100b195aa59bd4e51b773bf46ce03c92905a34b6ca973c54',
  '#full-algebras?semisimple='+smAlgebra,'#algebra/'+smAlgebra,
  '#core/'+core+'?fullAlgebra='+smFull.id,'#entry/vlq-t-singlet']){
- context.location.hash=hash;app.route();app.render();assert.deepEqual(menuHrefs(),menuTargets,hash);
+ context.location.hash=hash;app.route();app.render();assert.deepEqual(menuHrefs(),menuTargets.map(target=>target+'?display=map'),hash);
  for(const target of menuHrefs()){
   context.location.hash=target;app.route();app.render();
   for(const key of ['core','fullAlgebra','semisimple','open'])assert.equal(app.state[key],'');
@@ -429,12 +430,12 @@ for(const hash of [
 context.location.hash='#full-algebra/'+smFull.id+'?q=vector-like&paper=P15&abelianRank=1&notation=compare';
 app.route();app.render();
 for(const [i,href] of menuHrefs().entries()){
- const [target,query]=href.split('?');assert.equal(target,menuTargets[i]);
+ const [target,query]=href.split('?');assert.equal(target,menuTargets[i]);assert.equal(new URLSearchParams(query).get('display'),'map');
  const params=new URLSearchParams(query);
  for(const [key,value] of Object.entries({q:'vector-like',paper:'P15',abelianRank:'1',notation:'compare'}))assert.equal(params.get(key),value);
  for(const key of ['core','fullAlgebra','semisimple'])assert.equal(params.has(key),false);
 }
-context.location.hash='#algebra/'+smAlgebra+'?fullAlgebra='+smFull.id;
+context.location.hash='#algebra/'+smAlgebra+'?display=list&fullAlgebra='+smFull.id;
 app.route();app.render();assert(results().includes('fullAlgebra='+smFull.id));
 context.location.hash='#core/'+core+'?fullAlgebra='+smFull.id+'&notation=compare';
 app.route();app.render();assert.equal(nodes.get('result-count').textContent,findEntries(data,{core,fullAlgebra:smFull.id}).length+' entries');
@@ -452,7 +453,7 @@ if(nmssmCore.entryIds.length>1)assert(nodes.get('model-entries').innerHTML.inclu
 // Inside a drilled-down list the context stays.
 context.location.hash='#entry/nmssm-matter?core='+encodeURIComponent(nmssmCore.id);app.route();assert.equal(app.state.solo,false);assert.equal(app.state.core,nmssmCore.id);
 context.location.hash='#about';app.route();assert.equal(app.state.view,'atlas');
-context.location.hash='#catalogue';
+context.location.hash='#catalogue?display=list';
 // Direct navigation and semisimple toggles work alongside the entry controls.
 const uiNodes=new Map(),documentEvents=new Map(),windowEvents=new Map();
 const uiDocument={documentElement:{dataset:{}},addEventListener(name,fn){documentEvents.set(name,fn);},
@@ -481,8 +482,14 @@ assert(uiNodes.get('model-entries').innerHTML.includes('representation-matrix'))
 assert(!uiNodes.get('model-entries').innerHTML.includes('class="entry-detail entry-attribution"'));
 // Switching from the map to List opens the model selected on the map.
 disclosure.state.open='';disclosure.state.display='map';disclosure.state.pin='nmssm-matter';
-uiNodes.get('view-content').events.get('click')({target:{closest(selector){return selector==='[data-display]'?{dataset:{display:''}}:null;}}});
-assert.equal(disclosure.state.display,'');assert.equal(disclosure.state.pin,'');assert.equal(disclosure.state.open,'nmssm-matter');
+uiNodes.get('view-content').events.get('click')({target:{closest(selector){return selector==='[data-display]'?{dataset:{display:'list'}}:null;}}});
+assert.equal(disclosure.state.display,'list');assert.equal(disclosure.state.pin,'');assert.equal(disclosure.state.open,'nmssm-matter');
+// Returning to Map keeps the selected model, with a URL that reloads as a map.
+const displayClick=value=>({target:{closest(selector){return selector==='[data-display]'?{dataset:{display:value}}:null;}}});
+uiNodes.get('view-content').events.get('click')(displayClick('map'));
+assert.equal(disclosure.state.open,'');assert.equal(disclosure.state.pin,'nmssm-matter');assert(context.location.hash.includes('display=map'));
+disclosure.route();assert.equal(disclosure.state.display,'map');assert.equal(disclosure.state.pin,'nmssm-matter');
+uiNodes.get('view-content').events.get('click')(displayClick('list'));
 const attributionClick={target:{closest(selector){return selector==='[data-attribution]'?{dataset:{attribution:'nmssm-matter'}}:null;}}};
 uiNodes.get('view-content').events.get('click')(attributionClick);
 assert.equal(disclosure.state.panel,'attribution');

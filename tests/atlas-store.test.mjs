@@ -36,7 +36,7 @@ for(const entry of store.data.entries){
 const bootstrapBytes=initial.reduce((n,name)=>n+fs.statSync(new URL(name,website)).size,0);
 const bootstrapGzipBytes=initial.reduce((n,name)=>n+gzipSync(fs.readFileSync(new URL(name,website))).length,0);
 assert(bootstrapGzipBytes<5*1024**2,'Bootstrap exceeded the compressed size budget');
-const state={view:'catalogue',browse:'full-algebras',q:'',core:'',semisimple:'',fullAlgebra:'',paper:'',abelianRank:'',open:'',panel:'references',limit:20,referencePage:1,connections:{problems:[],mechanisms:[]}};
+const state={view:'catalogue',display:'list',browse:'full-algebras',q:'',core:'',semisimple:'',fullAlgebra:'',paper:'',abelianRank:'',open:'',panel:'references',limit:20,referencePage:1,connections:{problems:[],mechanisms:[]}};
 // Property metadata filters the entire snapshot before loading visible bodies.
 const propertyState={...state,browse:'entries',anomalyFree:'1',physicalMin:'34',physicalMax:'56'};
 const expectedProperties=context.FieldCatalogue.findEntries(full,propertyState).map(e=>e.id);
@@ -179,6 +179,24 @@ app.render();assert.equal(mounted.length,1);assert.equal(mounted[0].firstYears,s
 assert.equal(mounted[0].data,store.data);assert.equal(mounted[0].dimensions,store.mapData.dimensions);
 assert.equal(mounted[0].mode,'matter');assert.equal(mounted[0].highlight,null);assert.equal(nodes.get('page-title').textContent,'Forces and Matter');
 assert(nodes.get('view-content').innerHTML.includes('data-display="map" aria-pressed="true"'));
+// Bare catalogue links use the figure; an explicit list survives filter updates.
+const beforeDefaults=requests.length;
+for(const [hash,mode] of [['#entries','matter'],['#full-algebras','forces'],['#cores','matter'],['#catalogue','forces'],['#entries?display=unknown','matter']]){
+ context.location.hash=hash;app.route();await store.prepare(app.state);app.render();
+ assert.equal(app.state.display,'map');assert.equal(mounted.at(-1).mode,mode);
+ assert(nodes.get('nav-forces').href.includes('display=map'));
+ assert(nodes.get('nav-matter').href.includes('display=map'));
+}
+assert.equal(requests.length,beforeDefaults,'Default maps fetched model tables or bibliography');
+for(const target of ['entries','full-algebras']){
+ context.location.hash='#'+target+'?display=list&anomalyFree=1';app.route();await store.prepare(app.state);app.render();
+ assert.equal(app.state.display,'list');
+ assert(nodes.get('view-content').innerHTML.includes('data-display="list" aria-pressed="true"'));
+ assert(nodes.get('nav-forces').href.includes('display=map'));
+ assert(nodes.get('nav-matter').href.includes('display=map'));
+ app.url();assert(context.location.hash.includes('display=list'));app.route();assert.equal(app.state.display,'list');
+}
+
 // Filters highlight their entries; the Forces page draws only the algebra rings.
 const anomalous=store.data.entries.filter(e=>e.propertySummary?.perturbative==='nonzero').map(e=>e.id);
 context.location.hash='#full-algebras?display=map&anomalyFree=0';app.route();await store.prepare(app.state);app.render();
@@ -280,7 +298,7 @@ const fresh=await open(),directory=await fresh.json(fresh.manifest.search),slowP
 delay=name=>slowPaths.has(name)?80:0;
 const freshNodes=new Map(),freshDocument={getElementById(id){if(!freshNodes.has(id))freshNodes.set(id,{setAttribute(){}});return freshNodes.get(id);}};
 context.ATLAS_PROBLEMS=fresh.annotations.problems;context.ATLAS_MECHANISMS=fresh.annotations.mechanisms;
-const race=context.FieldCatalogue.create(fresh.data,freshDocument);race.state.browse='entries';race.state.q='supersymmetry';race.rows();
+const race=context.FieldCatalogue.create(fresh.data,freshDocument);race.state.display='list';race.state.browse='entries';race.state.q='supersymmetry';race.rows();
 race.state.q='2212.02487';race.rows();
 for(let i=0;i<100;i++){await new Promise(resolve=>setTimeout(resolve,10));if(!fresh.pending.size&&!fresh.queries.size)break;}
 html=freshNodes.get('model-entries').innerHTML;assert(html.includes('Secluded atomic dark matter'));assert(!html.includes('Loading…'));
