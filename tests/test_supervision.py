@@ -65,9 +65,16 @@ class SupervisorTests(unittest.TestCase):
    self.assertEqual(s.unfinished_paid_jobs(),'id');(job/'intake.json').write_text('{}');self.assertIsNone(s.unfinished_paid_jobs())
  def test_stall_detection_uses_work_not_heartbeat(self):
   with tempfile.TemporaryDirectory() as d:
-   root,b,s=self.make(d);status={'pid':42,'measured_attempts':10,'counts':{'ingested':10,'running':16},'updated':m.stamp(),'producer':{'ready_usable_tex':3}}
-   s.state['progress']={'engine':{'signature':[42,10,10],'last_progress':time.time()-1900,'last_progress_monotonic':time.monotonic()-1900}}
-   result=s.progress('engine',status,{'state':'running'});self.assertEqual(result['state'],'attention')
+   _,_,s=self.make(d)
+   now, awake_now = NOW, 5000
+   heartbeat = '1970-01-01T02:46:40+00:00'
+   status = {'pid':42,'measured_attempts':10,'counts':{'ingested':10,'running':16},
+             'updated':heartbeat,'producer':{'ready_usable_tex':3}}
+   s.state['progress'] = {'engine': {'signature':[42,10,10],'last_progress':now-1900,
+                                    'last_progress_monotonic':awake_now-1900}}
+   with patch.object(m.time,'time',return_value=now),patch.object(m.time,'monotonic',return_value=awake_now):
+    result = s.progress('engine',status,{'state':'running'})
+   self.assertEqual(result, {'state':'attention','reason':'No completed-paper progress for 30 minutes; agent diagnosis required'})
  def test_backoff_is_not_reported_as_stall(self):
   with tempfile.TemporaryDirectory() as d:
    root,b,s=self.make(d);status={'state':'cooldown','updated':m.stamp(),'retry_at':time.time()+1800}
