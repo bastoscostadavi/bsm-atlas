@@ -68,7 +68,7 @@ const app=context.FieldCatalogue.create(data,document);
 const render=hash=>{context.location.hash=hash;app.route();app.render();};
 render('#entries?problem=dark_matter&problem=neutrino_masses&mechanism=thermal_freeze_out&mechanism=coannihilation');
 assert.equal(nodes.get('result-count').textContent,explorer.find(mixed).length+' theories');
-assert(nodes.get('view-content').innerHTML.includes('Entries must connect to every selection'));
+assert(nodes.get('view-content').innerHTML.includes('Theories must connect to every selection'));
 assert(nodes.get('view-content').innerHTML.includes('data-picker="problems"'));
 assert(nodes.get('view-content').innerHTML.includes('data-picker="mechanisms"'));
 app.url();
