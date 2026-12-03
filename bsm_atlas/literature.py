@@ -105,7 +105,17 @@ def bind_luna_receipt(receipt, baseline_entries, entries, paper, *, fingerprints
                 detached.append(item)
             continue
         model['entry_id'] = target['id']
+        previously_bound = target['id'] in active
         stored = active.setdefault(target['id'], {'entry_id': target['id'], 'problems': [], 'mechanisms': []})
+        # Follow-up passes can assess just one taxonomy. Preserve that coverage
+        # and its receipt through later inventory reviews and canonical merges.
+        previous_kinds = set(stored.get('annotation_kinds',
+                             ('problems', 'mechanisms') if previously_bound else ()))
+        if 'annotation_kinds' in model or stored.get('annotation_kinds') is not None:
+            previous_kinds.update(model.get('annotation_kinds', ('problems', 'mechanisms')))
+            stored['annotation_kinds'] = sorted(previous_kinds)
+        if model.get('annotation_receipts'):
+            stored.setdefault('annotation_receipts', {}).update(model['annotation_receipts'])
         for kind in ('problems', 'mechanisms'):
             for link in model[kind]:
                 if link not in stored[kind]:

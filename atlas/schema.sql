@@ -32,6 +32,11 @@ CREATE TABLE entry_papers (entry_id TEXT NOT NULL REFERENCES entries, paper_id T
   PRIMARY KEY(entry_id,paper_id)) STRICT;
 CREATE TABLE entry_properties (entry_id TEXT PRIMARY KEY REFERENCES entries,
   fingerprint TEXT NOT NULL, properties_json TEXT NOT NULL CHECK(json_valid(properties_json))) STRICT;
+CREATE TABLE entry_spacetime (entry_id TEXT PRIMARY KEY REFERENCES entries,
+  algebra TEXT NOT NULL CHECK(algebra IN ('Poincaré','super-Poincaré')),
+  supersymmetry_n INTEGER CHECK(supersymmetry_n BETWEEN 1 AND 4),
+  assignment_json TEXT NOT NULL CHECK(json_valid(assignment_json)),
+  CHECK((algebra IS 'super-Poincaré') = (supersymmetry_n IS NOT NULL))) STRICT;
 -- Atlas activity is separate from scientific authorship.
 CREATE TABLE entry_contributions (entry_id TEXT NOT NULL REFERENCES entries,
   contribution_id TEXT NOT NULL, action TEXT NOT NULL CHECK(action IN ('proposed','added','reviewed')),

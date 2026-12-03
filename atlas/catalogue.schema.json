@@ -111,7 +111,7 @@
             "unresolved"
           ],
           "default": "not_started",
-          "description": "Extraction progress for this exact arXiv version; valid entries ingest automatically."
+          "description": "Extraction progress for this exact arXiv version; valid theories are ingested automatically."
         }
       }
     },
@@ -171,6 +171,17 @@
             "paper_ids": false
           }
         },
+        "spacetime": {
+          "description": "Whole-assignment 4D spacetime algebra. Public theories require a definite algebra. Null assignments and notes are supported when reading historical records. Supermultiplets are derived and checked against the specification.",
+          "oneOf": [
+            {"type": "object", "additionalProperties": false, "required": ["algebra"],
+             "properties": {"algebra": {"const": "Poincaré"}, "note": {"$ref": "#/$defs/text"}}},
+            {"type": "object", "additionalProperties": false, "required": ["algebra", "N"],
+             "properties": {"algebra": {"const": "super-Poincaré"}, "N": {"enum": [1, 2, 3, 4]}, "note": {"$ref": "#/$defs/text"}}},
+            {"type": "object", "additionalProperties": false, "required": ["algebra", "note"],
+             "properties": {"algebra": {"type": "null"}, "note": {"$ref": "#/$defs/text"}}}
+          ]
+        },
         "references": {
           "type": "array",
           "minItems": 1,
@@ -199,14 +210,14 @@
         },
         "completion_assumed": {
           "type": "boolean",
-          "description": "Derived provenance flag: false if any assessed reference supplies the full inventory, true if all references require completion. Absent for unassessed legacy provenance; never part of model identity."
+          "description": "Derived provenance flag: false if any assessed reference supplies the full inventory, true if all references require completion. Absent for unassessed legacy provenance; never part of theory identity."
         },
         "contributions": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/contribution"
           },
-          "description": "Atlas proposal, addition and review events; separate from scientific model authorship. Absent history is unknown."
+          "description": "Atlas proposal, addition and review events; separate from scientific authorship of theories. Absent history is unknown."
         }
       }
     },
@@ -284,7 +295,7 @@
         "fingerprint": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$",
-          "description": "Must match the entry mathematical fingerprint; stale flags cannot be reused after a specification changes."
+          "description": "Must match the theory’s mathematical fingerprint; stale flags cannot be reused after a specification changes."
         }
       },
       "description": "Assumed parts of the exact canonical identity inventory. Copy counts preserve flags when equal rows merge. Empty lists mean assessed source-complete; absent means unassessed. Excluded from mathematical identity."

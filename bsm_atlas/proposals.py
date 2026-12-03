@@ -40,11 +40,14 @@ def read_store(path=STORE):
 def propose(candidate, actor, *, path=STORE, at=None, proposal_id=None):
     """Persist one proposal; repeating its ID with identical content is a no-op."""
     candidate = deepcopy(candidate)
-    object_keys(candidate, {'id', 'name', 'specification'}, {'references', 'aliases'})
+    object_keys(candidate, {'id', 'name', 'specification'}, {'references', 'aliases', 'spacetime'})
     for key in ('id', 'name'):
         if not isinstance(candidate[key], str) or not candidate[key].strip():
             raise ValueError('A proposal needs a nonempty ' + key)
     candidate['specification'] = normalize(candidate['specification'])
+    if 'spacetime' in candidate:
+        from .spacetime import declared
+        declared(candidate['specification'], candidate['spacetime'])
     fingerprint = identity(candidate['specification'])['fingerprint']
     event = contribution(actor, 'proposed', at, event_id=proposal_id)
     item = {'id': event['id'], 'fingerprint': fingerprint, 'status': 'proposed',

@@ -3,6 +3,15 @@
  const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');
  const math=x=>esc(x).replace(/bar\(([^()]*)\)/g,(_,label)=>'<span class="rep-conjugate" aria-label="conjugate '+label+'">'+label+'</span>');
  const shorthand=x=>({'g_SM':'𝔤<sub>SM</sub>','R_SM':'R<sub>SM</sub>','F_SM':'F<sub>SM</sub>','H_SM':'H<sub>SM</sub>','R_MSSM':'R<sub>MSSM</sub>'}[x]||math(x));
+ const susyMatter={
+   Chiral:{label:'Chiral',description:'Lowest helicity −½, two irreducible representations'},
+   Hyper:{label:'(−½, 2)',description:'Full hypermultiplet'},
+   'Half-hyper':{label:'(−½, 1)',description:'Half-hypermultiplet'}
+ };
+ function susyLabel(kind){
+   const type=susyMatter[kind];
+   return type?'<span class="math" title="'+esc(type.description)+'">'+esc(type.label)+'</span>':esc(kind);
+ }
  const notationModes={dimensions:'Dimensions',dynkin:'Dynkin labels',young:'Young diagrams',compare:'Compare notations'};
  const sourceURL=p=>p.url||'https://arxiv.org/abs/'+p.arxiv;
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -58,20 +67,18 @@
    });
  }
  const entryTextIndexes=new WeakMap();
- const propertyFilterKeys=['anomalyFree','physicalMin','physicalMax'];
+ const propertyFilterKeys=['anomalyFree','totalMin','totalMax'];
  const catalogueFilterKeys=['q','algebra','paper','abelianRank',...propertyFilterKeys];
  const countBound=value=>/^\d+$/.test(String(value??''))?String(value).replace(/^0+(?=\d)/,''):'';
  function matchesProperties(entry,filters={}){
    const p=entry.properties,summary=entry.propertySummary||{
      perturbative:p?.anomalies?.perturbative?.status,
-     total:p?.parameters?.total?.status==='computed'?p.parameters.total.value:null,
-     physical:p?.parameters?.physical?.status==='certified'?p.parameters.physical.value:null};
+     total:p?.parameters?.total?.status==='computed'?p.parameters.total.value:null};
    if(filters.anomalyFree==='1'&&summary.perturbative!=='cancels')return false;
    if(filters.anomalyFree==='0'&&summary.perturbative!=='nonzero')return false;
-   for(const key of ['total','physical']){
-     const min=countBound(filters[key+'Min']),max=countBound(filters[key+'Max']);
-     if(!min&&!max)continue;
-     const value=countBound(summary[key]);
+   const min=countBound(filters.totalMin),max=countBound(filters.totalMax);
+   if(min||max){
+     const value=countBound(summary.total);
      if(!value||min&&BigInt(value)<BigInt(min)||max&&BigInt(value)>BigInt(max))return false;
    }
    return true;
@@ -113,7 +120,11 @@
    if(mode==='compare')return '<div class="representation-compare">'+readable+'<span class="dynkin-alternative"><span class="notation-label">Dynkin</span>'+weights+'</span>'+diagrams+'</div>';
    return readable;
  }
- function templateTable(template){return '<div class="matrix-wrap"><table class="template-table" aria-label="'+esc(template.name)+' reference"><thead><tr><th>Spacetime</th><th>𝔤<sub>SM</sub> · dimensions / Dynkin</th><th>Multiplicity</th></tr></thead><tbody>'+template.rows.map(row=>'<tr><td class="math">'+esc(row.lorentz.label).replaceAll('1/2','½')+'</td><td>'+representationMarkup(row.components,'dimensions')+'<span class="baseline-dynkin math">'+esc(dynkinTuple(row.components))+'</span></td><td>'+row.copies+'</td></tr>').join('')+'</tbody></table></div>';}
+ function templateTable(template){
+   const superRows=template.superRows,heading=superRows?'Spacetime<span class="matrix-algebra">𝒩 = 1 super-Poincaré</span>':'Spacetime';
+   return '<div class="matrix-wrap"><table class="template-table" aria-label="'+esc(template.name)+' reference"><thead><tr><th>'+heading+'</th><th>𝔤<sub>SM</sub> · dimensions / Dynkin</th><th>Multiplicity</th></tr></thead><tbody>'+
+     (superRows||template.rows).map(row=>'<tr><td class="math">'+(superRows?susyLabel(row.label):esc(row.lorentz.label).replaceAll('1/2','½'))+'</td><td>'+representationMarkup(row.components,'dimensions')+'<span class="baseline-dynkin math">'+esc(dynkinTuple(row.components))+'</span></td><td>'+row.copies+'</td></tr>').join('')+'</tbody></table></div>';
+ }
 
  function anomalyEquations(entry){
    const checks=entry.properties?.anomalies.perturbative.checks||[];
@@ -156,27 +167,6 @@
      '<div class="anomaly-equation-grid">'+equations.join('')+'</div></section>';
  }
 
- function physicalParameterMessage(parameters){
-   const physical=parameters.physical||{};
-   let reason=physical.reason||'';
-   if(!reason||reason.includes('not available for this spectrum'))reason=parameters.total?.reason||reason;
-   const messages=[
-     [/nonzero perturbative anomaly/,'Not assigned: perturbative anomaly'],
-     [/Only four-dimensional/,'Outside current counting scope'],
-     [/Symbolic charge families/,'Requires fixed charges'],
-     [/Character multiplication/,'Character-operation limit reached'],
-     [/Weyl group/,'Singlet-projection limit reached'],
-     [/character budget|Character exceeds/,'Character-storage limit reached'],
-     [/Residual field-redefinition group/,'Field-basis size limit reached'],
-     [/field inventory/,'Field-inventory limit reached'],
-     [/time budget/,'Symbolic time limit reached'],
-     [/exact elimination budget/,'Symbolic size limit reached'],
-     [/Install requirements/,'Symbolic solver unavailable'],
-     [/storage budget/,'Tensor-storage limit reached'],
-     [/Coupling action/,'Orbit-matrix size limit reached'],
-     [/enumeration/,'Interaction-enumeration limit reached']];
-   return {label:messages.find(([pattern])=>pattern.test(reason))?.[1]||'Orbit rank not established',reason};
- }
  function propertiesPanel(entry){
    const properties=entry.properties;
    if(!properties)return '';
@@ -185,11 +175,10 @@
    const metrics=[];
    if(labels[p.status])metrics.push('<div><dt>Perturbative anomalies</dt><dd data-status="'+esc(p.status)+'">'+esc(labels[p.status])+'</dd></div>');
    if(parameters.total.status==='computed'&&parameters.total.value!=null)metrics.push('<div><dt>Renormalizable operators</dt><dd>'+esc(parameters.total.value)+'</dd></div>');
-   if(parameters.physical.status==='certified'&&parameters.physical.value!=null)metrics.push('<div><dt>Physical parameters</dt><dd>'+esc(parameters.physical.value)+'</dd></div>');
-   else {const message=physicalParameterMessage(parameters);metrics.push('<div><dt>Physical parameters</dt><dd class="property-count-message" title="'+esc(message.reason)+'">'+esc(message.label)+'</dd></div>');}
    if(!metrics.length)return '';
+   const convention=parameters.convention?'<p>'+esc(parameters.convention)+'</p>':'';
    return '<section class="entry-detail entry-properties" id="properties-'+esc(entry.id)+'" aria-label="Properties">'+
-     '<div class="detail-heading"><h2>Properties</h2></div><dl class="property-summary">'+metrics.join('')+'</dl>'+
+     '<div class="detail-heading"><h2>Properties</h2></div>'+convention+'<dl class="property-summary">'+metrics.join('')+'</dl>'+
      anomalyEquations(entry)+'<a class="property-method-link" href="#conventions/properties">Calculation methods ↗</a></section>';
  }
 
@@ -233,6 +222,8 @@
      let [raw,query='']=location.hash.slice(1).split('?');
      const p=new URLSearchParams(query);
      let moved=false;
+     if(raw==='entries'){raw='theories';moved=true;}
+     if(raw.startsWith('entry/')){raw='theory/'+raw.slice(6);moved=true;}
      if(raw==='authors/guide'||raw==='authors'&&p.get('about')==='entry-authors'){
        raw='conventions/authors';p.delete('about');p.delete('search');p.delete('page');moved=true;
      }
@@ -241,7 +232,7 @@
        const term=raw.includes('/')?decodeURIComponent(raw.slice(oldLayer.length+1)):'';
        if(term)p.append(oldLayer==='problems'?'problem':'mechanism',term);
        if(term||p.has('problem')||p.has('mechanism')||p.get('search')){
-         raw='entries';if(p.get('search'))p.set('q',p.get('search'));p.delete('search');p.delete('about');p.delete('category');
+         raw='theories';if(p.get('search'))p.set('q',p.get('search'));p.delete('search');p.delete('about');p.delete('category');
        }else{raw='conventions/'+oldLayer;p.delete('about');}
        moved=true;
      }
@@ -268,12 +259,12 @@
        state.authorQuery=(p.get('search')||'').trim();
        const page=Number(p.get('page'));state.authorPage=Number.isSafeInteger(page)&&page>0?page:1;
      }
-     state.browse=raw==='entries'||/^(entry|model|core|full-algebra)\//.test(raw)?'entries':raw==='full-algebras'?'full-algebras':raw==='cores'||raw.startsWith('algebra/')?'cores':raw==='catalogue'?'algebras':'full-algebras';
+     state.browse=raw==='theories'||/^(theory|model|core|full-algebra)\//.test(raw)?'entries':raw==='full-algebras'?'full-algebras':raw==='cores'||raw.startsWith('algebra/')?'cores':raw==='catalogue'?'algebras':'full-algebras';
      state.core=raw.startsWith('core/')?decodeURIComponent(raw.slice(5)):p.get('core')||'';
      state.fullAlgebra=raw.startsWith('full-algebra/')?decodeURIComponent(raw.slice(13)):p.get('fullAlgebra')||'';
      state.semisimple=raw.startsWith('algebra/')?decodeURIComponent(raw.slice(8)):p.get('semisimple')||'';
      state.open='';
-     if(raw.startsWith('entry/'))state.open=decodeURIComponent(raw.slice(6));
+     if(raw.startsWith('theory/'))state.open=decodeURIComponent(raw.slice(7));
      if(raw.startsWith('model/')){
        const id=decodeURIComponent(raw.split('/')[1]);
        state.open=entryById.get(id)?.id||'';
@@ -320,7 +311,7 @@
      if(state.browse==='entries'&&state.semisimple&&!state.core)p.set('semisimple',state.semisimple);
      if(['algebras','full-algebras'].includes(state.browse)&&state.semisimple)p.set('semisimple',state.semisimple);
      if(state.mode!=='dimensions')p.set('notation',state.mode);
-     const target=state.view!=='catalogue'?state.view:state.open?'entry/'+encodeURIComponent(state.open):state.browse==='entries'?(state.core?'core/'+encodeURIComponent(state.core):state.fullAlgebra?'full-algebra/'+encodeURIComponent(state.fullAlgebra):'entries'):state.browse==='cores'?(state.semisimple?'algebra/'+encodeURIComponent(state.semisimple):'cores'):state.browse==='full-algebras'?'full-algebras':'catalogue';
+     const target=state.view!=='catalogue'?state.view:state.open?'theory/'+encodeURIComponent(state.open):state.browse==='entries'?(state.core?'core/'+encodeURIComponent(state.core):state.fullAlgebra?'full-algebra/'+encodeURIComponent(state.fullAlgebra):'theories'):state.browse==='cores'?(state.semisimple?'algebra/'+encodeURIComponent(state.semisimple):'cores'):state.browse==='full-algebras'?'full-algebras':'catalogue';
      history.replaceState(null,'','#'+target+(p.size?'?'+p:''));
    }
    function level(){return state.browse;}
@@ -333,7 +324,7 @@
    }
    function updateCatalogueNavigation(){
      const gauge=['algebras','full-algebras'].includes(level());
-     for(const [id,target,active] of [['nav-forces','full-algebras',gauge],['nav-matter','entries',!gauge]]){
+     for(const [id,target,active] of [['nav-forces','full-algebras',gauge],['nav-matter','theories',!gauge]]){
        const link=document.getElementById(id);
        if(link){link.href=browseLink(target);link.setAttribute?.('aria-current',state.view==='catalogue'&&active?'page':'false');}
      }
@@ -391,19 +382,29 @@
    function matrix(e,r){
      const isCore=Array.isArray(r.coreRows),columns=isCore&&!r.factors.length?[]:root.FieldMatrix.gaugeColumns(r),include=!!state.baselineOpen[e.id];
      const rows=isCore?r.coreRows:root.FieldMatrix.matrixRows(r,data.templates,include);
-     const dimensions=[...new Set(rows.map(x=>x.lorentz.spacetime.dimension))];
-     const algebra=dimensions.length===1?(dimensions[0]&&/^\d+$/.test(dimensions[0])?'so(1,'+(Number(dimensions[0])-1)+')':dimensions[0]?'so(1,D−1), D = '+dimensions[0]:'dimension unrecorded'):'mixed dimensions';
-     return parameterMetadata(r,e)+'<div class="matrix-wrap"><table style="'+(columns.length>2?'min-width:'+((columns.length+2)*105+80)+'px':'')+'" class="representation-matrix'+(isCore?' core-matrix':'')+'" aria-label="'+(isCore?'Representations in non-Abelian core ':'Matter content of ')+esc(e.name)+'"><thead><tr><th>Spacetime<span class="matrix-algebra">'+esc(algebra)+'</span></th>'+columns.map(c=>'<th>'+gaugeHeading(c)+(r.chargeConvention&&c.positions.some(i=>r.factors[i].type==='U1')?'<span class="matrix-algebra">'+esc(r.chargeConvention)+'</span>':'')+algebraDiagrams(c,r)+'</th>').join('')+'<th>Multiplicity</th>'+'</tr></thead><tbody>'+
-       (r.baseline?'<tr class="baseline-group"><td colspan="'+(columns.length+2)+'"><button class="text-button" data-baseline="'+esc(e.id)+'" aria-expanded="'+include+'">'+shorthand(r.baseline)+'<span> '+(include?'−':'+')+'</span></button></td></tr>':'')+
-       rows.map(row=>{
-         const l=row.lorentz;
-         return '<tr class="'+(row.template?'template-row':'')+'"><td><span class="math">'+esc(l.label).replaceAll('1/2','½')+'</span>'+(dimensions.length>1?'<span class="matrix-note">'+esc(l.spacetime.dimension||'D unknown')+'D</span>':'')+'</td>'+columns.map(c=>'<td>'+gaugeCell(row,c,r)+'</td>').join('')+'<td>'+esc(row.copies??'?')+'</td>'+'</tr>';
-       }).join('')+(!rows.length?'<tr><td colspan="'+(columns.length+2)+'" class="subtle">No additional matter beyond this reference spectrum.</td></tr>':'')+'</tbody></table></div>';
+     const assignment=isCore?null:e.spacetime,superRows=assignment?.algebra==='super-Poincaré'?r.superRows:null;
+     const dimensions=[...new Set((isCore?rows:r.rows||rows).map(row=>row.lorentz.spacetime.dimension))];
+     const lorentz=dimensions.length===1 && /^\d+$/.test(dimensions[0])?'so(1,'+(Number(dimensions[0])-1)+')':dimensions.length>1?'mixed dimensions':'Lorentz representations';
+     const algebra=superRows?'𝒩 = '+assignment.N+' super-Poincaré':assignment?.algebra??lorentz;
+     const baseline=r.baseline?'<tr class="baseline-group"><td colspan="'+(columns.length+2)+'"><button class="text-button" data-baseline="'+esc(e.id)+'" aria-expanded="'+include+'">'+shorthand(r.baseline)+'<span> '+(include?'−':'+')+'</span></button></td></tr>':'';
+     function table(tableRows,heading,label,{baselineGroup='',multiplets=false}={}){
+       const cells=tableRows.map(row=>{
+         const representation=multiplets
+           ? susyLabel(row.label)
+           : '<span class="math">'+esc(row.lorentz.label).replaceAll('1/2','½')+'</span>'+(dimensions.length>1?'<span class="matrix-note">'+esc(row.lorentz.spacetime.dimension||'?')+'D</span>':'');
+         return '<tr class="'+(row.template?'template-row':'')+'"><td>'+representation+'</td>'+columns.map(c=>'<td>'+gaugeCell(row,c,r)+'</td>').join('')+'<td>'+esc(row.copies??'?')+'</td></tr>';
+       }).join('');
+       return '<div class="matrix-wrap"><table style="'+(columns.length>2?'min-width:'+((columns.length+2)*105+80)+'px':'')+'" class="representation-matrix'+(isCore?' core-matrix':'')+'" aria-label="'+esc(label)+'"><thead><tr><th>Spacetime<span class="matrix-algebra">'+esc(heading)+'</span></th>'+columns.map(c=>'<th>'+gaugeHeading(c)+(r.chargeConvention&&c.positions.some(i=>r.factors[i].type==='U1')?'<span class="matrix-algebra">'+esc(r.chargeConvention)+'</span>':'')+algebraDiagrams(c,r)+'</th>').join('')+'<th>Multiplicity</th></tr></thead><tbody>'+baselineGroup+cells+(!tableRows.length?'<tr><td colspan="'+(columns.length+2)+'" class="subtle">'+(baselineGroup?'No additional matter beyond this reference spectrum.':'No matter fields.')+'</td></tr>':'')+'</tbody></table></div>';
+     }
+     const contents=superRows
+       ? table(superRows,algebra,'Matter supermultiplets of '+e.name,{multiplets:true})
+       : table(rows,algebra,(isCore?'Representations in non-Abelian core ':'Matter content of ')+e.name,{baselineGroup:baseline});
+     return parameterMetadata(r,e)+contents;
    }
    function parameterMetadata(r,e){
      if(!Object.keys(r.parameters||{}).length)return '';
      const mapping=e.referenceParameters||e.references?.find(ref=>ref.parameter_names)?.parameter_names;
-     return '<div class="family-parameters"><p>Integer parameters: <span class="math">'+Object.keys(r.parameters).map(esc).join(', ')+'</span>.</p><details><summary>Parameter constraints</summary><ul>'+r.constraints.map(c=>'<li><code>'+esc(c)+'</code></li>').join('')+'</ul>'+(mapping?'<p>Source parameter names: <code>'+Object.entries(mapping).map(([source,target])=>esc(source)+' → '+esc(target)).join(', ')+'</code>.</p>':'')+'<p>Charges use expanded integer polynomials. Constraints are retained, not solved for equivalent domains. Shared primitive normalization is applied after specialization. A family is one entry, not an enumeration of its members.</p></details></div>';
+     return '<div class="family-parameters"><p>Integer parameters: <span class="math">'+Object.keys(r.parameters).map(esc).join(', ')+'</span>.</p><details><summary>Parameter constraints</summary><ul>'+r.constraints.map(c=>'<li><code>'+esc(c)+'</code></li>').join('')+'</ul>'+(mapping?'<p>Source parameter names: <code>'+Object.entries(mapping).map(([source,target])=>esc(source)+' → '+esc(target)).join(', ')+'</code>.</p>':'')+'</details></div>';
    }
    function algebraCards(entries){
      const matched=new Set(entries.map(e=>e.id));
@@ -412,7 +413,7 @@
      document.getElementById('model-entries').innerHTML=algebras.slice(0,state.limit).map(a=>{
        const members=entries.filter(e=>e.semisimpleId===a.id),count=new Set(members.map(e=>e.coreId).filter(Boolean)).size;
        const fullCount=new Set(members.map(e=>e.fullAlgebraId)).size;
-       return '<article class="model-entry algebra-entry"><header class="model-heading"><h2 class="math">'+math(a.algebra)+'</h2><div class="algebra-branches"><a href="'+esc(browseLink('full-algebras',{semisimple:a.id}))+'">'+fullCount+' full gauge '+(fullCount===1?'algebra':'algebras')+' →</a><a href="'+esc(browseLink('algebra/'+a.id))+'">'+count+' matter '+(count===1?'spectrum':'spectra')+' ↓</a></div></header><div class="algebra-overview">'+algebraDiagrams({positions:a.factors.map((_,i)=>i)},{factors:a.factors})+'<span class="subtle">'+members.length+' '+(members.length===1?'entry':'entries')+'</span></div></article>';
+       return '<article class="model-entry algebra-entry"><header class="model-heading"><h2 class="math">'+math(a.algebra)+'</h2><div class="algebra-branches"><a href="'+esc(browseLink('full-algebras',{semisimple:a.id}))+'">'+fullCount+' full gauge '+(fullCount===1?'algebra':'algebras')+' →</a><a href="'+esc(browseLink('algebra/'+a.id))+'">'+count+' matter '+(count===1?'spectrum':'spectra')+' ↓</a></div></header><div class="algebra-overview">'+algebraDiagrams({positions:a.factors.map((_,i)=>i)},{factors:a.factors})+'<span class="subtle">'+members.length+' '+(members.length===1?'theory':'theories')+'</span></div></article>';
      }).join('')+(algebras.length>state.limit?'<button class="load-more" data-more>Show more algebras</button>':'')+(!algebras.length?'<p class="empty">No algebras match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
@@ -422,7 +423,7 @@
      document.getElementById('result-count').textContent=algebras.length+' full gauge '+(algebras.length===1?'algebra':'algebras');
      document.getElementById('model-entries').innerHTML=algebras.slice(0,state.limit).map(a=>{
        const count=a.entryIds.filter(id=>matched.has(id)).length,href=browseLink('full-algebra/'+a.id);
-       return '<article class="model-entry algebra-entry full-algebra-entry"><header class="model-heading"><h2><a class="core-title math" href="'+esc(href)+'">'+math(a.algebra)+'</a></h2><a class="core-open" href="'+esc(href)+'">Open '+count+' '+(count===1?'entry':'entries')+' ↓</a></header><div class="algebra-overview">'+algebraDiagrams({positions:a.factors.map((_,i)=>i)},{factors:a.factors})+'</div></article>';
+       return '<article class="model-entry algebra-entry full-algebra-entry"><header class="model-heading"><h2><a class="core-title math" href="'+esc(href)+'">'+math(a.algebra)+'</a></h2><a class="core-open" href="'+esc(href)+'">Open '+count+' '+(count===1?'theory':'theories')+' ↓</a></header><div class="algebra-overview">'+algebraDiagrams({positions:a.factors.map((_,i)=>i)},{factors:a.factors})+'</div></article>';
      }).join('')+(algebras.length>state.limit?'<button class="load-more" data-more>Show more algebras</button>':'')+(!algebras.length?'<p class="empty">No full gauge algebras match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
@@ -433,7 +434,7 @@
      document.getElementById('result-count').textContent=cores.length+' semisimple matter '+(cores.length===1?'spectrum':'spectra');
      document.getElementById('model-entries').innerHTML=visible.map(c=>{
        const count=c.entryIds.filter(id=>matched.has(id)).length,href=browseLink('core/'+c.id,{fullAlgebra:state.fullAlgebra});
-       return '<article class="model-entry core-entry"><header class="model-heading"><h2><a class="core-title" href="'+esc(href)+'">'+math(c.algebra)+'</a></h2><a class="core-open" href="'+esc(href)+'">Open '+count+' '+(count===1?'entry':'entries')+' →</a></header>'+matrix({id:c.id,name:c.algebra},c.regime)+'</article>';
+       return '<article class="model-entry core-entry"><header class="model-heading"><h2><a class="core-title" href="'+esc(href)+'">'+math(c.algebra)+'</a></h2><a class="core-open" href="'+esc(href)+'">Open '+count+' '+(count===1?'theory':'theories')+' →</a></header>'+matrix({id:c.id,name:c.algebra},c.regime)+'</article>';
      }).join('')+(cores.length>visible.length?'<button class="load-more" data-more>Show more cores ('+(cores.length-visible.length)+' remaining)</button>':'')+(!cores.length?'<p class="empty">No matter spectra match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
@@ -450,7 +451,7 @@
      if(key)key.hidden=!state.open;
      if(!data._store)state.limit=Math.max(state.limit,openIndex+1);
      const visible=data._store?data._store.visibleEntries(entries,state):entries.slice(0,state.limit);
-     document.getElementById('result-count').textContent=entries.length+(entries.length===1?' entry':' entries');
+     document.getElementById('result-count').textContent=entries.length+(entries.length===1?' theory':' theories');
      document.getElementById('model-entries').innerHTML=visible.map(e=>{
        const expanded=state.open===e.id;
        const heading='<header class="model-heading"><h2><button type="button" class="model-toggle" data-entry-toggle="'+esc(e.id)+'" aria-expanded="'+expanded+'" aria-controls="content-'+esc(e.id)+'">'+esc(e.name)+'</button></h2></header>';
@@ -461,38 +462,45 @@
        const problemLabel='Problems ('+(problemExplorer?.count(e.id)||0)+')';
        const propertiesContent=propertiesPanel(e),propertiesButton=propertiesContent?'<button class="text-button" data-properties="'+esc(e.id)+'" aria-label="Properties for '+esc(e.name)+'" aria-expanded="'+(state.open===e.id&&state.panel==='properties')+'">Properties '+(state.open===e.id&&state.panel==='properties'?'−':'+')+'</button>':'';
        return '<article class="model-entry model-disclosure is-expanded" id="model-'+esc(e.id)+'">'+heading+'<div class="model-content" id="content-'+esc(e.id)+'"><p class="entry-algebra"><span>Gauge algebra</span><span class="math">'+math(e.algebraExpanded)+'</span></p>'+matrix(e,r)+'<div class="entry-actions">'+propertiesButton+'<button class="text-button" data-open="'+esc(e.id)+'" aria-label="References for '+esc(e.name)+' ('+(e.referenceCount??e.references.length)+')" aria-expanded="'+refsOpen+'">References ('+(e.referenceCount??e.references.length)+') '+(refsOpen?'−':'+')+'</button>'+(problemExplorer?'<button class="text-button problem-entry-button" data-problems="'+esc(e.id)+'" aria-label="Problems for '+esc(e.name)+'" aria-expanded="'+problemsOpen+'">'+problemLabel+' '+(problemsOpen?'−':'+')+'</button>':'')+(mechanismExplorer?'<button class="text-button problem-entry-button" data-mechanisms="'+esc(e.id)+'" aria-label="Mechanisms for '+esc(e.name)+'" aria-expanded="'+mechanismsOpen+'">'+mechanismLabel+' '+(mechanismsOpen?'−':'+')+'</button>':'')+'<button class="text-button" data-attribution="'+esc(e.id)+'" aria-label="Attribution for '+esc(e.name)+'" aria-expanded="'+(state.panel==='attribution')+'">Attribution '+(state.panel==='attribution'?'−':'+')+'</button></div>'+(state.panel==='attribution'?attributionPanel(e):state.panel==='properties'?propertiesContent:state.panel==='problems'&&problemExplorer?problemExplorer.entry(e.id):state.panel==='mechanisms'&&mechanismExplorer?mechanismExplorer.entry(e.id):refsOpen?detail(e):'')+'</div></article>';
-     }).join('')+(entries.length>visible.length?'<button class="load-more" data-more>Show more models ('+(entries.length-visible.length)+' remaining)</button>':'')+(!entries.length?'<p class="empty">No entries match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
+     }).join('')+(entries.length>visible.length?'<button class="load-more" data-more>Show more theories ('+(entries.length-visible.length)+' remaining)</button>':'')+(!entries.length?'<p class="empty">No theories match these filters. <button class="text-button" data-reset>Reset</button></p>':'');
      root.AtlasDiagrams?.render(document);
    }
    const conventionIds={notation:'notation',properties:'model-properties',authors:'entry-authors',problems:'problems-guide',mechanisms:'mechanisms-guide'};
    function topicGuide(kind){
      const layer=kind==='problems'?root.ATLAS_PROBLEMS:root.ATLAS_MECHANISMS;
-     return '<p>These topics help navigate the atlas. An entry is linked when a keyword appears in the title or abstract of at least one of its linked arXiv papers. This does not mean that the entry solves the problem or implements the mechanism.</p><h3>How we build it</h3><div data-layer-build="'+kind+'"><p>We search titles and abstracts using the phrases below, allowing documented spelling, punctuation and plural variants. We do not search the main text or bibliography, and do not use model judgments. Each connection shows the matching phrase and paper. Missing abstracts are marked as incomplete coverage.</p><p>With multiple filters, every selected topic must match somewhere among the entry’s linked papers; the matches can come from different papers.</p></div><h3>Keywords and aliases</h3><div class="table-scroll"><table><thead><tr><th>Topic</th><th>Keywords and aliases</th></tr></thead><tbody>'+(layer?.[kind]||[]).map(term=>'<tr><td>'+esc(term.label)+'</td><td>'+esc((term.aliases||[]).join('; '))+'</td></tr>').join('')+'</tbody></table></div>';
+     const terms=layer?.[kind]||[],name=kind==='problems'?'Problems':'Mechanisms';
+     return '<p>'+name+' are topics mentioned in papers linked to each theory.</p>'+
+       '<h3>How we build it</h3><div data-layer-build="'+kind+'"><p>We match keywords in the titles and abstracts of linked arXiv papers, then connect their theories to those topics. Matching uses whole words and phrases, with spelling and punctuation variants. Selecting several topics keeps only theories connected to all of them, even when matches come from different linked papers. <a href="https://github.com/bastoscostadavi/bsm-atlas/blob/main/atlas/TOPIC_KEYWORDS.md">More details in the repository</a>.</p></div>'+
+       '<h3>'+name+' used ('+terms.length+')</h3><ul class="topic-list">'+terms.map(term=>'<li>'+esc(term.label)+'</li>').join('')+'</ul>';
    }
    function conventions(){
      const section=(key,title,body)=>'<details class="conventions-section" id="'+conventionIds[key]+'" data-conventions-section="'+key+'"'+(state.conventionsSection===key?' open':'')+'><summary><h2 class="conventions-heading" id="'+conventionIds[key]+'-heading">'+title+'</h2></summary><div class="conventions-content">'+body+'</div></details>';
-     return section('notation','Notation',notation())+section('properties','Model properties',propertiesGuide())+
-       section('authors','Authors','<p>We list the authors of the earliest paper currently linked to an entry as its authors, and use that paper’s date. This convention does not establish who first proposed the model. Contributions to the atlas record, such as adding or reviewing it, are tracked separately.</p>')+
+     return section('notation','Notation',notation())+section('properties','Theory properties',propertiesGuide())+
+       section('authors','Authors','<p>We list the authors of the earliest paper currently linked to a theory as its authors, and use that paper’s date. This convention does not establish who first proposed the theory. Contributions to the atlas record, such as adding or reviewing it, are tracked separately.</p>')+
        section('problems','Problems',topicGuide('problems'))+
        section('mechanisms','Mechanisms',topicGuide('mechanisms'));
    }
    function notation(){return '<div class="notation-content">'+
-     '<h3>Forces</h3><p>The atlas records the local gauge algebra of each model, its forces. For the Standard Model we write <span class="math">𝔤<sub>SM</sub> = su(3) ⊕ su(2) ⊕ u(1)</span>. Its semisimple part is su(3) ⊕ su(2), obtained by omitting the u(1) factor. These labels do not specify a global gauge group or a quotient by its centre.</p><p>Simple factors are identified by Cartan type and rank, and their order is standardized throughout the database. Each matter representation follows that same order. Swapping factors, together with their representations, therefore does not create a new entry.</p>'+
-     '<h3>Matter</h3><p>The atlas records the gauge representations of each model, its matter. These specify how the fields transform under gauge symmetry. The tables initially show representations by their dimensions. For <span class="math">𝔤<sub>SM</sub></span>, the tuple <span class="math">(3, 2; 1)</span> denotes an su(3) triplet, an su(2) doublet and u(1) charge +1. Non-Abelian representations appear before the semicolon; Abelian charges follow it.</p><p>Dimensions do not always distinguish representations, so the database stores their highest-weight Dynkin labels. There is one nonnegative integer for each simple-root node, in <a href="'+esc(data.representationConvention.nodeNumberingReference)+'">Bourbaki order</a>. The same example is <span class="math">([1,0], [1]; 1)</span>. For su(3), [1,0] is the fundamental and [0,1] its conjugate; all-zero labels denote a singlet.</p>'+
-     '<h3>Spacetime representations</h3><p>The Spacetime column describes how the field transforms under Lorentz symmetry, independently of its gauge representation. In four dimensions we use <span class="math">(j<sub>L</sub>, j<sub>R</sub>)</span>: a scalar is (0,0), a left-handed Weyl fermion (½,0), and a vector (½,½). These are field representations, not counts of on-shell polarizations.</p><p>All independent 4D Weyl fermions are written as left-handed fields. A right-handed field is replaced by its left-handed charge conjugate, which conjugates its non-Abelian representations and negates its u(1) charges. A Dirac fermion contributes two independent Weyl components. The atlas is restricted to four-dimensional models. A paper involving extra dimensions qualifies only when it explicitly specifies a complete four-dimensional effective gauge and matter inventory.</p>'+
+     '<h3>Forces</h3><p>The atlas records the local gauge algebra of each theory, its forces. For the Standard Model we write <span class="math">𝔤<sub>SM</sub> = su(3) ⊕ su(2) ⊕ u(1)</span>. Its semisimple part is su(3) ⊕ su(2), obtained by omitting the u(1) factor. These labels do not specify a global gauge group or a quotient by its centre.</p><p>Simple factors are identified by Cartan type and rank, and their order is standardized throughout the database. Each matter representation follows that same order. Swapping factors, together with their representations, therefore does not create a new theory.</p>'+
+     '<h3>Matter</h3><p>The atlas records the gauge representations of each theory, its matter. These specify how the fields transform under gauge symmetry. The tables initially show representations by their dimensions. For <span class="math">𝔤<sub>SM</sub></span>, the tuple <span class="math">(3, 2; 1)</span> denotes an su(3) triplet, an su(2) doublet and u(1) charge +1. Non-Abelian representations appear before the semicolon; Abelian charges follow it.</p><p>Dimensions do not always distinguish representations, so the database stores their highest-weight Dynkin labels. There is one nonnegative integer for each simple-root node, in <a href="'+esc(data.representationConvention.nodeNumberingReference)+'">Bourbaki order</a>. The same example is <span class="math">([1,0], [1]; 1)</span>. For su(3), [1,0] is the fundamental and [0,1] its conjugate; all-zero labels denote a singlet.</p>'+
+     '<h3>Spacetime representations</h3><p>The Spacetime column gives the four-dimensional spacetime algebra. Poincaré includes Lorentz transformations and translations. Translations shift a field’s spacetime argument. The Lorentz transformations determine the field’s <span class="math">(j<sub>L</sub>, j<sub>R</sub>)</span> label. <strong>Scalar</strong> means (0, 0) and <strong>Fermion</strong> means a left-handed Weyl fermion (½, 0). These are the most common types. A vector is (½, ½).</p><p>All independent 4D Weyl fermions are written as left-handed fields. A right-handed field is replaced by its left-handed charge conjugate, which conjugates its non-Abelian representations and negates its u(1) charges. A Dirac fermion is recorded as two left-handed Weyl fields. Distinct vacua of the same field assignment share a theory.</p>'+
      '<h3>Multiplicity</h3><p>Multiplicity counts independent fields with the same Lorentz and gauge representations; it is not the dimension of either representation. The SM quark doublet, for example, has multiplicity 3 because there are three generations, not 6 because it transforms as a colour triplet and a weak doublet.</p><p>Scalars count irreducible real gauge modules. A complex scalar in a real-type gauge representation contributes two such modules; in a complex- or pseudoreal-type representation it contributes one. A neutral complex singlet therefore counts 2, while a charged Higgs doublet counts 1. Conjugate scalar representations describe the same real module; this identification does not apply to Weyl fermions.</p>'+
      '<h3>u(1) charges</h3><p>For each u(1) factor, a fixed charge assignment is rescaled so that all charges are integers with gcd 1. The same normalization is applied to the entire matter content, including scalars and fermions. Ordinary SM hypercharge is therefore written as <span class="math">q = 6Y</span>.</p><p>Each row carries one charge per u(1) factor. Three generations with charges [0,−3,3] must be recorded as separate rows, rather than as three identical fields. With several u(1) factors, the charges follow the generator order shown in the columns.</p>'+
-     '<h3>Symbolic charge families</h3><p>A paper may specify a family of charge assignments rather than a single numerical choice. We keep the family as one entry, with integer parameters <code>z1, z2, …</code> and the constraints stated by the source. Charge polynomials are expanded, like terms are collected, and monomials follow descending lexicographic order. For example:</p><p><code>(z1 + z2)**2 → z1**2 + 2*z1*z2 + z2**2</code></p><p>Parameter names are assigned consistently across the charges and constraints. Renaming parameters or reordering factors and rows does not create a new template. Constraints remain part of the entry, but we do not try to prove that differently written domains or general reparameterizations describe the same family. Choosing an allowed integer point gives a numerical assignment, which is then normalized to primitive charges. Original parameter names are available under Parameter constraints.</p>'+
+     '<h3>Symbolic charge families</h3><p>A paper may specify a family of charge assignments rather than a single numerical choice. We keep the family as one theory, with integer parameters <code>z1, z2, …</code> and the constraints stated by the source. Charge polynomials are expanded, like terms are collected, and monomials follow descending lexicographic order. For example:</p><p><code>(z1 + z2)**2 → z1**2 + 2*z1*z2 + z2**2</code></p><p>Parameter names are assigned consistently across the charges and constraints. Renaming parameters or reordering factors and rows does not create a new template. Constraints remain part of the theory, but we do not try to prove that differently written domains or general reparameterizations describe the same family. Choosing an allowed integer point gives a numerical assignment, which is then normalized to primitive charges. Original parameter names are available under Parameter constraints.</p>'+
      '<h3>Catalogue order</h3><p>Algebras are ordered by semisimple rank, dimension and Cartan type, then by the number of u(1) factors. Within each algebra, matter spectra are ordered by total real dimension of the Lorentz × gauge field representation, including multiplicities. Equal dimensions are resolved by the exact canonical representation labels and symbolic metadata.</p><p>For example, the SM field representation has dimension 184. Adding a real singlet, a complex singlet or a second Higgs doublet gives 185, 186 or 188. This counts the recorded field components, not on-shell polarizations. Gauge connections are already specified by the algebra.</p>'+
      '<h3>Display and diagrams</h3><p>The notation selector changes how a representation is displayed, not how it is stored. Choose Dimensions, Dynkin labels, Young diagrams or Compare notations to see the alternatives together. Young diagrams are available for A-series representations; an unavailable diagram does not mean the representation is unknown. The small Dynkin diagrams in column headings describe the gauge algebra, not an individual matter representation.</p>'+
-     '<h3>SM shorthand</h3><p>We use <span class="math">R<sub>SM</sub> = F<sub>SM</sub> ⊕ H<sub>SM</sub></span> to avoid repeating the SM matter content in every entry. F<sub>SM</sub> contains three generations of left-handed Weyl fermions, and H<sub>SM</sub> is one complex Higgs doublet. No right-handed neutrino is included. Gauge connections are already implied by the algebra and are not additional matter rows.</p><p>The supersymmetric baseline <span class="math">R<sub>MSSM</sub></span> replaces R<sub>SM</sub>; it is not added to it. Its chiral multiplets each contain one complex scalar and one left-handed Weyl fermion.</p><details id="sm-reference"><summary>SM matter table</summary>'+templateTable(data.templates.R_SM)+'</details>'+
-     '<details id="mssm-reference"><summary>MSSM matter table</summary><p>The MSSM contains three chiral matter families, two Higgs chiral multiplets and the gauge-adjoint gauginos.</p>'+templateTable(data.templates.R_MSSM)+'</details>'+
+     '<h3>SM shorthand</h3><p>We use <span class="math">R<sub>SM</sub> = F<sub>SM</sub> ⊕ H<sub>SM</sub></span> to avoid repeating the SM matter content in every theory. F<sub>SM</sub> contains three generations of left-handed Weyl fermions, and H<sub>SM</sub> is one complex Higgs doublet. No right-handed neutrino is included. Gauge connections are already implied by the algebra and are not additional matter rows.</p><details id="sm-reference"><summary>SM matter table</summary>'+templateTable(data.templates.R_SM)+'</details>'+
+     '<h3>Supersymmetry</h3><p>The Spacetime column gives the 4D <span class="math">𝒩</span> super-Poincaré algebra for the whole field assignment. The supercharges relate the component fields and close on translations. The spacetime and gauge algebras specify the gauge vector multiplets. Each matter row gives an additional supermultiplet, its gauge representation, and its multiplicity. An empty matter table describes a pure gauge sector.</p>'+
+     '<p>The MSSM uses <span class="math">𝒩 = 1</span> super-Poincaré and the SM gauge algebra '+shorthand('g_SM')+'. Its shorthand '+shorthand('R_MSSM')+' expands in the matter table to three copies of the chiral family <span class="math">Q ⊕ U<sup>c</sup> ⊕ D<sup>c</sup> ⊕ L ⊕ E<sup>c</sup></span> and the two Higgs chiral multiplets <span class="math">H<sub>u</sub> = (1, 2; 3)</span> and <span class="math">H<sub>d</sub> = (1, 2; −3)</span>.</p>'+
+     '<p>For the supported matter types, <span class="math">(h<sub>min</sub>, c)</span> describes the massless reference multiplet at the <span class="math">𝒩</span> in the heading. Here <span class="math">h<sub>min</sub></span> is its lowest helicity and <span class="math">c</span> is the number of irreducible spacetime representations in the CPT-complete multiplet. At <span class="math">𝒩 = 1</span>, <strong>Chiral</strong> denotes (−½, 2). At <span class="math">𝒩 = 2</span>, (−½, 2) denotes a full hypermultiplet and (−½, 1) a half-hypermultiplet in a pseudoreal gauge representation.</p>'+
+     '<p>List independent multiplets separately and combine identical copies using multiplicity. Each row respects the full <span class="math">𝒩</span> in the heading. A vectorlike pair at <span class="math">𝒩 = 1</span> gives two Chiral multiplets in conjugate gauge representations. A full hypermultiplet is one row at <span class="math">𝒩 = 2</span>.</p>'+
+     '<details id="mssm-reference"><summary>MSSM matter table</summary>'+templateTable(data.templates.R_MSSM)+'</details>'+
      '<p><a href="https://github.com/bastoscostadavi/bsm-atlas/blob/main/atlas/FIELD_CONTENT_CONVENTIONS.md">Full conventions ↗</a></p></div>';}
 
    function propertiesGuide(){return `<div class="properties-guide">
-     <p>The quantities shown in each entry are calculated from its recorded gauge algebra, matter representations and multiplicities, using the <a href="#conventions/notation">notation and charge conventions above</a>.</p>
+     <p>The quantities shown in each theory are calculated from its recorded gauge algebra, matter representations and multiplicities, using the <a href="#conventions/notation">notation and charge conventions above</a>.</p>
      <h3>Perturbative anomalies</h3>
-     <p>In four dimensions, these anomalies come from chiral fermions. The sums run over independent left-handed Weyl fields, including multiplicities and representation dimensions under the other gauge factors. Ordinary scalars and vectors contribute zero.</p>
+     <p>In four dimensions, these anomalies come from chiral fermions. The sums run over independent left-handed Weyl fields, including multiplicities and representation dimensions under the other gauge factors. Ordinary scalars and vectors contribute zero. For SUSY, the sum includes all Weyl fermions from the supermultiplets, including gauginos.</p>
      <p>For each simple factor <span class="math">𝔤<sub>a</sub></span> and Abelian factor <span class="math">u(1)<sub>α</sub></span>, perturbative cancellation requires the following coefficients to vanish:</p>
      <div class="property-formulas" aria-label="Perturbative anomaly cancellation equations">
        <math display="block" aria-label="Pure non-Abelian cubic anomaly: sum over Weyl fields of multiplicity times spectator dimension times cubic index equals zero"><mrow>
@@ -517,21 +525,16 @@
      <p><strong>Vanish</strong> means all checked coefficients are zero, including spectra with no chiral fermions. <strong>Nonzero</strong> means at least one coefficient cannot vanish. For symbolic charge families, <strong>Cancellation conditions</strong> gives the equations that the charges must satisfy within their stated domain.</p>
      <h3>Renormalizable operators</h3>
      <p>We count independent Hermitian, Lorentz- and gauge-invariant operators of mass dimension at most four with freely variable real coefficients, before field-basis redefinitions. We denote this count by <span class="math">N<sub>ops</sub></span>. Matter kinetic terms are canonically normalized, and all additional symmetries are accidental.</p>
-     <p>The script finds gauge singlets in scalar products of degrees one through four, fermion bilinears and scalar–fermion–fermion products. Representation characters, symmetric powers and identical-field statistics determine the independent contractions, including flavor multiplicities. Each independent flavor component and gauge contraction is counted. A self-adjoint operator counts once. A complex operator O with an unconstrained complex coefficient contributes two Hermitian operators, <span class="math">O + O†</span> and <span class="math">i(O − O†)</span>, corresponding to the real and imaginary parts of its coefficient.</p>
+     <p>For ordinary spacetime symmetry, the script finds gauge singlets in scalar products of degrees one through four, fermion bilinears and scalar–fermion–fermion products. Representation characters, symmetric powers and identical-field statistics determine the independent contractions, including flavor multiplicities. Each independent flavor component and gauge contraction is counted. A self-adjoint operator counts once. A complex operator O with an unconstrained complex coefficient contributes two Hermitian operators, <span class="math">O + O†</span> and <span class="math">i(O − O†)</span>, corresponding to the real and imaginary parts of its coefficient.</p>
      <p>Gauge kinetic operators, including Abelian kinetic mixing, and one theta term per simple non-Abelian factor are included. Fixed matter kinetic terms, vacuum energy, gravity and Abelian theta terms are excluded.</p>
-     <h3>Physical parameters</h3>
-     <p>Field-basis changes can relate different coefficients describing the same theory. We remove these redundant directions at generic couplings:</p>
-     <div class="property-formulas"><math display="block" aria-label="Physical parameters equal the renormalizable operator count minus the generic orbit rank, or the operator count minus the dimension of the basis group plus the dimension of its stabilizer"><mrow><msub><mi>N</mi><mtext>physical</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext>ops</mtext></msub><mo>−</mo><msub><mi>r</mi><mtext>generic</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext>ops</mtext></msub><mo>−</mo><mi mathvariant="normal">dim</mi><mspace width="0.2em"/><mi>F</mi><mo>+</mo><mi mathvariant="normal">dim</mi><mspace width="0.2em"/><mi>H</mi></mrow></math></div>
-     <p>F contains the allowed continuous basis changes: U(n) rotations among identical Weyl fermions, orthogonal, unitary or symplectic scalar rotations, and translations of neutral real scalars. H is the subgroup leaving generic couplings unchanged. These surviving accidental symmetries remove no parameters.</p>
-     <p>The script constructs the infinitesimal action on the coupling tensors and computes its generic rank. Mass diagonalization and other standard forms fix part of the basis; the remaining rank is established by matching exact matrix-minor and stabilizer bounds, or by symbolic elimination. Chiral rephasings act on theta angles as well as masses and Yukawas. Free Abelian kinetic redundancies are removed in the flat-space convention. Each displayed value comes from an exact calculation of this rank.</p>
-     <p>These counts describe generic couplings; special degeneracies or imposed coupling relations define different families. Counts are recalculated from the recorded fields when the atlas is rebuilt.</p>
-     <div class="property-table-wrap"><table class="property-reference-table" aria-label="Reference checks of renormalizable operator and physical parameter counts"><thead><tr><th scope="col">Theory</th><th scope="col">Renormalizable operators</th><th scope="col">Physical</th></tr></thead><tbody>
-       <tr><th scope="row">Standard Model</th><td>61</td><td>19</td></tr>
-       <tr><th scope="row">SM + one real scalar singlet</th><td>67</td><td>24</td></tr>
-       <tr><th scope="row">SM + three sterile Weyl fermions</th><td>91</td><td>37</td></tr>
-       <tr><th scope="row">SM + a second Higgs doublet, general Yukawas</th><td>127</td><td>80</td></tr>
+     <p>For exact N=1 SUSY, count the holomorphic superpotential terms of degrees one through three, twice for each complex coefficient. Include gauge kinetic terms, non-Abelian theta angles and Abelian Fayet–Iliopoulos terms. All gauge-invariant superpotential terms are included.</p>
+     <div class="property-table-wrap"><table class="property-reference-table" aria-label="Reference checks of renormalizable operator counts"><thead><tr><th scope="col">Theory</th><th scope="col">Renormalizable operators</th></tr></thead><tbody>
+       <tr><th scope="row">Standard Model</th><td>61</td></tr>
+       <tr><th scope="row">SM + one real scalar singlet</th><td>67</td></tr>
+       <tr><th scope="row">SM + three sterile Weyl fermions</th><td>91</td></tr>
+       <tr><th scope="row">SM + a second Higgs doublet, general Yukawas</th><td>127</td></tr>
      </tbody></table></div>
-     <p>Further reading: <a href="https://arxiv.org/abs/0802.0634">anomalies ↗</a>, <a href="https://renatofonseca.net/sym2int/">interaction counting ↗</a> and <a href="https://arxiv.org/abs/1504.07549">physical parameter counting ↗</a>.</p>
+     <p>Further reading: <a href="https://arxiv.org/abs/0802.0634">anomalies ↗</a> and <a href="https://renatofonseca.net/sym2int/">interaction counting ↗</a>.</p>
    </div>`;}
    function sourcesLink(page){
      const p=new URLSearchParams();
@@ -556,7 +559,7 @@
        (state.paperPage>1?'<a href="'+esc(sourcesLink(state.paperPage-1))+'" rel="prev">← Previous</a>':'<span aria-disabled="true">← Previous</span>')+
        '<span>Page '+state.paperPage+' of '+pages+'</span>'+
        (state.paperPage<pages?'<a href="'+esc(sourcesLink(state.paperPage+1))+'" rel="next">Next →</a>':'<span aria-disabled="true">Next →</span>')+'</nav>':'';
-     return '<section id="sources"><p class="section-note">Search the bibliography. References are also available directly from each model.</p>'+
+     return '<section id="sources"><p class="section-note">Search the bibliography. References are also available directly from each theory.</p>'+
        '<form id="paper-search-form" class="toolbar paper-search" role="search" aria-label="Bibliography search">'+
        '<label class="search-label"><span class="sr-only">Title, author or arXiv identifier</span><input type="search" id="paper-search" placeholder="Title, author or arXiv identifier" value="'+esc(state.paperQuery)+'"></label>'+
        '<label class="paper-year"><span class="sr-only">Year of first arXiv submission</span><select id="paper-year"><option value="">All years</option>'+years.map(year=>'<option value="'+esc(year)+'"'+(state.paperYear===year?' selected':'')+'>'+esc(year)+'</option>').join('')+'</select></label>'+
@@ -566,7 +569,7 @@
          (!total?'<p class="empty">No papers match your search. Try another title, author, arXiv identifier or year.</p>':
            '<div class="source-list">'+visible.map(p=>'<article class="paper-item"><h2 class="paper-title"><a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></h2>'+
              '<p class="reference-meta">'+esc(p.authors)+'</p><p class="paper-meta">'+paperDate(p)+(p.arxiv?'<span>arXiv:'+esc(p.arxiv)+'</span>':'')+'</p>'+
-             (p.entryIds.length?'<details class="paper-entries"><summary>'+p.entryIds.length+' atlas '+(p.entryIds.length===1?'entry':'entries')+'</summary><ul>'+orderedEntryIds(p.entryIds).map(id=>'<li><a href="#entry/'+esc(encodeURIComponent(id))+'">'+esc(entryById.get(id)?.name||id)+'</a></li>').join('')+'</ul></details>':'<p class="reference-meta">No linked atlas entries.</p>')+
+             (p.entryIds.length?'<details class="paper-entries"><summary>'+p.entryIds.length+' atlas '+(p.entryIds.length===1?'theory':'theories')+'</summary><ul>'+orderedEntryIds(p.entryIds).map(id=>'<li><a href="#theory/'+esc(encodeURIComponent(id))+'">'+esc(entryById.get(id)?.name||id)+'</a></li>').join('')+'</ul></details>':'<p class="reference-meta">No linked atlas theories.</p>')+
              '</article>').join('')+'</div>'+pagination))+'</div></section>';
    }
    function authorsLink(page=1,id=state.author){
@@ -581,21 +584,21 @@
        '<span>Page '+result.page+' of '+result.pages+'</span>'+
        (result.page<result.pages?'<a rel="next" href="'+esc(authorsLink(result.page+1))+'">Next →</a>':'<span aria-disabled="true">Next →</span>')+'</nav>':'';
      const sourceLink=source=>/^https:\/\/[^\s]+$/i.test(source?.url||'')?'<a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">'+esc(source.title||'Source paper')+' ↗</a>':esc(source?.title||'');
-     const policyLink='<a href="#conventions/authors">How entry authors are assigned</a>';
+     const policyLink='<a href="#conventions/authors">How theory authors are assigned</a>';
      if(state.author){
        const a=result.author;
        if(!a)return '<section id="authors"><a href="'+esc(authorsLink(1,''))+'">← All authors</a><p class="empty">This author listing is not available in this snapshot.</p></section>';
        const metadata=a.orcid?'<a href="https://orcid.org/'+esc(encodeURIComponent(a.orcid))+'">ORCID '+esc(a.orcid)+' ↗</a>':'';
        return '<section id="authors"><a class="author-back" href="'+esc(authorsLink(1,''))+'">← All authors</a><header class="author-heading"><h2>'+esc(a.name)+'</h2>'+(metadata?'<p class="reference-meta">'+metadata+'</p>':'')+'</header>'+
-         '<p class="section-note">'+a.entryCount+' atlas '+(a.entryCount===1?'entry':'entries')+' · '+policyLink+'</p>'+
-         '<div id="author-results" tabindex="-1" role="region" aria-label="Author entries"><div class="author-credits">'+result.rows.map(row=>'<article class="author-credit"><h3><a href="#entry/'+esc(encodeURIComponent(row.entry_id))+'">'+esc(row.entry_name)+'</a></h3><p class="paper-meta">'+(row.date?'<time datetime="'+esc(row.date)+'">'+esc(row.date)+'</time>':'<span>Date not recorded</span>')+'</p>'+
+         '<p class="section-note">'+a.entryCount+' atlas '+(a.entryCount===1?'theory':'theories')+' · '+policyLink+'</p>'+
+         '<div id="author-results" tabindex="-1" role="region" aria-label="Theories by this author"><div class="author-credits">'+result.rows.map(row=>'<article class="author-credit"><h3><a href="#theory/'+esc(encodeURIComponent(row.entry_id))+'">'+esc(row.entry_name)+'</a></h3><p class="paper-meta">'+(row.date?'<time datetime="'+esc(row.date)+'">'+esc(row.date)+'</time>':'<span>Date not recorded</span>')+'</p>'+
            (row.source?.title?'<p class="author-source">'+sourceLink(row.source)+'</p>':'')+'</article>').join('')+'</div>'+pager+'</div></section>';
      }
-     return '<section id="authors"><p class="section-note">Authors of atlas entries. '+policyLink+'</p>'+
+     return '<section id="authors"><p class="section-note">Authors of atlas theories. '+policyLink+'</p>'+
        '<form id="author-search-form" class="toolbar paper-search" role="search" aria-label="Author search"><label class="search-label"><span class="sr-only">Author name</span><input id="author-search" type="search" placeholder="Author name" value="'+esc(state.authorQuery)+'"></label><button type="submit" class="search-button">Search</button></form>'+
        '<div id="author-results" tabindex="-1" role="region" aria-label="Author results"><div class="results-bar"><span>'+result.total+' '+(result.total===1?'author':'authors')+'</span>'+(state.authorQuery?'<a href="#authors">Clear search</a>':'')+'</div>'+
-       (result.total?'<div class="author-list">'+result.rows.map(a=>'<article class="author-item"><div><h2><a href="'+esc(authorsLink(1,a.id))+'">'+esc(a.name)+'</a></h2>'+'</div><p class="paper-meta"><span>'+a.entryCount+' atlas '+(a.entryCount===1?'entry':'entries')+'</span></p></article>').join('')+'</div>'+pager:'<p class="empty">'+(state.authorQuery?'No authors match this search. Try another recorded name or initials.':'No entry authors are available in this snapshot.')+'</p>')+'</div>'+
-       '<p class="author-downloads"><a href="'+esc(downloadLink('authors'))+'" download>Authors · CSV ↘</a><a href="'+esc(downloadLink('entry-authors'))+'" download>Entry authors · CSV ↘</a></p></section>';
+       (result.total?'<div class="author-list">'+result.rows.map(a=>'<article class="author-item"><div><h2><a href="'+esc(authorsLink(1,a.id))+'">'+esc(a.name)+'</a></h2>'+'</div><p class="paper-meta"><span>'+a.entryCount+' atlas '+(a.entryCount===1?'theory':'theories')+'</span></p></article>').join('')+'</div>'+pager:'<p class="empty">'+(state.authorQuery?'No authors match this search. Try another recorded name or initials.':'No theory authors are available in this snapshot.')+'</p>')+'</div>'+
+       '<p class="author-downloads"><a href="'+esc(downloadLink('authors'))+'" download>Authors · CSV ↘</a><a href="'+esc(downloadLink('entry-authors'))+'" download>Theory authors · CSV ↘</a></p></section>';
    }
    function atlasIntroduction(){
      const section=(key,title,body)=>'<details class="conventions-section" id="atlas-'+key+'"><summary><h2 class="conventions-heading" id="atlas-'+key+'-heading">'+title+'</h2></summary><div class="conventions-content">'+body+'</div></details>';
@@ -611,16 +614,16 @@
      const range=(key,label)=>'<fieldset class="parameter-range"><legend>'+label+'</legend><div>'+['Min','Max'].map((bound,i)=>'<label><span class="sr-only">'+(i?'Maximum':'Minimum')+' '+label.toLowerCase()+'</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="'+key+bound+'" placeholder="'+bound+'" value="'+esc(state[key+bound])+'"></label>').join('<span aria-hidden="true">–</span>')+'</div></fieldset>';
      const anomaly='<label class="anomaly-filter"><span>Anomaly-free</span><select id="anomaly-free" title="Yes: checked perturbative anomalies vanish. No: a checked coefficient is nonzero. Not selected: all statuses.">'+[['','Not selected'],['1','Yes'],['0','No']].map(([value,label])=>'<option value="'+value+'"'+(state.anomalyFree===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>';
      const semisimple='<label class="semisimple-toggle" title="Compare semisimple parts with u(1) factors omitted"><input id="semisimple-only" type="checkbox"'+(['algebras','cores'].includes(level())?' checked':'')+'><span>Semisimple part only</span></label>';
-     return '<form id="property-filter-form" class="property-filters" aria-label="Property filters"><div class="property-choices">'+anomaly+semisimple+'</div>'+range('physical','Physical parameters')+'<button type="submit" class="search-button">Apply</button></form>';
+     return '<form id="property-filter-form" class="property-filters" aria-label="Property filters"><div class="property-choices">'+anomaly+semisimple+'</div>'+range('total','Renormalizable operators')+'<button type="submit" class="search-button">Apply</button></form>';
    }
    function catalogue(){
      const current=level(),isCores=current==='cores',isAlgebras=current==='algebras',isFullAlgebras=current==='full-algebras',isGauge=isAlgebras||isFullAlgebras;
      const semisimpleOnly=isAlgebras||isCores;
-     const csvLabel=isAlgebras?'All semisimple algebras':isFullAlgebras?'All full gauge algebras':isCores?'All semisimple matter spectra':'All model entries';
+     const csvLabel=isAlgebras?'All semisimple algebras':isFullAlgebras?'All full gauge algebras':isCores?'All semisimple matter spectra':'All theories';
      const csvKey=isAlgebras?'semisimple-algebras':isFullAlgebras?'full-gauge-algebras':isCores?'nonabelian-cores':'field-catalogue';
-     const csvDescription=isGauge?'One row per gauge algebra.':isCores?'One row per semisimple matter spectrum.':'One row per model, with its exact specification.';
+     const csvDescription=isGauge?'One row per gauge algebra.':isCores?'One row per semisimple matter spectrum.':'One row per theory, with its exact specification.';
      const connectionCount=state.connections.problems.length+state.connections.mechanisms.length;
-     const active=['algebra','paper','abelianRank','anomalyFree'].filter(k=>state[k]).length+connectionCount+Number(!!(state.physicalMin||state.physicalMax));
+     const active=['algebra','paper','abelianRank','anomalyFree'].filter(k=>state[k]).length+connectionCount+Number(!!(state.totalMin||state.totalMax));
      const p=paperById.get(state.paper);
      const core=coreById.get(state.core);
      const fullAlgebra=fullAlgebraById.get(state.fullAlgebra);
@@ -631,13 +634,13 @@
        'full-algebras':'Gauge algebras, with matter representations omitted.',
        cores:'The semisimple part of the gauge algebra and its matter representations, with u(1) factors omitted.',
        entries:'Gauge algebras and matter representations'};
-     return '<div class="catalogue-view-controls"><p class="section-note">'+descriptions[current]+'</p></div>'+(context?'<p class="layer-context">'+context+'</p>':'')+'<div class="toolbar" role="search" aria-label="Catalogue search"><label class="search-label"><span class="sr-only">Catalogue search</span><input type="search" id="entry-search" placeholder="Gauge algebra, representation, model or paper" value="'+esc(state.q)+'"></label>'+
+     return '<div class="catalogue-view-controls"><p class="section-note">'+descriptions[current]+'</p></div>'+(context?'<p class="layer-context">'+context+'</p>':'')+'<div class="toolbar" role="search" aria-label="Catalogue search"><label class="search-label"><span class="sr-only">Catalogue search</span><input type="search" id="entry-search" placeholder="Gauge algebra, representation, theory or paper" value="'+esc(state.q)+'"></label>'+
        (!isGauge?'<label class="notation-select"><span class="notation-control-label">Matter representation notation</span><select id="notation-select">'+Object.entries(notationModes).map(([id,label])=>'<option value="'+id+'"'+(state.mode===id?' selected':'')+'>'+label+'</option>').join('')+'</select></label>':'')+
        '<details class="filter-panel"'+(active||semisimpleOnly?' open':'')+'><summary>Filters'+(active?' · '+active:'')+'</summary><div class="filter-fields">'+propertyFilterControls()+(connectionExplorer?connectionExplorer.catalogueFilters(state.connections):'')+'</div></details>'+
-       '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All model specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All models and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Entry authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Entry authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
+       '<details class="download-menu"><summary>Download</summary><div><p class="download-note">Complete datasets. Current search and filters are not applied.</p><a href="'+esc(downloadLink(csvKey))+'" download><strong>'+csvLabel+' · CSV'+(downloadLink(csvKey).endsWith('.gz')?' (gzip)':'')+'</strong><span>'+csvDescription+'</span></a><a href="'+esc(downloadLink('catalogue'))+'" download><strong>Complete catalogue · JSON'+(downloadLink('catalogue').endsWith('.gz')?' (gzip)':'')+'</strong><span>All theory specifications and paper references.</span></a><a href="'+esc(downloadLink('sqlite'))+'" download><strong>Catalogue database · SQLite'+(downloadLink('sqlite').endsWith('.gz')?' (gzip)':'')+'</strong><span>All theories and references in a relational database.</span></a><a href="'+esc(downloadLink('authors'))+'" download><strong>Authors · CSV'+(downloadLink('authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Human and AI author identities.</span></a><a href="'+esc(downloadLink('entry-authors'))+'" download><strong>Theory authors · CSV'+(downloadLink('entry-authors').endsWith('.gz')?' (gzip)':'')+'</strong><span>Theory authorship roles, dates and evidence.</span></a><p class="download-note">Problem and mechanism annotations are not included.</p></div></details></div>'+
        (p?'<div class="selected-paper">'+paperDate(p)+'<a href="'+esc(sourceURL(p))+'" target="_blank" rel="noopener noreferrer">'+esc(p.title)+' ↗</a></div>':'')+
        '<div class="results-bar"><span id="result-count"></span><button id="reset-filters" class="text-button" data-reset'+(catalogueFilterKeys.some(k=>state[k])||connectionCount?'':' hidden')+'>Reset</button></div>'+
-       '<div id="model-entries" aria-label="Model entries"></div>';
+       '<div id="model-entries" aria-label="Theories"></div>';
    }
    function mapYears(){
      if(data._store)return data._store.mapData?.firstYears||[];
@@ -715,11 +718,10 @@
          const selected=document.getElementById('anomaly-free').value;
          const values={anomalyFree:['1','0'].includes(selected)?selected:''};
          for(const key of propertyFilterKeys.slice(1))values[key]=countBound(document.getElementById(key).value);
-         for(const key of ['physical']){
-           const maximum=document.getElementById(key+'Max'),invalid=values[key+'Min']&&values[key+'Max']&&BigInt(values[key+'Min'])>BigInt(values[key+'Max']);
-           maximum.setCustomValidity(invalid?'Maximum must be at least the minimum.':'');
-           if(invalid){maximum.reportValidity();return;}
-         }
+         const maximum=document.getElementById('totalMax');
+         const invalid=values.totalMin&&values.totalMax&&BigInt(values.totalMin)>BigInt(values.totalMax);
+         maximum.setCustomValidity(invalid?'Maximum must be at least the minimum.':'');
+         if(invalid){maximum.reportValidity();return;}
          Object.assign(state,values,{open:'',limit:20});url();render();return;
        }
        if(e.target.id==='problem-search-form'){
@@ -734,7 +736,7 @@
        document.getElementById('paper-results')?.focus?.({preventScroll:true});
      });
      content.addEventListener('input',e=>{
-       if(propertyFilterKeys.includes(e.target.id))document.getElementById('physicalMax')?.setCustomValidity('');
+       if(propertyFilterKeys.includes(e.target.id))document.getElementById('totalMax')?.setCustomValidity('');
        if(connectionExplorer&&e.target.id==='connection-filter-search'){
          state.connections.filterQuery=e.target.value;document.getElementById('connection-filter-groups').innerHTML=connectionExplorer.filterGroups(state.connections,[state.view]);return;
        }

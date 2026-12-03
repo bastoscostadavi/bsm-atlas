@@ -12,6 +12,7 @@ from pathlib import Path
 from .anomalies import assess as assess_anomalies
 from .catalogue import identity
 from .parameter_counts import assess as assess_parameters
+from .spacetime import SUPER, audit, declared, review_records
 
 
 def json_safe_counts(value):
@@ -25,13 +26,12 @@ def json_safe_counts(value):
     return value
 
 
-def assess(spec, fingerprint=None):
+def assess(spec, fingerprint=None, *, spacetime=None):
+    if spacetime and spacetime.get('algebra') == SUPER and 'multiplets' not in spacetime:
+        spacetime = declared(spec, spacetime)
     fingerprint = fingerprint or identity(spec)['fingerprint']
-    anomalies = assess_anomalies(spec)
-    parameters = assess_parameters(spec, fingerprint)
-    if anomalies['perturbative']['status'] == 'nonzero':
-        parameters['physical'] = {'status': 'anomalous_spectrum', 'value': None,
-            'reason': 'The recorded spectrum has a nonzero perturbative anomaly. A physical-parameter count is not assigned without a specified cancellation mechanism.'}
+    anomalies = assess_anomalies(spec, spacetime)
+    parameters = assess_parameters(spec, fingerprint, spacetime)
     return {'fingerprint': fingerprint, 'anomalies': anomalies, 'parameters': json_safe_counts(parameters)}
 
 
@@ -40,12 +40,11 @@ def summary(entries):
             for name, extract in (
                 ('perturbative', lambda p: p['anomalies']['perturbative']['status']),
                 ('global', lambda p: p['anomalies']['global']['status']),
-                ('total_parameters', lambda p: p['parameters']['total']['status']),
-                ('physical_parameters', lambda p: p['parameters']['physical']['status']))}
+                ('total_parameters', lambda p: p['parameters']['total']['status']))}
 
 
 def assess_entry(entry):
-    return {'id': entry['id'], 'properties': assess(entry['specification'])}
+    return {'id': entry['id'], 'properties': assess(entry['specification'], spacetime=entry.get('spacetime'))}
 
 
 def main():
@@ -58,7 +57,12 @@ def main():
     source = json.loads(raw)
     if args.workers < 1 or args.workers > 8:
         parser.error('--workers must be between 1 and 8')
-    inputs = [{'id': e['id'], 'specification': e['specification']} for e in source['entries']]
+    papers = {paper['id']: paper for paper in source.get('papers', [])}
+    reviews = review_records(Path(__file__).resolve().parent.parent)
+    inputs = [{'id': e['id'], 'specification': e['specification'],
+               'spacetime': audit(e, papers, reviews.get(e['id']))
+               if 'name' in e and 'references' in e else e.get('spacetime')}
+              for e in source['entries']]
     if args.workers == 1:
         entries = list(map(assess_entry, inputs))
     else:

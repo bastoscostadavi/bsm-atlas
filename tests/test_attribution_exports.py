@@ -30,7 +30,7 @@ class AttributionExports(unittest.TestCase):
                 'contributions':[deepcopy(self.event)]}]}
         self.data=main_data(self.source,include_properties=False)
         self.data['entries'][0]['properties']={'anomalies':{'perturbative':{'status':'cancels'},'global':{'status':'not_assessed'}},
-            'parameters':{'total':{'value':None},'physical':{'value':None}}}
+            'parameters':{'total':{'value':None}}}
         database(self.path,self.data)
 
     def test_exact_table_and_column_contract(self):
@@ -38,7 +38,7 @@ class AttributionExports(unittest.TestCase):
             tables={row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             self.assertEqual(tables,{'metadata','authors','entry_authors','papers','entries','entry_papers','aliases',
                 'gauge_factors','matter','matter_representations','entry_parameters','entry_constraints','entry_properties',
-                'semisimple_algebras','full_gauge_algebras','nonabelian_cores','entry_contributions'})
+                'semisimple_algebras','full_gauge_algebras','nonabelian_cores','entry_contributions','entry_spacetime'})
             self.assertEqual([r[1] for r in con.execute('PRAGMA table_info(authors)')],['author_id','name','orcid'])
             self.assertEqual([r[1] for r in con.execute('PRAGMA table_info(entry_authors)')],['entry_id','author_id'])
             self.assertEqual(con.execute('PRAGMA integrity_check').fetchone()[0],'ok')

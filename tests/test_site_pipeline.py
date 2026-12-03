@@ -46,7 +46,6 @@ def fixture(root):
     put(root, 'README.md', '# Project documentation\n')
     put(root, 'benchmarks/reference.py', '# regression input\n')
     put(root, 'tests/interface.test.mjs', '// interface check\n')
-    put(root, 'requirements-properties.txt', 'sympy==1.14.0\n')
     put(root, 'Makefile', 'build:\n\ttrue\n')
     put(root, '.github/workflows/atlas-pages.yml', '# deployment policy\n')
     put(root, 'website/index.html', '<h1>Current website</h1>')
@@ -87,7 +86,7 @@ class CacheTests(unittest.TestCase):
         original = pipeline.cache_key(self.root)
         for name in ('atlas/snapshot.json', 'atlas/reference_spectra.json', 'bsm_atlas/physics.py',
                      'scripts/check.py', 'tests/test_physics.py', 'tests/fixture.json',
-                     'README.md', 'benchmarks/reference.py', 'requirements-properties.txt',
+                     'README.md', 'benchmarks/reference.py',
                      'Makefile', '.github/workflows/atlas-pages.yml'):
             path = self.root / name
             before = path.read_bytes()
@@ -458,7 +457,7 @@ class ExportIntegrationTests(unittest.TestCase):
                     pipeline.full_build(root)
                 self.assertEqual(assess.call_count, 1)
                 data = json.loads((root / 'website/field-catalogue.json').read_bytes())
-                self.assertEqual(data['entries'][0]['properties']['parameters']['physical']['value'], 19)
+                self.assertEqual(data['entries'][0]['properties']['parameters']['total']['value'], 61)
                 with patch.object(build, 'assess_properties', side_effect=AssertionError('repeated physics calculation')):
                     receipt = pipeline.check_calculated_build(root)
                     csv = root / 'website/downloads/field-catalogue.csv'

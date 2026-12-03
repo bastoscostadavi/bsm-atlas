@@ -55,9 +55,13 @@ class PresentationBaseline(unittest.TestCase):
     def test_mssm_and_two_higgs_doublets_preserve_existing_shorthand(self):
         mssm = rename(self.reference['R_MSSM']['specification'])
         regime = matrix(mssm)
+        ordinary = deepcopy(regime)
         compact_baseline(regime, self.templates)
         self.assertEqual(regime['baseline'], 'R_MSSM')
         self.assertEqual(regime['additionalRows'], [])
+        compact_baseline(ordinary, self.templates, include_mssm=False)
+        self.assertEqual(ordinary['baseline'], 'R_SM')
+        self.assertTrue(ordinary['additionalRows'])
         two_higgs = rename(self.reference['R_SM']['specification'])
         two_higgs['matter'][-1]['copies'] = 2
         regime = matrix(two_higgs)

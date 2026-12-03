@@ -1,39 +1,37 @@
 # Static explorer
 
-The [BSM Atlas](https://davibc.com/bsm-atlas/) is a static GitHub Pages site. Its four catalogue views share a compact index of model names, aliases, algebra memberships and reference counts. Field tables, bibliography records and evidence are separate content-addressed chunks. No database server is needed.
+The [BSM Atlas](https://davibc.com/bsm-atlas/) is a static GitHub Pages site. Its four catalogue views share a compact index of theory names, aliases, algebra memberships and reference counts. Field tables, bibliography records and evidence are separate content-addressed chunks. No database server is needed.
 
 Run `make build`, `make check` and `make serve` from the repository root. A fresh clone first restores the source files pinned in `atlas/snapshot.json`. Existing working files are never overwritten. Python 3.12+ and Node.js 18+ suffice.
 
 ## Loading and search
 
-`atlas-bootstrap.js` names one immutable manifest. `atlas-store.js` loads that manifest and the catalogue and annotation membership indexes. The initial request does not fetch full model specifications, paper titles/authors, evidence, or the bulk database.
+`atlas-bootstrap.js` names one immutable manifest. `atlas-store.js` loads that manifest and the catalogue and annotation membership indexes. The initial request does not fetch full theory specifications, paper titles/authors, evidence, or the bulk database.
 
-The full Forces and Matter list initially shows names without loading model tables. Expanding an entry loads only its model record. References and bibliography results load 20 records per page. Opening a problem or mechanism disclosure loads just its requested evidence page and the corresponding paper metadata. Closing a disclosure does not discard its cached page. Counts and membership intersections remain available without fetching quotations.
+The full Forces and Matter list initially shows names without loading theory tables. Expanding a theory loads its spacetime assignment and field representations. Supersymmetric theories list the additional matter supermultiplets. The spacetime and gauge algebras specify the gauge vector multiplets. References and bibliography results load 20 records per page. Opening a problem or mechanism disclosure loads just its requested evidence page and the corresponding paper metadata. Closing a disclosure does not discard its cached page. Counts and membership intersections remain available without fetching quotations.
 
 The semisimple Forces and Matter view loads tables for its visible matter
 spectra from separate core records. These tables retain Lorentz representations,
 non-Abelian representations and multiplicities, with u(1) factors omitted.
-Each card includes an Open entries link; model-name lists stay hidden.
+Each card includes an Open theories link; theory-name lists stay hidden.
 
-Entries display perturbative anomaly results, renormalizable operator counts and physical parameter counts
-in a compact Properties summary. When a physical count is unavailable, the
-summary gives a brief reason. The shaded Properties panel also shows the
+Theories display perturbative anomaly results and renormalizable operator counts
+in a compact Properties summary. The shaded Properties panel also shows the
 anomaly equations directly, including cubic coefficients, structural zeros
 and mixed gravitational coefficients.
 Global anomaly classification is outside the explorer's scope. A shared Properties
 page (`#properties`) explains calculation methods, assumptions and coverage.
-Full properties travel with the entry body and share its bounded cache. Compact
+Full properties travel with the theory body and share its bounded cache. Compact
 anomaly statuses and available counts also appear in the bootstrap so filters
 cover the whole atlas before field tables load. Filters place **Semisimple part
 only** beside an **Anomaly-free** selector: **Yes** selects vanishing checked
 perturbative anomalies, **No** selects a nonzero checked coefficient, and
 **Not selected** includes every status, including unresolved or unavailable results.
-An inclusive **Physical parameters** range is also available; the renormalizable
-operator count remains in Properties. Filter selections preserve
+An inclusive **Renormalizable operators** range is also available. Filter selections preserve
 their values in the URL. The build derives them from the full specification, including
 coverage limits and provenance. See [calculation conventions](../atlas/DERIVED_PROPERTIES.md).
 
-Search uses precomputed word-prefix posting lists, including model specifications and linked bibliography. Queries intersect their postings rather than scanning every paper for each model. Search runs in a lazily started Web Worker; browsers without Workers use the same indexes on the main thread. Caches bound decoded chunks, model bodies, paper records, evidence pages and query results. Outdated asynchronous results never replace the current view.
+Search uses precomputed word-prefix posting lists, including theory specifications and linked bibliography. Queries intersect their postings rather than scanning every paper for each theory. Search runs in a lazily started Web Worker; browsers without Workers use the same indexes on the main thread. Caches bound decoded chunks, theory bodies, paper records, evidence pages and query results. Outdated asynchronous results never replace the current view.
 
 Every data URL includes a content hash. An open tab stays on one snapshot, including during publication. If an old chunk is no longer available, the interface asks the visitor to reload and retains the route in the URL. Network failures have retry controls.
 
@@ -41,7 +39,7 @@ Every data URL includes a content hash. An open tab stays on one snapshot, inclu
 
 `make build` generates static chunks under `website/data/`, a small bootstrap, schemas, and complete JSON/CSV/SQLite research exports. Generated data, bulk exports and working data stores are ignored by Git. Research exports remain available locally for analysis and regression checks, but are excluded from the public site package.
 
-The source JSON and new paper–model annotations are gzip-compressed Release assets pinned by `atlas/snapshot.json`, with compressed and uncompressed hashes and lengths. Complete JSON, CSV and SQLite downloads are also Release assets. Browser download links point to the same immutable publication used to build the site; they do not change with search filters.
+The source JSON and new paper–theory annotations are gzip-compressed Release assets pinned by `atlas/snapshot.json`, with compressed and uncompressed hashes and lengths. Complete JSON, CSV and SQLite downloads are also Release assets. Browser download links point to the same immutable publication used to build the site; they do not change with search filters.
 
 To publish while ingestion continues:
 
@@ -53,9 +51,9 @@ python3 -B scripts/data_snapshot.py prepare --freeze --terra-reviewed-luna --upl
 The command archives committed code, briefly locks and copies both working data files, then builds and checks the isolated copy. Ingestion continues on its original files. Assets are uploaded to a draft release before publication; uploads can be resumed with `scripts/data_snapshot.py upload`. Existing published assets are reused rather than overwritten.
 
 `--terra-reviewed-luna` also freezes the local review registry and excludes
-Luna-origin model references without a completed Terra inventory result. Terra
-corrections qualify while awaiting Sol. Entries with independent support from
-other extractors remain eligible; entries left without an eligible reference
+Luna-origin theory references without a completed Terra inventory result. Terra
+corrections qualify while awaiting Sol. Theories with independent support from
+other extractors remain eligible; theories left without an eligible reference
 are omitted. Luna annotations retain their inventory bindings. The selection
 report remains alongside the prepared assets; the live ingestion stores are
 preserved. Omit the flag only for an explicitly unfiltered publication.
@@ -94,24 +92,24 @@ the cache. GitHub retains the latest pending deployment.
 ## Interface
 
 **Conventions** (`#conventions`) has five independently expandable sections:
-Notation, Model properties, Authors, Problems and Mechanisms. All start closed;
+Notation, Theory properties, Authors, Problems and Mechanisms. All start closed;
 direct links such as `#conventions/properties` open the requested section.
 The other section keys are `notation`, `authors`, `problems` and `mechanisms`.
 Problems and Mechanisms explain title/abstract keyword matching and show the
 complete keyword and alias tables beneath **How we build it**.
 The old `#notation`, `#properties` and authorship-guidance links still open
-the corresponding section. Entry calculation-method links open Model properties.
+the corresponding section. Theory calculation-method links open Theory properties.
 
-Forces and Matter initially lists model names only. Selecting a name expands
+Forces and Matter initially lists theory names only. Selecting a name expands
 its gauge algebra, matter table, attribution and controls for properties,
-references, problems and mechanisms. Selecting it again collapses the entry;
-opening another model replaces the expanded one. Field records load only for
-the expanded entry. `#entry/ID` opens its overview; `?panel=references` (or
+references, problems and mechanisms. Selecting it again collapses the theory;
+opening another theory replaces the expanded one. Field records load only for
+the expanded theory. `#theory/ID` opens its overview; `?panel=references` (or
 `properties`, `problems`, `mechanisms`) also opens the corresponding panel.
 
 The visible “Matter representation notation” label identifies the selector for
 dimensions, Dynkin labels, Young diagrams and comparison mode. “Download”
-opens complete dataset downloads: CSV for all groups or entries in the current
+opens complete dataset downloads: CSV for all groups or theories in the current
 view, plus the full catalogue in JSON or SQLite. Search and filter selections
 are not applied to these files; problem and mechanism annotations are excluded.
 
@@ -119,14 +117,14 @@ are not applied to these files; problem and mechanism annotations are excluded.
 
 SM/MSSM shorthand matches the complete reference field content and the three
 gauge-factor types, independently of source-specific factor names. Matching
-entries initially show the baseline plus additional fields; the baseline can
+theories initially show the baseline plus additional fields; the baseline can
 be expanded to show every row. Exact charges and multiplicities must match.
 
 Python implementation files and regression tests live in `bsm_atlas/` and `tests/`, outside this published directory.
 
 The main navigation has two direct catalogue links: **Forces** opens all full
-gauge algebras (`#full-algebras`), and **Forces and Matter** opens full entries
-(`#entries`). The home link also opens full gauge algebras. **Semisimple part
+gauge algebras (`#full-algebras`), and **Forces and Matter** opens full theories
+(`#theories`). The home link also opens full gauge algebras. **Semisimple part
 only** switches either page to its semisimple projection, omitting u(1) factors.
 Search, problem/mechanism selections, notation and any current grouping survive
 the toggle. The two main links always reopen their complete full view, clearing
@@ -135,26 +133,26 @@ drill-down grouping while retaining search and annotation filters. Old
 
 Algebra lists sort by the semisimple part's total rank, then dimension, then its canonical Cartan signature (family letters and numeric ranks). Full algebras with the same semisimple part sort next by the number of u(1) factors; remaining ties use the group ID. The grouping CSVs preserve this order.
 
-Matter cores and full entries use that algebra order, followed by the total real dimension of their Lorentz × gauge field representations, including multiplicities. Equal dimensions compare exact numeric Lorentz labels, gauge weights and charges, reality conventions and multiplicities; canonical symbolic metadata resolves remaining ties. The ordering is independent of model names and source row order. It does not change canonical factor order, representation columns or identities. See the [field-content conventions](../atlas/FIELD_CONTENT_CONVENTIONS.md#browsing-order) for counting examples and the exact tie-breaking convention.
+Matter cores and full theories use that algebra order, followed by the total real dimension of their Lorentz × gauge field representations, including multiplicities. Equal dimensions compare exact numeric Lorentz labels, gauge weights and charges, reality conventions and multiplicities; canonical symbolic metadata resolves remaining ties. The ordering is independent of theory names and source row order. It does not change canonical factor order, representation columns or identities. See the [field-content conventions](../atlas/FIELD_CONTENT_CONVENTIONS.md#browsing-order) for counting examples and the exact tie-breaking convention.
 
-Routes include `#catalogue`, `#full-algebras`, `#algebra/<id>`, `#full-algebra/<id>`, `#cores`, `#core/<id>` and `#entry/<id>`. `#atlas`, `#notation` and `#sources` explain the catalogue, its conventions and its bibliography. Entry details show the papers studying that specification.
+Routes include `#theories`, `#catalogue`, `#full-algebras`, `#algebra/<id>`, `#full-algebra/<id>`, `#cores`, `#core/<id>` and `#theory/<id>`. `#atlas`, `#notation` and `#sources` explain the catalogue, its conventions and its bibliography. Theory details show the papers studying that specification.
 
-A direct entry link loads the first visible model page and the selected entry, without loading every intervening model.
+A direct theory link loads the first visible theory page and the selected theory, without loading every intervening theory.
 
-Each entry has an **Attribution** button alongside its other panels. It shows
+Each theory has an **Attribution** button alongside its other panels. It shows
 its oldest linked paper's authors, the paper date and source link. Atlas addition
 and review history is separate from literature credit. Direct links can use
-`#entry/ID?panel=attribution`. The Download menu includes **Authors · CSV** and
-**Entry authors · CSV** alongside the SQLite database.
+`#theory/ID?panel=attribution`. The Download menu includes **Authors · CSV** and
+**Theory authors · CSV** alongside the SQLite database.
 
-Each full entry has one References toggle showing the number of linked papers. It opens the linked titles, authors and arXiv URLs in oldest-first order, 20 references per page. Paper IDs remain internal keys, not visible labels. The paper browser and filters use the same chronological order.
+Each full theory has one References toggle showing the number of linked papers. It opens the linked titles, authors and arXiv URLs in oldest-first order, 20 references per page. Paper IDs remain internal keys, not visible labels. The paper browser and filters use the same chronological order.
 
-The Papers page opens with an empty bibliography search. Submit a title, author or arXiv identifier, optionally narrowed by first-submission year; a year alone also works. Results appear only after searching, with 20 papers per page, fetched independently of the rest of the bibliography. Each result links to arXiv and lists direct links to its associated atlas entries under a disclosure. Search words are case- and accent-insensitive prefixes; multiple words are intersected. Model searches also index their linked bibliography. Explicit algebra expressions such as `su(5)` select matching recorded factors. Searches and pagination can be shared through `#sources?search=...&year=...&page=...`; these controls are independent of the model catalogue filters.
+The Papers page opens with an empty bibliography search. Submit a title, author or arXiv identifier, optionally narrowed by first-submission year; a year alone also works. Results appear only after searching, with 20 papers per page, fetched independently of the rest of the bibliography. Each result links to arXiv and lists direct links to its associated atlas theories under a disclosure. Search words are case- and accent-insensitive prefixes; multiple words are intersected. Theory searches also index their linked bibliography. Explicit algebra expressions such as `su(5)` select matching recorded factors. Searches and pagination can be shared through `#sources?search=...&year=...&page=...`; these controls are independent of the theory catalogue filters.
 
 The **Authors** page sits beside Papers at `#authors`. It loads a separate name
 directory on demand, with accent-insensitive prefix search and 20 names per page.
-Each author links to their atlas entries, with the source paper and date.
-**How entry authors are assigned** opens `#conventions/authors`, explaining the
+Each author links to their atlas theories, with the source paper and date.
+**How theory authors are assigned** opens `#conventions/authors`, explaining the
 oldest-linked-paper rule and separate atlas contribution history. The previous
 `#authors?about=entry-authors` link redirects to that section.
 Direct profiles use `#author/<id>?page=...`; directory searches use
@@ -168,14 +166,14 @@ GitHub Actions restores the pinned input snapshot, builds and checks all exports
 
 ## Map
 
-`#map` draws every entry as one equal wedge, in a single canvas. Rings partition
+`#map` draws every theory as one equal wedge, in a single canvas. Rings partition
 the same angular order by semisimple algebra, full gauge algebra and
-(full algebra, matter core) cells, whose entries differ only in u(1) charges.
+(full algebra, matter core) cells, whose theories differ only in u(1) charges.
 Spike length is log₁₀ of linked papers; the matter ring's grey shows the log
 of the real matter dimension over 10²–10⁴. Spike colour is the year of the oldest
-linked paper. Clicking a ring or spike opens the matching catalogue view or entry.
+linked paper. Clicking a ring or spike opens the matching catalogue view or theory.
 `atlas-map.js` derives the partition from the bootstrap memberships; the build
-adds compact per-entry year and matter-dimension lists (`manifest.map`), fetched
+adds compact per-theory year and matter-dimension lists (`manifest.map`), fetched
 when the page opens. Pinch or ⌘/Ctrl-scroll zooms; double-click zooms in or resets.
 
 The browser-tab icons and social preview use a static rendering of the same map.
@@ -185,18 +183,18 @@ PNG is 1200 × 630. Their URLs are versioned when the images change.
 ## Problems and mechanisms
 
 The main navigation no longer has standalone Problems or Mechanisms pages.
-Their descriptions are in Conventions; model browsing uses the searchable,
+Their descriptions are in Conventions; theory browsing uses the searchable,
 category-grouped selectors inside catalogue Filters. Selecting several terms
-retains only entries linked to every selected term. The mechanism layer includes all 31 definitions; the
+retains only theories linked to every selected term. The mechanism layer includes all 31 definitions; the
 problem layer retains its 13 visible definitions, omitting the established-theory
 dynamics category from the original experiment.
 
-Entry panels show matched phrases, title/abstract excerpts and the linked papers.
-They make no implements/addresses claims and display no model-review flags.
+Theory panels show matched phrases, title/abstract excerpts and the linked papers.
+They make no implements/addresses claims and display no theory-review flags.
 Matches are fetched only when their disclosure is opened and paginated by at
-most 20 paper matches and a target byte budget per page. Entry details offer
+most 20 paper matches and a target byte budget per page. Theory details offer
 separate Problems and Mechanisms buttons. Missing abstracts are distinguished
-from a complete search finding no listed phrases. `#entry/<id>?panel=mechanisms` opens the mechanism
+from a complete search finding no listed phrases. `#theory/<id>?panel=mechanisms` opens the mechanism
 evidence directly; the existing Problems panel and old single-problem URLs remain
 supported. Bare `#problems` and `#mechanisms` links open their Conventions
 sections. Old links carrying selections open the same selections in Forces and
@@ -205,40 +203,32 @@ Matter; `#problems?about=layer` opens the Problems explanation.
 The exporters use `bsm_atlas.topics`, `atlas/topic-keywords.json`, and the frozen
 version-pinned metadata in `atlas/topic-metadata.json.gz`. The historical Luna
 judgments remain archived and do not contribute to public topic membership.
-All linked entries inherit a paper’s topic hits; the keyword may discuss another
-model or negate a mechanism. No scientific attribution is implied. Multiple
+All linked theories inherit a paper’s topic hits; the keyword may discuss another
+theory or negate a mechanism. No scientific attribution is implied. Multiple
 selected topics may be supported by different papers.
 
 The Catalogue's **Filters** disclosure includes Problems and Mechanisms pickers.
 All selections are intersected with each other and with the catalogue search
 and the selected algebra or matter grouping. Every catalogue view uses the same
-filtered entries: algebra and matter-core groups appear only when they contain a
-matching entry. Selections survive drill-down, catalogue menu navigation and
+filtered theories: algebra and matter-core groups appear only when they contain a
+matching theory. Selections survive drill-down, catalogue menu navigation and
 shareable URLs, using repeated `problem` and `mechanism` parameters. For example:
 
 ```text
-#entries?problem=dark_matter&mechanism=thermal_freeze_out&mechanism=coannihilation
+#theories?problem=dark_matter&mechanism=thermal_freeze_out&mechanism=coannihilation
 ```
 
-Only positive `addresses` (problem) and `implements` (mechanism) decisions create
-links. Absence, ambiguous decisions and failed processing create no links. Matching
-several selections is an entry-level intersection across papers; it does not imply
-the connections are realized together in the same paper or parameter choice.
-All classifications remain machine-extracted and provisional. Review flags are
-preserved, including those affecting model identification. Passing the automated
-checks does not verify the scientific interpretation.
+A link requires a literal keyword match in a linked paper’s title or abstract.
+Missing abstracts have incomplete coverage, while a complete search with no
+matches creates no links. There are no scientific classifications or review
+flags in this navigation layer.
 
-These layers are separate from the structural catalogue and its downloads.
-Luna associations retain their canonical inventory bindings when Terra reviews
-the model entries. Claims for replaced or withdrawn inventories are retained
-in `detached_models` in the literature store; the public layer includes claims
-with a matching current inventory and paper reference.
-The local research exports `problem-data.js` and `mechanism-data.js` are generated from the compact published
-baseline in `atlas/literature_baseline.json` and new paper-specific associations
-in `atlas/literature_links.json`. Neither paper text nor raw extraction responses
-are needed to reproduce these assets. The public site receives only their small
-membership/count indexes and demand-loaded evidence pages. Refresh all website data with `make build`,
-or rebuild the annotations separately with:
+These tables are separate from the structural catalogue and its downloads.
+The local exports `problem-data.js` and `mechanism-data.js` are generated from
+`atlas/topic-keywords.json` and `atlas/topic-metadata.json.gz`. Historical
+Luna judgments remain archived and are not merged into these assets. The public
+site receives membership/count indexes and demand-loaded matching passages.
+Refresh all website data with `make build`, or rebuild the topic tables with:
 
 ```sh
 python3 -B scripts/build_problem_preview.py
@@ -246,10 +236,10 @@ python3 -B scripts/build_mechanism_preview.py
 make build
 ```
 
-Both exporters reject changed baseline specifications and missing paper references
-for positive annotations, and omit removed catalogue entries. Each supports
-`--check` for verification without rewriting its asset. `make check` verifies
-that both assets match their compact inputs and tests evidence,
+Both exporters join matches only to current theory references and ignore metadata
+for a different arXiv version. Each supports `--check` for verification without
+rewriting its asset. `make check` verifies that both assets match their frozen
+keyword and metadata inputs and tests matching passages,
 multiple-selection intersections, catalogue integration, routes and controls.
 `make serve` previews the site locally. GitHub Pages publishes the website through
 the existing workflow; no server-side runtime is needed.

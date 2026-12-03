@@ -7,13 +7,13 @@ so existing catalogue filter links continue to work.
 
 Problems and Mechanisms are navigation categories. A link means only:
 **The title or abstract of at least one linked arXiv paper contains a listed phrase.** It does not mean
-that the entry solves a problem, implements a mechanism, or is the particular
-model discussed in the matching passage.
+that the theory solves a problem, implements a mechanism, or is the particular
+theory discussed in the matching passage.
 
 ## Matching rules
 
 1. Search only the title and abstract of the exact arXiv version attached to
-   the entry. Do not search the main text, captions, footnotes, appendices,
+   the theory. Do not search the main text, captions, footnotes, appendices,
    bibliography, author lists, or affiliations. Comparisons and negated mentions
    in the title or abstract count: this is a topic index, not a scientific
    attribution. An alias must match within one field; do not form a phrase by
@@ -36,7 +36,7 @@ model discussed in the matching passage.
    an occurrence of axion alone does not add Peccei–Quinn, and a generic seesaw
    mention does not add Type-I. Any intentional cross-category matches must be
    written explicitly into the dictionary (e.g. leptogenesis under asymmetry).
-7. Match papers once and join those results to their existing entry references.
+7. Match papers once and join those results to their existing theory references.
    Save topic ID, paper ID, arXiv version, matched alias, text location, and a
    short contextual snippet, identifying whether the hit is in the title or
    abstract. Several hits in one paper still count as one
@@ -45,9 +45,9 @@ model discussed in the matching passage.
    coverage, never as no mentions in the missing field. Search any available
    field; a title hit still counts even if the abstract is missing.
    A paper with no matched phrase creates no topic link; record a complete
-   zero-match search only if both fields were searched. An entry may have hits
+   zero-match search only if both fields were searched. A theory may have hits
    and incomplete paper coverage together.
-9. An entry appears only if every selected topic occurs somewhere among its
+9. A theory appears only if every selected topic occurs somewhere among its
    linked papers. Different selected topics may be supported by different
    papers. Keep this meaning visible beside the filters.
 
@@ -67,10 +67,10 @@ model discussed in the matching passage.
 | matter_representations | Matter representations | matter representation; matter representations; fermion representation; fermion representations; charge quantization; hypercharge quantization; origin of hypercharge |
 | three_generations | Three generations | three generations; three fermion generations; three families; three fermion families; number of generations; number of fermion generations; number of families |
 | flavor_patterns | Flavor patterns | flavor structure; flavor pattern; flavor patterns; flavor puzzle; flavor problem; flavor symmetry; flavor symmetries; fermion mass hierarchy; fermion mass hierarchies; Yukawa hierarchy; Yukawa hierarchies; fermion mass texture; fermion mass textures; quark mixing; lepton mixing; neutrino mixing |
-| unification | Unification | grand unification; grand unified; grand unified theory; grand unified theories; gauge unification; gauge coupling unification; coupling unification; quark lepton unification; GUT model; GUT models; GUT scale |
+| unification | Unification | grand unification; grand unified; grand unified theory; grand unified theories; gauge unification; gauge coupling unification; coupling unification; quark lepton unification; GUT theory; GUT theories; GUT scale |
 
 These are topic matches, so assuming three families or discussing vacuum energy
-now counts. Gauge structure will likely be common across most entries; that is
+now counts. Gauge structure will likely be common across most theories; that is
 an expected consequence of its broad keywords, not evidence of an explanation
 of gauge structure. Dark energy alone does not match Cosmological constant;
 generic gravity, hierarchy, flavor, mass, representation, and unification are
@@ -93,10 +93,10 @@ if desired; the initial list preserves the 13 currently public Problems.
 | type_iii_seesaw | Type-III seesaw | type III seesaw; seesaw type III; fermion triplet seesaw |
 | inverse_seesaw | Inverse seesaw | inverse seesaw |
 | linear_seesaw | Linear seesaw | linear seesaw |
-| radiative_neutrino_mass | Radiative neutrino mass | radiative neutrino mass; radiative neutrino masses; radiative generation of neutrino mass; radiatively generated neutrino mass; radiatively generated neutrino masses; loop induced neutrino mass; loop induced neutrino masses; loop generated neutrino mass; loop generated neutrino masses; Zee model; Zee Babu; Babu Zee; scotogenic |
+| radiative_neutrino_mass | Radiative neutrino mass | radiative neutrino mass; radiative neutrino masses; radiative generation of neutrino mass; radiatively generated neutrino mass; radiatively generated neutrino masses; loop induced neutrino mass; loop induced neutrino masses; loop generated neutrino mass; loop generated neutrino masses; Zee theory; Zee Babu; Babu Zee; scotogenic |
 | gim | GIM mechanism | GIM; Glashow Iliopoulos Maiani |
 | kobayashi_maskawa | Kobayashi–Maskawa mechanism | Kobayashi Maskawa; Cabibbo Kobayashi Maskawa; CKM |
-| froggatt_nielsen | Froggatt–Nielsen mechanism | Froggatt Nielsen; FN mechanism; FN model; FN models |
+| froggatt_nielsen | Froggatt–Nielsen mechanism | Froggatt Nielsen; FN mechanism; FN theory; FN theories |
 | msw | MSW mechanism | MSW; Mikheyev Smirnov Wolfenstein; matter enhanced neutrino oscillation; matter enhanced neutrino oscillations; matter enhanced neutrino conversion |
 | peccei_quinn | Peccei–Quinn mechanism | Peccei Quinn; PQ mechanism; PQ symmetry |
 | nelson_barr | Nelson–Barr mechanism | Nelson Barr |
@@ -134,16 +134,16 @@ if desired; the initial list preserves the 13 currently public Problems.
 
 1. Freeze a versioned, machine-readable dictionary and the matching rules.
 2. Run a deterministic dry scan and inspect representative hits and coverage.
-3. Recreate paper-topic matches and derive entry-topic tables from references.
+3. Recreate paper-topic matches and derive theory-topic tables from references.
 4. Simplify website text to mentions, supporting papers, and matching passages;
    remove implements/addresses claims and interpretation-review badges.
 5. Disconnect the old interpretive annotation pipeline from public generation
    and monitoring. Preserve historical annotations and receipts as an archive;
-   do not delete source papers, catalogue entries, or research evidence.
+   do not delete source papers, catalogue theories, or research evidence.
 
 Terminology checks: the primary ARS paper uses the title
 [Baryogenesis via neutrino oscillations](https://arxiv.org/abs/hep-ph/9803255).
-The radiative models and alternate names are illustrated in
-[Non-Standard Interactions in Radiative Neutrino Mass Models](https://arxiv.org/abs/1907.09498).
+The radiative theories and alternate names are illustrated in
+[Non-Standard Interactions in Radiative Neutrino Mass Theories](https://arxiv.org/abs/1907.09498).
 These sources check vocabulary only; the proposed links are literal text
 matches and are not validated scientific attributions.

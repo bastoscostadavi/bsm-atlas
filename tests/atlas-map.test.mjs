@@ -61,7 +61,7 @@ assert(container.innerHTML.includes('Matter dimension')&&container.innerHTML.inc
 assert.deepEqual(canvasText,[],'The map has no radial number marks');
 assert(!container.innerHTML.includes('su(5)</'),'Algebra names appear only on hover');
 assert(container.innerHTML.includes('>1995</span>')&&container.innerHTML.includes('>2020</span>'));
-assert.equal(container.innerHTML.split('5 entries').length,2,'The entry count appears once, in the caption');
+assert.equal(container.innerHTML.split('5 theories').length,2,'The entry count appears once, in the caption');
 // World radius r at a clockwise fraction from 12 o'clock (centre 600, 600), in screen pixels.
 const at=(r,fraction)=>{const a=-Math.PI/2+2*Math.PI*fraction;return view.screen(600+r*Math.cos(a),600+r*Math.sin(a));};
 const probe=(r,f)=>view.hit(...at(r,f));
@@ -71,20 +71,20 @@ assert.equal(probe(138,.9).x.group.id,'B');
 assert.equal(probe(177,.7).x.group.id,'A2');
 assert.equal(probe(216,.3).x.core,'c1');
 assert.equal(probe(300,.5).p,2);
-assert.equal(view.target(probe(300,.5)),'#entry/e1');
+assert.equal(view.target(probe(300,.5)),'#theory/e1');
 assert.equal(view.target(probe(138,.1)),'#full-algebras?semisimple=A');
 assert.equal(view.target(probe(177,.7)),'#full-algebra/A2');
 assert.equal(view.target(probe(216,.3)),'#core/c1?fullAlgebra=A1');
 assert.match(view.describe(probe(300,.7)),/E4 &lt;b&gt;/);
 assert.match(view.describe(probe(300,.1)),/9 papers · since 2010/);
-assert.match(view.describe(probe(216,.1)),/Matter up to u\(1\) charges · dimension 242 · 2 entries/);
-assert.match(view.describe(probe(216,.5)),/Matter up to u\(1\) charges · dimension 188 · 1 entry</);
-assert.match(view.describe(probe(138,.9)),/Rank 4 · 1 entry · 20\.0%/);
-assert.match(view.describe(probe(177,.7)),/Rank 5 · 1 entry · 20\.0%/);
+assert.match(view.describe(probe(216,.1)),/Matter up to u\(1\) charges · dimension 242 · 2 theories/);
+assert.match(view.describe(probe(216,.5)),/Matter up to u\(1\) charges · dimension 188 · 1 theory</);
+assert.match(view.describe(probe(138,.9)),/Rank 4 · 1 theory · 20\.0%/);
+assert.match(view.describe(probe(177,.7)),/Rank 5 · 1 theory · 20\.0%/);
 assert(container.innerHTML.includes("<span>Rank</span>"));
 canvas.listeners.pointerdown({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1],pointerId:1});
 canvas.listeners.pointerup({offsetX:at(300,.5)[0],offsetY:at(300,.5)[1]});
-assert.deepEqual(plain(visited),['#entry/e1']);
+assert.deepEqual(plain(visited),['#theory/e1']);
 const svg=view.toSVG();
 // Same scale in both themes: rank 3 deep blue, rank 5 lighter (YlGnBu, navy to pale).
 assert(svg.includes('fill="rgb(37,52,148)"')&&svg.includes('fill="rgb(29,145,192)"'));

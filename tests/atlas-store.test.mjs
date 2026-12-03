@@ -30,7 +30,7 @@ assert.equal(store.data.entries.length,full.entries.length);
 for(const entry of store.data.entries){
  const properties=full.entries.find(e=>e.id===entry.id).properties;
  assert.equal(entry.propertySummary.perturbative,properties.anomalies.perturbative.status);
- assert.equal(entry.propertySummary.physical,properties.parameters.physical.status==='certified'?properties.parameters.physical.value:undefined);
+ assert(Object.keys(entry.propertySummary).every(key=>['perturbative','total'].includes(key)));
  assert.equal(entry.propertySummary.total,properties.parameters.total.status==='computed'?properties.parameters.total.value:undefined);
 }
 const bootstrapBytes=initial.reduce((n,name)=>n+fs.statSync(new URL(name,website)).size,0);
@@ -38,7 +38,7 @@ const bootstrapGzipBytes=initial.reduce((n,name)=>n+gzipSync(fs.readFileSync(new
 assert(bootstrapGzipBytes<5*1024**2,'Bootstrap exceeded the compressed size budget');
 const state={view:'catalogue',browse:'full-algebras',q:'',core:'',semisimple:'',fullAlgebra:'',paper:'',abelianRank:'',open:'',panel:'references',limit:20,referencePage:1,connections:{problems:[],mechanisms:[]}};
 // Property metadata filters the entire snapshot before loading visible bodies.
-const propertyState={...state,browse:'entries',anomalyFree:'1',physicalMin:'34',physicalMax:'56'};
+const propertyState={...state,browse:'entries',anomalyFree:'1',totalMin:'34',totalMax:'56'};
 const expectedProperties=context.FieldCatalogue.findEntries(full,propertyState).map(e=>e.id);
 const nonzeroState={...state,browse:'entries',anomalyFree:'0'};
 const nonzeroEntries=store.filtered(nonzeroState);
@@ -103,11 +103,11 @@ context.location.hash='#author/'+prolific.id+'?page=2';authorApp.route();await a
 assert.equal(authorApp.state.view,'authors');assert.equal(authorApp.state.authorPage,2);
 assert(!authorNodes.get('view-content').innerHTML.includes('About entry authors'));
 assert(!authorNodes.get('view-content').innerHTML.includes('earliest paper linked to it'));
-assert(authorNodes.get('view-content').innerHTML.includes('href="#entry/'));
+assert(authorNodes.get('view-content').innerHTML.includes('href="#theory/'));
 assert.equal(authorNodes.get('page-title').textContent,'Authors');
 context.location.hash='#conventions/notation';authorApp.route();authorApp.render();
 assert(authorNodes.get('view-content').innerHTML.includes('data-conventions-section="authors"'));
-assert(authorNodes.get('view-content').innerHTML.includes('authors of the earliest paper currently linked to an entry'));
+assert(authorNodes.get('view-content').innerHTML.includes('authors of the earliest paper currently linked to a theory'));
 context.location.hash='#authors?search=Ma&page=2';authorApp.route();
 assert.equal(authorApp.state.author,'');assert.equal(authorApp.state.authorQuery,'Ma');assert.equal(authorApp.state.authorPage,2);
 
@@ -283,16 +283,16 @@ console.log('Disclosure events, evidence page controls and pinned page metadata 
 context.location.hash='#entries';controlled.route();
 const submitProperties=()=>{for(const listener of controls.get('view-content').events.get('submit'))listener({target:{id:'property-filter-form'},preventDefault(){}});};
 controlDocument.getElementById('anomaly-free').value='1';
-for(const [key,value] of Object.entries({physicalMin:'34',physicalMax:'56'}))controlDocument.getElementById(key).value=value;
+for(const [key,value] of Object.entries({totalMin:'34',totalMax:'56'}))controlDocument.getElementById(key).value=value;
 submitProperties();
-assert.equal(controlled.state.anomalyFree,'1');assert.equal(controlled.state.physicalMin,'34');assert.equal(controlled.state.physicalMax,'56');
-assert(context.location.hash.includes('anomalyFree=1&physicalMin=34&physicalMax=56'));
-controlDocument.getElementById('physicalMax').value='12';submitProperties();
-assert(controlDocument.getElementById('physicalMax').reported);
-assert.equal(controlled.state.physicalMax,'56','Invalid range changed the active filter');
-for(const listener of controls.get('view-content').events.get('input'))listener({target:{id:'physicalMin'}});
-assert.equal(controlDocument.getElementById('physicalMax').validationMessage,'');
-controlDocument.getElementById('physicalMax').value='56';
+assert.equal(controlled.state.anomalyFree,'1');assert.equal(controlled.state.totalMin,'34');assert.equal(controlled.state.totalMax,'56');
+assert(context.location.hash.includes('anomalyFree=1&totalMin=34&totalMax=56'));
+controlDocument.getElementById('totalMax').value='12';submitProperties();
+assert(controlDocument.getElementById('totalMax').reported);
+assert.equal(controlled.state.totalMax,'56','Invalid range changed the active filter');
+for(const listener of controls.get('view-content').events.get('input'))listener({target:{id:'totalMin'}});
+assert.equal(controlDocument.getElementById('totalMax').validationMessage,'');
+controlDocument.getElementById('totalMax').value='56';
 controlDocument.getElementById('anomaly-free').value='0';submitProperties();
 assert.equal(controlled.state.anomalyFree,'0');assert(context.location.hash.includes('anomalyFree=0'));
 controlDocument.getElementById('anomaly-free').value='';submitProperties();
@@ -300,8 +300,8 @@ assert.equal(controlled.state.anomalyFree,'');assert(!context.location.hash.incl
 controlDocument.getElementById('anomaly-free').value='1';submitProperties();
 const resetProperties={closest(selector){return selector==='[data-reset]'?this:null;}};
 for(const listener of controls.get('view-content').events.get('click'))listener({target:resetProperties,preventDefault(){}});
-assert.equal(controlled.state.physicalMin,'');assert.equal(controlled.state.physicalMax,'');assert.equal(controlled.state.anomalyFree,'');
-assert(!context.location.hash.includes('physicalMin'));
+assert.equal(controlled.state.totalMin,'');assert.equal(controlled.state.totalMax,'');assert.equal(controlled.state.anomalyFree,'');
+assert(!context.location.hash.includes('totalMin'));
 console.log('Property filter controls apply inclusive ranges, reject reversed bounds and reset.');
 
 // Browsing does not keep every previously opened field table in memory.

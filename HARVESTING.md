@@ -3,46 +3,17 @@
 ## Public navigation topics
 
 The public Problems and Mechanisms tables now use deterministic title/abstract
-keyword matches, not model-specific scientific judgments. Definitions and aliases
+keyword matches, not theory-specific scientific judgments. Definitions and aliases
 live in `atlas/topic-keywords.json`; reproducible inputs are frozen in
 `atlas/topic-metadata.json.gz`. Run `python3 -B -m bsm_atlas.topics --collect`
 to collect literal abstracts from version-pinned retained sources, then optionally
 `python3 -B -m bsm_atlas.topics --fetch-missing` to retrieve missing exact-version
 arXiv metadata in paced batches. Run both preview exporters and rebuild the site.
 No full-text fallback is used, and missing abstracts remain incomplete coverage.
-The legacy annotation run is stopped and its hourly monitor paused. Keep its
-receipts and historical link stores as research archives; do not resume that
-queue to generate navigation topics.
-
-## Incremental annotations of existing entries
-
-Historical workflow below; superseded for public navigation by keyword matching.
-
-Use `python3 -B -m bsm_atlas.annotation_followup prepare` to freeze existing
-paper–model pairs missing Luna annotations. This excludes completed joint
-annotations and unchanged pairs covered by retained original mapping receipts,
-including negative decisions. The default run directory is
-`.harvest/luna-annotation-followup-20261201`.
-
-Launch with `python3 -B -m bsm_atlas.annotation_followup launch --execute`;
-read progress with `python3 -B -m bsm_atlas.annotation_followup status`.
-The scientific prompts, schemas, taxonomies and interpretation rules are copied
-verbatim from `paper/icml2027/data/annotation-protocols/`. Each selected paper
-receives separate problem and mechanism turns as needed, using `gpt-6-luna`,
-medium reasoning, no tools/web, and sixteen concurrent calls. A shared ephemeral
-client uses the existing ChatGPT login. Version-pinned retained full text is
-required; missing or unsupported source is recorded without a call.
-
-Only literature associations are updated. Model inventory and review flags are
-not changed. Intake verifies that each frozen specification and its paper
-reference still exist, preserves the other taxonomy, and saves positive evidence
-with mechanical review flags. Structured classification receipts retain all
-decisions; prompts, raw responses and reasoning are not saved. Terminal attempts
-are never retried automatically. Resuming the same launch replays completed
-intake and dispatches only unattempted jobs. `RUN/STOP` drains active work.
-Individual paper timeouts are terminal `timed_out` receipts and do not stop
-dispatch or trigger an automatic retry. Connection/authentication failures stop dispatch and are visible in status;
-a spawned PID alone does not establish that model calls are running.
+The superseded Luna annotation follow-up runner has been retired. Historical
+judgments remain in the literature stores, and the original experimental
+protocols remain with the paper’s reproducibility data. They do not generate
+public navigation links.
 
 ## Joint Luna extraction
 
@@ -64,17 +35,17 @@ again when returning to chronological work, so a prioritized paper is not
 downloaded twice. TeX and paper-specific text dependencies remain in the ignored
 corpus after extraction; PDFs and figures are not retained.
 
-Models and bibliography are stored in `atlas/catalogue.json`. Positive
-paper–model–problem and paper–model–mechanism links are stored separately in
+Theories and bibliography are stored in `atlas/catalogue.json`. Positive
+paper–theory–problem and paper–theory–mechanism links are stored separately in
 `atlas/literature_links.json`, with source quotations, locators, coverage and
 extractor provenance. `addresses` and `implements` preserve the meanings of the
 current Problems and Mechanisms pages; a problem association is not a claim of
 a demonstrated viable solution. Unclear/background assessments do not become
-positive links, and missing links do not mean the model cannot have that use.
+positive links, and missing links do not mean the theory cannot have that use.
 Mechanical source-check failures are flagged rather than silently certified.
 The preview exporters merge new links with the existing frozen annotations.
 
-All accepted local model IDs are remapped to canonical catalogue IDs before
+All accepted local theory IDs are remapped to canonical catalogue IDs before
 their links are stored. Intake writes a recoverable validated delta before
 updating the two source files; resumption replays an interrupted write without
 another model call. Raw model responses and prompts are removed after durable
@@ -84,8 +55,8 @@ Quota/authentication failures stop new dispatch and drain active workers.
 
 ### Luna, Terra and deferred Sol checks
 
-The production entry-review policy is Luna first, Terra second, and Sol later
-only for completed model-inventory disagreements. Launch the second pass with:
+The production theory-review policy is Luna first, Terra second, and Sol later
+only for completed theory-inventory disagreements. Launch the second pass with:
 
 ```sh
 python3 -m bsm_atlas.entry_review launch --run-dir .harvest/terra-entry-review --follow --execute
@@ -94,14 +65,14 @@ python3 -m bsm_atlas.entry_review status --run-dir .harvest/terra-entry-review -
 
 Terra uses `gpt-6.1-terra`, medium reasoning and sixteen workers by default. Each
 worker independently reads one exact-version local paper, without Luna's answer,
-and extracts only its complete model inventory. Terra receives no problem or
+and extracts only its complete theory inventory. Terra receives no problem or
 mechanism vocabularies, annotation instructions or annotation output fields.
 The full paper and gauge/matter conventions remain its source of evidence.
 Problems and mechanisms remain Luna's layer.
-Selection covers all model-positive papers attributed to Luna; `--follow` also
+Selection covers all theory-positive papers attributed to Luna; `--follow` also
 picks up newly ingested Luna papers. Skipped papers require an explicit selection.
 
-An authorized first review of Luna's no-entry decisions with Medium, Low, or
+An authorized first review of Luna's no-theory decisions with Medium, Low, or
 unreported confidence can be frozen with:
 
 ```sh
@@ -109,21 +80,21 @@ python3 -B -m bsm_atlas.entry_review queue-confidence --run-dir .harvest/terra-e
 python3 -B -m bsm_atlas.entry_review queue-confidence --run-dir .harvest/terra-entry-review --execute
 ```
 
-This selects current Luna no-entry papers with retained Luna receipts and no
+This selects current Luna no-theory papers with retained Luna receipts and no
 prior Terra attempt. The manifest archives the exact Luna receipt and its hash.
 It shares the existing sixteen-worker pool and original `jobs/` directory;
 new arrivals require another explicit selection. Changed receipts are withheld,
 and completed or terminal attempts are never repeated automatically. Status
 includes these papers in `awaiting_first_review` and reports their subset as
 `awaiting_confidence_review`. Terra still reads only the paper and inventory
-conventions. A conclusive no-entry agreement can check the paper; an inventory
+conventions. A conclusive no-theory agreement can check the paper; an inventory
 found by Terra replaces the empty inventory, stays unchecked, and enters Sol.
 Partial or inconclusive outcomes remain separate unresolved work.
 
 Canonical fingerprints determine agreement, independently of names. Matching
-entries are marked `checked`. Valid full-text Terra corrections replace that
-paper's Luna inventory, and new/corrected entries stay
-`unchecked`. References from other papers are preserved; entries with no
+theories are marked `checked`. Valid full-text Terra corrections replace that
+paper's Luna inventory, and new/corrected theories stay
+`unchecked`. References from other papers are preserved; theories with no
 remaining references are withdrawn. Terra skips also remain in the Sol queue,
 so a deletion cannot evade later review. Invalid or incomplete results retain
 the working inventory and remain unchecked in a separate Terra retry queue.
@@ -152,18 +123,18 @@ whereas `reviewed_papers` and the review queues count distinct latest receipts.
 The Terra chat has an hourly supervision heartbeat. Its operational instructions
 and deduplicated health/restart history live in the active run's `supervisor/`
 directory. It checks real ownership and progress, safely resumes already
-authorized work with the same sixteen-worker entries-only settings, and respects
+authorized work with the same sixteen-worker theories-only settings, and respects
 STOP/backoff/access limits. Healthy checks and routine bounded recovery stay
 quiet. New retry passes and Sol work still require explicit authorization.
 
 `atlas/extraction_reviews.json` stores review flags separately from physics
-identity, keyed by paper and entry fingerprint. Problem and mechanism
-associations are separate from entry review. Terra neither compares nor certifies
+identity, keyed by paper and theory fingerprint. Problem and mechanism
+associations are separate from theory review. Terra neither compares nor certifies
 the Luna associations. Original Luna receipts and evidence are preserved;
 associations attach only to the same canonical inventory with a current paper
 reference. Claims for replaced/withdrawn inventories remain in `detached_models`
 for a later Luna annotation pass, rather than transferring to a different model.
-Only applied Luna/Terra model-inventory disagreements enter the deferred Sol
+Only applied Luna/Terra theory-inventory disagreements enter the deferred Sol
 queue. Annotation quality flags stay on Luna's layer; an unchecked
 flag alone does not imply Sol eligibility. `status --queue` lists `terra_retry_queue` and `sol_queue`
 separately, with disjoint membership. `needs_terra_retry`, `needs_sol` and
@@ -176,7 +147,7 @@ launch Sol or publish the working catalogue.
 
 Completed worker rows are journaled immediately, before catalogue application.
 An independent writer applies batches while the coordinator refills its sixteen
-model slots. Dispatch uses a consistent saved baseline when the shared writer
+theory slots. Dispatch uses a consistent saved baseline when the shared writer
 lock is busy; application rechecks the live paper inventory before replacing it.
 At most four times the worker count may be active or awaiting application, so a
 blocked writer cannot create an unbounded queue of paid results. The writer loads
@@ -197,7 +168,7 @@ requires a concrete reason. These are extraction metadata in compact run
 receipts and the literature-link store, never part of the gauge–matter
 specification or its fingerprint. Confidence is not a calibrated probability.
 Older completed calls retain null confidence with `not_reported`; no confidence
-is inferred retroactively. Automatic quality flags also identify invalid model
+is inferred retroactively. Automatic quality flags also identify invalid theory
 output, unresolved extraction, partial text, ambiguous attribution and failed
 quotation/locator checks. A high self-rating cannot clear those flags.
 
@@ -211,12 +182,12 @@ instead of consuming another model call on the same missing source. Terra gets
 the paper and conventions independently, without Luna's answer. Every selected
 paper gets at most one Terra attempt; terminal outcomes are preserved on resume.
 
-Compact comparisons record model fingerprints, problem/mechanism link sets,
+Compact comparisons record theory fingerprints, problem/mechanism link sets,
 measured tokens and the reason for selection. Agreement measures agreement,
 not accuracy against an expert reference. A high-confidence Terra result that
-passes the same checks can recover a failed extraction or a model missed by a
+passes the same checks can recover a failed extraction or a theory missed by a
 skip. Disagreement with an existing inventory or its applications is flagged
-for reconciliation; conflicting spectra are not silently combined. Both model
+for reconciliation; conflicting spectra are not silently combined. Both theory
 attempts remain traceable, and raw provider responses are removed after the
 comparison or recovery is durable. Retained corpus TeX is never removed.
 
@@ -325,7 +296,7 @@ python3 -m bsm_atlas harvest cleanup .harvest/example/run --write
 Cleanup takes the run lock, never removes running or unprocessed jobs, verifies
 ingested results against receipts and catalogue references, and does not follow
 symlinks. `--discard-uningested` explicitly retires terminal pilot/unimported
-outputs without adding models. After payload removal, a deliberate new extraction
+outputs without adding theories. After payload removal, a deliberate new extraction
 requires a fresh run and fresh paper retrieval; it cannot recover the deleted
 response. Historical pilot records retain measured outcomes and hashes, not raw
 worker payloads. Citation-ranking metadata is separate from paper full text.
@@ -333,7 +304,7 @@ worker payloads. Citation-ranking metadata is separate from paper full text.
 The source caches and raw outputs described below exist only during processing;
 legacy instructions for inspecting/reimporting them apply before compaction.
 
-The batch coordinator gives each worker one versioned paper and the atlas conventions. Workers extract gauge–matter specifications; code normalizes and validates their output, reconciles exact canonical duplicates, and writes the entries automatically through one serialized catalogue writer. There is no proposal table, second model pass or approval gate.
+The batch coordinator gives each worker one versioned paper and the atlas conventions. Workers extract gauge–matter specifications; code normalizes and validates their output, reconciles exact canonical duplicates, and writes the theories automatically through one serialized catalogue writer. There is no proposal table, second model pass or approval gate.
 
 The existing `papers` records also track extraction progress. Paper text, worker responses, usage and import receipts remain local working files under a run directory, not additional database tables or a published exclusion log.
 
@@ -341,20 +312,20 @@ The existing `papers` records also track extraction progress. Paper text, worker
 
 Normal expansion takes only paper versions absent from `papers`. It checks the versioned arXiv identifier before retrieving full text and again before dispatching a prepared paper to a worker. Every recorded version is skipped, including papers whose earlier extraction failed or remained unresolved. A different ranking does not change this rule. The private job state `already_recorded` distinguishes reuse from a worker's scientific `skip` response; it consumes no model call.
 
-`extraction_status` is informational: `not_started` means no completed attempt is established, `complete` means a structurally valid response returned entries or no eligible model, and `unresolved` covers failed calls, unavailable sources and invalid responses. Missing status on a legacy bibliography record means `not_started`. Presence in `papers`, not this status, controls normal admission. A new arXiv version has a separate identity.
+`extraction_status` is informational: `not_started` means no completed attempt is established, `complete` means a structurally valid response returned theories or no eligible theory, and `unresolved` covers failed calls, unavailable sources and invalid responses. Missing status on a legacy bibliography record means `not_started`. Presence in `papers`, not this status, controls normal admission. A new arXiv version has a separate identity.
 
-After an attempt, the coordinator records bibliography and status and immediately ingests valid entries. Invalid or unresolved output adds no model. Status survives deletion of temporary source files. Old failures are retried only through a separate explicit `prepare ... --resume --retry` / `run ... --retry --execute` operation on their original run, never as a side effect of a new expansion.
+After an attempt, the coordinator records bibliography and status and immediately ingests valid theories. Invalid or unresolved output adds no theory. Status survives deletion of temporary source files. Old failures are retried only through a separate explicit `prepare ... --resume --retry` / `run ... --retry --execute` operation on their original run, never as a side effect of a new expansion.
 
-Backfill an existing saved run without making model calls or adding model entries:
+Backfill an existing saved run without making model calls or adding theories:
 
 ```sh
 python3 -m bsm_atlas harvest sync-status .harvest/pilot --manifest papers.json
 python3 -m bsm_atlas harvest sync-status .harvest/pilot --manifest papers.json --write
 ```
 
-The first command previews changes. The optional original manifest supplies bibliography for papers whose retrieval failed before text was cached. Backfill checks source hashes and entry structure, retains existing paper IDs and writes paper progress atomically. To import the model entries from a saved run, use `harvest ingest ... --write`; this runs code only, not another model. Run `make build` after a batch to refresh the generated SQLite and website data; extraction does not deploy the website.
+The first command previews changes. The optional original manifest supplies bibliography for papers whose retrieval failed before text was cached. Backfill checks source hashes and theory structure, retains existing paper IDs and writes paper progress atomically. To import the theories from a saved run, use `harvest ingest ... --write`; this runs code only, not another model. Run `make build` after a batch to refresh the generated SQLite and website data; extraction does not deploy the website.
 
-Harvest complete source-defined gauge–matter inventories under extraction scope `gauge-matter-inventory-4`, including unified models and independent SM-neutral sectors. For the latter, append the fixed full SM spectator inventory with trivial cross-representations and zero cross-charges, and identify that completion as an atlas convention in the reason and source locators. An explicit SM portal or repeated SM field table is not required. Higher-dimensional mass operators do not exclude a complete inventory, and their unspecified UV mediators must not be invented. Operator lists, Wilson coefficients, EFT cutoffs and mass-generation mechanisms do not distinguish entries; SM-only operator studies add no BSM slot. Keep source regimes separate, do not complete a partial SM calculation by relabeling it as a new neutral sector, and do not guess unread facts or unspecified new-sector field inventory. Genuinely open Abelian charges and an omitted SM Higgs sector may use explicit integer-parameter completions, with structured assumed_parts marking the exact added factors, rows and representation cells. Worker coordinates refer to the submitted specification; the writer traces them to canonical coordinates, retaining assumed copy counts through row merging and normalization. Flags are stored on each paper–model association, outside mathematical identity; free-text assumption notes are not used. Empty flag lists are an assessed source-complete inventory, while an absent legacy assessment remains unassessed. The entry completion_assumed flag is derived from its assessed references. These are extraction instructions, not a mandatory SM-fingerprint rejection rule. New runs hash the revised context; existing frozen runs retain their original scope and must not be silently upgraded. Extraction and model-inventory review must use matching scope revisions. Before supplying new-scope entries, finish or drain an older following review and start a review batch with the matching revised prompt; do not let the old admission rules remove newly eligible inventories.
+Harvest complete source-defined gauge–matter inventories under extraction scope `gauge-matter-inventory-4`, including unified theories and independent SM-neutral sectors. For the latter, append the fixed full SM spectator inventory with trivial cross-representations and zero cross-charges, and identify that completion as an atlas convention in the reason and source locators. An explicit SM portal or repeated SM field table is not required. Higher-dimensional mass operators do not exclude a complete inventory, and their unspecified UV mediators must not be invented. Operator lists, Wilson coefficients, EFT cutoffs and mass-generation mechanisms do not distinguish theories; SM-only operator studies add no BSM slot. Keep source regimes separate, do not complete a partial SM calculation by relabeling it as a new neutral sector, and do not guess unread facts or unspecified new-sector field inventory. Genuinely open Abelian charges and an omitted SM Higgs sector may use explicit integer-parameter completions, with structured assumed_parts marking the exact added factors, rows and representation cells. Worker coordinates refer to the submitted specification; the writer traces them to canonical coordinates, retaining assumed copy counts through row merging and normalization. Flags are stored on each paper–theory association, outside mathematical identity; free-text assumption notes are not used. Empty flag lists are an assessed source-complete inventory, while an absent legacy assessment remains unassessed. The theory completion_assumed flag is derived from its assessed references. These are extraction instructions, not a mandatory SM-fingerprint rejection rule. New runs hash the revised context; existing frozen runs retain their original scope and must not be silently upgraded. Extraction and theory-inventory review must use matching scope revisions. Before supplying new-scope theories, finish or drain an older following review and start a review batch with the matching revised prompt; do not let the old admission rules remove newly eligible inventories.
 
 ## Prepare a batch
 
@@ -374,7 +345,7 @@ python3 -m bsm_atlas harvest prepare papers.json --run-dir .harvest/pilot
 
 Preparation makes no model calls. It fetches version-matched metadata and full TeX source, with arXiv HTML as a fallback. Requests are serialized and spaced at least three seconds apart. Run only one fetcher across the machines you control; large arXiv sweeps should use bulk data rather than the per-paper endpoints. An abstract is never substituted for unavailable full text. Source archives are read in memory; no archive paths are extracted and no TeX is executed.
 
-Workers receive cleaned source, not PDFs or figure images. The TeX preparer selects one main document and follows literal local includes, including nonstandard filename extensions. It preserves mathematical definitions, equations, tables, prose, appendices, captions and labels. Comments, bibliography entries, graphic inclusions, drawing code, inactive literal conditional branches and content after the document ends are omitted. Unreferenced source files are not concatenated into the worker input. Necessary local definition files remain available; arbitrary TeX execution, dynamic includes and ambiguous main documents are not guessed. Unsupported sources are flagged for separate handling.
+Workers receive cleaned source, not PDFs or figure images. The TeX preparer selects one main document and follows literal local includes, including nonstandard filename extensions. It preserves mathematical definitions, equations, tables, prose, appendices, captions and labels. Comments, bibliography theories, graphic inclusions, drawing code, inactive literal conditional branches and content after the document ends are omitted. Unreferenced source files are not concatenated into the worker input. Necessary local definition files remain available; arbitrary TeX execution, dynamic includes and ambiguous main documents are not guessed. Unsupported sources are flagged for separate handling.
 
 The private `source.raw.txt` cache retains the original text-only source members, without binary figures. `source.json` records the selected main file, included files, omissions, cleaner version and raw/cleaned hashes. `paper.txt` is the cleaned worker input; both texts remain available for optional diagnostics. HTML fallback likewise omits the bibliography while retaining mathematical text and captions. These are run artifacts, not additional atlas tables.
 
@@ -415,7 +386,19 @@ A worker returns one of the following outcomes, always with a nonempty reason id
 - `skip`: no complete usable BSM specification is established in the supplied paper.
 - `retry`: text or assignments remain unresolved. Network errors, timeouts and process failures are also retriable, not scientific exclusions.
 
-A paper studying an existing model is useful: ingestion attaches its reference to that model. Workers retain exact rational source charges or source-named integer-polynomial families; normalization is done by code. The working output encodes each specification as `specification_json` so structured output can accommodate factor and parameter dictionaries; it is parsed and strictly validated before automatic ingestion.
+A paper studying an existing theory is useful because ingestion attaches its
+reference to that theory. Workers retain exact rational charges or source-named
+integer-polynomial families. Encode the component inventory as
+`specification_json` and the full spacetime algebra as `spacetime_json`.
+For Poincaré the latter encodes `{"algebra":"Poincaré"}`. For supersymmetry,
+encode `{"algebra":"super-Poincaré","N":1}` with the source-supported N.
+Return only theories with a definite spacetime assignment. Record any
+reason for skipping or retrying in the extraction outcome. Use the algebra acting on the complete inventory,
+including spectators. Check the multiplets against the propagating
+components and keep the `(j_L,j_R)` labels in the component inventory. Different
+vacua of the same assignment reuse the theory. The writer normalizes and
+validates the submitted data before ingestion. See the
+[spacetime conventions](atlas/FIELD_CONTENT_CONVENTIONS.md#spacetime-algebra-and-field-representations).
 
 Recorded papers are not rerun automatically, regardless of whether extraction succeeded. Use `run ... --retry --execute` for a deliberate follow-up of failed or invalid attempts in their original run. Retry missing downloads with `prepare ... --resume --retry` first. There are no automatic model retries that could silently multiply usage.
 
@@ -432,7 +415,7 @@ INSPIRE category order is not used to infer it. Cross-listed-only papers are
 passed over and replaced by the next eligible works until the requested count
 is reached. Missing or ambiguous primary-category metadata blocks selection
 rather than being guessed. These are metadata checks, not additional model calls.
-Existing entries and already-running frozen batches are unchanged.
+Existing theories and already-running frozen batches are unchanged.
 
 For age/era-adjusted ordering of new papers, use:
 
@@ -511,7 +494,7 @@ make check
 
 Inspection is optional and read-only. `ingest` previews saved valid results; `--write` imports them without an approval record or another model pass. The writer registers missing papers, merges exact canonical duplicates and validates all four derived views before atomically replacing the source. Existing paper IDs are reused. A colliding model URL slug is disambiguated using its canonical fingerprint; a name never defines mathematical identity. Re-ingestion is idempotent. A failure before source replacement leaves the entire catalogue unchanged.
 
-Single-entry and batch writers use the same OS-backed lock on macOS/Linux. Production expansion serializes competing writes; other commands fail explicitly on a held lock rather than overwriting another process's update. Invalid and retriable results never add model entries. Small private `ingestion.json` receipts record imported result hashes and canonical entry IDs; they are not another database or approval layer. Legacy approval files do not control intake. `--rebuild` regenerates website and SQLite/CSV/JSON exports after writing the source; if export fails, the command reports that the source was saved and asks you to rerun `make build`.
+Single-theory and batch writers use the same OS-backed lock on macOS/Linux. Production expansion serializes competing writes; other commands fail explicitly on a held lock rather than overwriting another process's update. Invalid and retriable results never add theories. Small private `ingestion.json` receipts record imported result hashes and canonical theory IDs; they are not another database or approval layer. Legacy approval files do not control intake. `--rebuild` regenerates website and SQLite/CSV/JSON exports after writing the source; if export fails, the command reports that the source was saved and asks you to rerun `make build`.
 
 `--source another-catalogue.json` supports isolated rehearsals; it cannot be combined with `--rebuild`. The coordinator never commits, pushes or deploys automatically.
 
@@ -605,7 +588,7 @@ attempt excludes the paper. The saved selection records the original failure
 receipt and the prepared-source fingerprint; source changes prevent dispatch.
 The run retains original attempts, uses Luna at medium effort and shares the
 sixteen-call Luna limit. It performs one call per selected paper, reconciles valid
-models through the existing canonical intake, and does not retry terminal jobs.
+theories through the existing canonical intake, and does not retry terminal jobs.
 
 TeX preparation follows literal paper dependencies, preserves local package
 definitions as unexecuted source text, and recognizes legacy bibliography
@@ -645,9 +628,9 @@ constructs stay deferred. Original source files are never rewritten.
 
 `bsm_atlas.reingest` processes the retained primary-hep-ph versions into a
 separate working catalogue. It reuses the joint extraction prompt, response
-schema, canonical validator and intake code, including model-specific literature
+schema, canonical validator and intake code, including theory-specific literature
 connections. A rerun does not overwrite the original pass or feed new-scope
-entries into an older review process.
+theories into an older review process.
 
 One owned Codex app-server handles independent, ephemeral paper contexts using
 the existing ChatGPT login. Luna runs at the configured effort (`--reasoning high` for the current full rerun), with tools disabled.

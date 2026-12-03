@@ -1,4 +1,4 @@
-"""Literature authors and their distinct atlas entries, without activity history."""
+"""Literature authors and their distinct Atlas theories, without activity history."""
 from collections import defaultdict
 import unicodedata
 

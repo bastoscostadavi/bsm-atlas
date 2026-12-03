@@ -112,11 +112,18 @@ class CatalogueTests(unittest.TestCase):
     def test_source_and_derived_scope(self):
         self.assertEqual(set(SOURCE),{'schema_version','papers','entries'})
         for e in SOURCE['entries']:
-            self.assertLessEqual(set(e),{'id','name','specification','references','aliases','completion_assumed','contributions'})
+            self.assertLessEqual(set(e),{'id','name','specification','references','aliases','completion_assumed','contributions','spacetime'})
             self.assertEqual(normalize(e['specification']),e['specification'])
             exported=next(x for x in DATA['entries'] if x['id']==e['id'])
             self.assertEqual(exported['specification'],e['specification'])
             self.assertEqual(identity(e['specification'])['fingerprint'],exported['identity']['fingerprint'])
+            self.assertIn(exported['spacetime']['algebra'], {'Poincaré', 'super-Poincaré'})
+            self.assertNotIn('note', exported['spacetime'])
+            if 'spacetime' in e:
+                self.assertEqual({key: value for key, value in exported['spacetime'].items() if key != 'multiplets'},
+                                 {key: value for key, value in e['spacetime'].items() if key != 'note'})
+            if exported['spacetime']['algebra'] == 'super-Poincaré':
+                self.assertEqual(len(exported['spacetime']['multiplets']), len(exported['regime']['superRows']))
             for row in e['specification']['matter']:
                 self.assertEqual(set(row),{'lorentz','reality','copies','gauge_representations'})
             for row in exported['regime']['rows']:
@@ -288,7 +295,10 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(con.execute('PRAGMA integrity_check').fetchone()[0],'ok')
             self.assertEqual(con.execute('PRAGMA foreign_key_check').fetchall(),[])
             tables={r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-            self.assertEqual(tables,{'metadata','papers','entries','aliases','entry_papers','gauge_factors','matter','matter_representations','entry_parameters','entry_constraints','semisimple_algebras','full_gauge_algebras','nonabelian_cores','entry_properties','entry_contributions','authors','entry_authors'})
+            self.assertEqual(tables,{'metadata','papers','entries','aliases','entry_papers','gauge_factors','matter','matter_representations','entry_parameters','entry_constraints','semisimple_algebras','full_gauge_algebras','nonabelian_cores','entry_properties','entry_spacetime','entry_contributions','authors','entry_authors'})
+            stored_spacetime = {key: json.loads(value) for key, value in
+                                con.execute('SELECT entry_id,assignment_json FROM entry_spacetime')}
+            self.assertEqual(stored_spacetime, {entry['id']:entry['spacetime'] for entry in DATA['entries']})
             views={r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='view'")}
             self.assertEqual(views,{'entry_layers','entry_identity'})
             self.assertEqual([r[1] for r in con.execute('PRAGMA table_info(matter)')],['entry_id','row_id','lorentz_json','reality','copies'])
@@ -324,7 +334,10 @@ class CatalogueTests(unittest.TestCase):
         with (ROOT/'website/downloads/field-catalogue.csv').open(newline='') as stream:
             rows=list(csv.DictReader(stream))
         self.assertEqual(len(rows),len(DATA['entries']))
-        for row in rows:self.assertEqual(json.loads(row['specification_json']),ENTRIES[row['entry_id']]['specification'])
+        spacetime = {entry['id']:entry['spacetime'] for entry in DATA['entries']}
+        for row in rows:
+            self.assertEqual(json.loads(row['specification_json']),ENTRIES[row['entry_id']]['specification'])
+            self.assertEqual(json.loads(row['spacetime_json']),spacetime[row['entry_id']])
         for kind,file in [('cores','nonabelian-cores'),('semisimpleAlgebras','semisimple-algebras'),('fullAlgebras','full-gauge-algebras')]:
             with (ROOT/'website/downloads'/str(file+'.csv')).open(newline='') as stream:rows=list(csv.DictReader(stream))
             self.assertEqual(len(rows),len(DATA[kind]))

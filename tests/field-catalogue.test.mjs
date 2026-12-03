@@ -19,25 +19,24 @@ assert(findEntries(data,{paper:'P15'}).length>=3);
 assert.equal(findEntries(data,{paper:'R01'}).length,0);
 // Property ranges use inclusive exact integers; missing counts never match.
 const propertyEntries=[
- {id:'lower',propertySummary:{perturbative:'cancels',total:60,physical:34}},
- {id:'upper',propertySummary:{perturbative:'cancels',total:80,physical:56}},
- {id:'outside',propertySummary:{perturbative:'cancels',total:90,physical:57}},
- {id:'anomalous',propertySummary:{perturbative:'nonzero',total:70,physical:40}},
- {id:'missing',propertySummary:{perturbative:'cancels',total:65}},
+ {id:'lower',propertySummary:{perturbative:'cancels',total:60}},
+ {id:'upper',propertySummary:{perturbative:'cancels',total:80}},
+ {id:'outside',propertySummary:{perturbative:'cancels',total:90}},
+ {id:'anomalous',propertySummary:{perturbative:'nonzero',total:70}},
+ {id:'missing',propertySummary:{perturbative:'cancels'}},
  {id:'conditional',propertySummary:{perturbative:'conditions_not_resolved'}},
- {id:'large',propertySummary:{perturbative:'cancels',physical:'9007199254740993'}}];
+ {id:'large',propertySummary:{perturbative:'cancels',total:'9007199254740993'}}];
 const propertyIds=filters=>Array.from(findEntries({entries:propertyEntries},filters),e=>e.id);
-assert.deepEqual(propertyIds({physicalMin:'34',physicalMax:'56'}),['lower','upper','anomalous']);
-assert.deepEqual(propertyIds({anomalyFree:'1',physicalMin:'34',physicalMax:'56'}),['lower','upper']);
+assert.deepEqual(propertyIds({totalMin:'60',totalMax:'80'}),['lower','upper','anomalous']);
+assert.deepEqual(propertyIds({anomalyFree:'1',totalMin:'60',totalMax:'80'}),['lower','upper']);
 assert.deepEqual(propertyIds({anomalyFree:'0'}),['anomalous']);
 assert(!context.FieldCatalogue.matchesProperties({propertySummary:{perturbative:'conditions_not_resolved'}},{anomalyFree:'0'}));
 assert(!context.FieldCatalogue.matchesProperties({propertySummary:{}},{anomalyFree:'0'}));
-assert.deepEqual(propertyIds({totalMin:'65',totalMax:'80',physicalMax:'56'}),['upper','anomalous']);
-assert.deepEqual(propertyIds({physicalMin:'56',physicalMax:'56'}),['upper']);
-assert.deepEqual(propertyIds({physicalMin:'56',physicalMax:'34'}),[]);
-assert.deepEqual(propertyIds({physicalMin:'9007199254740993',physicalMax:'9007199254740993'}),['large']);
-assert(!context.FieldCatalogue.matchesProperties({properties:{parameters:{physical:{status:'not_computed',value:40}}}},{physicalMin:'34'}));
-assert(context.FieldCatalogue.matchesProperties({properties:{anomalies:{perturbative:{status:'cancels'}},parameters:{physical:{status:'certified',value:40}}}},{anomalyFree:'1',physicalMin:'34',physicalMax:'56'}));
+assert.deepEqual(propertyIds({totalMin:'80',totalMax:'80'}),['upper']);
+assert.deepEqual(propertyIds({totalMin:'80',totalMax:'60'}),[]);
+assert.deepEqual(propertyIds({totalMin:'9007199254740993',totalMax:'9007199254740993'}),['large']);
+assert(!context.FieldCatalogue.matchesProperties({properties:{parameters:{total:{status:'not_computed',value:null}}}},{totalMin:'60'}));
+assert(context.FieldCatalogue.matchesProperties({properties:{anomalies:{perturbative:{status:'cancels'}},parameters:{total:{status:'computed',value:70}}}},{anomalyFree:'1',totalMin:'60',totalMax:'80'}));
 assert(findEntries(data,{q:'singlet'}).length>0);
 assert(findEntries(data,{q:'vector-like'}).length>0);
 assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');
@@ -115,29 +114,27 @@ assert.equal(findPapers(bibliography,{q:'rene',year:'2020'})[0],bibliography[2])
 assert.equal(findPapers(bibliography,{q:'gauge',year:'1992'}).length,0);
 const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,{setAttribute(name,value){this[name]=value;}});return nodes.get(id);}};
 const app=create(data,document),content=()=>nodes.get('view-content').innerHTML,results=()=>nodes.get('model-entries').innerHTML;
-context.location.hash='#entries?anomalyFree=1&totalMin=0&physicalMin=34&physicalMax=56';app.route();app.render();
-assert.equal(app.state.physicalMin,'34');assert.equal(app.state.physicalMax,'56');assert.equal(app.state.totalMin,undefined);
+context.location.hash='#entries?anomalyFree=1&totalMin=60&totalMax=80';app.route();app.render();
+assert.equal(app.state.totalMin,'60');assert.equal(app.state.totalMax,'80');
 assert(content().includes('<option value="1" selected>Yes</option>'));
-assert(!content().includes('id="totalMin"'));
-assert(!content().includes('Renormalizable operators'));
+assert(content().includes('<legend>Renormalizable operators</legend>'));
 assert(content().includes('class="property-choices"'));
 assert(content().indexOf('id="semisimple-only"')>content().indexOf('id="property-filter-form"'));
-assert(content().includes('id="physicalMin" placeholder="Min" value="34"'));
+assert(content().includes('id="totalMin" placeholder="Min" value="60"'));
 assert(content().includes('Filters · 2'));
 assert(content().includes('>Authors · CSV</strong>'));
 assert(content().includes('href="downloads/authors.csv" download'));
-assert(content().includes('>Entry authors · CSV</strong>'));
+assert(content().includes('>Theory authors · CSV</strong>'));
 assert(content().includes('href="downloads/entry-authors.csv" download'));
-app.url();assert(context.location.hash.includes('physicalMin=34&physicalMax=56'));
-assert(!context.location.hash.includes('totalMin'));
-assert(nodes.get('nav-forces').href.includes('physicalMin=34'));
+app.url();assert(context.location.hash.includes('totalMin=60&totalMax=80'));
+assert(nodes.get('nav-forces').href.includes('totalMin=60'));
 context.location.hash='#entries?anomalyFree=0';app.route();app.render();
 assert.equal(app.state.anomalyFree,'0');
 assert(content().includes('<option value="0" selected>No</option>'));
 app.url();assert(context.location.hash.includes('anomalyFree=0'));
 assert(context.FieldCatalogue.findEntries(data,app.state).every(e=>e.properties.anomalies.perturbative.status==='nonzero'));
 context.location.hash='#entries';app.route();
-assert.equal(app.state.physicalMin,'');assert.equal(app.state.anomalyFree,'');
+assert.equal(app.state.totalMin,'');assert.equal(app.state.anomalyFree,'');
 const viewTitles={
  algebras:'Forces',
  'full-algebras':'Forces',
@@ -224,17 +221,8 @@ assert(results().includes('data-properties="vlq-t-singlet"'));
 const beforeProperties=structuredClone(app.state),beforePropertiesHash=context.location.hash;
 app.state.panel='properties';app.render();
 assert(results().includes('<dt>Perturbative anomalies</dt>'));
-assert(results().includes('Physical parameters'));
-for(const [reason,label] of [
- ['Character multiplication exceeds the exact operation budget.','Character-operation limit reached'],
- ['Exact symbolic orbit elimination exceeded its time budget.','Symbolic time limit reached'],
- ['The recorded spectrum has a nonzero perturbative anomaly.','Not assigned: perturbative anomaly'],
- ['Only four-dimensional scalars and left-handed Weyl matter are supported.','Outside current counting scope'],
- ['Selected coupling subspace did not saturate the full orbit bound.','Orbit rank not established']]){
- const markup=context.FieldCatalogue.propertiesPanel({properties:{anomalies:{perturbative:{status:'unsupported',checks:[]}},parameters:{total:{status:'not_computed',reason},physical:{status:'not_computed',value:null}}}});
- assert(markup.includes('<dt>Physical parameters</dt>'));assert(markup.includes(label));
- assert(markup.includes('title="'+reason+'"'));
-}
+assert(results().includes('<dt>Renormalizable operators</dt>'));
+assert.equal((results().match(/<dt>/g)||[]).length,2);
 assert(!results().includes('Not computed'));
 assert(!results().includes('<dt>Global anomalies</dt>'));
 assert(results().includes('class="entry-detail entry-properties"'));
@@ -249,16 +237,15 @@ context.location.hash='#properties';app.route();app.render();
 assert.equal(app.state.view,'conventions');
 assert.equal(app.state.conventionsSection,'properties');
 assert.equal(nodes.get('page-title').textContent,'Conventions');
-for(const title of ['Perturbative anomalies','Renormalizable operators','Physical parameters'])assert(content().includes('<h3>'+title+'</h3>'));
+for(const title of ['Perturbative anomalies','Renormalizable operators'])assert(content().includes('<h3>'+title+'</h3>'));
 assert.equal((content().match(/<h2(?:\s[^>]*)?>/g)||[]).length,5);
 assert(content().includes('id="notation-heading">Notation</h2>'));
-assert(content().includes('id="model-properties-heading">Model properties</h2>'));
-assert(content().includes('Reference checks of renormalizable operator and physical parameter counts'));
-assert(content().includes('<td>61</td><td>19</td>'));
+assert(content().includes('id="model-properties-heading">Theory properties</h2>'));
+assert(content().includes('Reference checks of renormalizable operator counts'));
+assert(content().includes('<td>61</td>'));
 assert(!content().includes('<h2>Global anomalies</h2>'));
 assert(!content().includes('In the matter table, a scalar is'));
-assert(content().includes('Each displayed value comes from an exact calculation of this rank'));
-assert.equal((content().match(/<math display="block"/g)||[]).length,5);
+assert.equal((content().match(/<math display="block"/g)||[]).length,4);
 assert(!content().includes('Global anomalies'));
 assert(!content().includes('Not computed'));
 assert(!content().includes('Scope and unavailable results'));
@@ -270,6 +257,13 @@ assert(results().includes('aria-label="References for Standard Model with a vect
 assert(results().includes('>References ('+referenceCount('vlq-t-singlet')+') −</button>'));
 assert.equal((results().match(/data-open=/g)||[]).length,1);
 app.state.q='nmssm-matter';app.state.open='nmssm-matter';app.render();
+assert(results().includes('𝒩 = 1 super-Poincaré'));
+assert(results().includes('aria-label="Matter supermultiplets of NMSSM"'));
+assert(!results().includes('Gauge vector'));
+assert(results().includes('>Chiral</span>'));
+assert(results().includes('title="Lowest helicity −½, two irreducible representations"'));
+assert(!results().includes('<summary>Component fields</summary>'));
+assert(!results().includes('>(½, 0)</span>'));
 assert(results().includes('>References ('+referenceCount('nmssm-matter')+') −</button>'));
 assert(!results().includes('Oldest first'));
 assert(!results().includes('reference-order'));
@@ -278,6 +272,18 @@ assert(results().indexOf('hep-ph/9212278v1')<results().indexOf('0910.1785v5'));
 assert(results().includes('<time datetime="1992-12">Dec 1992</time>'));
 assert(results().includes('<time datetime="2009-10">Oct 2009</time>'));
 assert(results().indexOf('class="representation-matrix')<results().indexOf('class="reference-list"'));
+app.state.q='so10-n4-vector-zero-modes';app.state.open='so10-n4-vector-zero-modes';app.render();
+assert(results().includes('𝒩 = 4 super-Poincaré'));
+assert(results().includes('No matter fields.'));
+assert(!results().includes('<summary>Component fields</summary>'));
+app.state.q='n2-standard-model-four-higgs-doublets';app.state.open='n2-standard-model-four-higgs-doublets';app.render();
+assert(results().includes('𝒩 = 2 super-Poincaré'));
+assert(results().includes('title="Full hypermultiplet">(−½, 2)</span>'));
+app.state.q='mssm-three-dynamical-phases-eft';app.state.open='mssm-three-dynamical-phases-eft';app.render();
+assert(results().includes('class="matrix-algebra">Poincaré'));
+assert(!results().includes('R<sub>MSSM</sub>'));
+assert(!results().includes('The phase-relaxation EFT promotes'));
+app.state.q='nmssm-matter';app.state.open='nmssm-matter';app.render();
 const completionId=completionFixture.data.entries[0].id;
 const completionApp=create(completionFixture.data,document);
 Object.assign(completionApp.state,{browse:'entries',open:completionId,panel:'references'});completionApp.render();
@@ -319,16 +325,22 @@ assert(!content().includes('id="problem-filter"'));
 context.location.hash='#notation';app.route();app.render();
 assert.equal(app.state.view,'conventions');assert.equal(app.state.conventionsSection,'notation');
 for(const phrase of ['Bourbaki','all-zero labels denote a singlet','left-handed fields','negates its u(1) charges','Scalars count irreducible real gauge modules','three generations, not 6','Symbolic charge families','descending lexicographic order','we do not try to prove that differently written domains','SM matter table','MSSM matter table'])assert(content().includes(phrase),phrase);
+const susyNotation=content().split('<h3>Supersymmetry</h3>')[1];
+assert(susyNotation?.includes('super-Poincaré algebra for the whole field assignment'));
+assert(susyNotation.includes('<strong>Chiral</strong> denotes (−½, 2)'));
+assert(content().includes('<strong>Fermion</strong> means a left-handed Weyl fermion (½, 0)'));
+assert(susyNotation.includes('R<sub>MSSM</sub>'));
+assert(susyNotation.includes('id="mssm-reference"'));
 assert(content().includes('([0,1], [0]; -4)'));
 assert(!content().includes('id="notation-guide"'));
 assert(content().includes('data-conventions-section="authors"'));
-assert(content().includes('This convention does not establish who first proposed the model.'));
+assert(content().includes('This convention does not establish who first proposed the theory.'));
 app.url();assert.equal(context.location.hash,'#conventions/notation');
 for(const [route,section] of [['#conventions',''],['#conventions/notation','notation'],['#conventions/properties','properties'],['#conventions/authors','authors'],['#conventions/problems','problems'],['#conventions/mechanisms','mechanisms']]){
  context.location.hash=route;app.route();app.render();
  assert.equal(app.state.view,'conventions');assert.equal(app.state.conventionsSection,section);
  assert(content().includes('id="notation"'));assert(content().includes('id="model-properties"'));
- assert.deepEqual(Array.from(content().matchAll(/<summary><h2[^>]*>([^<]+)<\/h2><\/summary>/g),m=>m[1]),['Notation','Model properties','Authors','Problems','Mechanisms']);
+ assert.deepEqual(Array.from(content().matchAll(/<summary><h2[^>]*>([^<]+)<\/h2><\/summary>/g),m=>m[1]),['Notation','Theory properties','Authors','Problems','Mechanisms']);
  if(!section)assert.equal((content().match(/data-conventions-section="[^"]+" open/g)||[]).length,0);
  else assert(content().includes('data-conventions-section="'+section+'" open'));
  app.url();assert.equal(context.location.hash,route);
@@ -349,7 +361,7 @@ assert.equal((content().match(/class="paper-item"/g)||[]).length,20);
 assert(content().includes('1–20 of 100 papers'));
 assert(content().includes('Page 1 of 5'));
 assert(content().includes('href="#sources?search=example&amp;page=2" rel="next"'));
-assert(content().includes('href="#entry/'+manyEntry.id+'"'));
+assert(content().includes('href="#theory/'+manyEntry.id+'"'));
 assert(content().indexOf('2001.00001v1')<content().indexOf('2001.00020v1'));
 assert(!content().includes('2001.00021v1'));
 context.location.hash='#sources?search=example&year=2020&page=5';manyApp.route();manyApp.render();
@@ -375,7 +387,7 @@ assert.equal(manyApp.state.paperQuery,'');assert.equal(manyApp.state.paperYear,'
 assert(!content().includes('class="paper-item"'));
 const unlinked=create({...many,papers:[{...many.papers[0],entryIds:[],title:'<script>unsafe</script>'}]},document);
 unlinked.state.view='sources';unlinked.state.paperQuery='unsafe';unlinked.render();
-assert(content().includes('No linked atlas entries.'));
+assert(content().includes('No linked atlas theories.'));
 assert(content().includes('&lt;script&gt;unsafe&lt;/script&gt;'));
 assert(!content().includes('<script>'));
 app.state.view='atlas';app.render();
@@ -402,7 +414,7 @@ for(const [hash,browse] of [['#catalogue','algebras'],['#full-algebras?semisimpl
 }
 // The two navigation links always open a full view, clearing drill-down grouping.
 const menuHrefs=()=>['nav-forces','nav-matter'].map(id=>nodes.get(id).href);
-const menuTargets=['#full-algebras','#entries'];
+const menuTargets=['#full-algebras','#theories'];
 app.state.mode='dimensions';
 for(const hash of [
  '#full-algebra/2198b5a34a3b9308100b195aa59bd4e51b773bf46ce03c92905a34b6ca973c54',
@@ -413,7 +425,7 @@ for(const hash of [
   context.location.hash=target;app.route();app.render();
   for(const key of ['core','fullAlgebra','semisimple','open'])assert.equal(app.state[key],'');
  }
- assert.equal(nodes.get('result-count').textContent,data.entries.length+' entries');
+ assert.equal(nodes.get('result-count').textContent,data.entries.length+' theories');
 }
 context.location.hash='#full-algebra/'+smFull.id+'?q=vector-like&paper=P15&abelianRank=1&notation=compare';
 app.route();app.render();
@@ -426,12 +438,13 @@ for(const [i,href] of menuHrefs().entries()){
 context.location.hash='#algebra/'+smAlgebra+'?fullAlgebra='+smFull.id;
 app.route();app.render();assert(results().includes('fullAlgebra='+smFull.id));
 context.location.hash='#core/'+core+'?fullAlgebra='+smFull.id+'&notation=compare';
-app.route();app.render();assert.equal(nodes.get('result-count').textContent,findEntries(data,{core,fullAlgebra:smFull.id}).length+' entries');
+app.route();app.render();assert.equal(nodes.get('result-count').textContent,findEntries(data,{core,fullAlgebra:smFull.id}).length+' theories');
 assert.equal(app.state.mode,'compare');
 app.state.q='vector-like';app.url();app.route();
 assert.equal(app.state.core,core);assert.equal(app.state.fullAlgebra,smFull.id);assert.equal(app.state.q,'vector-like');
 context.location.hash='#entry/lns-single-singlet-quarks';app.route();assert.equal(app.state.open,'nmssm-matter');
-context.location.hash='#full-algebra/not-real';app.route();app.render();assert.equal(nodes.get('result-count').textContent,'0 entries');
+assert.equal(context.location.hash,'#theory/lns-single-singlet-quarks');
+context.location.hash='#full-algebra/not-real';app.route();app.render();assert.equal(nodes.get('result-count').textContent,'0 theories');
 context.location.hash='#about';app.route();assert.equal(app.state.view,'atlas');
 context.location.hash='#catalogue';
 // Direct navigation and semisimple toggles work alongside the entry controls.
@@ -472,7 +485,7 @@ uiNodes.get('view-content').events.get('click')(attributionClick);
 assert.equal(disclosure.state.panel,'overview');
 assert(!uiNodes.get('model-entries').innerHTML.includes('class="entry-detail entry-attribution"'));
 assert(!uiNodes.get('model-entries').innerHTML.includes('class="reference-list"'));
-assert(context.location.hash.includes('#entry/nmssm-matter'));
+assert(context.location.hash.includes('#theory/nmssm-matter'));
 const referenceClick={target:{closest(selector){return selector==='[data-open]'?{dataset:{open:'nmssm-matter'}}:null;}}};
 uiNodes.get('view-content').events.get('click')(referenceClick);
 assert.equal(disclosure.state.open,'nmssm-matter');
@@ -534,10 +547,10 @@ assert.equal(authorView.state.view,'authors');assert.equal(authorView.state.auth
 let authorHTML=uiNodes.get('view-content').innerHTML;
 assert(authorHTML.includes('&lt;Author&gt;'));assert(!authorHTML.includes('credits'));assert(!authorHTML.includes('paperCount'));assert(!authorHTML.includes('<Author>'));
 assert(authorHTML.includes('value="&lt;Name&gt;"'));assert(authorHTML.includes('href="#author/author-safe'));
-assert(authorHTML.includes('Authors of atlas entries.'));assert(authorHTML.includes('href="#conventions/authors"'));assert(!authorHTML.includes('id="entry-authors"'));assert(!authorHTML.includes('This convention does not establish who first proposed the model.'));assert(authorHTML.includes('placeholder="Author name"'));assert(!authorHTML.includes('About entry authors'));
+assert(authorHTML.includes('Authors of atlas theories.'));assert(authorHTML.includes('href="#conventions/authors"'));assert(!authorHTML.includes('id="entry-authors"'));assert(!authorHTML.includes('This convention does not establish who first proposed the theory.'));assert(authorHTML.includes('placeholder="Author name"'));assert(!authorHTML.includes('About entry authors'));
 authorStore.authorResults={author:authorRow,rows:[{entry_id:'model',entry_name:'<Entry>',role:'original_proposer',date:'2001',assessment:'first_pass',source:{url:'javascript:bad()',title:'<Paper>'}}],total:1,pages:1,page:1};
 context.location.hash='#author/author-safe';authorView.route();authorView.render();authorHTML=uiNodes.get('view-content').innerHTML;
-assert(authorHTML.includes('&lt;Entry&gt;'));assert(authorHTML.includes('&lt;Paper&gt;'));assert(!authorHTML.includes('First pass'));assert(authorHTML.includes('1 atlas entry'));assert(!authorHTML.includes('1 credit'));assert(!authorHTML.includes('About entry authors'));assert(!authorHTML.includes('earliest paper linked to it'));
+assert(authorHTML.includes('&lt;Entry&gt;'));assert(authorHTML.includes('&lt;Paper&gt;'));assert(!authorHTML.includes('First pass'));assert(authorHTML.includes('1 atlas theory'));assert(!authorHTML.includes('1 credit'));assert(!authorHTML.includes('About entry authors'));assert(!authorHTML.includes('earliest paper linked to it'));
 assert(authorHTML.includes('datetime="2001"'));assert(!authorHTML.includes('href="javascript:'));
 assert.equal(uiNodes.get('page-title').textContent,'Authors');
 assert(authorHTML.includes('href="#conventions/authors"'));

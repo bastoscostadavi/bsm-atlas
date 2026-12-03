@@ -24,7 +24,19 @@ def factors(spec):
              'role':a['id']} for a in spec['gauge_factors']]
 
 
-
+def gauge_components(reps, columns, symbolic):
+    components=[]
+    for a in columns:
+        r=reps[a['key']]
+        c={'factorKey':a['key'],'factor':a['label'],'role':a['role']}
+        if a['type']=='U1':
+            c.update(value=r['charge'],dynkin=None,youngRows=None)
+            if symbolic:c['chargeExpression']=r['charge']
+        else:
+            c.update(value=irrep_dimension_label(a,r['dynkin']),dynkin=r['dynkin'],
+                     dimension=irrep_dimension(a,r['dynkin']),youngRows=young_rows(a,r['dynkin']))
+        components.append(c)
+    return components
 
 @memoized_specification()
 def matrix(spec):
@@ -34,15 +46,7 @@ def matrix(spec):
         l=f['lorentz']; d=l['dimension']; w=l['irreps']
         component='S' if is_scalar(l) else 'F' if d==4 and w==[['1/2','0']] else 'matter'
         label=' ⊕ '.join('('+', '.join(x)+')' for x in w) if d==4 else ' ⊕ '.join('['+','.join(map(str,x))+']' for x in w)
-        components=[]
-        for a in columns:
-            r=f['gauge_representations'][a['key']]
-            c={'factorKey':a['key'],'factor':a['label'],'role':a['role']}
-            if a['type']=='U1':
-                c.update(value=r['charge'],dynkin=None,youngRows=None)
-                if symbolic:c['chargeExpression']=r['charge']
-            else:c.update(value=irrep_dimension_label(a,r['dynkin']),dynkin=r['dynkin'],dimension=irrep_dimension(a,r['dynkin']),youngRows=young_rows(a,r['dynkin']))
-            components.append(c)
+        components=gauge_components(f['gauge_representations'],columns,symbolic)
         rows.append({'copies':f['copies'],'components':components,'lorentz':{
             'component':component,'reality':f['reality'],'scheme':l['scheme'],'irreps':w,
             'label':label,'spacetime':{'dimension':str(d),'algebra':f'so(1,{d-1})'}}})
@@ -56,7 +60,7 @@ def matrix(spec):
     return {'factors':columns,'rows':list(merged.values()),'parameters':spec.get('parameters',{}),'constraints':spec.get('constraints',[])}
 
 
-def compact_baseline(regime,templates):
+def compact_baseline(regime,templates,*,include_mssm=True):
     """A display shortcut only when a complete reference is literally present."""
     fs=regime['factors']
     expected=['A2','A1','u1']
@@ -70,11 +74,12 @@ def compact_baseline(regime,templates):
         l=row['lorentz']
         return json.dumps([l['spacetime']['dimension'],l['scheme'],l['irreps'],l['reality'],
             [row['components'][i]['dynkin'] if row['components'][i]['dynkin'] is not None else row['components'][i]['value'] for i in order]])
-    codes=['R_MSSM','R_SM','F_SM']
+    codes=['R_SM','F_SM']
     scalars=[row for row in regime['rows'] if row['lorentz']['component']=='S']
     # Keep all Higgs doublets together rather than hide one in R_SM.
     if len(scalars)==1 and scalars[0]['copies']>1 and key(scalars[0],positions)==key(templates['H_SM']['rows'][0],[0,1,2]):
-        codes=['R_MSSM','F_SM','R_SM']
+        codes.reverse()
+    if include_mssm:codes.insert(0,'R_MSSM')
     for code in codes:
         remaining=deepcopy(regime['rows'])
         for reference in templates[code]['rows']:

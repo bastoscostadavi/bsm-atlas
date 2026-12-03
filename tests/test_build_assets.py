@@ -59,6 +59,7 @@ class BuildAssets(unittest.TestCase):
             root=Path(directory);(root/'atlas').mkdir();(root/'website/downloads').mkdir(parents=True)
             for name in ['catalogue.json','entry.schema.json','catalogue.schema.json']:
                 (root/'atlas'/name).write_text('{}\n')
+            (root/'atlas/catalogue.json').write_text('{"schema_version":"bsm-atlas-1","entries":[],"papers":[]}\n')
             (root/'atlas/schema.sql').write_text('CREATE TABLE metadata (key TEXT PRIMARY KEY,value TEXT);\n')
             index=root/'website/index.html';index.write_text(HTML)
             script=root/'website/field-catalogue.js';script.write_bytes(ASSETS['field-catalogue.js'])

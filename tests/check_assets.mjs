@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const website=new URL('../website/',import.meta.url),read=p=>fs.readFileSync(new URL(p,website),'utf8');
 const data=JSON.parse(read('field-catalogue.json'));
-const source=JSON.parse(read('../atlas/catalogue.json'));
-assert.equal(read('catalogue.json'),read('../atlas/catalogue.json'));
+const source=JSON.parse(read('catalogue.json'));
 assert.equal(data.schema_version,'bsm-atlas-export-2');
 assert.equal(read('entry.schema.json'),read('../atlas/entry.schema.json'));
 assert.equal(read('catalogue.schema.json'),read('../atlas/catalogue.schema.json'));
@@ -12,8 +11,22 @@ assert.equal(data.entries.length,source.entries.length);
 assert.equal(data.papers.length,source.papers.length);
 assert.equal(new Set(data.entries.map(e=>e.identity.fingerprint)).size,data.entries.length);
 assert.deepEqual(Object.keys(data).sort(),['version','schema_version','representationConvention','entries','papers','templates','cores','semisimpleAlgebras','fullAlgebras','counts','propertySummary','authors','entry_authors'].sort());
-const entryKeys=new Set(['id','name','specification','references','aliases','identity','paperIds','regime','algebraExpanded','algebraSignature','coreId','semisimpleId','fullAlgebraId','abelianRank','properties','completion_assumed','completionRegime','contributions','author_credit']);
+const entryKeys=new Set(['id','name','specification','spacetime','references','aliases','identity','paperIds','regime','algebraExpanded','algebraSignature','coreId','semisimpleId','fullAlgebraId','abelianRank','properties','completion_assumed','completionRegime','contributions','author_credit']);
 for(const e of data.entries)for(const key of Object.keys(e))assert(entryKeys.has(key),key);
+for(const e of data.entries){
+ const assignment=e.spacetime;
+ assert(['Poincaré','super-Poincaré'].includes(assignment.algebra),e.id);
+ assert(!('note' in assignment) && !('evidence' in assignment),e.id);
+ if(assignment.algebra==='super-Poincaré'){
+  assert([1,2,3,4].includes(assignment.N),e.id);
+  assert.equal(assignment.multiplets.length,e.regime.superRows.length,e.id);
+  assert(assignment.multiplets.every(row=>row.kind!=='Vector'),e.id);
+  assert(e.regime.superRows.every(row=>row.label!=='Vector'),e.id);
+ }else{
+  assert(!e.regime.superRows,e.id);
+  assert.notEqual(e.regime.baseline,'R_MSSM',e.id);
+ }
+}
 const papersById=new Map(data.papers.map(p=>[p.id,p]));
 for(const e of data.entries){
  const credit=e.author_credit,paper=papersById.get(credit.paper_id);
@@ -43,7 +56,7 @@ assert(!html.includes('src="field-catalogue-data.js?'));
 assert(html.includes('src="problem-explorer.js?'));
 assert(!html.includes('href="#mechanisms"'));
 assert(html.includes('id="nav-forces" href="#full-algebras"'));
-assert(html.includes('id="nav-matter" href="#entries"'));
+assert(html.includes('id="nav-matter" href="#theories"'));
 assert(!html.includes('id="catalogue-menu"'));
 assert(!html.includes('src="mechanism-data.js?'));
 assert(html.includes('src="connection-explorer.js?'));

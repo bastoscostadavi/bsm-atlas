@@ -71,7 +71,7 @@ def reviewed_luna_snapshot(data, links, registry):
             excluded.add(fingerprint)
             scope_excluded.append({'entry_id': entry['id'], 'fingerprint': fingerprint,
                                    'dimensions': dimensions(entry['specification']),
-                                   'reason': 'Atlas entries are restricted to four dimensions'})
+                                   'reason': 'Atlas theories are restricted to four dimensions'})
         if standard_model_only(entry['specification'], fingerprint=fingerprint):
             excluded.add(fingerprint)
             sm_only_excluded.append({'entry_id': entry['id'], 'fingerprint': fingerprint,

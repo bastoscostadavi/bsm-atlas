@@ -3,7 +3,7 @@ name: Publish BSM Atlas
 on:
   push:
     branches: [main]
-    paths: ['website/**', 'atlas/**', 'bsm_atlas/**', 'tests/**', 'scripts/**', 'Makefile', 'README.md', 'requirements-properties.txt', 'BSM_ATLAS_AGENT_PROMPT.md', 'HARVESTING.md', '.github/workflows/atlas-pages.yml']
+    paths: ['website/**', 'atlas/**', 'bsm_atlas/**', 'tests/**', 'scripts/**', 'Makefile', 'README.md', 'BSM_ATLAS_AGENT_PROMPT.md', 'HARVESTING.md', '.github/workflows/atlas-pages.yml']
   workflow_dispatch:
     inputs:
       full_check:
@@ -35,10 +35,6 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements-properties.txt
-      - name: Install calculation dependencies
-        run: python3 -m pip install -r requirements-properties.txt
       - name: Identify catalogue calculation and check inputs
         id: catalogue-key
         run: python3 -B scripts/site_pipeline.py key --github-output "$GITHUB_OUTPUT"

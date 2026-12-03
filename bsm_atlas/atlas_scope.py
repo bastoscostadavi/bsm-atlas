@@ -69,4 +69,4 @@ def require_bsm_inventory(specification):
         raise IncompleteContent(
             'Unextended Standard Model inventory: the complete gauge algebra and '
             'matter representations equal R_SM. Different interactions, gravity, '
-            'names or mechanisms do not create a new atlas entry.')
+            'names or mechanisms do not create a new Atlas theory.')

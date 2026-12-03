@@ -1,25 +1,25 @@
 # Source reviews, 9 November 2026
 
-This review covers nine erroneous entries at or near the start of the full
+This review covers nine erroneous theories at or near the start of the full
 Forces and Matter listing. It is not a scientific audit of the entire catalogue.
 
 ## Results
 
 | Original record | Source-backed result |
 |---|---|
-| Scalar leptoquarks S1, R2, S3 from 2211.14172v2 | Restore the complete SM baseline and source hypercharges, then merge with existing complete entries. Total real field dimensions: 190, 196, 202. |
-| Vector leptoquarks U1, V2 from 2211.14172v2 | Restore the complete SM baseline, source hypercharges and complex-vector counting, then merge with existing complete entries. Dimensions: 208, 232. No Pati–Salam completion is inferred. |
-| U(1)H horizontal model from 2402.12453v1 | Restore the extra gauge factor and quark-family charges of the unbroken phase. Preserve the other aliases, paper links and old annotations for separate re-extraction; they were merged on an erroneous SM-only identity. |
+| Scalar leptoquarks S1, R2, S3 from 2211.14172v2 | Restore the complete SM baseline and source hypercharges, then merge with existing complete theories. Total real field dimensions: 190, 196, 202. |
+| Vector leptoquarks U1, V2 from 2211.14172v2 | Restore the complete SM baseline, source hypercharges and complex-vector counting, then merge with existing complete theories. Dimensions: 208, 232. No Pati–Salam completion is inferred. |
+| U(1)H horizontal theory from 2402.12453v1 | Restore the extra gauge factor and quark-family charges of the unbroken phase. Preserve the other aliases, paper links and old annotations for separate re-extraction; they were merged on an erroneous SM-only identity. |
 | Deflected AMSB from 1512.06715v3 | Withdraw the incomplete sector pending re-extraction. Its single-generation inventory is not the MSSM. A definite messenger inventory and the source's charge/conjugation conventions must be resolved before restoring it. |
-| U(1)I3R × U(1)B-L seesaw from 1703.02471v3 | Restore spectator colour, the complete three-generation fermion inventory, RH-to-LH charge conjugation and scalar multiplicities. Merge with the existing complete model (dimension 198). |
+| U(1)I3R × U(1)B-L seesaw from 1703.02471v3 | Restore spectator colour, the complete three-generation fermion inventory, RH-to-LH charge conjugation and scalar multiplicities. Merge with the existing complete theory (dimension 198). |
 | Scalar leptoquark S1′ from hep-ph/9307324v2 | Eq. (1), bar(uR^c)eR S1′, fixes (bar3,1,Y=1/3). Restore colour and hypercharge and merge with SM+S1 (dimension 190). |
 
-The source locators, verified local TeX hashes, superseded entries, original
+The source locators, verified local TeX hashes, superseded theories, original
 paper metadata and detached literature annotations are retained in the two
 dated JSON review files. No paper has been deleted from the bibliography.
 The obsolete leptoquark and seesaw URLs are retained as aliases of their
-corrected complete entries. Incorrect aliases of the horizontal model are
-preserved in the review files rather than redirected to an unrelated model.
+corrected complete theories. Incorrect aliases of the horizontal theory are
+preserved in the review files rather than redirected to an unrelated theory.
 
 ## Reproduction and publication
 
@@ -47,24 +47,24 @@ The six singlet Weyl fermions and one complex singlet scalar are unchanged.
 The resulting spectrum has real field dimension 210, displays `R_SM`, and
 sorts after SM plus a real or complex singlet scalar (185 or 186).
 This completed spectrum already exists as `singlet-majoron-double-inverse-seesaw`;
-the review merges its source reference there and retains the old entry URL as
+the review merges its source reference there and retains the old theory URL as
 an alias rather than adding a duplicate spectrum.
 
 The script guarded the original
-fingerprint, reconciled duplicate spectra, and preserved the superseded entry
+fingerprint, reconciled duplicate spectra, and preserved the superseded theory
 and detached annotations in `2026-11-19-inverse-seesaw-generations.json`.
 The reference locator explicitly records the generation completion. The
 published correction is pinned by `atlas/snapshot.json`.
 
 ## Gauge-factor automorphism consolidation, 30 November 2026
 
-The complete 9,091-entry working catalogue was compared modulo finite
+The complete 9,091-theory working catalogue was compared modulo finite
 Dynkin-diagram automorphisms applied globally to the fields of each gauge
-factor. Exactly 57 duplicate pairs were consolidated, leaving 9,034 entries.
+factor. Exactly 57 duplicate pairs were consolidated, leaving 9,034 theories.
 The exact-SM-algebra subset decreased from 3,954 to 3,953. This includes the
 colour-conjugate copy of the SM plus three sterile neutrinos; the other matches
 occur in larger gauge algebras. Numerical members of symbolic families remain
-separate entries.
+separate theories.
 
 The [merge record](2026-11-30-gauge-automorphisms.json) lists every retained and
 merged ID and its fingerprint. References, source flags, annotations, review
@@ -88,7 +88,7 @@ remaining symbolic hypercharge families are retained; a symbolic charge does
 not exempt an inventory from the reduced-generation withdrawal.
 
 The [withdrawal record](2026-11-30-sm-baseline-withdrawals.json) preserves the
-complete removed entries, their original positions and affected annotation and
+complete removed theories, their original positions and affected annotation and
 review records. Bibliography records and surviving spectra are unchanged.
 Active annotations are detached and historical publication approvals are
 overridden for every supported gauge-automorphism representative of each
@@ -97,5 +97,5 @@ SM are outside this withdrawal.
 
 The retired `scripts/review_sm_baseline_scope.py` (in Git history) required the
 original inventory fingerprints and refused to overwrite an earlier audit. The working totals decrease from 9,034 to 9,023
-entries and from 3,953 to 3,942 entries with exactly the SM gauge algebra. A new
+theories and from 3,953 to 3,942 theories with exactly the SM gauge algebra. A new
 immutable data release is required to publish these withdrawals.

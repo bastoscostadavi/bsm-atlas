@@ -76,7 +76,7 @@ class PaperAuthorshipTests(unittest.TestCase):
         source=self.source();source['papers'].append({**source['papers'][1],'id':'other','url':'https://example.org/other'})
         out=main_data(source,include_properties=False)
         for e in out['entries']:
-            e['properties']={'anomalies':{'perturbative':{'status':'cancels'},'global':{'status':'not_assessed'}},'parameters':{'total':{'value':None},'physical':{'value':None}}}
+            e['properties']={'anomalies':{'perturbative':{'status':'cancels'},'global':{'status':'not_assessed'}},'parameters':{'total':{'value':None}}}
         row=next(csv.DictReader(io.StringIO(entry_csv(out))))
         self.assertEqual(row['authors'],'A. Author; B. Author')
         self.assertNotIn('review_json',row);self.assertNotIn('attribution_json',row)
