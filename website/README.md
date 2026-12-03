@@ -16,7 +16,7 @@ non-Abelian representations and multiplicities, with u(1) factors omitted.
 Each card includes an Open theories link; theory-name lists stay hidden.
 
 Theories display perturbative anomaly results, renormalizable operator counts
-in a compact Properties summary. The shaded Properties panel also shows the
+in a compact Properties summary. SUSY tables list the additional matter multiplets. The spacetime and gauge algebras specify the gauge vector multiplets. The shaded Properties panel also shows the
 anomaly equations directly, including cubic coefficients, structural zeros
 and mixed gravitational coefficients.
 Global anomaly classification is outside the explorer's scope. A shared Properties

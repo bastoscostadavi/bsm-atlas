@@ -141,20 +141,50 @@ scalars. Only the source can distinguish N = 3 from N = 4 in that case.
 Gauge connections are implicit in the gauge factors and auxiliary fields
 are excluded from the check.
 
-If the source leaves the whole-assignment algebra ambiguous or the recorded
-inventory cannot establish the proposed supermultiplet assignment, record
-`{"algebra":null,"note":"Specific reason for review"}`. A nonlinear realization
-that does not admit the supported linear multiplet decomposition also needs a
-review note. Attach a relevant paper locator. For a confirmed assignment,
-the website presents the supermultiplets under the super-Poincaré heading
-and makes their Lorentz components available below the table. The CSV and
-SQLite exports carry the same assignment and multiplets.
+For the supported rigid 4D gauge theories, the spacetime and gauge algebras
+specify the gauge vector multiplets. The theory's matter table lists the
+additional multiplets. The label `(h_min,c)` identifies a supported multiplet
+by its massless reference representation at the listed N. Here `h_min` is the
+lowest helicity in the CPT-complete multiplet and `c` counts the irreducible
+spacetime representations it contains.
 
-## Lorentz representations and multiplicity
+| Spacetime algebra | Matter type | Label |
+|---|---|---|
+| N = 1 super-Poincaré | Chiral | `(-1/2,2)` |
+| N = 2 super-Poincaré | Full hypermultiplet | `(-1/2,2)` |
+| N = 2 super-Poincaré | Half-hypermultiplet | `(-1/2,1)` |
 
-In four dimensions use Spin+(1,3) field representations `(j_L,j_R)`: scalar `(0,0)`, LH Weyl `(1/2,0)`, vector `(1/2,1/2)`. These are field representations, not on-shell polarization counts.
+Each row respects the full N of the assignment. List independent multiplets
+separately and combine identical copies using multiplicity. An N = 1
+vectorlike matter pair gives two chiral multiplets in conjugate gauge
+representations. A full hypermultiplet is one multiplet at N = 2.
 
-All independent 4D Weyl fields are left-handed. Conjugating a RH field conjugates every non-Abelian factor and negates every Abelian charge. A Dirac multiplet becomes two independent LH rows. A Majorana field supplies one independent Weyl row; dependent Hermitian conjugates are not new matter.
+An empty matter table denotes a pure gauge theory. The exact
+component specification includes the propagating gauginos and any scalars
+in the gauge multiplets so that the full inventory can be verified.
+The website restricts the MSSM shorthand to supersymmetric assignments.
+
+Admission requires a definite spacetime algebra and a complete assignment of
+field representations under it. Ambiguous assignments and nonlinear
+realizations outside the supported multiplet schema belong in the audit
+records with source locators. The website presents the algebra and
+representations. The CSV and SQLite exports carry the same assignment and
+additional matter multiplets alongside the exact component specification.
+
+### Lorentz labels and multiplicity
+
+In four dimensions use Spin+(1,3) field representations `(j_L,j_R)`.
+**Scalar** means `(0,0)` and **Fermion** means a left-handed Weyl field
+`(1/2,0)`. These are the most common types. A vector is `(1/2,1/2)`.
+The labels specify covariant field representations.
+
+Record all independent 4D Weyl fields as left-handed. Replace a right-handed
+Weyl field by its left-handed charge conjugate, conjugating every non-Abelian
+representation and negating every Abelian charge. A Dirac fermion contributes
+two independent left-handed Weyl fields. A Majorana fermion contributes one.
+Combine identical Lorentz and gauge representations using multiplicity.
+Split direct sums of independent fields into separate rows. Keep conjugate
+Lorentz pieces in one row when a reality condition relates them.
 
 Archived higher-dimensional specifications retain their original B/D Lorentz labels for history and mathematical calculations. They are outside current atlas admission and publication scope. Do not convert those labels into a 4D inventory without an explicitly specified four-dimensional source regime.
 

@@ -55,6 +55,11 @@ class TopicTests(unittest.TestCase):
                            {'id': 'q', 'arxiv': '2401.00002v1', 'title': 'Neutrino masses'},
                            {'id': 'r', 'arxiv': '2401.00003v1', 'title': 'Unrelated'},
                            {'id': 'h', 'arxiv': None, 'title': 'Dark matter'}]}
+            for entry in catalogue['entries']:
+                entry.update(specification={'matter': []}, spacetime={'algebra': 'Poincaré'})
+            catalogue['entries'].append({'id': 'excluded', 'specification': {'matter': []},
+                                         'spacetime': {'algebra': None, 'note': 'Unresolved'},
+                                         'references': [{'paper_id': 'p'}]})
             source = root/'catalogue.json'; source.write_text(json.dumps(catalogue))
             metadata = root/'metadata.gz'
             metadata.write_bytes(gzip.compress(json.dumps({'papers': {
@@ -66,6 +71,7 @@ class TopicTests(unittest.TestCase):
             self.assertIn('neutrino_masses', payload['links']['one'])
             self.assertNotIn('none', payload['links'])
             self.assertNotIn('historical', payload['links'])
+            self.assertNotIn('excluded', payload['coverage'])
             self.assertEqual(payload['assessed'], ['two'])
             self.assertEqual(payload['coverage']['one'], {'papers': 2, 'complete': 1})
             row = payload['links']['one']['dark_matter'][0]

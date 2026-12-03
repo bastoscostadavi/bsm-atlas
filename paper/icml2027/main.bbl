@@ -1,4 +1,4 @@
-\begin{thebibliography}{20}
+\begin{thebibliography}{19}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -89,12 +89,6 @@ Lee, J., Lee, Y., Kim, J., Kosiorek, A.~R., Choi, S., and Teh, Y.~W.
 \newblock {Set Transformer: A Framework for Attention-based Permutation-Invariant Neural Networks}.
 \newblock In \emph{Proceedings of the 36th International Conference on Machine Learning}, volume~97 of \emph{PMLR}, pp.\  3744--3753, 2019.
 \newblock URL \url{https://arxiv.org/abs/1810.00825}.
-
-\bibitem[Santamaria(1993)]{SantamariaParameters}
-Santamaria, A.
-\newblock {Masses, Mixings, Yukawa Couplings and their Symmetries}.
-\newblock \emph{Phys. Lett. B}, 305:\penalty0 90--97, 1993.
-\newblock URL \url{https://arxiv.org/abs/hep-ph/9302301}.
 
 \bibitem[Staub(2013)]{SARAH}
 Staub, F.

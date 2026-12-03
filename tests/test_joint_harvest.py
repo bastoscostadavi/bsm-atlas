@@ -90,6 +90,7 @@ class JointHarvestTests(unittest.TestCase):
 
     def test_reference_recipes_copy_the_mssm_exactly_and_keep_new_sm_matter(self):
         result=deepcopy(self.result);result['entries'][0]['specification_json']=json.dumps({'reference_spectrum':'R_MSSM','additions':[]})
+        result['entries'][0]['spacetime_json']=json.dumps({'algebra':'super-Poincaré','N':1})
         row=self.prepared(result)
         from bsm_atlas.catalogue import identity
         expected=next(e for e in self.data['entries'] if e['id']=='mssm-matter')
@@ -97,6 +98,7 @@ class JointHarvestTests(unittest.TestCase):
         reference=json.loads((ROOT/'atlas/reference_spectra.json').read_text())['R_SM']['specification']
         addition=deepcopy(reference['matter'][-1]);addition['copies']=1
         result['entries'][0]['specification_json']=json.dumps({'reference_spectrum':'R_SM','additions':[addition]})
+        result['entries'][0]['spacetime_json']=json.dumps({'algebra':'Poincaré'})
         spec=self.prepared(result)['entries'][0]['specification']
         self.assertEqual(sum(r['copies'] for r in spec['matter']),sum(r['copies'] for r in reference['matter'])+1)
         self.assertNotEqual(identity(spec)['fingerprint'],identity(reference)['fingerprint'])

@@ -60,7 +60,7 @@ def matrix(spec):
     return {'factors':columns,'rows':list(merged.values()),'parameters':spec.get('parameters',{}),'constraints':spec.get('constraints',[])}
 
 
-def compact_baseline(regime,templates):
+def compact_baseline(regime,templates,*,include_mssm=True):
     """A display shortcut only when a complete reference is literally present."""
     fs=regime['factors']
     expected=['A2','A1','u1']
@@ -74,11 +74,12 @@ def compact_baseline(regime,templates):
         l=row['lorentz']
         return json.dumps([l['spacetime']['dimension'],l['scheme'],l['irreps'],l['reality'],
             [row['components'][i]['dynkin'] if row['components'][i]['dynkin'] is not None else row['components'][i]['value'] for i in order]])
-    codes=['R_MSSM','R_SM','F_SM']
+    codes=['R_SM','F_SM']
     scalars=[row for row in regime['rows'] if row['lorentz']['component']=='S']
     # Keep all Higgs doublets together rather than hide one in R_SM.
     if len(scalars)==1 and scalars[0]['copies']>1 and key(scalars[0],positions)==key(templates['H_SM']['rows'][0],[0,1,2]):
-        codes=['R_MSSM','F_SM','R_SM']
+        codes.reverse()
+    if include_mssm:codes.insert(0,'R_MSSM')
     for code in codes:
         remaining=deepcopy(regime['rows'])
         for reference in templates[code]['rows']:

@@ -4,6 +4,14 @@
 
 The working file `atlas/catalogue.json` is restored from the data release pinned in `snapshot.json` by `make prepare`. Existing local files are preserved, including ongoing ingestion. Complete data snapshots are Release assets; the repository tracks their URLs and checksums.
 
+The theory's `spacetime` field records 4D Poincaré or N-extended
+super-Poincaré. Its component rows preserve Lorentz and gauge labels and
+support an exact check of the derived supermultiplets. Review notes and
+unresolved assignments are audit records. The source-based decisions in
+[`spacetime_reviews.json`](spacetime_reviews.json) apply to the specific
+inventory identified by their checksum. The [spacetime conventions](FIELD_CONTENT_CONVENTIONS.md#spacetime-algebra-and-field-representations)
+describe how the algebra is assigned across vacua and sectors.
+
 The authoritative source has two lists: `papers` and `entries`. Papers contain versioned arXiv bibliography and an informational `extraction_status` (`not_started`, `complete` or `unresolved`; omitted legacy values default to `not_started`). Normal harvesting skips any version already in this list, irrespective of status. Valid extracted entries are normalized and written automatically; completion is not a certificate of physical consistency. An entry contains a complete `specification` and its `references`. References may include short source locators and a source-to-canonical parameter-name map. Entry names and aliases help navigation; they do not distinguish mathematical objects.
 
 Numerical specifications use `field-content-2`. Symbolic charge families use `field-content-3`, with integer parameters and polynomial constraints. The stored numerical scalar unit is `real_module`. The machine key `copies` means multiplicity.

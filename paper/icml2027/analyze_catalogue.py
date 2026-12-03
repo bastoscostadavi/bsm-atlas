@@ -57,7 +57,7 @@ def generated_tex(result):
         numbers += '\\newcommand{\\' + macro + '}{' + format(result['counts'][key], ',') + '}\n'
     rows = '% Generated from every semisimple algebra group in the current catalogue.\n'
     rows += r'\begin{tabular}{lrrr}' + '\n' + r'\toprule' + '\n'
-    rows += r'Semisimple gauge algebra & Entries & Matter cores & Full algebras \\' + '\n' + r'\midrule' + '\n'
+    rows += r'Semisimple gauge algebra & Theories & Matter cores & Full algebras \\' + '\n' + r'\midrule' + '\n'
     for item in result['semisimple_algebras']:
         rows += f"{algebra_tex(item['algebra'])} & {item['entries']} & {item['cores']} & {item['full_algebras']} " + r'\\' + '\n'
     rows += r'\midrule' + '\n' + r'Total & \AtlasEntries & \AtlasCores & \AtlasFullAlgebras \\' + '\n'
@@ -71,18 +71,18 @@ def generated_tex(result):
             ranks[factors.count('u(1)')] += item['entries']
     join = lambda values: ', '.join(str(v) for v in values)
     discussion = (
-        'The semisimple matter projection identifies shared structures that are invisible in a model-name list. '
+        'The semisimple matter projection identifies shared structures that are invisible in a list of theory names. '
         f"Its {c['cores']:,} fibers comprise {c['singletonCores']:,} singleton cores, {c['pairCores']} pairs, "
-        f"{c['tripleCores']} triples and {c['largerCores']} larger cores; the largest contains {c['maximumCoreSize']} entries. "
-        f"Thus {c['entriesInSharedCores']} of the {c['entries']:,} entries share a core with another entry, "
+        f"{c['tripleCores']} triples and {c['largerCores']} larger cores; the largest contains {c['maximumCoreSize']} theories. "
+        f"Thus {c['entriesInSharedCores']} of the {c['entries']:,} theories share a core with another theory, "
         f"and forgetting Abelian structure reduces the count by {c['coreReduction']}. "
         'This is a property of the included corpus and stated projection, not an estimate of redundancies across all BSM theories.\n\n'
         r'Table~\ref{tab:algebras} resolves the census by semisimple gauge algebra. The largest group is '
         + algebra_tex(largest['algebra'])
-        + f", with {largest['entries']} entries, {largest['cores']} matter cores and {largest['full_algebras']} full gauge algebras. "
-        + f"Within this group, Abelian ranks {join(sorted(ranks))} contain {join(ranks[k] for k in sorted(ranks))} entries, respectively. "
+        + f", with {largest['entries']} theories, {largest['cores']} matter cores and {largest['full_algebras']} full gauge algebras. "
+        + f"Within this group, Abelian ranks {join(sorted(ranks))} contain {join(ranks[k] for k in sorted(ranks))} theories, respectively. "
         + f"Across the full catalogue, Abelian ranks {join(result['abelian_rank_histogram'])} contain "
-        + f"{join(result['abelian_rank_histogram'].values())} entries, respectively. "
+        + f"{join(result['abelian_rank_histogram'].values())} theories, respectively. "
         + 'The concentration near the Standard Model algebra reflects the selection and should not be interpreted as a census of all proposed extensions.\n')
     return {'census_numbers.tex': numbers, 'census_algebras.tex': rows,
             'census_discussion.tex': discussion}

@@ -180,6 +180,7 @@ def verify(root=ROOT):
 
 
 def prepare(root=ROOT, output=None, *, freeze=False, target=None, terra_reviewed_luna=False):
+    from .spacetime import public_catalogue_bytes
     root = Path(root)
     output = Path(output or root / '.build/data-release').resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -209,7 +210,6 @@ def prepare(root=ROOT, output=None, *, freeze=False, target=None, terra_reviewed
                     write_json(checkout / 'atlas/literature_links.json', literature)
                     report['input_sha256'] = {name: sha256(value).hexdigest() for name, value in raw.items()}
                     report['review_registry_sha256'] = sha256(review_bytes).hexdigest()
-                    write_json(output / 'review-selection.json', report)
                     for name in OPTIONAL_SOURCES:
                         if name in public_raw:
                             (checkout / 'atlas' / name).write_bytes(public_raw[name])
@@ -219,11 +219,21 @@ def prepare(root=ROOT, output=None, *, freeze=False, target=None, terra_reviewed
                 for name in OPTIONAL_SOURCES:
                     if name not in raw:
                         (checkout / 'atlas' / name).unlink(missing_ok=True)
+            catalogue_path = checkout / 'atlas/catalogue.json'
+            selected = catalogue_path.read_bytes()
+            publishable = public_catalogue_bytes(selected, root)
+            catalogue_path.write_bytes(publishable)
+            if terra_reviewed_luna:
+                final_ids = {entry['id'] for entry in json.loads(publishable)['entries']}
+                report['spacetime_excluded_entry_ids'] = sorted(
+                    entry['id'] for entry in catalogue['entries'] if entry['id'] not in final_ids)
+                report['after_spacetime_filter'] = {'entries': len(final_ids), 'papers': len(catalogue['papers'])}
+                write_json(output / 'review-selection.json', report)
             import sys
             subprocess.run(['make', 'build', 'PYTHON=' + sys.executable], cwd=checkout, check=True)
             subprocess.run(['make', 'check', 'PYTHON=' + sys.executable], cwd=checkout, check=True)
             return prepare(checkout, output, target=commit)
-    catalogue = (root / 'atlas/catalogue.json').read_bytes()
+    catalogue = public_catalogue_bytes((root / 'atlas/catalogue.json').read_bytes(), root)
     if (root / 'website/catalogue.json').read_bytes() != catalogue:
         raise ValueError('Build is stale. Use prepare --freeze while ingestion is running.')
     literature = (root / 'atlas/literature_links.json').read_bytes()

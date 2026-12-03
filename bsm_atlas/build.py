@@ -16,37 +16,47 @@ from .presentation import matrix, compact_baseline, gauge_components
 from .completion_provenance import display as completion_display
 from .field_conventions import REPRESENTATION_CONVENTION
 from .properties import assess as assess_properties, summary as property_summary
-from .spacetime import audit, review_records
+from .spacetime import SUPER, declared, public_catalogue, public_catalogue_bytes
 
-VERSION='gauge-matter-25'
+VERSION='gauge-matter-26'
 EXPORT_SCHEMA='bsm-atlas-export-2'
 
 def encoded(value):
     return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'))
 
+def matter_multiplets(assignment):
+    return [row for row in assignment['multiplets'] if row['kind'] != 'Vector']
+
+
+def supermatter_rows(spec, columns, multiplets):
+    return [
+        {'label':row['kind'], 'copies':row['copies'],
+         'components':gauge_components(row['gauge_representations'],columns,
+                                       spec['schema_version']=='field-content-3')}
+        for row in multiplets
+    ]
+
+
 def main_data(source=None, *, include_properties=True, _specification_cache=None):
     from .paper_authorship import attach, data as authorship_data
     source=load() if source is None else validate(source, _specification_cache=_specification_cache)
+    source=public_catalogue(source, ROOT)
     source_papers={p['id']:p for p in source['papers']}
-    reviews=review_records(ROOT)
     entries=[]
     for item in source['entries']:
         entry=deepcopy(item); spec=entry['specification']; key=identity(spec)
         entry['identity']={'fingerprint':key['fingerprint'],'canonical':json.loads(key['canonical_json'])}
         attach(entry,source_papers)
         entry['paperIds']=[ref['paper_id'] for ref in entry['references']]
-        entry['spacetime']=audit(item,source_papers,reviews.get(item['id']))
+        assignment=declared(spec,item['spacetime'])
+        entry['spacetime']=assignment
         if include_properties:
-            entry['properties']=assess_properties(spec,key['fingerprint'],spacetime=entry['spacetime'])
+            entry['properties']=assess_properties(spec,key['fingerprint'],spacetime=assignment)
         entry['regime']={**matrix(spec)}
-        if 'multiplets' in entry['spacetime']:
-            entry['regime']['superRows']=[
-                {'label':row['kind'], 'copies':row['copies'],
-                 **({'factor': row['factor']} if 'factor' in row else {}),
-                 'components':gauge_components(row['gauge_representations'],
-                                               entry['regime']['factors'],
-                                               spec['schema_version']=='field-content-3')}
-                for row in entry['spacetime']['multiplets']]
+        if 'multiplets' in assignment:
+            matter=matter_multiplets(assignment)
+            entry['spacetime']={**assignment, 'multiplets':matter}
+            entry['regime']['superRows']=supermatter_rows(spec,entry['regime']['factors'],matter)
         completion=completion_display(entry)
         if completion is not None:entry['completionRegime']=completion
         entry['algebraExpanded']=' ⊕ '.join(a['label'] for a in entry['regime']['factors'])
@@ -58,9 +68,13 @@ def main_data(source=None, *, include_properties=True, _specification_cache=None
         s=normalize_spec(t['specification'])
         if s!=t['specification']:raise ValueError('Reference spectrum must be normalized')
         templates[code]={'name':t['name'],**matrix(s)}
+        if code=='R_MSSM':
+            assignment=declared(s,{'algebra':SUPER,'N':1})
+            templates[code]['superRows']=supermatter_rows(s,templates[code]['factors'],matter_multiplets(assignment))
     templates['F_SM']={**templates['R_SM'],'name':'SM fermions','rows':[r for r in templates['R_SM']['rows'] if r['lorentz']['component']!='S']}
     templates['H_SM']={**templates['R_SM'],'name':'SM Higgs','rows':[r for r in templates['R_SM']['rows'] if r['lorentz']['component']=='S']}
-    for entry in entries:compact_baseline(entry['regime'],templates)
+    for entry in entries:
+        compact_baseline(entry['regime'],templates,include_mssm=entry['spacetime']['algebra']==SUPER)
     entries.sort(key=lambda entry:spectrum_sort_key(entry['identity']['canonical'])+(entry['id'],))
     paper_entries={p['id']:[] for p in source['papers']}
     for entry in entries:
@@ -200,7 +214,9 @@ def entry_csv(data):
 
 def write_outputs(data,check=False):
     payload=encoded(data)+'\n'
-    outputs={'website/catalogue.json':(ROOT/'atlas/catalogue.json').read_text(encoding='utf-8'),
+    catalogue_raw=(ROOT/'atlas/catalogue.json').read_bytes()
+    catalogue=public_catalogue_bytes(catalogue_raw, ROOT)
+    outputs={'website/catalogue.json':catalogue,
         'website/field-catalogue.json':payload,
         'website/field-catalogue-data.js':'window.FIELD_CATALOGUE = '+payload.rstrip()+';\n',
         'website/entry.schema.json':(ROOT/'atlas/entry.schema.json').read_text(),
@@ -225,8 +241,8 @@ def write_outputs(data,check=False):
             prefix='window.'+variable+' = '
             if not text.startswith(prefix):raise ValueError('Invalid annotation export')
             annotations[kind]=json.loads(text[len(prefix):].strip().removesuffix(';'))
-        downloads=download_links(ROOT)
-        files=make_bundle(data,annotations,source_sha256=sha256((ROOT/'atlas/catalogue.json').read_bytes()).hexdigest(),downloads=downloads,worker_source=(ROOT/'website/atlas-store.js').read_bytes()+b'\n'+(ROOT/'website/atlas-search-worker.js').read_bytes())
+        downloads=download_links(ROOT) if catalogue == catalogue_raw else {}
+        files=make_bundle(data,annotations,source_sha256=sha256(catalogue).hexdigest(),downloads=downloads,worker_source=(ROOT/'website/atlas-store.js').read_bytes()+b'\n'+(ROOT/'website/atlas-search-worker.js').read_bytes())
         outputs.update({'website/'+name:raw for name,raw in files.items()})
         import re
         fallback={'field-catalogue':'downloads/field-catalogue.csv','catalogue':'catalogue.json'}

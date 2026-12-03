@@ -172,7 +172,7 @@
           }
         },
         "spacetime": {
-          "description": "Whole-assignment 4D spacetime algebra. A null algebra requires an unresolved reason. Supermultiplets are derived and checked against the specification.",
+          "description": "Whole-assignment 4D spacetime algebra. Public theories require a definite algebra. Null assignments and notes are supported when reading historical records. Supermultiplets are derived and checked against the specification.",
           "oneOf": [
             {"type": "object", "additionalProperties": false, "required": ["algebra"],
              "properties": {"algebra": {"const": "Poincaré"}, "note": {"$ref": "#/$defs/text"}}},

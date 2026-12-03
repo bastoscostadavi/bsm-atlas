@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const website=new URL('../website/',import.meta.url),read=p=>fs.readFileSync(new URL(p,website),'utf8');
 const data=JSON.parse(read('field-catalogue.json'));
-const source=JSON.parse(read('../atlas/catalogue.json'));
-assert.equal(read('catalogue.json'),read('../atlas/catalogue.json'));
+const source=JSON.parse(read('catalogue.json'));
 assert.equal(data.schema_version,'bsm-atlas-export-2');
 assert.equal(read('entry.schema.json'),read('../atlas/entry.schema.json'));
 assert.equal(read('catalogue.schema.json'),read('../atlas/catalogue.schema.json'));
@@ -16,12 +15,17 @@ const entryKeys=new Set(['id','name','specification','spacetime','references','a
 for(const e of data.entries)for(const key of Object.keys(e))assert(entryKeys.has(key),key);
 for(const e of data.entries){
  const assignment=e.spacetime;
- assert([null,'Poincaré','super-Poincaré'].includes(assignment.algebra),e.id);
- if(assignment.algebra===null)assert(assignment.note,e.id);
+ assert(['Poincaré','super-Poincaré'].includes(assignment.algebra),e.id);
+ assert(!('note' in assignment) && !('evidence' in assignment),e.id);
  if(assignment.algebra==='super-Poincaré'){
   assert([1,2,3,4].includes(assignment.N),e.id);
   assert.equal(assignment.multiplets.length,e.regime.superRows.length,e.id);
- }else assert(!e.regime.superRows,e.id);
+  assert(assignment.multiplets.every(row=>row.kind!=='Vector'),e.id);
+  assert(e.regime.superRows.every(row=>row.label!=='Vector'),e.id);
+ }else{
+  assert(!e.regime.superRows,e.id);
+  assert.notEqual(e.regime.baseline,'R_MSSM',e.id);
+ }
 }
 const papersById=new Map(data.papers.map(p=>[p.id,p]));
 for(const e of data.entries){

@@ -315,6 +315,10 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
     # A supplied flag is checked, not silently repaired. New source witnesses
     # derive their flag when the wrapper omits it.
     validate({'schema_version':'bsm-atlas-1','papers':result['papers'],'entries':[candidate]})
+    if 'spacetime' in candidate:
+        if candidate['spacetime']['algebra'] is None:
+            raise IncompleteContent('A theory requires a definite spacetime assignment.')
+        candidate['spacetime'].pop('note', None)
     if 'completion_assumed' not in candidate: refresh_flag(candidate)
     h=identity(candidate['specification'])['fingerprint']
     existing = _fingerprints.get(h) if batch else next(
@@ -382,7 +386,9 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
             linked = {ref['paper_id'] for ref in candidate['references']}
             papers = {paper['id']: paper for paper in result['papers'] if paper['id'] in linked}
             assignment = audit(candidate, papers)
-            candidate['spacetime'] = {key: assignment[key] for key in ('algebra', 'N', 'note')
+            if assignment['algebra'] is None:
+                raise IncompleteContent('A theory requires a definite spacetime assignment: ' + assignment['note'])
+            candidate['spacetime'] = {key: assignment[key] for key in ('algebra', 'N')
                                       if key in assignment}
         if events:
             candidate['contributions'] = events

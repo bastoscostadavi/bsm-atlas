@@ -36,17 +36,26 @@ Record the four-dimensional spacetime algebra alongside the exact gauge
 algebra and Lorentz × gauge component inventory. Set the theory wrapper's
 `spacetime` to `{"algebra":"Poincaré"}` or
 `{"algebra":"super-Poincaré","N":1}` with the source-supported N. In automated
-extraction, supply this object as the JSON string `spacetime_json`. For unresolved
-assignments use `{"algebra":null,"note":"Specific reason for review"}` and cite
-the relevant source locator.
+extraction, supply this object as the JSON string `spacetime_json`.
+Include a theory only when the full spacetime assignment can be established
+and verified. For an unsupported realization use `skip`. If missing evidence
+could resolve the assignment, use `retry`. Record the explanation and source
+locator in the extraction outcome.
 
 Assign the algebra of the whole inventory, including any SM spectator
 completion. Establish supersymmetry for the source regime, then expand its
 supermultiplets to check gauge connections, scalar reality, multiplicities
 and left-handed Weyl chirality. A sector with extended supersymmetry or a
 supersymmetric UV origin alone does not establish the full assignment.
-Preserve the Lorentz component labels in `specification_json`. The validator
-derives and checks the multiplet rows. The same assignment is one theory
+Preserve the Lorentz component labels in `specification_json`, including the
+propagating gauginos and scalars required by the gauge vector multiplets.
+The validator derives and checks all multiplets. The spacetime and gauge
+algebras specify the gauge vector multiplets, so the displayed matter list
+contains only the additional multiplets. Split independent matter
+multiplets at the full N of the assignment and count identical copies with
+multiplicity. A vectorlike pair has two chiral multiplets at N = 1. A full
+hypermultiplet is one multiplet at N = 2.
+The same assignment is one theory
 across vacua, including zero or nonzero VEVs. Apply this convention to the
 complete MSSM inventory and its softly broken vacua.
 

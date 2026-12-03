@@ -203,11 +203,12 @@ def fetch_missing(target=METADATA, batch_size=50):
 
 
 def preview(kind, source=SOURCE, metadata=METADATA, dictionary=DICTIONARY):
+    from .spacetime import public_catalogue_bytes
     definition_raw = Path(dictionary).read_bytes()
     definitions = json.loads(definition_raw)
     metadata_raw = Path(metadata).read_bytes()
     saved = json.loads(gzip.decompress(metadata_raw))
-    catalogue_raw = Path(source).read_bytes()
+    catalogue_raw = public_catalogue_bytes(Path(source).read_bytes(), Path(source).resolve().parent.parent)
     catalogue = json.loads(catalogue_raw)
     terms = compile_terms(definitions)
     records, paper_matches = saved['papers'], {}

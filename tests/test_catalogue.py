@@ -117,9 +117,11 @@ class CatalogueTests(unittest.TestCase):
             exported=next(x for x in DATA['entries'] if x['id']==e['id'])
             self.assertEqual(exported['specification'],e['specification'])
             self.assertEqual(identity(e['specification'])['fingerprint'],exported['identity']['fingerprint'])
-            self.assertIn(exported['spacetime']['algebra'], {'Poincaré', 'super-Poincaré', None})
+            self.assertIn(exported['spacetime']['algebra'], {'Poincaré', 'super-Poincaré'})
+            self.assertNotIn('note', exported['spacetime'])
             if 'spacetime' in e:
-                self.assertEqual({key: exported['spacetime'][key] for key in e['spacetime']}, e['spacetime'])
+                self.assertEqual({key: value for key, value in exported['spacetime'].items() if key != 'multiplets'},
+                                 {key: value for key, value in e['spacetime'].items() if key != 'note'})
             if exported['spacetime']['algebra'] == 'super-Poincaré':
                 self.assertEqual(len(exported['spacetime']['multiplets']), len(exported['regime']['superRows']))
             for row in e['specification']['matter']:

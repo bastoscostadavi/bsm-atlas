@@ -212,6 +212,25 @@ def review_records(root):
     return result['entries']
 
 
+def public_catalogue(source, root):
+    """Publish only inventories with a concrete four-dimensional assignment."""
+    papers = {paper['id']: paper for paper in source['papers']}
+    reviews = review_records(root)
+    entries = []
+    for entry in source['entries']:
+        assignment = audit(entry, papers, reviews.get(entry['id']))
+        if assignment['algebra'] is not None:
+            entries.append({**entry, 'spacetime': {
+                key: assignment[key] for key in ('algebra', 'N') if key in assignment}})
+    return {**source, 'entries': entries}
+
+
+def public_catalogue_bytes(raw, root):
+    source = json.loads(raw)
+    public = public_catalogue(source, root)
+    return raw if public == source else (json.dumps(public, ensure_ascii=False, indent=2) + '\n').encode()
+
+
 def specification_digest(spec):
     raw = json.dumps(spec, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     return sha256(raw.encode('utf-8')).hexdigest()

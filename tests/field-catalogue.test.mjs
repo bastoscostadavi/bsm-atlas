@@ -264,6 +264,10 @@ assert(results().includes('aria-label="References for Standard Model with a vect
 assert(results().includes('>References ('+referenceCount('vlq-t-singlet')+') −</button>'));
 assert.equal((results().match(/data-open=/g)||[]).length,1);
 app.state.q='nmssm-matter';app.state.open='nmssm-matter';app.render();
+assert(results().includes('𝒩 = 1 super-Poincaré'));
+assert(results().includes('>Chiral</span>'));
+assert(!results().includes('Component fields'));
+assert(!results().includes('Gauge vector'));
 assert(results().includes('>References ('+referenceCount('nmssm-matter')+') −</button>'));
 assert(!results().includes('Oldest first'));
 assert(!results().includes('reference-order'));

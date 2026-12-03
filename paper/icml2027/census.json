@@ -1,48 +1,48 @@
 {
-  "source": "output/terra-faster-deployment-20261130/frozen-site/atlas/catalogue.json",
-  "source_sha256": "8ff1b900238e03818fdea437029cbe8d4087e3334d328d7ea170a716c7f62ebf",
+  "source": "release/atlas/catalogue.json",
+  "source_sha256": "7034a33ff6578d0812789022689c68d032bb31f2877fb52c7cc2ca32d0afe4f0",
   "convention": "gauge-matter-22",
   "counts": {
-    "cores": 5425,
-    "entries": 8227,
-    "fullAlgebras": 200,
-    "linkedPapers": 30823,
-    "papers": 147555,
-    "semisimpleAlgebras": 151,
-    "numericalEntries": 7541,
-    "symbolicFamilies": 686,
-    "paperLinks": 52616,
-    "singletonCores": 4557,
-    "pairCores": 470,
-    "tripleCores": 166,
-    "entriesInSharedCores": 3670,
-    "largerCores": 232,
+    "cores": 5332,
+    "entries": 8116,
+    "fullAlgebras": 195,
+    "linkedPapers": 30850,
+    "papers": 147721,
+    "semisimpleAlgebras": 146,
+    "numericalEntries": 7432,
+    "symbolicFamilies": 684,
+    "paperLinks": 52686,
+    "singletonCores": 4470,
+    "pairCores": 471,
+    "tripleCores": 161,
+    "entriesInSharedCores": 3646,
+    "largerCores": 230,
     "maximumCoreSize": 107,
-    "coreReduction": 2802
+    "coreReduction": 2784
   },
   "abelian_rank_histogram": {
-    "0": 798,
-    "1": 5291,
-    "2": 1997,
-    "3": 121,
-    "4": 17,
+    "0": 751,
+    "1": 5238,
+    "2": 1984,
+    "3": 122,
+    "4": 18,
     "5": 2,
     "10": 1
   },
   "core_size_histogram": {
-    "1": 4557,
-    "2": 470,
-    "3": 166,
-    "4": 70,
-    "5": 33,
+    "1": 4470,
+    "2": 471,
+    "3": 161,
+    "4": 69,
+    "5": 34,
     "6": 30,
-    "7": 18,
-    "8": 19,
-    "9": 17,
-    "10": 3,
+    "7": 17,
+    "8": 18,
+    "9": 16,
+    "10": 4,
     "11": 4,
-    "12": 6,
-    "13": 2,
+    "12": 5,
+    "13": 3,
     "14": 1,
     "15": 1,
     "16": 3,
@@ -51,7 +51,8 @@
     "19": 2,
     "22": 3,
     "24": 1,
-    "25": 2,
+    "25": 1,
+    "26": 1,
     "31": 1,
     "39": 1,
     "44": 1,
@@ -66,27 +67,21 @@
   "semisimple_algebras": [
     {
       "algebra": "su(3) ⊕ su(2)",
-      "entries": 5497,
-      "cores": 2938,
+      "entries": 5474,
+      "cores": 2917,
       "full_algebras": 6
     },
     {
       "algebra": "su(3) ⊕ su(2) ⊕ su(2)",
-      "entries": 669,
-      "cores": 590,
+      "entries": 665,
+      "cores": 586,
       "full_algebras": 5
     },
     {
       "algebra": "su(3) ⊕ su(3)",
-      "entries": 203,
-      "cores": 150,
+      "entries": 190,
+      "cores": 147,
       "full_algebras": 3
-    },
-    {
-      "algebra": "su(3) ⊕ sp_rank(2)",
-      "entries": 5,
-      "cores": 5,
-      "full_algebras": 1
     },
     {
       "algebra": "su(4) ⊕ su(2)",
@@ -96,8 +91,8 @@
     },
     {
       "algebra": "su(5)",
-      "entries": 287,
-      "cores": 280,
+      "entries": 279,
+      "cores": 272,
       "full_algebras": 4
     },
     {
@@ -108,8 +103,8 @@
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(2)",
-      "entries": 288,
-      "cores": 219,
+      "entries": 281,
+      "cores": 217,
       "full_algebras": 2
     },
     {
@@ -120,14 +115,14 @@
     },
     {
       "algebra": "su(4) ⊕ su(2) ⊕ su(2)",
-      "entries": 124,
-      "cores": 123,
+      "entries": 122,
+      "cores": 121,
       "full_algebras": 4
     },
     {
       "algebra": "su(4) ⊕ su(3)",
-      "entries": 25,
-      "cores": 21,
+      "entries": 23,
+      "cores": 19,
       "full_algebras": 2
     },
     {
@@ -156,21 +151,15 @@
     },
     {
       "algebra": "su(6)",
-      "entries": 33,
-      "cores": 33,
+      "entries": 24,
+      "cores": 24,
       "full_algebras": 2
     },
     {
       "algebra": "so(10)",
-      "entries": 221,
-      "cores": 218,
+      "entries": 213,
+      "cores": 210,
       "full_algebras": 3
-    },
-    {
-      "algebra": "so(11)",
-      "entries": 1,
-      "cores": 1,
-      "full_algebras": 1
     },
     {
       "algebra": "su(3) ⊕ su(2) ⊕ su(2) ⊕ su(2) ⊕ su(2)",
@@ -180,14 +169,14 @@
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(2) ⊕ su(2)",
-      "entries": 97,
-      "cores": 93,
+      "entries": 90,
+      "cores": 86,
       "full_algebras": 2
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(3)",
-      "entries": 58,
-      "cores": 53,
+      "entries": 54,
+      "cores": 49,
       "full_algebras": 4
     },
     {
@@ -198,8 +187,8 @@
     },
     {
       "algebra": "su(4) ⊕ su(3) ⊕ su(2)",
-      "entries": 105,
-      "cores": 99,
+      "entries": 103,
+      "cores": 98,
       "full_algebras": 2
     },
     {
@@ -246,14 +235,14 @@
     },
     {
       "algebra": "su(7)",
-      "entries": 12,
-      "cores": 12,
+      "entries": 7,
+      "cores": 7,
       "full_algebras": 2
     },
     {
       "algebra": "e6",
-      "entries": 25,
-      "cores": 24,
+      "entries": 23,
+      "cores": 22,
       "full_algebras": 3
     },
     {
@@ -312,8 +301,8 @@
     },
     {
       "algebra": "su(5) ⊕ su(3) ⊕ su(2)",
-      "entries": 72,
-      "cores": 68,
+      "entries": 71,
+      "cores": 67,
       "full_algebras": 2
     },
     {
@@ -360,8 +349,8 @@
     },
     {
       "algebra": "su(8)",
-      "entries": 15,
-      "cores": 15,
+      "entries": 12,
+      "cores": 12,
       "full_algebras": 1
     },
     {
@@ -402,8 +391,8 @@
     },
     {
       "algebra": "su(6) ⊕ su(3) ⊕ su(2)",
-      "entries": 29,
-      "cores": 27,
+      "entries": 28,
+      "cores": 26,
       "full_algebras": 3
     },
     {
@@ -462,8 +451,8 @@
     },
     {
       "algebra": "su(9)",
-      "entries": 9,
-      "cores": 9,
+      "entries": 8,
+      "cores": 8,
       "full_algebras": 1
     },
     {
@@ -474,8 +463,8 @@
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(3) ⊕ su(2) ⊕ su(2) ⊕ su(2)",
-      "entries": 1,
-      "cores": 1,
+      "entries": 2,
+      "cores": 2,
       "full_algebras": 1
     },
     {
@@ -797,12 +786,6 @@
       "full_algebras": 1
     },
     {
-      "algebra": "su(14)",
-      "entries": 1,
-      "cores": 1,
-      "full_algebras": 1
-    },
-    {
       "algebra": "su(3) ⊕ su(2) ⊕ so(20)",
       "entries": 1,
       "cores": 1,
@@ -851,12 +834,6 @@
       "full_algebras": 1
     },
     {
-      "algebra": "su(16)",
-      "entries": 1,
-      "cores": 1,
-      "full_algebras": 1
-    },
-    {
       "algebra": "su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3)",
       "entries": 1,
       "cores": 1,
@@ -870,12 +847,6 @@
     },
     {
       "algebra": "su(17)",
-      "entries": 1,
-      "cores": 1,
-      "full_algebras": 1
-    },
-    {
-      "algebra": "so(32)",
       "entries": 1,
       "cores": 1,
       "full_algebras": 1
@@ -906,8 +877,8 @@
     },
     {
       "algebra": "su(19)",
-      "entries": 2,
-      "cores": 2,
+      "entries": 1,
+      "cores": 1,
       "full_algebras": 1
     },
     {
@@ -974,11 +945,11 @@
   "full_algebras": [
     {
       "algebra": "su(3) ⊕ su(2) ⊕ u(1)",
-      "entries": 3663
+      "entries": 3646
     },
     {
       "algebra": "su(3) ⊕ su(2) ⊕ u(1) ⊕ u(1)",
-      "entries": 1713
+      "entries": 1706
     },
     {
       "algebra": "su(3) ⊕ su(2) ⊕ u(1) ⊕ u(1) ⊕ u(1)",
@@ -986,7 +957,7 @@
     },
     {
       "algebra": "su(3) ⊕ su(2) ⊕ u(1) ⊕ u(1) ⊕ u(1) ⊕ u(1)",
-      "entries": 13
+      "entries": 14
     },
     {
       "algebra": "su(3) ⊕ su(2) ⊕ u(1) ⊕ u(1) ⊕ u(1) ⊕ u(1) ⊕ u(1)",
@@ -1002,7 +973,7 @@
     },
     {
       "algebra": "su(3) ⊕ su(2) ⊕ su(2) ⊕ u(1)",
-      "entries": 552
+      "entries": 548
     },
     {
       "algebra": "su(3) ⊕ su(2) ⊕ su(2) ⊕ u(1) ⊕ u(1)",
@@ -1022,15 +993,11 @@
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ u(1)",
-      "entries": 180
+      "entries": 167
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ u(1) ⊕ u(1)",
       "entries": 22
-    },
-    {
-      "algebra": "su(3) ⊕ sp_rank(2) ⊕ u(1)",
-      "entries": 5
     },
     {
       "algebra": "su(4) ⊕ su(2) ⊕ u(1)",
@@ -1042,7 +1009,7 @@
     },
     {
       "algebra": "su(5)",
-      "entries": 219
+      "entries": 211
     },
     {
       "algebra": "su(5) ⊕ u(1)",
@@ -1074,7 +1041,7 @@
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(2) ⊕ u(1)",
-      "entries": 246
+      "entries": 239
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(2) ⊕ u(1) ⊕ u(1)",
@@ -1086,7 +1053,7 @@
     },
     {
       "algebra": "su(4) ⊕ su(2) ⊕ su(2)",
-      "entries": 107
+      "entries": 105
     },
     {
       "algebra": "su(4) ⊕ su(2) ⊕ su(2) ⊕ u(1)",
@@ -1102,7 +1069,7 @@
     },
     {
       "algebra": "su(4) ⊕ su(3) ⊕ u(1)",
-      "entries": 23
+      "entries": 21
     },
     {
       "algebra": "su(4) ⊕ su(3) ⊕ u(1) ⊕ u(1)",
@@ -1130,7 +1097,7 @@
     },
     {
       "algebra": "su(6)",
-      "entries": 30
+      "entries": 21
     },
     {
       "algebra": "su(6) ⊕ u(1)",
@@ -1138,7 +1105,7 @@
     },
     {
       "algebra": "so(10)",
-      "entries": 199
+      "entries": 191
     },
     {
       "algebra": "so(10) ⊕ u(1)",
@@ -1149,24 +1116,20 @@
       "entries": 3
     },
     {
-      "algebra": "so(11)",
-      "entries": 1
-    },
-    {
       "algebra": "su(3) ⊕ su(2) ⊕ su(2) ⊕ su(2) ⊕ su(2) ⊕ u(1)",
       "entries": 6
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(2) ⊕ su(2) ⊕ u(1)",
-      "entries": 30
+      "entries": 29
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(2) ⊕ su(2) ⊕ u(1) ⊕ u(1)",
-      "entries": 67
+      "entries": 61
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(3)",
-      "entries": 41
+      "entries": 37
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(3) ⊕ u(1)",
@@ -1186,7 +1149,7 @@
     },
     {
       "algebra": "su(4) ⊕ su(3) ⊕ su(2) ⊕ u(1)",
-      "entries": 98
+      "entries": 96
     },
     {
       "algebra": "su(4) ⊕ su(3) ⊕ su(2) ⊕ u(1) ⊕ u(1)",
@@ -1230,7 +1193,7 @@
     },
     {
       "algebra": "su(7)",
-      "entries": 11
+      "entries": 6
     },
     {
       "algebra": "su(7) ⊕ u(1)",
@@ -1238,7 +1201,7 @@
     },
     {
       "algebra": "e6",
-      "entries": 19
+      "entries": 17
     },
     {
       "algebra": "e6 ⊕ u(1)",
@@ -1290,7 +1253,7 @@
     },
     {
       "algebra": "su(5) ⊕ su(3) ⊕ su(2) ⊕ u(1)",
-      "entries": 65
+      "entries": 64
     },
     {
       "algebra": "su(5) ⊕ su(3) ⊕ su(2) ⊕ u(1) ⊕ u(1)",
@@ -1330,7 +1293,7 @@
     },
     {
       "algebra": "su(8)",
-      "entries": 15
+      "entries": 12
     },
     {
       "algebra": "su(2) ⊕ e6",
@@ -1370,7 +1333,7 @@
     },
     {
       "algebra": "su(6) ⊕ su(3) ⊕ su(2) ⊕ u(1)",
-      "entries": 27
+      "entries": 26
     },
     {
       "algebra": "su(6) ⊕ su(3) ⊕ su(2) ⊕ u(1) ⊕ u(1)",
@@ -1418,7 +1381,7 @@
     },
     {
       "algebra": "su(9)",
-      "entries": 9
+      "entries": 8
     },
     {
       "algebra": "su(3) ⊕ e6",
@@ -1426,7 +1389,7 @@
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(3) ⊕ su(2) ⊕ su(2) ⊕ su(2) ⊕ u(1) ⊕ u(1) ⊕ u(1)",
-      "entries": 1
+      "entries": 2
     },
     {
       "algebra": "su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3) ⊕ su(2) ⊕ u(1)",
@@ -1657,10 +1620,6 @@
       "entries": 2
     },
     {
-      "algebra": "su(14)",
-      "entries": 1
-    },
-    {
       "algebra": "su(3) ⊕ su(2) ⊕ so(20) ⊕ u(1)",
       "entries": 1
     },
@@ -1693,10 +1652,6 @@
       "entries": 1
     },
     {
-      "algebra": "su(16)",
-      "entries": 1
-    },
-    {
       "algebra": "su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3) ⊕ su(3)",
       "entries": 1
     },
@@ -1706,10 +1661,6 @@
     },
     {
       "algebra": "su(17)",
-      "entries": 1
-    },
-    {
-      "algebra": "so(32)",
       "entries": 1
     },
     {
@@ -1730,7 +1681,7 @@
     },
     {
       "algebra": "su(19)",
-      "entries": 2
+      "entries": 1
     },
     {
       "algebra": "su(15) ⊕ su(4) ⊕ su(2) ⊕ su(2)",
@@ -1774,28 +1725,6 @@
     }
   ],
   "shared_cores": [
-    {
-      "entries": [
-        "one-family-dirac-neutrino-hypercharge-family",
-        "one-family-neutral-right-handed-neutrino",
-        "so12-s2-one-generation-zero-modes"
-      ],
-      "names": [
-        "One-family Standard Model with a Dirac neutrino and variable hypercharge",
-        "One-family Standard Model with a neutral right-handed neutrino",
-        "SO(12) S² compactification one-generation zero-mode model"
-      ]
-    },
-    {
-      "entries": [
-        "five-dimensional-point-interactions-sm-singlet-neutrino-scalar",
-        "point-interaction-5d-u1-prime-majorana"
-      ],
-      "names": [
-        "Five-dimensional point-interaction model with singlet neutrino and scalar",
-        "Five-dimensional point-interaction U(1)' model"
-      ]
-    },
     {
       "entries": [
         "axial-single-lepton-u1",
@@ -2222,6 +2151,7 @@
         "hybrid-sm-extra-scalar-doublet",
         "light-z-prime-two-higgs-doublets",
         "lmu-ltau-two-higgs-doublets-bbd0513b7513",
+        "mlsom-model-b",
         "sm-complex-doublet-arbitrary-hypercharge",
         "sm-extra-scalar-doublet-variable-hypercharge",
         "sm-plus-scalar-doublet-y-three-halves",
@@ -2249,6 +2179,7 @@
         "Hybrid Standard Model with an extra scalar doublet",
         "Light Z' model without discrete symmetry, two Higgs doublets",
         "Gauged L_mu-L_tau two-Higgs-doublet model",
+        "Minimal low-scale orientifold model B (U(3)xU(2)xU(1)xU(1)_b)",
         "SM with a complex scalar doublet of arbitrary hypercharge",
         "Standard Model with an extra scalar doublet of variable hypercharge",
         "SM plus scalar electroweak doublet, Y=3/2",
@@ -2819,13 +2750,11 @@
     {
       "entries": [
         "clifford-chiral-symmetry-breaking-fermion-spectrum",
-        "drs-higgsless-low-energy",
-        "sm-three-right-handed-neutrinos-neutrino-condensation"
+        "drs-higgsless-low-energy"
       ],
       "names": [
         "Clifford-algebra chiral-symmetry-breaking model",
-        "SO(10)-derived DRS low-energy spectrum",
-        "SM chiral fermions with three right-handed neutrinos"
+        "SO(10)-derived DRS low-energy spectrum"
       ]
     },
     {
@@ -6397,7 +6326,8 @@
         "sm-vectorlike-fermion-four-fermion-lfv",
         "sm-vectorlike-leptons-doublet-half-singlet-one",
         "sm-vectorlike-leptons-doublet-three-halves-singlet-one",
-        "vectorlike-lepton-doublet-singlet-hypercharge-family"
+        "vectorlike-lepton-doublet-singlet-hypercharge-family",
+        "vl-1-2-y2-nf1"
       ],
       "names": [
         "Abelian vectorized lepton portal",
@@ -6411,7 +6341,8 @@
         "SM with vectorlike fermions and four-fermion lepton flavor violation",
         "SM plus vector-like leptons 2(-1/2) and 1(-1)",
         "SM plus vector-like leptons 2(-3/2) and 1(-1)",
-        "Vectorlike lepton doublet–singlet hypercharge family"
+        "Vectorlike lepton doublet–singlet hypercharge family",
+        "SM plus vectorlike color singlet doublet and singlet (N_F=1, Y=2)"
       ]
     },
     {
@@ -11059,6 +10990,7 @@
     {
       "entries": [
         "vectorlike-triplet-doublet-colour-triplet",
+        "vl-3-3-y0-nf1",
         "vlq-doublet-minus-5-6-triplet-minus-4-3",
         "vlq-model-3-q1-t1",
         "vlq-model-4-q1-t2",
@@ -11070,6 +11002,7 @@
       ],
       "names": [
         "Color-triplet vector-like weak triplet and doublet",
+        "SM plus vectorlike color triplet triplet and doublet (N_F=1)",
         "Vector-like quark doublet −5/6 and triplet −4/3",
         "VLQ Model 3: Q1 + T1",
         "VLQ Model 4: Q1 + T2",
@@ -11078,6 +11011,16 @@
         "SM with vector-like exotic doublet and triplet",
         "Vector-like quark triplet 2/3 and doublet −5/6",
         "Vector-like quark triplet −1/3 and doublet 7/6"
+      ]
+    },
+    {
+      "entries": [
+        "sm-vector-doublet-hypercharged-triplet",
+        "vl-1-3-y0-nf3"
+      ],
+      "names": [
+        "Standard Model with vector-like doublet and hypercharged triplet leptons",
+        "SM plus three copies of vectorlike color singlet triplet and doublet (Y=0)"
       ]
     },
     {
@@ -11098,6 +11041,16 @@
       "names": [
         "Standard Model with one normal and one mirror family",
         "SM with a vectorlike nonstandard exotic family"
+      ]
+    },
+    {
+      "entries": [
+        "singlet-doublet-model-i-n5",
+        "vl-1-2-yhalf-nf5"
+      ],
+      "names": [
+        "General singlet–doublet fermion extension, Model I (N=5)",
+        "SM plus five copies of vectorlike color singlet doublet and singlet (Y=1/2)"
       ]
     },
     {
@@ -11520,16 +11473,6 @@
     },
     {
       "entries": [
-        "5d-ued-u1x-one-higgs",
-        "ued-orbifold-framework"
-      ],
-      "names": [
-        "Five-dimensional UED with U(1)X and one Higgs doublet",
-        "Five-dimensional Universal Extra Dimensions"
-      ]
-    },
-    {
-      "entries": [
         "mssm-modular-a4-triplet-modulus",
         "tnmssm-y0-triplet-singlet"
       ],
@@ -11788,16 +11731,6 @@
     },
     {
       "entries": [
-        "bl-mssm-hybrid-inflation",
-        "mssm-gauged-bl-higgs-inflation"
-      ],
-      "names": [
-        "B−L extended MSSM with right-handed neutrinos and hybrid-inflation superfields",
-        "Gauged B−L MSSM with singlet and B−L Higgs superfields"
-      ]
-    },
-    {
-      "entries": [
         "inverse-seesaw-quartet-septet",
         "quartet-septet-inverse-seesaw-three"
       ],
@@ -11881,7 +11814,6 @@
         "generation-dependent-gauged-proton-hexality",
         "mssm-bl-q1-two-two-singlets",
         "mssm-dark-u1-two-dm-pairs",
-        "mssm-gauged-b-minus-l-pq-singlets",
         "mssm-kinetic-mixing-dark-sector-with-heavy-chiral-pair",
         "mssm-u1x-anoka-babu-gogoladze",
         "supersymmetric-gauged-b-minus-l-sterile-seesaw"
@@ -11890,7 +11822,6 @@
         "Generation-dependent supersymmetric U(1)X model yielding proton-hexality",
         "Supersymmetric B-L model with Q1=2 and two additional chiral multiplets",
         "MSSM with supersymmetric dark U(1) and two dark-matter pairs",
-        "Gauged B-L MSSM with two additional singlet chiral multiplets",
         "MSSM U(1)d dark sector with massive S, S^c mediator pair",
         "Supersymmetric U(1)x model",
         "Supersymmetric gauged B−L seesaw with a sterile neutrino"
@@ -13267,8 +13198,8 @@
         "pp331-displayed"
       ],
       "names": [
-        "Minimal 3-3-1 model with \u001b[0meta_sep]chi'\u001b[0meta_sep] replication",
-        "Minimal 3-3-1 model with \u001b[0meta_sep]eta'\u001b[0meta_sep] replication",
+        "Minimal 3-3-1 model with χ′ replication",
+        "Minimal 3-3-1 model with η′ replication",
         "Pisano-Pleitez displayed three-triplet model"
       ]
     },
@@ -13284,44 +13215,12 @@
     },
     {
       "entries": [
-        "331-model-d-ponce-florez-sanchez",
-        "331-right-handed-neutrinos-two-scalar-antitriplets"
-      ],
-      "names": [
-        "331 model D",
-        "3-3-1 model with right-handed neutrinos and two scalar antitriplets"
-      ]
-    },
-    {
-      "entries": [
-        "331-little-higgs-completed-fermion-sector",
         "331-right-handed-neutrinos-two-higgs-triplets",
         "scale-invariant-minimal-3311-two-triplet"
       ],
       "names": [
-        "331 little Higgs model with completed fermion sector",
         "3-3-1 model with right-handed neutrinos and two Higgs triplets",
         "Minimal two-triplet 3-3-1-1 model"
-      ]
-    },
-    {
-      "entries": [
-        "minimal-331-three-triplets-sextet",
-        "minimal-331-triplets-sextet"
-      ],
-      "names": [
-        "Minimal 331 model with three scalar triplets and a sextet",
-        "Minimal 3-3-1 model with three scalar triplets and a sextet"
-      ]
-    },
-    {
-      "entries": [
-        "331-three-scalar-antitriplets",
-        "jain-joglekar-331"
-      ],
-      "names": [
-        "3-3-1 model without ΦX",
-        "Modified 3-3-1 model with three scalar triplets"
       ]
     },
     {
@@ -13351,13 +13250,11 @@
     {
       "entries": [
         "331-exotic-electrons-two-triplets",
-        "331-family-model-c",
-        "simplest-little-higgs-model-2-linear"
+        "331-family-model-c"
       ],
       "names": [
         "3-3-1 model with exotic electrons and two scalar triplets",
-        "SU(3)c × SU(3)L × U(1)X Model C",
-        "Simplest little Higgs, anomaly-free fermion embedding, linear realization"
+        "SU(3)c × SU(3)L × U(1)X Model C"
       ]
     },
     {
@@ -13372,20 +13269,12 @@
     },
     {
       "entries": [
-        "331-beta-minus-one-over-root-three",
-        "331-beta-minus-root-three",
-        "331-beta-plus-root-three",
         "331-exotic-leptons-arbitrary-embedding",
-        "331y",
-        "radiative-neutrino-mass-331"
+        "331y"
       ],
       "names": [
-        "3-3-1 model with beta = -1/sqrt(3)",
-        "3-3-1 model with beta = -sqrt(3)",
-        "3-3-1 model with beta = sqrt(3)",
         "3-3-1 model with exotic charged leptons and arbitrary embedding",
-        "331Y model without right-handed neutrinos",
-        "Radiative neutrino mass in the 3-3-1 scheme"
+        "331Y model without right-handed neutrinos"
       ]
     },
     {
@@ -13476,13 +13365,11 @@
       "entries": [
         "331-beta-three-triplets",
         "331-exotic-charges-right-handed-neutrinos",
-        "dynamical-dirac-neutrino-seesaw-331",
         "simplest-331y"
       ],
       "names": [
         "3-3-1 model with exotic leptons and three scalar triplets",
         "3-3-1 model with exotic charged fermions and right-handed neutrinos",
-        "SU(3)L dynamical Dirac-neutrino seesaw model",
         "Simplest 3-3-1 model (β = 0)"
       ]
     },
@@ -13655,12 +13542,10 @@
     {
       "entries": [
         "sm-hidden-su3-scalar-squirk-doublet",
-        "sm-su3w-link-scalar",
         "su3w-electroweak-model"
       ],
       "names": [
         "Standard Model with a hidden SU(3) scalar squirk doublet",
-        "Standard Model with SU(3)W and a link scalar",
         "SU(3)W electroweak model"
       ]
     },
@@ -13768,21 +13653,15 @@
       "entries": [
         "axion-assisted-ewb-yq-half",
         "axion-assisted-ewb-yq0",
-        "flatland-su3t-b0",
         "sm-hidden-su3-vectorlike-doublet-singlet",
-        "su3-dark-color-singlet-doublet",
         "tc-su3-singlet-doublet",
-        "vectorlike-confinement-dichamp-39f69c10ffa8",
         "vectorlike-confinement-dichamp-su3hc"
       ],
       "names": [
         "Axion-assisted electroweak baryogenesis, SU(3)G with Y_Q=1/2",
         "Axion-assisted electroweak baryogenesis, SU(3)G with Y_Q=0",
-        "Flatland SU(3) strong sector, b=0",
         "Standard Model with SU(3) hidden color and vectorlike fermions",
-        "SU(3) dark color with singlet and doublet dark quarks",
         "SU(3) technicolor with vectorlike weak singlet and doublet",
-        "Vectorlike confinement di-CHAMP benchmark",
         "Vectorlike confinement di-CHAMP model, SU(3) hypercolor with doublet (Y=-1/2) and singlet (Y=1) hyperquarks"
       ]
     },
@@ -13828,12 +13707,10 @@
     },
     {
       "entries": [
-        "bosonic-seesaw-hypercolor-su3",
         "sm-su3-prime-vectorlike-relaxion-eft",
         "su3-g-color-vectorlike-messengers-axion"
       ],
       "names": [
-        "Bosonic-seesaw model with SU(3) hypercolor",
         "Non-QCD relaxion with SU(3) and vectorlike lepton multiplets",
         "SU(3) hidden color with vectorlike electroweak messengers and an axion"
       ]
@@ -14200,16 +14077,6 @@
       "names": [
         "SU(4) hypercolour with a vectorlike hyperquark",
         "SU(4) hypercolor with one vectorlike bifundamental hyperquark"
-      ]
-    },
-    {
-      "entries": [
-        "relaxion-vector-fermions-su4",
-        "su4-bosonic-seesaw-portal-dark-matter"
-      ],
-      "names": [
-        "Relaxion with SU(4) confining vector fermions",
-        "SU(4) bosonic-seesaw portal dark matter model"
       ]
     },
     {
