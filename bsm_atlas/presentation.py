@@ -1,5 +1,6 @@
 """Readable matrices derived from exact specifications, never intake inference."""
 from copy import deepcopy
+from fractions import Fraction
 import json
 from .scalar_conventions import is_scalar, uniform_scalar
 from .field_conventions import irrep_dimension, irrep_dimension_label, young_rows
@@ -38,6 +39,23 @@ def gauge_components(reps, columns, symbolic):
         components.append(c)
     return components
 
+
+def order_matter_rows(rows, columns):
+    """Sort by copies, then by absolute U(1) charges in column order."""
+    abelian = [index for index, factor in enumerate(columns) if factor['type'] == 'U1']
+
+    def charge_key(value):
+        try:
+            return (0, abs(Fraction(value)))
+        except ValueError:
+            return (1, 0)  # Symbolic charges have no fixed magnitude.
+
+    def key(row):
+        return (row['copies'], tuple(charge_key(row['components'][i]['value']) for i in abelian))
+
+    return sorted(rows, key=key)
+
+
 @memoized_specification()
 def matrix(spec):
     columns=factors(spec); rows=[]; symbolic=spec['schema_version']=='field-content-3'
@@ -57,7 +75,7 @@ def matrix(spec):
         if key in merged:
             merged[key]['copies']+=row['copies']
         else:merged[key]=row
-    return {'factors':columns,'rows':list(merged.values()),'parameters':spec.get('parameters',{}),'constraints':spec.get('constraints',[])}
+    return {'factors':columns,'rows':order_matter_rows(merged.values(), columns),'parameters':spec.get('parameters',{}),'constraints':spec.get('constraints',[])}
 
 
 def compact_baseline(regime,templates,*,include_mssm=True):
@@ -88,5 +106,6 @@ def compact_baseline(regime,templates,*,include_mssm=True):
             match['copies']-=reference['copies']
         else:
             regime['baseline']=code
-            regime['additionalRows']=[row for row in remaining if row['copies']]
+            regime['additionalRows']=order_matter_rows(
+                (row for row in remaining if row['copies']), fs)
             return

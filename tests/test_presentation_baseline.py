@@ -4,8 +4,10 @@ import json
 from pathlib import Path
 import unittest
 
+from bsm_atlas.build import supermatter_rows
 from bsm_atlas.catalogue import normalize
 from bsm_atlas.presentation import compact_baseline, matrix
+from bsm_atlas.spacetime import multiplets
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,6 +29,32 @@ class PresentationBaseline(unittest.TestCase):
         cls.templates = {key: matrix(value['specification']) for key, value in cls.reference.items()}
         cls.templates['F_SM'] = {**cls.templates['R_SM'], 'rows': [r for r in cls.templates['R_SM']['rows'] if r['lorentz']['component'] == 'F']}
         cls.templates['H_SM'] = {**cls.templates['R_SM'], 'rows': [r for r in cls.templates['R_SM']['rows'] if r['lorentz']['component'] == 'S']}
+
+    def test_rows_use_copies_then_absolute_charge(self):
+        def keys(rows):
+            return [(row['copies'], abs(int(next(
+                c['value'] for c in row['components'] if c['factor'] == 'u(1)'))))
+                for row in rows]
+
+        sm = self.reference['R_SM']['specification']
+        self.assertEqual(keys(matrix(sm)['rows']), [(1, 3), (3, 1), (3, 2), (3, 3), (3, 4), (3, 6)])
+        mssm = self.reference['R_MSSM']['specification']
+        chiral = [r for r in multiplets(mssm, 1) if r['kind'] == 'Chiral']
+        self.assertEqual(keys(supermatter_rows(mssm, matrix(mssm)['factors'], chiral)),
+                         [(1, 3), (3, 1), (3, 2), (3, 4), (3, 6), (4, 3)])
+
+        spec = deepcopy(sm)
+        charged_lepton = next(row for row in spec['matter']
+                              if row['gauge_representations']['hypercharge']['charge'] == '6')
+        charged_lepton['copies'] += 1
+        extra = deepcopy(spec['matter'][-1])
+        extra['copies'] = 2
+        extra['gauge_representations']['hypercharge']['charge'] = '8'
+        spec['matter'].append(extra)
+        regime = matrix(spec)
+        compact_baseline(regime, self.templates)
+        self.assertEqual(regime['baseline'], 'R_SM')
+        self.assertEqual(keys(regime['additionalRows']), [(1, 6), (2, 8)])
 
     def test_charged_and_fractional_singlets_compact_with_arbitrary_factor_names(self):
         for charge in ['4', '6']:

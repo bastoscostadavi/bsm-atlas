@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parent.parent
 from .catalogue import load, identity, validate
 from .catalogue_identity import normalize_spec
 from .core_projection import attach_layers, spectrum_sort_key
-from .presentation import matrix, compact_baseline, gauge_components
+from .presentation import matrix, compact_baseline, gauge_components, order_matter_rows
 from .completion_provenance import display as completion_display
 from .field_conventions import REPRESENTATION_CONVENTION
 from .properties import assess as assess_properties, summary as property_summary
@@ -29,12 +29,13 @@ def matter_multiplets(assignment):
 
 
 def supermatter_rows(spec, columns, multiplets):
-    return [
+    rows = [
         {'label':row['kind'], 'copies':row['copies'],
          'components':gauge_components(row['gauge_representations'],columns,
                                        spec['schema_version']=='field-content-3')}
         for row in multiplets
     ]
+    return order_matter_rows(rows, columns)
 
 
 def main_data(source=None, *, include_properties=True, _specification_cache=None):
