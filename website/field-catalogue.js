@@ -58,20 +58,18 @@
    });
  }
  const entryTextIndexes=new WeakMap();
- const propertyFilterKeys=['anomalyFree','physicalMin','physicalMax'];
+ const propertyFilterKeys=['anomalyFree','totalMin','totalMax'];
  const catalogueFilterKeys=['q','algebra','paper','abelianRank',...propertyFilterKeys];
  const countBound=value=>/^\d+$/.test(String(value??''))?String(value).replace(/^0+(?=\d)/,''):'';
  function matchesProperties(entry,filters={}){
    const p=entry.properties,summary=entry.propertySummary||{
      perturbative:p?.anomalies?.perturbative?.status,
-     total:p?.parameters?.total?.status==='computed'?p.parameters.total.value:null,
-     physical:p?.parameters?.physical?.status==='certified'?p.parameters.physical.value:null};
+     total:p?.parameters?.total?.status==='computed'?p.parameters.total.value:null};
    if(filters.anomalyFree==='1'&&summary.perturbative!=='cancels')return false;
    if(filters.anomalyFree==='0'&&summary.perturbative!=='nonzero')return false;
-   for(const key of ['total','physical']){
-     const min=countBound(filters[key+'Min']),max=countBound(filters[key+'Max']);
-     if(!min&&!max)continue;
-     const value=countBound(summary[key]);
+   const min=countBound(filters.totalMin),max=countBound(filters.totalMax);
+   if(min||max){
+     const value=countBound(summary.total);
      if(!value||min&&BigInt(value)<BigInt(min)||max&&BigInt(value)>BigInt(max))return false;
    }
    return true;
@@ -159,27 +157,6 @@
      '<div class="anomaly-equation-grid">'+equations.join('')+'</div></section>';
  }
 
- function physicalParameterMessage(parameters){
-   const physical=parameters.physical||{};
-   let reason=physical.reason||'';
-   if(!reason||reason.includes('not available for this spectrum'))reason=parameters.total?.reason||reason;
-   const messages=[
-     [/nonzero perturbative anomaly/,'Not assigned: perturbative anomaly'],
-     [/Only four-dimensional/,'Outside current counting scope'],
-     [/Symbolic charge families/,'Requires fixed charges'],
-     [/Character multiplication/,'Character-operation limit reached'],
-     [/Weyl group/,'Singlet-projection limit reached'],
-     [/character budget|Character exceeds/,'Character-storage limit reached'],
-     [/Residual field-redefinition group/,'Field-basis size limit reached'],
-     [/field inventory/,'Field-inventory limit reached'],
-     [/time budget/,'Symbolic time limit reached'],
-     [/exact elimination budget/,'Symbolic size limit reached'],
-     [/Install requirements/,'Symbolic solver unavailable'],
-     [/storage budget/,'Tensor-storage limit reached'],
-     [/Coupling action/,'Orbit-matrix size limit reached'],
-     [/enumeration/,'Interaction-enumeration limit reached']];
-   return {label:messages.find(([pattern])=>pattern.test(reason))?.[1]||'Orbit rank not established',reason};
- }
  function propertiesPanel(entry){
    const properties=entry.properties;
    if(!properties)return '';
@@ -188,11 +165,10 @@
    const metrics=[];
    if(labels[p.status])metrics.push('<div><dt>Perturbative anomalies</dt><dd data-status="'+esc(p.status)+'">'+esc(labels[p.status])+'</dd></div>');
    if(parameters.total.status==='computed'&&parameters.total.value!=null)metrics.push('<div><dt>Renormalizable operators</dt><dd>'+esc(parameters.total.value)+'</dd></div>');
-   if(parameters.physical.status==='certified'&&parameters.physical.value!=null)metrics.push('<div><dt>Physical parameters</dt><dd>'+esc(parameters.physical.value)+'</dd></div>');
-   else {const message=physicalParameterMessage(parameters);metrics.push('<div><dt>Physical parameters</dt><dd class="property-count-message" title="'+esc(message.reason)+'">'+esc(message.label)+'</dd></div>');}
    if(!metrics.length)return '';
+   const convention=parameters.convention?'<p>'+esc(parameters.convention)+'</p>':'';
    return '<section class="entry-detail entry-properties" id="properties-'+esc(entry.id)+'" aria-label="Properties">'+
-     '<div class="detail-heading"><h2>Properties</h2></div><dl class="property-summary">'+metrics.join('')+'</dl>'+
+     '<div class="detail-heading"><h2>Properties</h2></div>'+convention+'<dl class="property-summary">'+metrics.join('')+'</dl>'+
      anomalyEquations(entry)+'<a class="property-method-link" href="#conventions/properties">Calculation methods ↗</a></section>';
  }
 
@@ -410,14 +386,25 @@
    function matrix(e,r){
      const isCore=Array.isArray(r.coreRows),columns=isCore&&!r.factors.length?[]:root.FieldMatrix.gaugeColumns(r),include=!!state.baselineOpen[e.id];
      const rows=isCore?r.coreRows:root.FieldMatrix.matrixRows(r,data.templates,include);
-     const dimensions=[...new Set(rows.map(x=>x.lorentz.spacetime.dimension))];
-     const algebra=dimensions.length===1?(dimensions[0]&&/^\d+$/.test(dimensions[0])?'so(1,'+(Number(dimensions[0])-1)+')':dimensions[0]?'so(1,D−1), D = '+dimensions[0]:'dimension unrecorded'):'mixed dimensions';
-     return parameterMetadata(r,e)+'<div class="matrix-wrap"><table style="'+(columns.length>2?'min-width:'+((columns.length+2)*105+80)+'px':'')+'" class="representation-matrix'+(isCore?' core-matrix':'')+'" aria-label="'+(isCore?'Representations in non-Abelian core ':'Matter content of ')+esc(e.name)+'"><thead><tr><th>Spacetime<span class="matrix-algebra">'+esc(algebra)+'</span></th>'+columns.map(c=>'<th>'+gaugeHeading(c)+(r.chargeConvention&&c.positions.some(i=>r.factors[i].type==='U1')?'<span class="matrix-algebra">'+esc(r.chargeConvention)+'</span>':'')+algebraDiagrams(c,r)+'</th>').join('')+'<th>Multiplicity</th>'+'</tr></thead><tbody>'+
-       (r.baseline?'<tr class="baseline-group"><td colspan="'+(columns.length+2)+'"><button class="text-button" data-baseline="'+esc(e.id)+'" aria-expanded="'+include+'">'+shorthand(r.baseline)+'<span> '+(include?'−':'+')+'</span></button></td></tr>':'')+
-       rows.map(row=>{
-         const l=row.lorentz;
-         return '<tr class="'+(row.template?'template-row':'')+'"><td><span class="math">'+esc(l.label).replaceAll('1/2','½')+'</span>'+(dimensions.length>1?'<span class="matrix-note">'+esc(l.spacetime.dimension||'D unknown')+'D</span>':'')+'</td>'+columns.map(c=>'<td>'+gaugeCell(row,c,r)+'</td>').join('')+'<td>'+esc(row.copies??'?')+'</td>'+'</tr>';
-       }).join('')+(!rows.length?'<tr><td colspan="'+(columns.length+2)+'" class="subtle">No additional matter beyond this reference spectrum.</td></tr>':'')+'</tbody></table></div>';
+     const assignment=isCore?null:e.spacetime,superRows=assignment?.algebra==='super-Poincaré'?r.superRows:null;
+     const dimensions=[...new Set((isCore?rows:r.rows||rows).map(row=>row.lorentz.spacetime.dimension))];
+     const lorentz=dimensions.length===1 && /^\d+$/.test(dimensions[0])?'so(1,'+(Number(dimensions[0])-1)+')':dimensions.length>1?'mixed dimensions':'Lorentz representations';
+     const algebra=superRows?'𝒩 = '+assignment.N+' super-Poincaré':assignment?assignment.algebra??'Under review':isCore?lorentz:dimensions.every(d=>d==='4')?'Poincaré':lorentz;
+     const baseline=r.baseline?'<tr class="baseline-group"><td colspan="'+(columns.length+2)+'"><button class="text-button" data-baseline="'+esc(e.id)+'" aria-expanded="'+include+'">'+shorthand(r.baseline)+'<span> '+(include?'−':'+')+'</span></button></td></tr>':'';
+     function table(tableRows,heading,label,{baselineGroup='',multiplets=false}={}){
+       const cells=tableRows.map(row=>{
+         const representation=multiplets
+           ? esc(row.label)+(row.factor?'<span class="matrix-note">'+esc(row.factor)+'</span>':'')
+           : '<span class="math">'+esc(row.lorentz.label).replaceAll('1/2','½')+'</span>'+(dimensions.length>1?'<span class="matrix-note">'+esc(row.lorentz.spacetime.dimension||'?')+'D</span>':'');
+         return '<tr class="'+(row.template?'template-row':'')+'"><td>'+representation+'</td>'+columns.map(c=>'<td>'+gaugeCell(row,c,r)+'</td>').join('')+'<td>'+esc(row.copies??'?')+'</td></tr>';
+       }).join('');
+       return '<div class="matrix-wrap"><table style="'+(columns.length>2?'min-width:'+((columns.length+2)*105+80)+'px':'')+'" class="representation-matrix'+(isCore?' core-matrix':'')+'" aria-label="'+esc(label)+'"><thead><tr><th>Spacetime<span class="matrix-algebra">'+esc(heading)+'</span></th>'+columns.map(c=>'<th>'+gaugeHeading(c)+(r.chargeConvention&&c.positions.some(i=>r.factors[i].type==='U1')?'<span class="matrix-algebra">'+esc(r.chargeConvention)+'</span>':'')+algebraDiagrams(c,r)+'</th>').join('')+'<th>Multiplicity</th></tr></thead><tbody>'+baselineGroup+cells+(!tableRows.length?'<tr><td colspan="'+(columns.length+2)+'" class="subtle">'+(baselineGroup?'No additional matter beyond this reference spectrum.':'No matter fields.')+'</td></tr>':'')+'</tbody></table></div>';
+     }
+     const note=assignment?.note?'<p class="subtle">'+esc(assignment.note)+'</p>':'';
+     const contents=superRows
+       ? table(superRows,algebra,'Supermultiplets of '+e.name,{multiplets:true})+'<details><summary>Component fields</summary>'+table(r.rows,lorentz,'Component fields of '+e.name)+'</details>'
+       : table(rows,algebra,(isCore?'Representations in non-Abelian core ':'Matter content of ')+e.name,{baselineGroup:baseline});
+     return parameterMetadata(r,e)+contents+note;
    }
    function parameterMetadata(r,e){
      if(!Object.keys(r.parameters||{}).length)return '';
@@ -507,7 +494,7 @@
    function notation(){return '<div class="notation-content">'+conventionSubsections(
      '<h3>Forces</h3><p>The atlas records the local gauge algebra of each theory, its forces. For the Standard Model we write <span class="math">𝔤<sub>SM</sub> = su(3) ⊕ su(2) ⊕ u(1)</span>. Its semisimple part is su(3) ⊕ su(2), obtained by omitting the u(1) factor. These labels do not specify a global gauge group or a quotient by its centre.</p><p>Simple factors are identified by Cartan type and rank, and their order is standardized throughout the database. Each matter representation follows that same order. Swapping factors, together with their representations, therefore does not create a new theory.</p>'+
      '<h3>Matter</h3><p>The atlas records the gauge representations of each theory, its matter. These specify how the fields transform under gauge symmetry. The tables initially show representations by their dimensions. For <span class="math">𝔤<sub>SM</sub></span>, the tuple <span class="math">(3, 2; 1)</span> denotes an su(3) triplet, an su(2) doublet and u(1) charge +1. Non-Abelian representations appear before the semicolon; Abelian charges follow it.</p><p>Dimensions do not always distinguish representations, so the database stores their highest-weight Dynkin labels. There is one nonnegative integer for each simple-root node, in <a href="'+esc(data.representationConvention.nodeNumberingReference)+'">Bourbaki order</a>. The same example is <span class="math">([1,0], [1]; 1)</span>. For su(3), [1,0] is the fundamental and [0,1] its conjugate; all-zero labels denote a singlet.</p>'+
-     '<h3>Spacetime representations</h3><p>The Spacetime column describes how the field transforms under Lorentz symmetry, independently of its gauge representation. In four dimensions we use <span class="math">(j<sub>L</sub>, j<sub>R</sub>)</span>: a scalar is (0,0), a left-handed Weyl fermion (½,0), and a vector (½,½). These are field representations, not counts of on-shell polarizations.</p><p>All independent 4D Weyl fermions are written as left-handed fields. A right-handed field is replaced by its left-handed charge conjugate, which conjugates its non-Abelian representations and negates its u(1) charges. A Dirac fermion contributes two independent Weyl components. The atlas is restricted to four-dimensional theories. A paper involving extra dimensions qualifies only when it explicitly specifies a complete four-dimensional effective gauge and matter inventory.</p>'+
+     '<h3>Spacetime representations</h3><p>The Spacetime column gives the four-dimensional Poincaré or super-Poincaré algebra. For Poincaré, rows show <span class="math">(j<sub>L</sub>, j<sub>R</sub>)</span> Lorentz labels. A scalar is (0,0), a left-handed Weyl fermion is (½,0), and a vector is (½,½). For super-Poincaré, rows show the supermultiplets, gauge representations and multiplicities. Expand Component fields to see the recorded Lorentz representations.</p><p>All independent 4D Weyl fermions are written as left-handed fields. A right-handed field is replaced by its left-handed charge conjugate, which conjugates its non-Abelian representations and negates its u(1) charges. A Dirac fermion contributes two independent Weyl components. Distinct vacua of the same field assignment share a theory.</p>'+
      '<h3>Multiplicity</h3><p>Multiplicity counts independent fields with the same Lorentz and gauge representations; it is not the dimension of either representation. The SM quark doublet, for example, has multiplicity 3 because there are three generations, not 6 because it transforms as a colour triplet and a weak doublet.</p><p>Scalars count irreducible real gauge modules. A complex scalar in a real-type gauge representation contributes two such modules; in a complex- or pseudoreal-type representation it contributes one. A neutral complex singlet therefore counts 2, while a charged Higgs doublet counts 1. Conjugate scalar representations describe the same real module; this identification does not apply to Weyl fermions.</p>'+
      '<h3>u(1) charges</h3><p>For each u(1) factor, a fixed charge assignment is rescaled so that all charges are integers with gcd 1. The same normalization is applied to the entire matter content, including scalars and fermions. Ordinary SM hypercharge is therefore written as <span class="math">q = 6Y</span>.</p><p>Each row carries one charge per u(1) factor. Three generations with charges [0,−3,3] must be recorded as separate rows, rather than as three identical fields. With several u(1) factors, the charges follow the generator order shown in the columns.</p>'+
      '<h3>Symbolic charge families</h3><p>A paper may specify a family of charge assignments rather than a single numerical choice. We keep the family as one theory, with integer parameters <code>z1, z2, …</code> and the constraints stated by the source. Charge polynomials are expanded, like terms are collected, and monomials follow descending lexicographic order. For example:</p><p><code>(z1 + z2)**2 → z1**2 + 2*z1*z2 + z2**2</code></p><p>Parameter names are assigned consistently across the charges and constraints. Renaming parameters or reordering factors and rows does not create a new template. Constraints remain part of the theory, but we do not try to prove that differently written domains or general reparameterizations describe the same family. Choosing an allowed integer point gives a numerical assignment, which is then normalized to primitive charges. Original parameter names are available under Parameter constraints.</p>'+
@@ -520,7 +507,7 @@
    function propertiesGuide(){return '<div class="properties-guide">'+conventionSubsections(`
      <p>The quantities shown in each theory are calculated from its recorded gauge algebra, matter representations and multiplicities.</p>
      <h3>Perturbative anomalies</h3>
-     <p>In four dimensions, these anomalies come from chiral fermions. The sums run over independent left-handed Weyl fields, including multiplicities and representation dimensions under the other gauge factors. Ordinary scalars and vectors contribute zero.</p>
+     <p>In four dimensions, these anomalies come from chiral fermions. The sums run over independent left-handed Weyl fields, including multiplicities and representation dimensions under the other gauge factors. Ordinary scalars and vectors contribute zero. For SUSY, the sum includes all Weyl fermions from the supermultiplets, including gauginos.</p>
      <p>For each simple factor <span class="math">𝔤<sub>a</sub></span> and Abelian factor <span class="math">u(1)<sub>α</sub></span>, perturbative cancellation requires the following coefficients to vanish:</p>
      <div class="property-formulas" aria-label="Perturbative anomaly cancellation equations">
        <math display="block" aria-label="Pure non-Abelian cubic anomaly: sum over Weyl fields of multiplicity times spectator dimension times cubic index equals zero"><mrow>
@@ -545,21 +532,16 @@
      <p><strong>Vanish</strong> means all checked coefficients are zero, including spectra with no chiral fermions. <strong>Nonzero</strong> means at least one coefficient cannot vanish. For symbolic charge families, <strong>Cancellation conditions</strong> gives the equations that the charges must satisfy within their stated domain.</p>
      <h3>Renormalizable operators</h3>
      <p>We count independent Hermitian, Lorentz- and gauge-invariant operators of mass dimension at most four with freely variable real coefficients, before field-basis redefinitions. We denote this count by <span class="math">N<sub>ops</sub></span>. Matter kinetic terms are canonically normalized, and all additional symmetries are accidental.</p>
-     <p>The script finds gauge singlets in scalar products of degrees one through four, fermion bilinears and scalar–fermion–fermion products. Representation characters, symmetric powers and identical-field statistics determine the independent contractions, including flavor multiplicities. Each independent flavor component and gauge contraction is counted. A self-adjoint operator counts once. A complex operator O with an unconstrained complex coefficient contributes two Hermitian operators, <span class="math">O + O†</span> and <span class="math">i(O − O†)</span>, corresponding to the real and imaginary parts of its coefficient.</p>
+     <p>For ordinary spacetime symmetry, the script finds gauge singlets in scalar products of degrees one through four, fermion bilinears and scalar–fermion–fermion products. Representation characters, symmetric powers and identical-field statistics determine the independent contractions, including flavor multiplicities. Each independent flavor component and gauge contraction is counted. A self-adjoint operator counts once. A complex operator O with an unconstrained complex coefficient contributes two Hermitian operators, <span class="math">O + O†</span> and <span class="math">i(O − O†)</span>, corresponding to the real and imaginary parts of its coefficient.</p>
      <p>Gauge kinetic operators, including Abelian kinetic mixing, and one theta term per simple non-Abelian factor are included. Fixed matter kinetic terms, vacuum energy, gravity and Abelian theta terms are excluded.</p>
-     <h3>Physical parameters</h3>
-     <p>Field-basis changes can relate different coefficients describing the same theory. We remove these redundant directions at generic couplings:</p>
-     <div class="property-formulas"><math display="block" aria-label="Physical parameters equal the renormalizable operator count minus the generic orbit rank, or the operator count minus the dimension of the basis group plus the dimension of its stabilizer"><mrow><msub><mi>N</mi><mtext>physical</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext>ops</mtext></msub><mo>−</mo><msub><mi>r</mi><mtext>generic</mtext></msub><mo>=</mo><msub><mi>N</mi><mtext>ops</mtext></msub><mo>−</mo><mi mathvariant="normal">dim</mi><mspace width="0.2em"/><mi>F</mi><mo>+</mo><mi mathvariant="normal">dim</mi><mspace width="0.2em"/><mi>H</mi></mrow></math></div>
-     <p>F contains the allowed continuous basis changes: U(n) rotations among identical Weyl fermions, orthogonal, unitary or symplectic scalar rotations, and translations of neutral real scalars. H is the subgroup leaving generic couplings unchanged. These surviving accidental symmetries remove no parameters.</p>
-     <p>The script constructs the infinitesimal action on the coupling tensors and computes its generic rank. Mass diagonalization and other standard forms fix part of the basis; the remaining rank is established by matching exact matrix-minor and stabilizer bounds, or by symbolic elimination. Chiral rephasings act on theta angles as well as masses and Yukawas. Free Abelian kinetic redundancies are removed in the flat-space convention. Each displayed value comes from an exact calculation of this rank.</p>
-     <p>These counts describe generic couplings; special degeneracies or imposed coupling relations define different families. Counts are recalculated from the recorded fields when the atlas is rebuilt.</p>
-     <div class="property-table-wrap"><table class="property-reference-table" aria-label="Reference checks of renormalizable operator and physical parameter counts"><thead><tr><th scope="col">Theory</th><th scope="col">Renormalizable operators</th><th scope="col">Physical</th></tr></thead><tbody>
-       <tr><th scope="row">Standard Model</th><td>61</td><td>19</td></tr>
-       <tr><th scope="row">SM + one real scalar singlet</th><td>67</td><td>24</td></tr>
-       <tr><th scope="row">SM + three sterile Weyl fermions</th><td>91</td><td>37</td></tr>
-       <tr><th scope="row">SM + a second Higgs doublet, general Yukawas</th><td>127</td><td>80</td></tr>
+     <p>For exact N=1 SUSY, count the holomorphic superpotential terms of degrees one through three, twice for each complex coefficient. Include gauge kinetic terms, non-Abelian theta angles and Abelian Fayet–Iliopoulos terms. All gauge-invariant superpotential terms are included.</p>
+     <div class="property-table-wrap"><table class="property-reference-table" aria-label="Reference checks of renormalizable operator counts"><thead><tr><th scope="col">Theory</th><th scope="col">Renormalizable operators</th></tr></thead><tbody>
+       <tr><th scope="row">Standard Model</th><td>61</td></tr>
+       <tr><th scope="row">SM + one real scalar singlet</th><td>67</td></tr>
+       <tr><th scope="row">SM + three sterile Weyl fermions</th><td>91</td></tr>
+       <tr><th scope="row">SM + a second Higgs doublet, general Yukawas</th><td>127</td></tr>
      </tbody></table></div>
-     <p>Further reading: <a href="https://arxiv.org/abs/0802.0634">anomalies ↗</a>, <a href="https://renatofonseca.net/sym2int/">interaction counting ↗</a> and <a href="https://arxiv.org/abs/1504.07549">physical parameter counting ↗</a>.</p>
+     <p>Further reading: <a href="https://arxiv.org/abs/0802.0634">anomalies ↗</a> and <a href="https://renatofonseca.net/sym2int/">interaction counting ↗</a>.</p>
    `)+'</div>';}
    function sourcesLink(page){
      const p=new URLSearchParams();
@@ -639,7 +621,7 @@
      const range=(key,label)=>'<div class="filter-field parameter-range" role="group" aria-labelledby="'+key+'-range-label"><span class="filter-label" id="'+key+'-range-label">'+label+'</span><div>'+['Min','Max'].map((bound,i)=>'<label><span class="sr-only">'+(i?'Maximum':'Minimum')+' '+label.toLowerCase()+'</span><input type="text" inputmode="numeric" pattern="[0-9]*" id="'+key+bound+'" placeholder="'+bound+'" value="'+esc(state[key+bound])+'"></label>').join('<span aria-hidden="true">–</span>')+'</div></div>';
      const anomaly='<label class="filter-field anomaly-filter"><span class="filter-label">Anomaly-free</span><select id="anomaly-free" title="Yes: checked perturbative anomalies vanish. No: a checked coefficient is nonzero. Not selected: all statuses.">'+[['','Any'],['1','Yes'],['0','No']].map(([value,label])=>'<option value="'+value+'"'+(state.anomalyFree===value?' selected':'')+'>'+label+'</option>').join('')+'</select></label>';
      const semisimple='<label class="semisimple-toggle" title="Compare semisimple parts with u(1) factors omitted"><input id="semisimple-only" type="checkbox"'+(['algebras','cores'].includes(level())?' checked':'')+'><span>Semisimple part only</span></label>';
-     return '<form id="property-filter-form" class="property-filters" aria-label="Property filters">'+anomaly+range('physical','Physical parameters')+semisimple+'<button type="submit" class="sr-only">Apply filters</button></form>';
+     return '<form id="property-filter-form" class="property-filters" aria-label="Property filters">'+anomaly+range('total','Renormalizable operators')+semisimple+'<button type="submit" class="sr-only">Apply filters</button></form>';
    }
    function catalogue(filterPanelOpen){
      const current=level(),isCores=current==='cores',isAlgebras=current==='algebras',isFullAlgebras=current==='full-algebras',isGauge=isAlgebras||isFullAlgebras;
@@ -648,7 +630,7 @@
      const csvKey=isAlgebras?'semisimple-algebras':isFullAlgebras?'full-gauge-algebras':isCores?'nonabelian-cores':'field-catalogue';
      const csvDescription=isGauge?'One row per gauge algebra.':isCores?'One row per semisimple matter spectrum.':'One row per theory, with its exact specification.';
      const connectionCount=state.connections.problems.length+state.connections.mechanisms.length;
-     const active=['algebra','paper','abelianRank','anomalyFree'].filter(k=>state[k]).length+connectionCount+Number(!!(state.physicalMin||state.physicalMax));
+     const active=['algebra','paper','abelianRank','anomalyFree'].filter(k=>state[k]).length+connectionCount+Number(!!(state.totalMin||state.totalMax));
      const filtersOpen=filterPanelOpen??Boolean(active||semisimpleOnly);
      const filterFooter='<div class="filter-footer">'+
        (connectionExplorer?'<p class="connection-scope">Problems and mechanisms are topics mentioned in linked papers’ titles and abstracts. Theories must connect to every selection; matches may come from different papers.</p>':'')+
@@ -814,11 +796,10 @@
          const selected=document.getElementById('anomaly-free').value;
          const values={anomalyFree:['1','0'].includes(selected)?selected:''};
          for(const key of propertyFilterKeys.slice(1))values[key]=countBound(document.getElementById(key).value);
-         for(const key of ['physical']){
-           const maximum=document.getElementById(key+'Max'),invalid=values[key+'Min']&&values[key+'Max']&&BigInt(values[key+'Min'])>BigInt(values[key+'Max']);
-           maximum.setCustomValidity(invalid?'Maximum must be at least the minimum.':'');
-           if(invalid){maximum.reportValidity();return;}
-         }
+         const maximum=document.getElementById('totalMax');
+         const invalid=values.totalMin&&values.totalMax&&BigInt(values.totalMin)>BigInt(values.totalMax);
+         maximum.setCustomValidity(invalid?'Maximum must be at least the minimum.':'');
+         if(invalid){maximum.reportValidity();return;}
          Object.assign(state,values,{open:'',limit:20});refreshCatalogueFilters();return;
        }
        if(e.target.id==='problem-search-form'){
@@ -833,14 +814,14 @@
        document.getElementById('paper-results')?.focus?.({preventScroll:true});
      });
      content.addEventListener('input',e=>{
-       if(propertyFilterKeys.includes(e.target.id))document.getElementById('physicalMax')?.setCustomValidity('');
+       if(propertyFilterKeys.includes(e.target.id))document.getElementById('totalMax')?.setCustomValidity('');
        if(connectionExplorer&&e.target.id==='connection-filter-search'){
          state.connections.filterQuery=e.target.value;document.getElementById('connection-filter-groups').innerHTML=connectionExplorer.filterGroups(state.connections,[state.view]);return;
        }
        if(connectionExplorer&&e.target.id==='connection-model-search'){state.connections.q=e.target.value;state.connections.limit=20;refreshConnections();return;}
        if(e.target.id==='entry-search'){state.q=e.target.value;state.open='';url();if(data._store){root.clearTimeout(entrySearchTimer);entrySearchTimer=root.setTimeout(()=>{if(state.view==='catalogue')rows();},250);}else rows();}});
      content.addEventListener('change',e=>{
-       if(['anomaly-free','physicalMin','physicalMax'].includes(e.target.id)){
+       if(['anomaly-free','totalMin','totalMax'].includes(e.target.id)){
          const form=document.getElementById('property-filter-form');
          if(form?.requestSubmit)form.requestSubmit();return;
        }

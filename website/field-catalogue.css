@@ -442,7 +442,6 @@ a,button{transition:color .15s ease,background .15s ease}
 .property-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px 28px;margin:0 0 12px;max-width:840px}
 .property-summary dt{font-size:12px;color:var(--muted);margin-bottom:4px}
 .property-summary dd{margin:0;font-size:14px;font-variant-numeric:tabular-nums}
-.property-summary .property-count-message{font-size:12px;color:var(--muted);line-height:1.5}
 .property-summary [data-status="nonzero"]{color:var(--warning)}
 .property-method-link{font-size:12px;color:var(--muted)}
 .property-formulas{margin:24px 0;overflow-x:auto;overflow-y:hidden}

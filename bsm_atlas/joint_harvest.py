@@ -55,7 +55,7 @@ def obj(properties):
             'required': list(properties), 'properties': properties}
 
 
-def response_schema():
+def response_schema(*, require_spacetime=True):
     string = {'type': 'string'}
     array = lambda item: {'type': 'array', 'items': item}
     evidence = array(obj({'quote': string, 'locator': string}))
@@ -67,6 +67,9 @@ def response_schema():
                  'description':'JSON string: for explicitly inherited SM/MSSM with unchanged algebra use {"reference_spectrum":"R_SM" or "R_MSSM","additions":[new matter rows]}; otherwise a complete conventional field-content specification.'},
                  'locators': array(string), 'assumed_parts': input_schema(), 'problems': array(assessment('problem_id', 'addresses')),
                  'mechanisms': array(assessment('mechanism_id', 'implements'))})
+    entry['properties']['spacetime_json'] = string
+    if require_spacetime:
+        entry['required'].append('spacetime_json')
     return obj({'outcome': {'type': 'string', 'enum': ['entries', 'skip', 'retry']},
                 'reason': string, 'coverage': {'type': 'string', 'enum': ['full_text', 'partial_text', 'unusable']},
                 'confidence': {'type':'string','enum':['high','medium','low']},
@@ -174,7 +177,8 @@ several separate short quotations when needed to bridge attribution.
 JOINT OUTPUT CONTRACT
 outcome: entries / skip / retry; nonempty reason; coverage: full_text /
 partial_text / unusable. entries is empty for skip or retry. Each entry contains
-id, name, specification_json (exact specification as a JSON STRING), nonempty
+id, name, specification_json (exact specification as a JSON STRING),
+spacetime_json (whole-assignment spacetime algebra as a JSON STRING), nonempty
 locators, assumed_parts, problems and mechanisms. Use assumed_parts with coordinates=specification and empty gauge_factors, matter and representations lists for a full source-defined or explicitly inherited inventory. Otherwise flag the exact input factor IDs, zero-based input rows or cells supplied by the atlas. Recipe row indices refer to the expanded reference inventory plus additions. problems items have problem_id, status,
 rationale, evidence[{quote,locator}]. mechanisms items have mechanism_id, status,
 rationale, evidence[{quote,locator}]. Include all these keys; use empty arrays
@@ -235,11 +239,11 @@ def evidence_flags(evidence, body):
 
 
 def validate_response(paper, result, body, definitions):
-    schema_check(result, response_schema())
+    schema_check(result, response_schema(require_spacetime=False))
     if result['confidence'] in ('medium','low') and not result['uncertainty_reason'].strip():
         raise ValueError('Medium/low confidence requires a concrete uncertainty reason')
     plain = {'outcome': result['outcome'], 'reason': result['reason'], 'entries': [
-        {k: e[k] for k in ('id', 'name', 'specification_json', 'locators', 'assumed_parts')} for e in result['entries']]}
+        {k: e[k] for k in ('id', 'name', 'specification_json', 'locators', 'assumed_parts', 'spacetime_json') if k in e} for e in result['entries']]}
     for entry in plain['entries']:
         specification=json.loads(entry['specification_json'])
         if isinstance(specification,dict) and 'reference_spectrum' in specification:

@@ -24,9 +24,9 @@ class PropertyExports(unittest.TestCase):
             self.assertEqual(properties['fingerprint'], entry['identity']['fingerprint'])
             self.assertEqual(properties['anomalies']['specification_sha256'], specification_hash(entry['specification']))
             self.assertFalse(properties['anomalies']['global']['complete'])
-            for kind in ('total', 'physical'):
-                count = properties['parameters'][kind]
-                self.assertEqual(count['value'] is not None, count['status'] in {'computed', 'certified'})
+            self.assertEqual(set(properties['parameters']) - {'method', 'assumptions', 'convention'}, {'total'})
+            count = properties['parameters']['total']
+            self.assertEqual(count['value'] is not None, count['status'] == 'computed')
         self.assertEqual(self.data['propertySummary'], summary(list(self.entries.values())))
 
     def test_sqlite_roundtrip_including_unknown_counts(self):
@@ -49,9 +49,9 @@ class PropertyExports(unittest.TestCase):
             self.assertEqual(json.loads(row['properties_json']), properties)
             self.assertEqual(row['perturbative_anomalies'], properties['anomalies']['perturbative']['status'])
             self.assertEqual(row['global_cover_checks'], properties['anomalies']['global']['status'])
-            for column, kind in [('total_parameters', 'total'), ('physical_parameters', 'physical')]:
-                value = properties['parameters'][kind]['value']
-                self.assertEqual(row[column], '' if value is None else str(value))
+            value = properties['parameters']['total']['value']
+            self.assertEqual(row['total_parameters'], '' if value is None else str(value))
+            self.assertEqual(list(row)[8:10], ['total_parameters', 'properties_json'])
 
 
 if __name__ == '__main__':

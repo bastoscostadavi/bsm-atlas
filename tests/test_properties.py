@@ -2,7 +2,6 @@
 from copy import deepcopy
 from fractions import Fraction
 from hashlib import sha256
-from itertools import product
 import json
 from pathlib import Path
 import subprocess
@@ -15,7 +14,7 @@ from bsm_atlas.anomalies import assess as anomalies
 from bsm_atlas.catalogue import identity
 from bsm_atlas.characters import Algebra, irrep_character
 from bsm_atlas.lie_indices import cubic_index, twice_index
-from bsm_atlas.parameter_counts import assess as parameters, _rank
+from bsm_atlas.parameter_counts import assess as parameters
 from bsm_atlas.properties import assess
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -125,19 +124,15 @@ class ParameterTests(unittest.TestCase):
         self.assertEqual(result['total']['matter_real_coefficients'], 56)
         self.assertEqual(result['total']['scalar_potential_by_degree'], [0, 1, 0, 1])
         self.assertEqual(result['total']['value'], 61)
-        self.assertEqual(result['physical']['value'], 19)
         source['matter'][-1]['copies'] = 2
         self.assertEqual(parameters(source)['total']['value'], 127)
-        self.assertEqual(parameters(source)['physical']['value'], 80)
         source = sm()
         singlet_reps = {a['id']: {'charge': '0'} if a['family'] == 'U1' else {'dynkin': [0] * a['rank']}
                         for a in source['gauge_factors']}
         source['matter'].append(field(singlet_reps, scalar=True))
         self.assertEqual(parameters(source)['total']['value'], 67)
-        self.assertEqual(parameters(source)['physical']['value'], 24)
         source['matter'][-1] = field(singlet_reps, copies=3)
         self.assertEqual(parameters(source)['total']['value'], 91)
-        self.assertEqual(parameters(source)['physical']['value'], 37)
 
     def test_real_and_pseudoreal_statistics(self):
         su2 = [{'id': 'g', 'family': 'A', 'rank': 1}]
@@ -146,30 +141,18 @@ class ParameterTests(unittest.TestCase):
             self.assertEqual(parameters(source)['total']['fermion_mass_complex_coefficients'], expected)
         scalar = spectrum(su2, [field({'g': {'dynkin': [1]}}, scalar=True)])
         self.assertEqual(parameters(scalar)['total']['scalar_potential_by_degree'], [0, 1, 0, 1])
-        self.assertEqual(parameters(scalar)['physical']['value'], 4)
         # One complex-neutral scalar is two real modules, not one.
         source = spectrum([{'id': 'x', 'family': 'U1', 'rank': 1}],
                           [field({'x': {'charge': '0'}}, copies=2, scalar=True)])
         self.assertEqual(parameters(source)['total']['scalar_potential_by_degree'], [2, 3, 4, 5])
-        self.assertEqual(parameters(source)['physical']['value'], 11)
-        self.assertEqual(parameters(source)['physical']['free_abelian_normalizations'], 1)
         source = spectrum(su2, [field({'g': {'dynkin': [0]}}, copies=2, scalar=True)])
-        self.assertEqual(parameters(source)['physical']['value'], 13)
 
-    def test_mass_only_physical_counts_and_consistency_gate(self):
-        source = spectrum([{'id': 'x', 'family': 'U1', 'rank': 1}],
-                          [field({'x': {'charge': '1'}}, 2), field({'x': {'charge': '-1'}}, 2)])
-        self.assertEqual(parameters(source)['physical']['value'], 3)  # two masses + g
-        su2 = [{'id': 'g', 'family': 'A', 'rank': 1}]
-        source = spectrum(su2, [field({'g': {'dynkin': [1]}}, copies=2)])
-        self.assertEqual(assess(source)['parameters']['physical']['value'], 3)  # m,g,theta
-        source['matter'][0]['copies'] = 1
-        # The atlas classifies Lie-algebra representations: an auxiliary cover
-        # test must not gate this perturbative component-theory quotient.
-        self.assertEqual(assess(source)['parameters']['physical']['value'], 1)  # g; massless rotation removes theta
+    def test_operator_count_for_anomalous_spectrum(self):
         source = spectrum([{'id': 'x', 'family': 'U1', 'rank': 1}],
                           [field({'x': {'charge': '1'}})])
-        self.assertEqual(assess(source)['parameters']['physical']['status'], 'anomalous_spectrum')
+        result = assess(source)
+        self.assertEqual(result['anomalies']['perturbative']['status'], 'nonzero')
+        self.assertEqual(result['parameters']['total']['value'], 1)
 
     def test_abelian_kinetic_mixing_and_resource_limits(self):
         source = spectrum([{'id': k, 'family': 'U1', 'rank': 1} for k in ['x', 'y']],
@@ -189,45 +172,14 @@ class ParameterTests(unittest.TestCase):
         source['matter'][0]['copies'] = 1
         self.assertEqual(parameters(source)['total']['scalar_potential_by_degree'], [0, 1, 0, 1])
 
-    def test_e6_certificate_and_exact_rank_reproduction(self):
+    def test_e6_operator_certificate(self):
         certificate = next(iter(json.loads((ROOT / 'atlas/parameter_certificates.json').read_text()).values()))
         source = certificate['specification']
         fingerprint = identity(source)['fingerprint']
         self.assertIn(fingerprint, json.loads((ROOT / 'atlas/parameter_certificates.json').read_text()))
         self.assertEqual(sum(op['coefficients'] * (1 if op['self_conjugate'] else 2)
                              for op in certificate['coefficient_inventory']), 315)
-        # Reconstruct infinitesimal tensor variations from the portable integer
-        # coupling point. No Mathematica or untracked experiment is required.
-        fields = certificate['flavor_dimensions']
-        generators = []
-        for field_name, n in fields.items():
-            for i in range(n):
-                generators.append((field_name, True, {(i, i): 1}))
-                for j in range(i):
-                    generators.append((field_name, False, {(i, j): 1, (j, i): -1}))
-                    generators.append((field_name, True, {(i, j): 1, (j, i): 1}))
-        columns = []
-        for field_name, imaginary, matrix in generators:
-            real, imag = [], []
-            for tensor in certificate['selected_coupling_tensors']:
-                values = {tuple(e['indices']): e['value'] for e in tensor['nonzero_integer_entries']}
-                slots = tensor['slots']
-                for indices in product(*(range(fields[f]) for f, _ in slots)):
-                    value = 0
-                    for i, (slot_field, conjugated) in enumerate(slots):
-                        if slot_field != field_name:
-                            continue
-                        sign = -1 if imaginary and conjugated else 1
-                        for j in range(fields[field_name]):
-                            replaced = indices[:i] + (j,) + indices[i+1:]
-                            value += sign * matrix.get((j, indices[i]), 0) * values.get(replaced, 0)
-                    real.append(0 if imaginary else value)
-                    imag.append(value if imaginary else 0)
-            columns.append(real + imag)
-        self.assertEqual(len(generators), 23)
-        self.assertEqual(_rank(columns), len(generators))
         result = parameters(source, fingerprint)
-        self.assertEqual(result['physical']['value'], 294)
         self.assertEqual(result['total']['value'], 317)
 
     def test_new_cli_report_and_nonmutation(self):
@@ -242,7 +194,7 @@ class ParameterTests(unittest.TestCase):
             report = json.loads(output.read_text())
             self.assertEqual(report['source_sha256'], sha256(path.read_bytes()).hexdigest())
             self.assertEqual(report['summary']['perturbative'], {'cancels': 1})
-            self.assertEqual(report['entries'][0]['properties']['parameters']['physical']['value'], 19)
+            self.assertEqual(report['entries'][0]['properties']['parameters']['total']['value'], 61)
             self.assertEqual(json.loads(path.read_text()), before)
 
     def test_large_flavor_counts_survive_browser_json_exactly(self):

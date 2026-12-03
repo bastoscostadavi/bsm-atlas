@@ -20,25 +20,24 @@ assert(findEntries(data,{paper:'P15'}).length>=3);
 assert.equal(findEntries(data,{paper:'R01'}).length,0);
 // Property ranges use inclusive exact integers; missing counts never match.
 const propertyEntries=[
- {id:'lower',propertySummary:{perturbative:'cancels',total:60,physical:34}},
- {id:'upper',propertySummary:{perturbative:'cancels',total:80,physical:56}},
- {id:'outside',propertySummary:{perturbative:'cancels',total:90,physical:57}},
- {id:'anomalous',propertySummary:{perturbative:'nonzero',total:70,physical:40}},
- {id:'missing',propertySummary:{perturbative:'cancels',total:65}},
+ {id:'lower',propertySummary:{perturbative:'cancels',total:60}},
+ {id:'upper',propertySummary:{perturbative:'cancels',total:80}},
+ {id:'outside',propertySummary:{perturbative:'cancels',total:90}},
+ {id:'anomalous',propertySummary:{perturbative:'nonzero',total:70}},
+ {id:'missing',propertySummary:{perturbative:'cancels'}},
  {id:'conditional',propertySummary:{perturbative:'conditions_not_resolved'}},
- {id:'large',propertySummary:{perturbative:'cancels',physical:'9007199254740993'}}];
+ {id:'large',propertySummary:{perturbative:'cancels',total:'9007199254740993'}}];
 const propertyIds=filters=>Array.from(findEntries({entries:propertyEntries},filters),e=>e.id);
-assert.deepEqual(propertyIds({physicalMin:'34',physicalMax:'56'}),['lower','upper','anomalous']);
-assert.deepEqual(propertyIds({anomalyFree:'1',physicalMin:'34',physicalMax:'56'}),['lower','upper']);
+assert.deepEqual(propertyIds({totalMin:'60',totalMax:'80'}),['lower','upper','anomalous']);
+assert.deepEqual(propertyIds({anomalyFree:'1',totalMin:'60',totalMax:'80'}),['lower','upper']);
 assert.deepEqual(propertyIds({anomalyFree:'0'}),['anomalous']);
 assert(!context.FieldCatalogue.matchesProperties({propertySummary:{perturbative:'conditions_not_resolved'}},{anomalyFree:'0'}));
 assert(!context.FieldCatalogue.matchesProperties({propertySummary:{}},{anomalyFree:'0'}));
-assert.deepEqual(propertyIds({totalMin:'65',totalMax:'80',physicalMax:'56'}),['upper','anomalous']);
-assert.deepEqual(propertyIds({physicalMin:'56',physicalMax:'56'}),['upper']);
-assert.deepEqual(propertyIds({physicalMin:'56',physicalMax:'34'}),[]);
-assert.deepEqual(propertyIds({physicalMin:'9007199254740993',physicalMax:'9007199254740993'}),['large']);
-assert(!context.FieldCatalogue.matchesProperties({properties:{parameters:{physical:{status:'not_computed',value:40}}}},{physicalMin:'34'}));
-assert(context.FieldCatalogue.matchesProperties({properties:{anomalies:{perturbative:{status:'cancels'}},parameters:{physical:{status:'certified',value:40}}}},{anomalyFree:'1',physicalMin:'34',physicalMax:'56'}));
+assert.deepEqual(propertyIds({totalMin:'80',totalMax:'80'}),['upper']);
+assert.deepEqual(propertyIds({totalMin:'80',totalMax:'60'}),[]);
+assert.deepEqual(propertyIds({totalMin:'9007199254740993',totalMax:'9007199254740993'}),['large']);
+assert(!context.FieldCatalogue.matchesProperties({properties:{parameters:{total:{status:'not_computed',value:null}}}},{totalMin:'60'}));
+assert(context.FieldCatalogue.matchesProperties({properties:{anomalies:{perturbative:{status:'cancels'}},parameters:{total:{status:'computed',value:70}}}},{anomalyFree:'1',totalMin:'60',totalMax:'80'}));
 assert(findEntries(data,{q:'singlet'}).length>0);
 assert(findEntries(data,{q:'vector-like'}).length>0);
 assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');
@@ -116,36 +115,33 @@ assert.equal(findPapers(bibliography,{q:'rene',year:'2020'})[0],bibliography[2])
 assert.equal(findPapers(bibliography,{q:'gauge',year:'1992'}).length,0);
 const nodes=new Map(),document={getElementById(id){if(!nodes.has(id))nodes.set(id,{setAttribute(name,value){this[name]=value;}});return nodes.get(id);}};
 const app=create(data,document),content=()=>nodes.get('view-content').innerHTML,results=()=>nodes.get('model-entries').innerHTML;
-context.location.hash='#entries?anomalyFree=1&totalMin=0&physicalMin=34&physicalMax=56';app.route();app.render();
-assert.equal(app.state.physicalMin,'34');assert.equal(app.state.physicalMax,'56');assert.equal(app.state.totalMin,undefined);
+context.location.hash='#entries?anomalyFree=1&totalMin=60&totalMax=80';app.route();app.render();
+assert.equal(app.state.totalMin,'60');assert.equal(app.state.totalMax,'80');
 assert(content().includes('<option value="1" selected>Yes</option>'));
-assert(!content().includes('id="totalMin"'));
-assert(!content().includes('Renormalizable operators'));
 // One row of labelled fields; property changes apply without a visible Apply button.
-for(const label of ['Anomaly-free','Physical parameters'])assert(content().includes('<span class="filter-label"'+(label==='Physical parameters'?' id="physical-range-label"':'')+'>'+label+'</span>'),label);
+for(const label of ['Anomaly-free','Renormalizable operators'])assert(content().includes('<span class="filter-label"'+(label==='Renormalizable operators'?' id="total-range-label"':'')+'>'+label+'</span>'),label);
 assert(content().includes('<option value="" >Any</option>')||content().includes('<option value="">Any</option>'));
 assert(content().includes('<button type="submit" class="sr-only">Apply filters</button>'));
 // Matter notation has no control: tables show dimensions, and each
 // representation carries a hover card with its Dynkin labels and Young diagram.
 assert(!content().includes('id="notation-select"')&&!content().includes('data-notation='));
-context.location.hash='#entries?anomalyFree=1&totalMin=0&physicalMin=34&physicalMax=56';app.route();app.render();
+context.location.hash='#entries?anomalyFree=1&totalMin=60&totalMax=80';app.route();app.render();
 assert(content().indexOf('id="semisimple-only"')>content().indexOf('id="property-filter-form"'));
-assert(content().includes('id="physicalMin" placeholder="Min" value="34"'));
+assert(content().includes('id="totalMin" placeholder="Min" value="60"'));
 assert(content().includes('Filters · 2'));
 assert(content().includes('>Authors · CSV</strong>'));
 assert(content().includes('href="downloads/authors.csv" download'));
 assert(content().includes('>Theory authors · CSV</strong>'));
 assert(content().includes('href="downloads/entry-authors.csv" download'));
-app.url();assert(context.location.hash.includes('physicalMin=34&physicalMax=56'));
-assert(!context.location.hash.includes('totalMin'));
-assert(nodes.get('nav-forces').href.includes('physicalMin=34'));
+app.url();assert(context.location.hash.includes('totalMin=60&totalMax=80'));
+assert(nodes.get('nav-forces').href.includes('totalMin=60'));
 context.location.hash='#entries?anomalyFree=0';app.route();app.render();
 assert.equal(app.state.anomalyFree,'0');
 assert(content().includes('<option value="0" selected>No</option>'));
 app.url();assert(context.location.hash.includes('anomalyFree=0'));
 assert(context.FieldCatalogue.findEntries(data,app.state).every(e=>e.properties.anomalies.perturbative.status==='nonzero'));
 context.location.hash='#entries?display=list';app.route();
-assert.equal(app.state.physicalMin,'');assert.equal(app.state.anomalyFree,'');
+assert.equal(app.state.totalMin,'');assert.equal(app.state.anomalyFree,'');
 const viewTitles={
  algebras:'Forces',
  'full-algebras':'Forces',
@@ -232,17 +228,8 @@ assert(results().includes('data-properties="vlq-t-singlet"'));
 const beforeProperties=structuredClone(app.state),beforePropertiesHash=context.location.hash;
 app.state.panel='properties';app.render();
 assert(results().includes('<dt>Perturbative anomalies</dt>'));
-assert(results().includes('Physical parameters'));
-for(const [reason,label] of [
- ['Character multiplication exceeds the exact operation budget.','Character-operation limit reached'],
- ['Exact symbolic orbit elimination exceeded its time budget.','Symbolic time limit reached'],
- ['The recorded spectrum has a nonzero perturbative anomaly.','Not assigned: perturbative anomaly'],
- ['Only four-dimensional scalars and left-handed Weyl matter are supported.','Outside current counting scope'],
- ['Selected coupling subspace did not saturate the full orbit bound.','Orbit rank not established']]){
- const markup=context.FieldCatalogue.propertiesPanel({properties:{anomalies:{perturbative:{status:'unsupported',checks:[]}},parameters:{total:{status:'not_computed',reason},physical:{status:'not_computed',value:null}}}});
- assert(markup.includes('<dt>Physical parameters</dt>'));assert(markup.includes(label));
- assert(markup.includes('title="'+reason+'"'));
-}
+assert(results().includes('<dt>Renormalizable operators</dt>'));
+assert.equal((results().match(/<dt>/g)||[]).length,2);
 assert(!results().includes('Not computed'));
 assert(!results().includes('<dt>Global anomalies</dt>'));
 assert(results().includes('class="entry-detail entry-properties"'));
@@ -257,16 +244,15 @@ context.location.hash='#properties';app.route();app.render();
 assert.equal(app.state.view,'conventions');
 assert.equal(app.state.conventionsSection,'properties');
 assert.equal(nodes.get('page-title').textContent,'Conventions');
-for(const title of ['Perturbative anomalies','Renormalizable operators','Physical parameters'])assert(content().includes('<h3>'+title+'</h3>'));
+for(const title of ['Perturbative anomalies','Renormalizable operators'])assert(content().includes('<h3>'+title+'</h3>'));
 assert.equal((content().match(/<h2(?:\s[^>]*)?>/g)||[]).length,5);
 assert(content().includes('id="notation-heading">Notation</h2>'));
 assert(content().includes('id="model-properties-heading">Theory properties</h2>'));
-assert(content().includes('Reference checks of renormalizable operator and physical parameter counts'));
-assert(content().includes('<td>61</td><td>19</td>'));
+assert(content().includes('Reference checks of renormalizable operator counts'));
+assert(content().includes('<td>61</td>'));
 assert(!content().includes('<h2>Global anomalies</h2>'));
 assert(!content().includes('In the matter table, a scalar is'));
-assert(content().includes('Each displayed value comes from an exact calculation of this rank'));
-assert.equal((content().match(/<math display="block"/g)||[]).length,5);
+assert.equal((content().match(/<math display="block"/g)||[]).length,4);
 assert(!content().includes('Global anomalies'));
 assert(!content().includes('Not computed'));
 assert(!content().includes('Scope and unavailable results'));

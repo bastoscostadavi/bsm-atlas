@@ -1,4 +1,4 @@
-"""Tool-free extraction of model inventories, without the annotation layer."""
+"""Tool-free extraction of theory inventories, without the annotation layer."""
 from copy import deepcopy
 import json
 import os
@@ -14,17 +14,17 @@ from .joint_harvest import read, now, schema_check
 
 SCOPE = 'entries'
 INSTRUCTIONS = '''
-MODEL INVENTORY OUTPUT CONTRACT
+THEORY INVENTORY OUTPUT CONTRACT
 Read the full usable paper and extract all eligible complete gauge-matter
-inventories under the supplied atlas conventions. Review model entries only.
+inventories under the supplied atlas conventions. Review only the gauge–matter content of theories.
 Do not assess problems, mechanisms, applications or taxonomy associations.
 Return outcome (entries/skip/retry), reason, coverage
 (full_text/partial_text/unusable), confidence (high/medium/low),
-uncertainty_reason, and entries. Each entry has exactly id, name,
-specification_json, nonempty locators and assumed_parts. The latter identifies assumed input factor IDs, zero-based matter row indices and individual representation cells, with coordinates=specification and empty lists for source-complete inventories. For reference_spectrum recipes, indices refer to the fully expanded reference plus additions. Include no annotation fields or
+uncertainty_reason, and the `entries` list. Each theory object has exactly id, name,
+specification_json, spacetime_json, nonempty locators and assumed_parts. The latter identifies assumed input factor IDs, zero-based matter row indices and individual representation cells, with coordinates=specification and empty lists for source-complete inventories. For reference_spectrum recipes, indices refer to the fully expanded reference plus additions. Include no annotation fields or
 quotations for application claims. Identify source sections/equations/tables
 in the inventory locators. Medium/low confidence requires a concrete reason
-about the model inventory. Unread model assignments require retry rather than guessed facts. Genuine Abelian charge freedom and an omitted SM Higgs sector may use the explicit, marked completion policy. Do not invent new-sector fields, multiplicities, non-Abelian representations or scalar reality.
+about the theory inventory. Unread field assignments require retry rather than guessed facts. Genuine Abelian charge freedom and an omitted SM Higgs sector may use the explicit, marked completion policy. Do not invent new-sector fields, multiplicities, non-Abelian representations or scalar reality.
 
 RESOLUTION PASS: avoid repeating formal encoding failures.
 - Read the exact full source again. Only source-supported complete inventories
@@ -35,7 +35,7 @@ RESOLUTION PASS: avoid repeating formal encoding failures.
 - The unextended SM inventory is excluded, even when its name, gravity or
   interactions change. Both explicit SM tables and R_SM with no additions are
   rejected automatically. Keep the paper and any genuine BSM inventories.
-- Atlas entries are four-dimensional only: use Lorentz dimension 4 and scheme
+- Atlas theories are four-dimensional: use Lorentz dimension 4 and scheme
   jL_jR with exact rational spins. A higher-dimensional paper qualifies only
   through an explicitly source-specified, complete 4D effective inventory.
   Never reinterpret bulk spinors as 4D fields, invent a compactification or
@@ -105,6 +105,8 @@ def validate_response(paper, result, *, legacy=False):
                 entry.pop('mechanisms', None)
                 entry.pop('completion_assumptions', None)
     schema = response_schema()
+    # Saved responses from before the spacetime convention remain ingestible.
+    schema['properties']['entries']['items']['required'].remove('spacetime_json')
     if legacy:
         # Preserve old paid inventories without inventing a completeness assessment.
         schema['properties']['entries']['items']['required'].remove('assumed_parts')
@@ -125,7 +127,7 @@ def validate_response(paper, result, *, legacy=False):
             entry['specification_json'] = json.dumps(reference)
     entries = extracted_entries(paper, plain)
     if result['coverage'] == 'unusable' and entries:
-        raise ValueError('Unusable text cannot establish model inventories')
+        raise ValueError('Unusable text cannot establish theory inventories')
     if len({entry['id'] for entry in entries}) != len(entries):
         raise ValueError('Repeated local model ID')
     return entries

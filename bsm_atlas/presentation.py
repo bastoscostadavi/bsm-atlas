@@ -24,7 +24,19 @@ def factors(spec):
              'role':a['id']} for a in spec['gauge_factors']]
 
 
-
+def gauge_components(reps, columns, symbolic):
+    components=[]
+    for a in columns:
+        r=reps[a['key']]
+        c={'factorKey':a['key'],'factor':a['label'],'role':a['role']}
+        if a['type']=='U1':
+            c.update(value=r['charge'],dynkin=None,youngRows=None)
+            if symbolic:c['chargeExpression']=r['charge']
+        else:
+            c.update(value=irrep_dimension_label(a,r['dynkin']),dynkin=r['dynkin'],
+                     dimension=irrep_dimension(a,r['dynkin']),youngRows=young_rows(a,r['dynkin']))
+        components.append(c)
+    return components
 
 @memoized_specification()
 def matrix(spec):
@@ -34,15 +46,7 @@ def matrix(spec):
         l=f['lorentz']; d=l['dimension']; w=l['irreps']
         component='S' if is_scalar(l) else 'F' if d==4 and w==[['1/2','0']] else 'matter'
         label=' ⊕ '.join('('+', '.join(x)+')' for x in w) if d==4 else ' ⊕ '.join('['+','.join(map(str,x))+']' for x in w)
-        components=[]
-        for a in columns:
-            r=f['gauge_representations'][a['key']]
-            c={'factorKey':a['key'],'factor':a['label'],'role':a['role']}
-            if a['type']=='U1':
-                c.update(value=r['charge'],dynkin=None,youngRows=None)
-                if symbolic:c['chargeExpression']=r['charge']
-            else:c.update(value=irrep_dimension_label(a,r['dynkin']),dynkin=r['dynkin'],dimension=irrep_dimension(a,r['dynkin']),youngRows=young_rows(a,r['dynkin']))
-            components.append(c)
+        components=gauge_components(f['gauge_representations'],columns,symbolic)
         rows.append({'copies':f['copies'],'components':components,'lorentz':{
             'component':component,'reality':f['reality'],'scheme':l['scheme'],'irreps':w,
             'label':label,'spacetime':{'dimension':str(d),'algebra':f'so(1,{d-1})'}}})

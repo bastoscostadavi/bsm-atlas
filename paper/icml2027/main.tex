@@ -31,7 +31,7 @@
 ]
 \printAffiliationsAndNotice{}
 \begin{abstract}
-Gauge symmetry and the representations of matter are the defining ingredients of the Standard Model. BSM Atlas uses the same ingredients to organize theories beyond the Standard Model (BSM). Each entry records a gauge algebra, the Lorentz and gauge representations of matter and their multiplicities in common conventions, and links to the papers that study it. We build the catalogue from arXiv papers: large language models extract candidate field inventories, and code validates, normalizes and merges them. Problems and Mechanisms layers connect entries to the physics questions and processes studied in their papers, with supporting source passages, and the Authors layer identifies the authors of the earliest paper linked to each entry. The common entry format makes the atlas easy to extend with further calculations; as examples, we derive perturbative anomaly equations and count renormalizable operators and physical parameters. In particle physics, individual BSM models usually serve to illustrate general mechanisms, because we can write down far more models than we have attention to study in detail. If AI makes it possible to study every model we write down, a systematic search might reveal mechanisms that appear only in sufficiently complex extensions, or a theory whose ingredients solve several problems at once. We outline three applications in which the atlas could play a central role: AI-assisted theory exploration, simulation-trained inference of gauge--matter structures from data, and a reproducible BSM benchmark.
+Gauge symmetry and the representations of matter are the defining ingredients of the Standard Model. BSM Atlas uses the same ingredients to organize theories beyond the Standard Model (BSM). Each entry records a gauge algebra, the Lorentz and gauge representations of matter and their multiplicities in common conventions, and links to the papers that study it. We build the catalogue from arXiv papers: large language models extract candidate field inventories, and code validates, normalizes and merges them. Problems and Mechanisms layers connect entries to the physics questions and processes studied in their papers, with supporting source passages, and the Authors layer identifies the authors of the earliest paper linked to each entry. The common entry format makes the atlas easy to extend with further calculations; as examples, we derive perturbative anomaly equations and count renormalizable operators. In particle physics, individual BSM models usually serve to illustrate general mechanisms, because we can write down far more models than we have attention to study in detail. If AI makes it possible to study every model we write down, a systematic search might reveal mechanisms that appear only in sufficiently complex extensions, or a theory whose ingredients solve several problems at once. We outline three applications in which the atlas could play a central role: AI-assisted theory exploration, simulation-trained inference of gauge--matter structures from data, and a reproducible BSM benchmark.
 \end{abstract}
 
 \section{Introduction}
@@ -162,7 +162,7 @@ The Authors layer credits the authors of the oldest paper linked to each entry a
 \subsection{Atlas extensions}
 \label{sec:extensions}
 
-The atlas derives further properties directly from each entry's gauge algebra, matter representations, charges and multiplicities. Two implemented extensions calculate perturbative anomaly equations and count renormalizable operators and physical parameters. Both use the recorded inventory, without additional information from the source papers.
+The atlas derives further properties directly from each entry's gauge algebra, matter representations, charges and multiplicities. Two implemented extensions calculate perturbative anomaly equations and count renormalizable operators. Both use the recorded inventory, without additional information from the source papers.
 
 \paragraph{Anomaly equations.}
 In four dimensions, the contributions come from independent left-handed Weyl fermions. Let fermion $i$ have multiplicity $m_i$, representation $R_{ia}$ under simple factor $\mathfrak g_a$, and charge $q_{i\alpha}$ under Abelian factor $\alpha$. Define
@@ -189,9 +189,9 @@ where the products run over simple factors. Perturbative cancellation requires~\
 The Abelian indices may coincide. The cubic index $A_a$ is normalized to one on the fundamental of $\su(N)$ for $N\ge3$; the first coefficient vanishes identically for algebras without a cubic invariant. The quadratic index $T_a$ uses long roots of squared length two, with $2T_a=1$ for an $\su(N)$ fundamental. Scalars and ordinary vectors contribute zero. The calculation uses exact arithmetic and displays the coefficients for each entry. For symbolic charges, it gives polynomial cancellation conditions within the recorded domain; it does not solve that domain. These equations concern perturbative anomalies and do not determine the consistency of every global form of the gauge group.
 
 \paragraph{Renormalizable operators.}
-We count independent Hermitian, Lorentz- and gauge-invariant operators of mass dimension at most four, with freely variable real coefficients and canonically normalized matter kinetic terms. This is the total real coefficient count before field redefinitions, denoted $N_{\mathrm{ops}}$ in the explorer. No additional discrete, flavor, CP or supersymmetry relations are imposed.
+We count independent Hermitian, Lorentz- and gauge-invariant operators of mass dimension at most four, with freely variable real coefficients and canonically normalized matter kinetic terms. This is the total real coefficient count before field redefinitions, denoted $N_{\mathrm{ops}}$ in the explorer. The count uses the recorded spacetime and gauge symmetries. We impose no additional internal selection rules.
 
-Let $S$ be the complexification of the full real scalar module and $F$ the full left-handed Weyl gauge representation, both including multiplicities. Write $\nu(V)=\dim\operatorname{Hom}_{\mathfrak g}(\mathbf1,V)$ for the number of gauge singlets, including the requirement of zero Abelian charge. The scalar-potential, fermion-mass and Yukawa contributions are
+For Poincaré theories, let $S$ be the complexification of the full real scalar module and $F$ the full left-handed Weyl gauge representation, both including multiplicities. Write $\nu(V)=\dim\operatorname{Hom}_{\mathfrak g}(\mathbf1,V)$ for the number of gauge singlets, including the requirement of zero Abelian charge. The scalar-potential, fermion-mass and Yukawa contributions are
 \begin{equation}
 \begin{aligned}
 N_V&=\sum_{d=1}^{4}\nu\!\left(\operatorname{Sym}^{d}S\right),\\
@@ -206,23 +206,6 @@ N_{\mathrm{ops}}=N_V+2N_M+2N_Y+2s+\frac{k(k+1)}{2}.
 \label{eq:parameter-total}
 \end{equation}
 The last terms count one gauge kinetic coefficient and one theta angle per simple factor, together with Abelian kinetic mixing. Fixed matter kinetic terms, vacuum energy, gravity and Abelian theta terms are excluded. Exact representation characters and singlet projection determine the independent contractions, including flavor components; related interaction-enumeration methods are implemented in Sym2Int~\citep{Sym2Int}.
-
-\paragraph{Physical parameters.}
-Allowed field-basis changes identify coefficients describing the same theory. If $\mathcal B$ is the continuous redefinition group and $H$ its stabilizer at generic couplings, the number of physical parameters is~\citep{SantamariaParameters}
-\begin{equation}
-N_{\mathrm{phys}}=N_{\mathrm{ops}}-r_{\mathrm{gen}}
- =N_{\mathrm{ops}}-\dim\mathcal B+\dim H.
-\label{eq:parameter-physical}
-\end{equation}
-The redefinitions include unitary rotations among identical Weyl fields, orthogonal, unitary or symplectic scalar rotations, and translations of neutral real scalars. Chiral rephasings also shift theta angles. Free Abelian kinetic redundancies are removed in the flat-space convention without monopoles. Surviving continuous symmetries belong to $H$ and therefore do not remove parameters.
-
-The implementation constructs the infinitesimal action on real coefficient coordinates $c$,
-\begin{equation}
-\delta c=M(c)\epsilon,\qquad
-r_{\mathrm{gen}}=\operatorname{rank}_{\mathrm{generic}}M(c),
-\label{eq:parameter-orbit}
-\end{equation}
-and certifies the rank using exact matrix minors and stabilizer bounds, or symbolic elimination. For example, the Standard Model has $N_{\mathrm{ops}}=61$ and $N_{\mathrm{phys}}=19$. Counts refer to generic couplings; special degeneracies or imposed relations define different families. Unsupported calculations or exhausted calculation limits are recorded without assigning a count.
 
 These extensions illustrate how the common entry format makes it straightforward to add further calculations and derived properties. Results are recalculated from the inventory when the atlas is rebuilt, with their assumptions and coverage retained.
 

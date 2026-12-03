@@ -30,6 +30,26 @@ A paper involving extra dimensions remains eligible only when it explicitly spec
 
 If the paper supplies only an out-of-scope higher-dimensional inventory, return `skip` with the dimensional-scope reason, rather than `retry`. Keep the paper in the bibliography. Historical higher-dimensional extraction receipts and specifications remain preserved as research records and must not be republished as atlas entries.
 
+## Spacetime algebra
+
+Record the four-dimensional spacetime algebra alongside the exact gauge
+algebra and Lorentz × gauge component inventory. Set the theory wrapper's
+`spacetime` to `{"algebra":"Poincaré"}` or
+`{"algebra":"super-Poincaré","N":1}` with the source-supported N. In automated
+extraction, supply this object as the JSON string `spacetime_json`. For unresolved
+assignments use `{"algebra":null,"note":"Specific reason for review"}` and cite
+the relevant source locator.
+
+Assign the algebra of the whole inventory, including any SM spectator
+completion. Establish supersymmetry for the source regime, then expand its
+supermultiplets to check gauge connections, scalar reality, multiplicities
+and left-handed Weyl chirality. A sector with extended supersymmetry or a
+supersymmetric UV origin alone does not establish the full assignment.
+Preserve the Lorentz component labels in `specification_json`. The validator
+derives and checks the multiplet rows. The same assignment is one theory
+across vacua, including zero or nonzero VEVs. Apply this convention to the
+complete MSSM inventory and its softly broken vacua.
+
 ## Atlas contributors and scientific authors
 
 Entry wrappers may carry `contributions`, an immutable list of atlas lifecycle

@@ -15,9 +15,8 @@ spectra from separate core records. These tables retain Lorentz representations,
 non-Abelian representations and multiplicities, with u(1) factors omitted.
 Each card includes an Open theories link; theory-name lists stay hidden.
 
-Theories display perturbative anomaly results, renormalizable operator counts and physical parameter counts
-in a compact Properties summary. When a physical count is unavailable, the
-summary gives a brief reason. The shaded Properties panel also shows the
+Theories display perturbative anomaly results, renormalizable operator counts
+in a compact Properties summary. The shaded Properties panel also shows the
 anomaly equations directly, including cubic coefficients, structural zeros
 and mixed gravitational coefficients.
 Global anomaly classification is outside the explorer's scope. A shared Properties
@@ -28,8 +27,7 @@ cover the whole atlas before field tables load. Filters place **Semisimple part
 only** beside an **Anomaly-free** selector: **Yes** selects vanishing checked
 perturbative anomalies, **No** selects a nonzero checked coefficient, and
 **Not selected** includes every status, including unresolved or unavailable results.
-An inclusive **Physical parameters** range is also available; the renormalizable
-operator count remains in Properties. Filter selections preserve
+An inclusive **Renormalizable operators** range is also available. Filter selections preserve
 their values in the URL. The build derives them from the full specification, including
 coverage limits and provenance. See [calculation conventions](../atlas/DERIVED_PROPERTIES.md).
 

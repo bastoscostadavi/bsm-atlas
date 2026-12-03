@@ -12,12 +12,13 @@ ROOT=Path(__file__).resolve().parent.parent
 from .catalogue import load, identity, validate
 from .catalogue_identity import normalize_spec
 from .core_projection import attach_layers, spectrum_sort_key
-from .presentation import matrix, compact_baseline
+from .presentation import matrix, compact_baseline, gauge_components
 from .completion_provenance import display as completion_display
 from .field_conventions import REPRESENTATION_CONVENTION
 from .properties import assess as assess_properties, summary as property_summary
+from .spacetime import audit, review_records
 
-VERSION='gauge-matter-22'
+VERSION='gauge-matter-25'
 EXPORT_SCHEMA='bsm-atlas-export-2'
 
 def encoded(value):
@@ -27,15 +28,25 @@ def main_data(source=None, *, include_properties=True, _specification_cache=None
     from .paper_authorship import attach, data as authorship_data
     source=load() if source is None else validate(source, _specification_cache=_specification_cache)
     source_papers={p['id']:p for p in source['papers']}
+    reviews=review_records(ROOT)
     entries=[]
     for item in source['entries']:
         entry=deepcopy(item); spec=entry['specification']; key=identity(spec)
         entry['identity']={'fingerprint':key['fingerprint'],'canonical':json.loads(key['canonical_json'])}
         attach(entry,source_papers)
-        if include_properties:
-            entry['properties']=assess_properties(spec,key['fingerprint'])
         entry['paperIds']=[ref['paper_id'] for ref in entry['references']]
-        entry['regime']=matrix(spec)
+        entry['spacetime']=audit(item,source_papers,reviews.get(item['id']))
+        if include_properties:
+            entry['properties']=assess_properties(spec,key['fingerprint'],spacetime=entry['spacetime'])
+        entry['regime']={**matrix(spec)}
+        if 'multiplets' in entry['spacetime']:
+            entry['regime']['superRows']=[
+                {'label':row['kind'], 'copies':row['copies'],
+                 **({'factor': row['factor']} if 'factor' in row else {}),
+                 'components':gauge_components(row['gauge_representations'],
+                                               entry['regime']['factors'],
+                                               spec['schema_version']=='field-content-3')}
+                for row in entry['spacetime']['multiplets']]
         completion=completion_display(entry)
         if completion is not None:entry['completionRegime']=completion
         entry['algebraExpanded']=' ⊕ '.join(a['label'] for a in entry['regime']['factors'])
@@ -98,6 +109,8 @@ def database(path,data):
                 (e['id'],e['name'],s['schema_version'],encoded(s),e['identity']['fingerprint'],e['semisimpleId'],e['fullAlgebraId'],e['coreId'],None if 'completion_assumed' not in e else int(e['completion_assumed'])))
             con.execute('INSERT INTO entry_properties VALUES (?,?,?)',
                 (e['id'],e['identity']['fingerprint'],encoded(e['properties'])))
+            con.execute('INSERT INTO entry_spacetime VALUES (?,?,?,?)',
+                (e['id'],e['spacetime']['algebra'],e['spacetime'].get('N'),encoded(e['spacetime'])))
             for contribution in e.get('contributions',[]):
                 actor=contribution['actor']
                 con.execute('INSERT INTO entry_contributions VALUES (?,?,?,?,?,?,?,?,?,?)',
@@ -174,13 +187,15 @@ def entry_csv(data):
             credit=e['author_credit'];props=e['properties']
             yield [e['id'],e['name'],e['algebraExpanded'],';'.join(e['paperIds']),e['identity']['fingerprint'],encoded(e['specification']),
                 props['anomalies']['perturbative']['status'],props['anomalies']['global']['status'],
-                props['parameters']['total']['value'],props['parameters']['physical']['value'],encoded(props),
+                props['parameters']['total']['value'],encoded(props),
                 ('true' if e['completion_assumed'] else 'false') if 'completion_assumed' in e else '',
                 encoded({ref['paper_id']:ref['assumed_parts'] for ref in e['references'] if 'assumed_parts' in ref}),
-                '; '.join(credit['authors']),credit['paper_id'],credit['date'],credit['date_precision'],credit['url'],encoded(e.get('contributions',[]))]
+                '; '.join(credit['authors']),credit['paper_id'],credit['date'],credit['date_precision'],credit['url'],encoded(e.get('contributions',[])),
+                e['spacetime']['algebra'],e['spacetime'].get('N'),encoded(e['spacetime'])]
     return csv_text(['entry_id','name','gauge_algebra','paper_ids','fingerprint','specification_json',
-        'perturbative_anomalies','global_cover_checks','total_parameters','physical_parameters','properties_json','completion_assumed','assumed_parts_json',
-        'authors','author_paper_id','paper_date','paper_date_precision','paper_url','contributions_json'],rows())
+        'perturbative_anomalies','global_cover_checks','total_parameters','properties_json','completion_assumed','assumed_parts_json',
+        'authors','author_paper_id','paper_date','paper_date_precision','paper_url','contributions_json',
+        'spacetime_algebra','supersymmetry_n','spacetime_json'],rows())
 
 
 def write_outputs(data,check=False):

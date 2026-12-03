@@ -143,7 +143,7 @@ class EntryReviewTests(unittest.TestCase):
         self.assertEqual(record['state'], 'disagreement')
         self.assertFalse(record['checked'])
         self.assertTrue(record['needs_sol'])
-        self.assertEqual(load(self.source)['entries'], [self.entry])
+        self.assertEqual(load(self.source)['entries'], [{**self.entry, 'spacetime': {'algebra': 'Poincaré'}}])
         receipt = load_links(path_for(self.source))['papers'][self.paper['id']]
         self.assertEqual(receipt['models'], [])
         self.assertEqual(receipt['extractor']['model'], review.LUNA)
@@ -193,7 +193,7 @@ class EntryReviewTests(unittest.TestCase):
         self.assertFalse(record['entries'][0]['checked'])
         self.assertTrue(record['needs_sol'])
         self.assertFalse(record['needs_terra_retry'])
-        self.assertEqual(load(self.source)['entries'], [changed])
+        self.assertEqual(load(self.source)['entries'], [{**changed, 'spacetime': {'algebra': 'Poincaré'}}])
         self.assertEqual(review.read(self.job/'baseline.json')['entries'], [self.entry])
         queue = review.status(self.job.parent.parent, self.source, queue=True)
         self.assertEqual(queue['sol_queue_papers'], 1)
@@ -276,7 +276,7 @@ class EntryReviewTests(unittest.TestCase):
         self.assertTrue((self.job/'apply.json').exists())
         saved = review.read(self.job/'apply.json')
         record = review.finish(self.job, saved['row'], saved['baseline'], self.source)
-        self.assertEqual(load(self.source)['entries'], [self.changed_entry()])
+        self.assertEqual(load(self.source)['entries'], [{**self.changed_entry(), 'spacetime': {'algebra': 'Poincaré'}}])
         self.assertFalse((self.job/'apply.json').exists())
         self.assertEqual(review.finish(self.job, row, self.baseline, self.source), record)
 
@@ -859,7 +859,7 @@ class EntryReviewTests(unittest.TestCase):
         self.assertTrue(record['needs_sol'])
         self.assertFalse(record['needs_terra_retry'])
         self.assertFalse(record['checked'])
-        self.assertEqual(load(self.source)['entries'], [self.changed_entry()])
+        self.assertEqual(load(self.source)['entries'], [{**self.changed_entry(), 'spacetime': {'algebra': 'Poincaré'}}])
 
     def test_inconclusive_retry_stays_separate_and_does_not_repeat_automatically(self):
         review.finish(self.job, self.row([], state='invalid'), self.baseline, self.source)

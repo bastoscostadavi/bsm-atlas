@@ -126,7 +126,7 @@ def validate(data, *, _specification_cache=None):
     if len(set(arxiv_ids)) != len(arxiv_ids):
         raise IncompleteContent('Repeated paper version')
     for e in data['entries']:
-        object_keys(e, {'id', 'name', 'specification', 'references'}, {'aliases','completion_assumed','contributions'})
+        object_keys(e, {'id', 'name', 'specification', 'references'}, {'aliases','completion_assumed','contributions','spacetime'})
         if 'contributions' in e:
             validate_contributions(e['contributions'])
         text(e['id']); text(e['name'])
@@ -138,7 +138,7 @@ def validate(data, *, _specification_cache=None):
         if s.get('schema_version') not in {'field-content-2', 'field-content-3'}:
             raise IncompleteContent('Store field-content-2 or field-content-3 specifications')
         if set(s) - {'schema_version','inventory_complete','gauge_factors','matter','parameters','constraints'}:
-            raise IncompleteContent('Names and references belong on the entry, not its specification')
+            raise IncompleteContent('Put names and references on the theory object, outside its specification')
         # Batch writers can reuse successful mathematical checks of exact,
         # immutable specification bytes. All entry/reference/uniqueness checks
         # below still run on every validation; editing a spec changes its key.
@@ -155,6 +155,9 @@ def validate(data, *, _specification_cache=None):
                 if len(_specification_cache) >= 8192:
                     _specification_cache.clear()
                 _specification_cache[key] = h
+        if 'spacetime' in e:
+            from .spacetime import declared
+            declared(s, e['spacetime'])
         if h in fingerprints:
             raise IncompleteContent('Duplicate gauge–matter specification; combine paper references')
         fingerprints.add(h)
@@ -275,7 +278,7 @@ def prepare(spec, database=None, values=None):
               'normalized_entry': normalized, 'transformations': transformations,
               'scalar_convention': SCALAR_CONVENTION,
               'fingerprint': canonicalize(normalized)['fingerprint'],
-              'action': 'The entry is normalized. Writers reconcile its canonical fingerprint before insertion. Scalar copies use irreducible real gauge modules. This diagnostic command does not write data or certify source accuracy or physical consistency.'}
+              'action': 'The theory specification is normalized. Writers reconcile its canonical fingerprint before insertion. Scalar copies use irreducible real gauge modules. This diagnostic command does not write data or certify source accuracy or physical consistency.'}
     if database is not None:
         result['duplicate_check'] = check(normalized, database)
     if spec != original:
@@ -303,7 +306,7 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
     proposed = contribution(contributor, action='proposed', at=timestamp,
                             event_id=contribution_id) if contributor is not None else None
     # Validate shape before duplicate reconciliation; reject unrelated extras.
-    object_keys(candidate, {'id','name','specification','references'}, {'aliases','completion_assumed','contributions'})
+    object_keys(candidate, {'id','name','specification','references'}, {'aliases','completion_assumed','contributions','spacetime'})
     source_spec=candidate['specification']
     from .atlas_scope import require_bsm_inventory
     candidate['specification']=normalize(source_spec)
@@ -345,6 +348,12 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
             added = contribution(contributor, at=proposed['at'], event_id=proposed['id'] + ':added')
             events = merge_contributions(events, [added])
     if existing:
+        if incoming := candidate.get('spacetime'):
+            current = existing.get('spacetime')
+            if current is None or (current['algebra'] is None and incoming['algebra'] is not None):
+                existing['spacetime'] = incoming
+            elif incoming['algebra'] is not None and any(current.get(k) != incoming.get(k) for k in ('algebra', 'N')):
+                raise IncompleteContent('Conflicting spacetime assignments for the same component spectrum. Review the sources before reconciling them.')
         if events:
             existing['contributions'] = events
         for alias in [{'id':candidate['id'],'name':candidate['name']},*candidate.get('aliases',[])]:
@@ -366,6 +375,15 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
         refresh_flag(existing)
         target=existing['id']
     else:
+        if 'spacetime' not in candidate:
+            # Legacy extraction receipts have no explicit spacetime field.
+            # Preserve replay compatibility while recording the inferred assignment.
+            from .spacetime import audit
+            linked = {ref['paper_id'] for ref in candidate['references']}
+            papers = {paper['id']: paper for paper in result['papers'] if paper['id'] in linked}
+            assignment = audit(candidate, papers)
+            candidate['spacetime'] = {key: assignment[key] for key in ('algebra', 'N', 'note')
+                                      if key in assignment}
         if events:
             candidate['contributions'] = events
         result['entries'].append(candidate); target=candidate['id']

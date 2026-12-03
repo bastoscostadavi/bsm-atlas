@@ -9,7 +9,6 @@ full check saves a reusable validation cache.
 """
 import argparse
 from hashlib import sha256
-import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -34,13 +33,9 @@ class CacheMiss(ValueError):
 
 
 def environment():
-    try:
-        sympy = importlib.metadata.version('sympy')
-    except importlib.metadata.PackageNotFoundError:
-        sympy = None
     return {'python': list(sys.version_info[:3]), 'implementation': sys.implementation.name,
             'system': platform.system(), 'machine': platform.machine(),
-            'sqlite': sqlite3.sqlite_version, 'sympy': sympy}
+            'sqlite': sqlite3.sqlite_version}
 
 
 def input_paths(root=ROOT):
@@ -54,6 +49,8 @@ def input_paths(root=ROOT):
     # Include new Python modules/tests before they have been staged, too.
     for directory in ('bsm_atlas', 'scripts', 'tests'):
         paths.update(str(path.relative_to(root)) for path in (root / directory).rglob('*.py'))
+    if (root / 'atlas/spacetime_reviews.json').is_file():
+        paths.add('atlas/spacetime_reviews.json')
     return sorted(paths)
 
 

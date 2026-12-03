@@ -219,15 +219,16 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
         summary['referenceCount'] = len(entry['references'])
         properties = entry.get('properties', {})
         parameters = properties.get('parameters', {})
+        total = parameters.get('total', {})
         summary['propertySummary'] = {
-            'perturbative': properties.get('anomalies', {}).get('perturbative', {}).get('status'),
-            **{key: value.get('value') for key, status in [('total', 'computed'), ('physical', 'certified')]
-               if (value := parameters.get(key, {})).get('status') == status and value.get('value') is not None}}
+            'perturbative': properties.get('anomalies', {}).get('perturbative', {}).get('status')}
+        if total.get('status') == 'computed' and total.get('value') is not None:
+            summary['propertySummary']['total'] = total['value']
         entry_summaries.append(summary)
         bodies[entry['id']] = {key: entry[key] for key in ('specification', 'regime')}
         if 'properties' in entry:
             bodies[entry['id']]['properties'] = entry['properties']
-        for key in ('author_credit', 'attribution', 'contributions'):
+        for key in ('author_credit', 'attribution', 'contributions', 'spacetime'):
             if key in entry:
                 bodies[entry['id']][key] = entry[key]
         if 'attribution_review' in entry:

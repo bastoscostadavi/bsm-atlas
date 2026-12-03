@@ -106,6 +106,50 @@ screen avoids expensive orbit searches for singleton candidates; the screen
 never establishes a match. Only the subsequent exact orbit comparison can
 authorize a merge.
 
+## Spacetime algebra and field representations
+
+Record the four-dimensional spacetime algebra, the gauge algebra, and the
+representations and multiplicities under both. These describe the field
+assignment before choosing a vacuum. For example, the Standard Model has the
+same assignment at zero and nonzero Higgs VEV. Symmetry breaking, soft terms,
+and the route by which a source derives an inventory do not create a second
+entry for the same assignment. A separately specified effective inventory
+whose fields or representations change is assessed on its own.
+
+For an ordinary theory use `{"algebra":"Poincaré"}` in the theory's
+`spacetime` field. For a supersymmetric theory use
+`{"algebra":"super-Poincaré","N":1}` with the appropriate number of four-dimensional
+supersymmetries. Use the algebra acting on the complete assignment. For example,
+an extended gauge sector coupled to an otherwise N = 1 theory gives N = 1
+overall. An extended sector with ordinary SM spectators gives Poincaré
+overall. Check the source regime and interactions before assigning extended
+supersymmetry, since the same components can sometimes form several
+supermultiplet decompositions. The complete MSSM is N = 1, including when a
+source works in a softly broken MSSM vacuum.
+
+The component inventory remains the exact specification and witness for the
+derived supermultiplets. Verify gauge connections, oriented left-handed Weyl
+copies and scalar real gauge modules after expanding all multiplets. An
+N = 1 vector has one adjoint Weyl field per connection. An N = 1 chiral
+multiplet has one Weyl field and one complex scalar in the same gauge
+representation. An N = 2 vector adds an adjoint chiral multiplet to the
+N = 1 vector. An N = 2 hypermultiplet combines chirals in conjugate
+representations. A half-hypermultiplet has one chiral's components in a
+pseudoreal representation. The CPT-complete massless gauge vector inventory
+for N = 3 or N = 4 has four adjoint Weyl fields and six real adjoint
+scalars. Only the source can distinguish N = 3 from N = 4 in that case.
+Gauge connections are implicit in the gauge factors and auxiliary fields
+are excluded from the check.
+
+If the source leaves the whole-assignment algebra ambiguous or the recorded
+inventory cannot establish the proposed supermultiplet assignment, record
+`{"algebra":null,"note":"Specific reason for review"}`. A nonlinear realization
+that does not admit the supported linear multiplet decomposition also needs a
+review note. Attach a relevant paper locator. For a confirmed assignment,
+the website presents the supermultiplets under the super-Poincaré heading
+and makes their Lorentz components available below the table. The CSV and
+SQLite exports carry the same assignment and multiplets.
+
 ## Lorentz representations and multiplicity
 
 In four dimensions use Spin+(1,3) field representations `(j_L,j_R)`: scalar `(0,0)`, LH Weyl `(1/2,0)`, vector `(1/2,1/2)`. These are field representations, not on-shell polarization counts.

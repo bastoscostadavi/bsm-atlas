@@ -80,9 +80,7 @@ See [provider coordination and provenance](HARVESTING.md#codex-and-claude-batche
 
 Python 3.12+ (with SQLite 3.37+) and Node.js 18+ on macOS/Linux are sufficient; no third-party Python packages are needed. Model extraction additionally requires a current, authenticated Codex CLI; building and checking the existing catalogue does not.
 
-Calculated physical-parameter counts use exact coupling-space orbit certificates.
-The optional symbolic fallback uses `python3 -m pip install -r requirements-properties.txt`.
-See the [method and known-result checks](atlas/DERIVED_PROPERTIES.md#generic-coupling-space-solver).
+See the [operator and anomaly counting methods](atlas/DERIVED_PROPERTIES.md).
 
 ```sh
 make build   # restore missing sources and regenerate static chunks and research exports

@@ -12,8 +12,17 @@ assert.equal(data.entries.length,source.entries.length);
 assert.equal(data.papers.length,source.papers.length);
 assert.equal(new Set(data.entries.map(e=>e.identity.fingerprint)).size,data.entries.length);
 assert.deepEqual(Object.keys(data).sort(),['version','schema_version','representationConvention','entries','papers','templates','cores','semisimpleAlgebras','fullAlgebras','counts','propertySummary','authors','entry_authors'].sort());
-const entryKeys=new Set(['id','name','specification','references','aliases','identity','paperIds','regime','algebraExpanded','algebraSignature','coreId','semisimpleId','fullAlgebraId','abelianRank','properties','completion_assumed','completionRegime','contributions','author_credit']);
+const entryKeys=new Set(['id','name','specification','spacetime','references','aliases','identity','paperIds','regime','algebraExpanded','algebraSignature','coreId','semisimpleId','fullAlgebraId','abelianRank','properties','completion_assumed','completionRegime','contributions','author_credit']);
 for(const e of data.entries)for(const key of Object.keys(e))assert(entryKeys.has(key),key);
+for(const e of data.entries){
+ const assignment=e.spacetime;
+ assert([null,'Poincaré','super-Poincaré'].includes(assignment.algebra),e.id);
+ if(assignment.algebra===null)assert(assignment.note,e.id);
+ if(assignment.algebra==='super-Poincaré'){
+  assert([1,2,3,4].includes(assignment.N),e.id);
+  assert.equal(assignment.multiplets.length,e.regime.superRows.length,e.id);
+ }else assert(!e.regime.superRows,e.id);
+}
 const papersById=new Map(data.papers.map(p=>[p.id,p]));
 for(const e of data.entries){
  const credit=e.author_credit,paper=papersById.get(credit.paper_id);

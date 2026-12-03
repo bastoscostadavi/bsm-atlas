@@ -40,10 +40,11 @@ RESULT_SCHEMA = {
         'reason': {'type': 'string'},
         'entries': {'type': 'array', 'items': {
             'type': 'object', 'additionalProperties': False,
-            'required': ['id', 'name', 'specification_json', 'locators', 'assumed_parts'],
+            'required': ['id', 'name', 'specification_json', 'spacetime_json', 'locators', 'assumed_parts'],
             'properties': {
                 'id': {'type': 'string'}, 'name': {'type': 'string'},
                 'specification_json': {'type': 'string'},
+                'spacetime_json': {'type': 'string'},
                 'locators': {'type': 'array', 'items': {'type': 'string'}},
                 'assumed_parts': input_schema()}}}}}
 
@@ -141,7 +142,8 @@ def prompt(paper, body, instructions):
         'An abstract alone is never sufficient. Keep UV/IR regimes separate. '
         'For TeX archives, identify the main document and its included files; do not merge unused drafts.\n'
         'Each entry has id, name, specification_json (the exact specification encoded as a JSON '
-        'string), nonempty locators identifying source equations/tables/sections, and assumed_parts. This last field marks the exact input gauge factors, matter rows and representation cells supplied by the atlas, using coordinates=specification. Empty flag lists mean the paper explicitly supplies or inherits the full inventory. Numerical '
+        'string), spacetime_json (the spacetime assignment object encoded as a JSON string), '
+        'nonempty locators identifying source equations/tables/sections, and assumed_parts. This last field marks the exact input gauge factors, matter rows and representation cells supplied by the atlas, using coordinates=specification. Empty flag lists mean the paper explicitly supplies or inherits the full inventory. Numerical '
         'charges may retain exact rational source units; code normalizes them. Symbolic charges '
         'must retain the source and added completion parameter names, integer domains and source constraints; code renames them. State which added parameters were not fixed by the paper. '
         'Do not add references or paper metadata to the mathematical specification. '
@@ -335,11 +337,11 @@ def extracted_entries(paper, result):
     if result['outcome'] not in {'entries', 'skip', 'retry'} or not isinstance(result['entries'], list):
         raise ValueError('Invalid worker outcome')
     if (result['outcome'] == 'entries') != bool(result['entries']):
-        raise ValueError('Only outcome=entries may contain nonempty model entries')
+        raise ValueError('Only outcome=entries may contain theories')
     output = []
     draft = {'schema_version': 'bsm-atlas-1', 'papers': [paper], 'entries': []}
     for item in result['entries']:
-        object_keys(item, {'id', 'name', 'specification_json', 'locators'}, {'assumed_parts'})
+        object_keys(item, {'id', 'name', 'specification_json', 'locators'}, {'assumed_parts', 'spacetime_json'})
         if not isinstance(item['specification_json'], str):
             raise ValueError('specification_json must encode an exact specification')
         spec = json.loads(item['specification_json'])
@@ -353,6 +355,8 @@ def extracted_entries(paper, result):
             reference['parameter_names'] = canonicalize_family(spec)['parameter_renaming']
         entry = {'id': item['id'], 'name': item['name'], 'specification': normalized,
                  'references': [reference]}
+        if 'spacetime_json' in item:
+            entry['spacetime'] = json.loads(item['spacetime_json'])
         refresh_flag(entry)
         draft, _ = reconcile_entry(draft, entry)
         output.append(entry)
