@@ -447,8 +447,6 @@
      if(level()==='algebras')return algebraCards(entries);
      if(level()==='full-algebras')return fullAlgebraCards(entries);
      if(level()==='cores')return coreCards(entries);
-     const key=document.getElementById('notation-key');
-     if(key)key.hidden=!state.open;
      if(!data._store)state.limit=Math.max(state.limit,openIndex+1);
      const visible=data._store?data._store.visibleEntries(entries,state):entries.slice(0,state.limit);
      document.getElementById('result-count').textContent=entries.length+(entries.length===1?' theory':' theories');
@@ -700,7 +698,6 @@
    }
    function mapDisplay(entries){
      document.getElementById('result-count').textContent=resultCount(entries);
-     const key=document.getElementById('notation-key');if(key)key.hidden=true;
      const holder=document.getElementById('model-entries');
      if(!root.AtlasMap){holder.innerHTML='<p class="empty">Map unavailable.</p>';return;}
      const store=data._store?.mapData||{};
@@ -714,8 +711,6 @@
      if(defer(()=>render(filterPanelOpen)))return;
      const titles={catalogue:'Forces and Matter',atlas:'The atlas',sources:'Papers',authors:'Authors',conventions:'Conventions',problems:'Problems',mechanisms:'Mechanisms'};
      document.getElementById('page-title').textContent=state.view==='catalogue'?(level()==='algebras'||level()==='full-algebras'?'Forces':'Forces and Matter'):titles[state.view];
-     const key=document.getElementById('notation-key');
-     if(key)key.hidden=state.view!=='catalogue'||level()!=='entries'||!state.open;
      const content=document.getElementById('view-content');
      content.className=state.view+'-view';
      content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='authors'?authors():state.view==='conventions'?conventions():catalogue(filterPanelOpen);

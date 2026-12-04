@@ -30,11 +30,8 @@ p{margin:.5rem 0 1rem}
 main{min-height:calc(100vh - 150px);padding-bottom:48px}
 .page-intro{padding:50px 0 24px}
 h1{font-size:clamp(30px,3.4vw,46px);line-height:1.14;letter-spacing:-.045em;font-weight:600;margin:0}
-.notation-strip{display:flex;align-items:center;gap:30px;color:var(--muted);font-size:13px;padding-bottom:26px}
-.notation-strip>a{margin-left:auto;font-size:12px}
 .math{font-family:Georgia,"Times New Roman",serif;font-size:17px}
 .math sub{font-size:.65em}
-.notation-strip .math{font-size:14px}
 .subtle{font-size:12px;color:var(--muted)}
 .toolbar{display:flex;align-items:end;gap:12px;margin:6px 0 20px;flex-wrap:wrap}
 .search-label{flex:1;min-width:180px}
@@ -143,8 +140,6 @@ footer a{color:var(--muted)}
 .site-header,main,footer{padding-left:24px;padding-right:24px}
 .source-list{grid-template-columns:1fr}
 .entry-detail{max-width:calc(100vw - 48px)}
-.notation-strip{gap:20px;flex-wrap:wrap}
-.notation-strip>a{margin-left:0}
 }
 @media(max-width:1100px){
 .site-header{height:auto;min-height:72px;gap:16px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
@@ -157,8 +152,6 @@ footer a{color:var(--muted)}
 .wordmark{font-size:17px}
 .page-intro{padding-top:34px}
 h1{font-size:33px}
-.notation-strip{display:grid;gap:8px;padding-bottom:22px}
-.notation-strip>a{justify-self:start}
 .toolbar{gap:10px}
 .search-label{flex-basis:100%}
 .filter-panel>summary,.download-menu>summary{height:38px;padding:8px 14px}
