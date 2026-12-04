@@ -17,14 +17,10 @@ for(const e of data.entries){
  const assignment=e.spacetime;
  assert(['Poincaré','super-Poincaré'].includes(assignment.algebra),e.id);
  assert(!('note' in assignment) && !('evidence' in assignment),e.id);
+ assert(!('superRows' in e.regime),e.id);
  if(assignment.algebra==='super-Poincaré'){
   assert([1,2,3,4].includes(assignment.N),e.id);
-  assert.equal(assignment.multiplets.length,e.regime.superRows.length,e.id);
   assert(assignment.multiplets.every(row=>row.kind!=='Vector'),e.id);
-  assert(e.regime.superRows.every(row=>row.label!=='Vector'),e.id);
- }else{
-  assert(!e.regime.superRows,e.id);
-  assert.notEqual(e.regime.baseline,'R_MSSM',e.id);
  }
 }
 const papersById=new Map(data.papers.map(p=>[p.id,p]));

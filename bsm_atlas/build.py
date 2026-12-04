@@ -12,11 +12,11 @@ ROOT=Path(__file__).resolve().parent.parent
 from .catalogue import load, identity, validate
 from .catalogue_identity import normalize_spec
 from .core_projection import attach_layers, spectrum_sort_key
-from .presentation import matrix, compact_baseline, gauge_components, order_matter_rows
+from .presentation import matrix, compact_baseline
 from .completion_provenance import display as completion_display
 from .field_conventions import REPRESENTATION_CONVENTION
 from .properties import assess as assess_properties, summary as property_summary
-from .spacetime import SUPER, declared, public_catalogue, public_catalogue_bytes
+from .spacetime import declared, public_catalogue, public_catalogue_bytes
 
 VERSION='gauge-matter-26'
 EXPORT_SCHEMA='bsm-atlas-export-2'
@@ -26,16 +26,6 @@ def encoded(value):
 
 def matter_multiplets(assignment):
     return [row for row in assignment['multiplets'] if row['kind'] != 'Vector']
-
-
-def supermatter_rows(spec, columns, multiplets):
-    rows = [
-        {'label':row['kind'], 'copies':row['copies'],
-         'components':gauge_components(row['gauge_representations'],columns,
-                                       spec['schema_version']=='field-content-3')}
-        for row in multiplets
-    ]
-    return order_matter_rows(rows, columns)
 
 
 def main_data(source=None, *, include_properties=True, _specification_cache=None):
@@ -52,12 +42,11 @@ def main_data(source=None, *, include_properties=True, _specification_cache=None
         assignment=declared(spec,item['spacetime'])
         entry['spacetime']=assignment
         if include_properties:
-            entry['properties']=assess_properties(spec,key['fingerprint'],spacetime=assignment)
+            entry['properties']=assess_properties(spec,key['fingerprint'])
         entry['regime']={**matrix(spec)}
         if 'multiplets' in assignment:
             matter=matter_multiplets(assignment)
             entry['spacetime']={**assignment, 'multiplets':matter}
-            entry['regime']['superRows']=supermatter_rows(spec,entry['regime']['factors'],matter)
         completion=completion_display(entry)
         if completion is not None:entry['completionRegime']=completion
         entry['algebraExpanded']=' ⊕ '.join(a['label'] for a in entry['regime']['factors'])
@@ -69,13 +58,10 @@ def main_data(source=None, *, include_properties=True, _specification_cache=None
         s=normalize_spec(t['specification'])
         if s!=t['specification']:raise ValueError('Reference spectrum must be normalized')
         templates[code]={'name':t['name'],**matrix(s)}
-        if code=='R_MSSM':
-            assignment=declared(s,{'algebra':SUPER,'N':1})
-            templates[code]['superRows']=supermatter_rows(s,templates[code]['factors'],matter_multiplets(assignment))
     templates['F_SM']={**templates['R_SM'],'name':'SM fermions','rows':[r for r in templates['R_SM']['rows'] if r['lorentz']['component']!='S']}
     templates['H_SM']={**templates['R_SM'],'name':'SM Higgs','rows':[r for r in templates['R_SM']['rows'] if r['lorentz']['component']=='S']}
     for entry in entries:
-        compact_baseline(entry['regime'],templates,include_mssm=entry['spacetime']['algebra']==SUPER)
+        compact_baseline(entry['regime'],templates)
     entries.sort(key=lambda entry:spectrum_sort_key(entry['identity']['canonical'])+(entry['id'],))
     paper_entries={p['id']:[] for p in source['papers']}
     for entry in entries:

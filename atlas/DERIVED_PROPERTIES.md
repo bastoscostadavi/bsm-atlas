@@ -35,7 +35,8 @@ throughout the domain. Otherwise, the displayed equations must vanish together
 within the stored domain; constraints and domain nonemptiness are not solved.
 An unavoidable nonzero constant gives `nonzero` even in a symbolic family.
 
-Scalars and ordinary vectors do not contribute to these chiral fermion checks.
+Any gauginos in the recorded inventory count as Weyl fermions. Scalars and
+ordinary vectors do not contribute to these chiral fermion checks.
 Higher-spin/tensor formulations and non-4D spectra are unsupported. Extra
 Green–Schwarz, Wess–Zumino, inflow or other cancellation sectors are not inferred.
 A nonzero coefficient concerns the recorded spectrum, not every completion of
@@ -61,9 +62,10 @@ certified. References: [Wang–Wen–Witten](https://arxiv.org/abs/1810.00844),
 
 `renormalizable-characters-1` counts **real coefficient components** in the most
 general nongravitating 4D scalar/Weyl component theory with canonical kinetic
-terms for Poincaré entries. The count allows all gauge-invariant interactions
-without paper-specific Z2, CP, flavor constraints or special coupling values.
-Super-Poincaré entries use the supersymmetric calculation below.
+terms. The same count applies to every supported component inventory.
+It allows all Lorentz- and gauge-invariant interactions, so supersymmetry,
+Z2, CP, flavor symmetries and special coupling values are additional
+restrictions on the coupling space.
 
 The interface labels this count **Renormalizable operators**: it is the dimension
 of the real space of independent Hermitian operators with freely variable
@@ -72,7 +74,7 @@ conjugate supply two Hermitian combinations, O + O† and i(O − O†), when it
 coefficient is unconstrained complex. Flavor components and independent gauge
 contractions are counted separately. Canonically fixed matter kinetic terms
 are not counted. The stored `parameters.total` field retains its name for export
-and URL compatibility; the calculation is unchanged.
+and URL compatibility.
 
 For S, the complexification of the full real scalar module, and F, all
 left-handed Weyl representations including flavors, the matter count is:
@@ -112,31 +114,3 @@ spectrum and gives 18 interaction types with 315 real matter coefficients.
 The potential counts by scalar degree are 0, 12, 38 and 183. Fermion masses
 and Yukawa interactions give 3 and 38 complex coefficients respectively.
 Including the gauge coupling and theta angle gives 317 operators.
-
-## Supersymmetric theories
-
-The build and the standalone report use the same spacetime assignment.
-For super-Poincaré entries the anomaly checker sums the oriented Weyl fields
-of the multiplets, including the adjoint gauginos. The source component
-inventory remains the reference for the anomaly specification hash.
-
-The SUSY counts use the entry’s exact rigid supersymmetry and gauge algebra.
-
-For N=1, the real count is twice the number of gauge singlets in degrees
-one through three of the symmetric algebra of the chiral multiplets. This
-gives the holomorphic superpotential coefficients. Add gauge kinetics, one
-theta angle per simple factor and one Fayet–Iliopoulos coefficient per Abelian
-factor. Gauge and superpotential couplings set the associated component
-interactions. Matter kinetic terms are fixed by canonical normalization.
-
-As checks, one neutral chiral multiplet gives six real coefficients. The MSSM
-spectrum gives four bilinears and 72 cubics in the general superpotential,
-for 152 real coefficients. Adding three gauge couplings, two theta angles
-and one Fayet–Iliopoulos coefficient gives 158 operators in total.
-
-For N=4 super Yang–Mills with simple gauge factors the count is one gauge
-coupling and one theta angle per factor. Other extended SUSY interaction
-counts and unresolved spacetime assignments are left pending. Perturbative
-anomaly checks are independent of that interaction-counting coverage.
-
-Reference: [Martin, SUSY Primer](https://arxiv.org/abs/hep-ph/9709356).

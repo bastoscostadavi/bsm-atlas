@@ -141,35 +141,21 @@ scalars. Only the source can distinguish N = 3 from N = 4 in that case.
 Gauge connections are implicit in the gauge factors and auxiliary fields
 are excluded from the check.
 
-For the supported rigid 4D gauge theories, the spacetime and gauge algebras
-specify the gauge vector multiplets. The theory's matter table lists the
-additional multiplets. The label `(h_min,c)` identifies a supported multiplet
-by its massless reference representation at the listed N. Here `h_min` is the
-lowest helicity in the CPT-complete multiplet and `c` counts the irreducible
-spacetime representations it contains.
+The website uses the same component field table for every theory. A row
+displays the Lorentz and gauge representations and multiplicity of the
+recorded fields, including gauginos. The MSSM shorthand identifies the
+reference component inventory. Imposing exact N = 1 supersymmetry relates
+couplings and selects a subset of the most general Lorentz- and
+gauge-invariant coupling space for that inventory. R-parity is a separate
+restriction in the conventional R-parity-conserving MSSM.
+See [Fayet's account of the supersymmetric Standard Model](https://arxiv.org/abs/hep-ph/9912413).
 
-| Spacetime algebra | Matter type | Label |
-|---|---|---|
-| N = 1 super-Poincaré | Chiral | `(-1/2,2)` |
-| N = 2 super-Poincaré | Full hypermultiplet | `(-1/2,2)` |
-| N = 2 super-Poincaré | Half-hypermultiplet | `(-1/2,1)` |
-
-Each row respects the full N of the assignment. List independent multiplets
-separately and combine identical copies using multiplicity. An N = 1
-vectorlike matter pair gives two chiral multiplets in conjugate gauge
-representations. A full hypermultiplet is one multiplet at N = 2.
-
-An empty matter table denotes a pure gauge theory. The exact
-component specification includes the propagating gauginos and any scalars
-in the gauge multiplets so that the full inventory can be verified.
-The website restricts the MSSM shorthand to supersymmetric assignments.
-
-Admission requires a definite spacetime algebra and a complete assignment of
+Spacetime audits require a definite algebra and a complete assignment of
 field representations under it. Ambiguous assignments and nonlinear
 realizations outside the supported multiplet schema belong in the audit
-records with source locators. The website presents the algebra and
-representations. The CSV and SQLite exports carry the same assignment and
-additional matter multiplets alongside the exact component specification.
+records with source locators. The research exports preserve the reviewed
+assignment and additional matter multiplets alongside the exact component
+specification.
 
 ### Lorentz labels and multiplicity
 

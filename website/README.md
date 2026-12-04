@@ -15,10 +15,12 @@ spectra from separate core records. These tables retain Lorentz representations,
 non-Abelian representations and multiplicities, with u(1) factors omitted.
 Each card includes an Open theories link; theory-name lists stay hidden.
 
-Theories display perturbative anomaly results, renormalizable operator counts
-in a compact Properties summary. SUSY tables list the additional matter multiplets. The spacetime and gauge algebras specify the gauge vector multiplets. The shaded Properties panel also shows the
-anomaly equations directly, including cubic coefficients, structural zeros
-and mixed gravitational coefficients.
+All theory tables show component fields by Lorentz representation, gauge
+representation and multiplicity. Notation explains how supersymmetry
+restricts the couplings for MSSM field content. The compact Properties
+panel shows renormalizable operator counts for the general component theory
+and perturbative anomaly equations, including cubic coefficients, structural
+zeros and mixed gravitational coefficients.
 Global anomaly classification is outside the explorer's scope. A shared Properties
 page (`#properties`) explains calculation methods, assumptions and coverage.
 Full properties travel with the theory body and share its bounded cache. Compact

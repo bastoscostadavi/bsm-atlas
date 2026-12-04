@@ -5,6 +5,7 @@ import unittest
 
 from bsm_atlas.build import main_data
 from bsm_atlas.catalogue import ROOT, IncompleteContent, ingest, normalize
+from bsm_atlas.properties import assess, assess_entry
 from bsm_atlas.spacetime import POINCARE, SCALAR, SUPER, WEYL, declared, multiplets, public_catalogue
 
 
@@ -70,7 +71,7 @@ class SpacetimeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'real scalar'):
             multiplets(spec, 4)
 
-    def test_export_keeps_only_matter_at_the_declared_supersymmetry(self):
+    def test_component_tables_and_properties_are_independent_of_audited_supersymmetry(self):
         adjoint = {'weak': {'dynkin': [2]}}
         spec = normalize({'schema_version': 'field-content-2', 'inventory_complete': True,
                           'gauge_factors': [{'id': 'weak', 'family': 'A', 'rank': 1}],
@@ -81,14 +82,16 @@ class SpacetimeTests(unittest.TestCase):
                 source = {'schema_version': 'bsm-atlas-1', 'papers': [paper], 'entries': [{
                     'id': 'example', 'name': 'Example', 'specification': spec,
                     'references': [{'paper_id': 'p'}], 'spacetime': {'algebra': SUPER, 'N': n}}]}
-                result, = main_data(source, include_properties=False)['entries']
+                result, = main_data(source)['entries']
                 self.assertEqual(result['specification'], spec)
                 matter = result['spacetime']['multiplets']
                 self.assertEqual([(row['kind'], row['copies']) for row in matter],
                                  [('Hyper', 1)] if n == 2 else [])
-                rows = result['regime']['superRows']
-                self.assertEqual([(row['label'], row['components'][0]['dynkin']) for row in rows],
-                                 [('Hyper', [2])] if n == 2 else [])
+                self.assertNotIn('superRows', result['regime'])
+                self.assertEqual([(row['lorentz']['component'], row['copies'])
+                                  for row in result['regime']['rows']], [('F', 4), ('S', 6)])
+                self.assertEqual(result['properties'], assess(spec))
+                self.assertEqual(result['properties'], assess_entry(source['entries'][0])['properties'])
 
     def test_half_hypermultiplet(self):
         adjoint = {'weak': {'dynkin': [2]}}

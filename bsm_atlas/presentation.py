@@ -78,7 +78,7 @@ def matrix(spec):
     return {'factors':columns,'rows':order_matter_rows(merged.values(), columns),'parameters':spec.get('parameters',{}),'constraints':spec.get('constraints',[])}
 
 
-def compact_baseline(regime,templates,*,include_mssm=True):
+def compact_baseline(regime,templates):
     """A display shortcut only when a complete reference is literally present."""
     fs=regime['factors']
     expected=['A2','A1','u1']
@@ -97,7 +97,7 @@ def compact_baseline(regime,templates,*,include_mssm=True):
     # Keep all Higgs doublets together rather than hide one in R_SM.
     if len(scalars)==1 and scalars[0]['copies']>1 and key(scalars[0],positions)==key(templates['H_SM']['rows'][0],[0,1,2]):
         codes.reverse()
-    if include_mssm:codes.insert(0,'R_MSSM')
+    codes.insert(0,'R_MSSM')
     for code in codes:
         remaining=deepcopy(regime['rows'])
         for reference in templates[code]['rows']:

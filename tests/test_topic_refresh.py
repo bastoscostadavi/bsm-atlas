@@ -18,7 +18,11 @@ class RefreshTests(unittest.TestCase):
         (root/'atlas').mkdir(); (root/'website').mkdir()
         shutil.copyfile(DICTIONARY, root/'atlas/topic-keywords.json')
         paper = {'id': 'p', 'arxiv': '2401.00001v1', 'title': 'Dark matter'}
-        source = {'papers': [paper], 'entries': [{'id': 'model', 'references': [{'paper_id': 'p'}]}]}
+        entry = {'id': 'model', 'references': [{'paper_id': 'p'}],
+                 'specification': {'schema_version': 'field-content-2', 'inventory_complete': True,
+                                   'gauge_factors': [], 'matter': []},
+                 'spacetime': {'algebra': 'Poincaré'}}
+        source = {'papers': [paper], 'entries': [entry]}
         raw = json.dumps(source).encode(); path = root/'source.json'; path.write_bytes(raw)
         fingerprint = sha256(raw).hexdigest()
         snapshot = root/'snapshot.json'

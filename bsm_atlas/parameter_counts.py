@@ -30,15 +30,7 @@ def certificates():
     return json.loads(path.read_text()) if path.exists() else {}
 
 
-def assess(spec, fingerprint=None, spacetime=None):
-    if spacetime is not None:
-        from .spacetime import SUPER
-        from .susy_parameters import assess as assess_susy, unavailable
-        if spacetime['algebra'] == SUPER:
-            return assess_susy(spec, spacetime)
-        if spacetime['algebra'] is None:
-            reason = 'The spacetime assignment needs review before counting interactions.'
-            return {'method': None, 'total': unavailable(reason)}
+def assess(spec, fingerprint=None):
     result = {'method': METHOD, 'assumptions': ASSUMPTIONS,
               'total': {'status': 'not_computed', 'value': None}}
     certificate = certificates().get(fingerprint)

@@ -49,12 +49,9 @@ and left-handed Weyl chirality. A sector with extended supersymmetry or a
 supersymmetric UV origin alone does not establish the full assignment.
 Preserve the Lorentz component labels in `specification_json`, including the
 propagating gauginos and scalars required by the gauge vector multiplets.
-The validator derives and checks all multiplets. The spacetime and gauge
-algebras specify the gauge vector multiplets, so the displayed matter list
-contains only the additional multiplets. Split independent matter
-multiplets at the full N of the assignment and count identical copies with
-multiplicity. A vectorlike pair has two chiral multiplets at N = 1. A full
-hypermultiplet is one multiplet at N = 2.
+The validator derives and checks all multiplets against that inventory.
+The website displays the component fields, including gauginos. Gauge
+connections are specified by the gauge algebra.
 The same assignment is one theory
 across vacua, including zero or nonzero VEVs. Apply this convention to the
 complete MSSM inventory and its softly broken vacua.

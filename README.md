@@ -4,7 +4,7 @@
 
 The gauge algebra and the representations of matter are the defining structural ingredients of the Standard Model. BSM Atlas uses these same objects to organize models beyond it: **a gauge algebra, Lorentz and gauge representations, multiplicities, and references to the papers that study them**.
 
-Each entry is a complete gauge–matter specification linked to the arXiv papers that study it. Papers with the same specification share an entry, even when their interactions differ. The atlas classifies this structural content. Each built entry includes [calculated anomaly checks and renormalizable parameter counts](atlas/DERIVED_PROPERTIES.md), with their assumptions and coverage stated explicitly; phenomenological viability and embeddings remain separate questions.
+Each entry is a complete gauge–matter specification linked to the arXiv papers that study it. Papers with the same specification share an entry, even when their interactions differ. The atlas classifies this structural content. Each built entry includes [calculated anomaly checks and renormalizable operator counts](atlas/DERIVED_PROPERTIES.md), with their assumptions and coverage stated explicitly; phenomenological viability and embeddings remain separate questions.
 
 ## One catalogue, four views
 

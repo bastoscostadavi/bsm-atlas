@@ -4,10 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
-from bsm_atlas.build import supermatter_rows
 from bsm_atlas.catalogue import normalize
 from bsm_atlas.presentation import compact_baseline, matrix
-from bsm_atlas.spacetime import multiplets
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,10 +36,6 @@ class PresentationBaseline(unittest.TestCase):
 
         sm = self.reference['R_SM']['specification']
         self.assertEqual(keys(matrix(sm)['rows']), [(1, 3), (3, 1), (3, 2), (3, 3), (3, 4), (3, 6)])
-        mssm = self.reference['R_MSSM']['specification']
-        chiral = [r for r in multiplets(mssm, 1) if r['kind'] == 'Chiral']
-        self.assertEqual(keys(supermatter_rows(mssm, matrix(mssm)['factors'], chiral)),
-                         [(1, 3), (3, 1), (3, 2), (3, 4), (3, 6), (4, 3)])
 
         spec = deepcopy(sm)
         charged_lepton = next(row for row in spec['matter']
@@ -83,13 +77,9 @@ class PresentationBaseline(unittest.TestCase):
     def test_mssm_and_two_higgs_doublets_preserve_existing_shorthand(self):
         mssm = rename(self.reference['R_MSSM']['specification'])
         regime = matrix(mssm)
-        ordinary = deepcopy(regime)
         compact_baseline(regime, self.templates)
         self.assertEqual(regime['baseline'], 'R_MSSM')
         self.assertEqual(regime['additionalRows'], [])
-        compact_baseline(ordinary, self.templates, include_mssm=False)
-        self.assertEqual(ordinary['baseline'], 'R_SM')
-        self.assertTrue(ordinary['additionalRows'])
         two_higgs = rename(self.reference['R_SM']['specification'])
         two_higgs['matter'][-1]['copies'] = 2
         regime = matrix(two_higgs)

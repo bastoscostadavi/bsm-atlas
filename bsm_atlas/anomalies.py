@@ -153,13 +153,7 @@ def _assess(spec):
     return result
 
 
-def assess(spec, spacetime=None):
-    if spacetime and spacetime.get('algebra') == 'super-Poincaré':
-        from .spacetime import weyl_components
-        projected = {**spec, 'matter': list(weyl_components(
-            spec, spacetime['N'], spacetime['multiplets']))}
-        return {**assess(projected), 'specification_sha256': specification_hash(spec),
-                'fermion_basis': 'expanded supermultiplets'}
+def assess(spec):
     try:
         return _assess(spec)
     except AnomalyLimit as error:

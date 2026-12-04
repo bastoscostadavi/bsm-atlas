@@ -49,7 +49,7 @@ class InverseSeesawReview(unittest.TestCase):
         compact_baseline(regime, templates)
         self.assertEqual(regime['baseline'], 'R_SM')
         self.assertEqual([(r['lorentz']['component'], r['copies']) for r in regime['additionalRows']],
-                         [('F', 6), ('S', 2)])
+                         [('S', 2), ('F', 6)])
         canonical = json.loads(identity(updated['specification'])['canonical_json'])
         self.assertEqual(matter_dimension(canonical), 210)
         self.assertEqual(original, before)

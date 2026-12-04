@@ -122,8 +122,7 @@ class CatalogueTests(unittest.TestCase):
             if 'spacetime' in e:
                 self.assertEqual({key: value for key, value in exported['spacetime'].items() if key != 'multiplets'},
                                  {key: value for key, value in e['spacetime'].items() if key != 'note'})
-            if exported['spacetime']['algebra'] == 'super-Poincaré':
-                self.assertEqual(len(exported['spacetime']['multiplets']), len(exported['regime']['superRows']))
+            self.assertNotIn('superRows', exported['regime'])
             for row in e['specification']['matter']:
                 self.assertEqual(set(row),{'lorentz','reality','copies','gauge_representations'})
             for row in exported['regime']['rows']:
