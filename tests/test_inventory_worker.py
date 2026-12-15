@@ -35,6 +35,7 @@ class InventoryWorkerTests(unittest.TestCase):
         self.assertNotIn('JOINT OUTPUT CONTRACT', message)
         expected = joint.read(ROOT/'atlas/reference_spectra.json')['R_MSSM']['specification']
         self.assertEqual(identity(entries[0]['specification'])['fingerprint'], identity(expected)['fingerprint'])
+        self.assertEqual(entries[0]['spacetime'], {'algebra': 'super-Poincaré', 'N': 1})
 
     def test_prompt_is_smaller_than_joint_prompt_for_same_source(self):
         body = 'Model fields and representations.\n'*20

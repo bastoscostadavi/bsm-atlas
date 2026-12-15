@@ -78,9 +78,9 @@ def _weyl_dimension(family,labels):
 def weyl_dimension(family,labels):
     """Exact complex irrep dimension from Bourbaki Dynkin labels.
 
-    Supports the finite simple A-G types through rank 64, including B2 and
-    D3 for higher-dimensional Lorentz labels. Gauge intake still applies its
-    stricter low-rank alias conventions. This does not change display labels.
+    Supports A through rank 149 and the other finite simple types through
+    rank 64, including B2 and D3 for higher-dimensional Lorentz labels.
+    Gauge intake still applies its stricter low-rank alias conventions.
     """
     if not isinstance(family,str) or not isinstance(labels,(list,tuple)) or any(type(a) is not int or a<0 for a in labels):
         raise ValueError('Weyl dimensions require nonnegative integer Dynkin labels')

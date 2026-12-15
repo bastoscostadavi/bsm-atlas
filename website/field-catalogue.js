@@ -340,8 +340,19 @@
      }
    }
    function completionDetails(e,ref){
-     const parts=ref.assumed_parts||e.assumedParts?.[ref.paper_id],r=e.completionRegime;
-     if(!parts||!r||![parts.gauge_factors,parts.matter,parts.representations].some(xs=>xs.length))return '';
+     const parts=ref.assumed_parts||e.assumedParts?.[ref.paper_id],regime=e.completionRegime;
+     if(!parts||!regime)return '';
+     const assessments=parts.coordinates==='source-bases-1'?parts.assessments.map(item=>item.assumed_parts):[parts];
+     const body=assessments.map(assessment=>{
+       if(![assessment.gauge_factors,assessment.matter,assessment.representations].some(rows=>rows.length))return '';
+       const sourceBasis=assessment.fingerprint!==parts.fingerprint;
+       const table=sourceBasis?regime.sourceBases?.[assessment.fingerprint]:regime;
+       if(!table)return '';
+       return (sourceBasis?'<p>Charges in the basis used for this assessment.</p>':'')+completionTable(assessment,table);
+     }).join('');
+     return body?'<details class="reference-completion"><summary>Atlas-supplied parts</summary>'+body+'</details>':'';
+   }
+   function completionTable(parts,r){
      const mark=(html,label='Supplied by atlas')=>'<span class="assumed-part" title="'+esc(label)+'">'+html+'</span>';
      const name=i=>math(r.factors[i].label)+(r.factors.filter(a=>a.label===r.factors[i].label).length>1?'<sub>'+String(i+1)+'</sub>':'');
      const whole=new Map(parts.matter.map(x=>[x.row,x.copies])),cells=new Map();
@@ -357,7 +368,7 @@
      }).join('');
      const factors=parts.gauge_factors.length?'<p>Gauge factors: '+parts.gauge_factors.map(i=>mark(name(i))).join(' ⊕ ')+'</p>':'';
      const table=rows?'<div class="matrix-wrap"><table class="representation-matrix completion-matrix" aria-label="Atlas-supplied parts of this paper inventory"><thead><tr><th>Spacetime</th>'+r.factors.map((_,i)=>'<th>'+name(i)+'</th>').join('')+'<th>Multiplicity</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'';
-     return '<details class="reference-completion"><summary>Atlas-supplied parts</summary>'+factors+table+'</details>';
+     return factors+table;
    }
    function detail(e){
      const all=data._store?e.paperIds.map(id=>({paper_id:id})):[...e.references].sort((a,b)=>comparePapers(paperById.get(a.paper_id),paperById.get(b.paper_id)));

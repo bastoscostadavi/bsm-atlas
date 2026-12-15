@@ -1,16 +1,15 @@
 """Tool-free extraction of theory inventories, without the annotation layer."""
 from copy import deepcopy
-import json
 import os
 import signal
 import subprocess
 import time
 
-from .catalogue import ROOT, write_json
+from .catalogue import write_json
 from .extraction_quality import assessment
 from .harvest import (RESULT_SCHEMA, context, prompt, extracted_entries,
                       check_prompt_size, worker_command, event_usage, digest)
-from .joint_harvest import read, now, schema_check
+from .joint_harvest import expand_reference_recipe, read, now, schema_check
 
 SCOPE = 'entries'
 INSTRUCTIONS = '''
@@ -115,16 +114,7 @@ def validate_response(paper, result, *, legacy=False):
         raise ValueError('Medium/low confidence requires a concrete inventory uncertainty reason')
     plain = {key: deepcopy(result[key]) for key in ('outcome', 'reason', 'entries')}
     for entry in plain['entries']:
-        specification = json.loads(entry['specification_json'])
-        if isinstance(specification, dict) and 'reference_spectrum' in specification:
-            if (set(specification) != {'reference_spectrum', 'additions'}
-                    or specification['reference_spectrum'] not in ('R_SM', 'R_MSSM')
-                    or not isinstance(specification['additions'], list)):
-                raise ValueError('Invalid reference-spectrum recipe')
-            reference = deepcopy(read(ROOT/'atlas/reference_spectra.json')
-                                 [specification['reference_spectrum']]['specification'])
-            reference['matter'].extend(specification['additions'])
-            entry['specification_json'] = json.dumps(reference)
+        expand_reference_recipe(entry)
     entries = extracted_entries(paper, plain)
     if result['coverage'] == 'unusable' and entries:
         raise ValueError('Unusable text cannot establish theory inventories')

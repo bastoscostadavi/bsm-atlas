@@ -1,4 +1,5 @@
 """The authoritative catalogue: complete specifications and paper references."""
+from collections import defaultdict
 from copy import deepcopy
 from contextlib import closing, contextmanager
 from fractions import Fraction
@@ -76,6 +77,104 @@ def normalize(spec):
             if is_scalar(row['lorentz']): uniform_scalar(row,result['gauge_factors'],result['parameters'],result.get('constraints', []))
         return result
     return normalize_spec(spec)
+
+
+def _multiple_abelian(spec):
+    return sum(factor['family'] == 'U1' for factor in spec['gauge_factors']) >= 2
+
+
+def _basis_group(spec):
+    """Inexpensive necessary invariants of a normalized charge inventory."""
+    algebra = tuple(sorted((f['family'], f['rank']) for f in spec['gauge_factors']))
+    return (spec['schema_version'], algebra, len(spec.get('parameters', {})),
+            sum(row['copies'] for row in spec['matter']))
+
+
+def _spacetime_key(entry):
+    assignment = entry.get('spacetime')
+    if assignment is None:
+        from .spacetime import audit
+        # A paper title only qualifies the reason for an unresolved legacy
+        # assignment. It cannot establish the spacetime algebra.
+        papers = {ref['paper_id']: {'title': ''} for ref in entry['references']}
+        assignment = audit(entry, papers)
+    if assignment.get('algebra'):
+        return assignment['algebra'], assignment.get('N')
+    return None
+
+
+def compatible_spacetime(left, right):
+    key = _spacetime_key(left)
+    return key is not None and key == _spacetime_key(right)
+
+
+class FingerprintIndex(dict):
+    """Batch lookup by coordinate fingerprint and, lazily, by charge invariants."""
+
+    def __init__(self, entries, fingerprint=None):
+        super().__init__()
+        self.groups = defaultdict(list)
+        self.screens = {}
+        for entry in entries:
+            spec = entry['specification']
+            key = fingerprint(spec) if fingerprint else identity(spec)['fingerprint']
+            self.add_entry(key, entry)
+
+    def add_entry(self, key, entry):
+        self[key] = entry
+        spec = entry['specification']
+        if _multiple_abelian(spec):
+            group = _basis_group(spec)
+            self.groups[group].append(entry)
+            if group in self.screens:
+                from .abelian_basis import screening_key
+                self.screens[group][screening_key(spec)].append(entry)
+
+    def basis_candidates(self, spec):
+        from .abelian_basis import screening_key
+        group = _basis_group(spec)
+        if group not in self.groups:
+            return ()
+        if group not in self.screens:
+            buckets = defaultdict(list)
+            for entry in self.groups[group]:
+                buckets[screening_key(entry['specification'])].append(entry)
+            self.screens[group] = buckets
+        return self.screens[group].get(screening_key(spec), ())
+
+
+def _basis_matches(candidate, index):
+    from .abelian_basis import match, screening_key
+    spec = candidate['specification']
+    if not _multiple_abelian(spec):
+        return
+    if isinstance(index, FingerprintIndex):
+        candidates = index.basis_candidates(spec)
+    else:
+        group, screen = _basis_group(spec), screening_key(spec)
+        # A caller-supplied fingerprint map can include alternate coordinate keys.
+        unique = {entry['id']: entry for entry in index.values()}
+        candidates = (entry for entry in unique.values()
+                      if _basis_group(entry['specification']) == group
+                      and screening_key(entry['specification']) == screen)
+    for entry in candidates:
+        if compatible_spacetime(candidate, entry) and match(spec, entry['specification']) is not None:
+            yield entry
+
+
+def equivalent_inventories(left, right):
+    """Compare two individual theories, including recorded spacetime when known."""
+    if not compatible_spacetime(left, right):
+        return False
+    a, b = left['specification'], right['specification']
+    if identity(a)['fingerprint'] == identity(b)['fingerprint']:
+        return True
+    if _multiple_abelian(a) and _multiple_abelian(b):
+        from .abelian_basis import match
+        a, b = normalize(a), normalize(b)
+        return _basis_group(a) == _basis_group(b) and match(a, b) is not None
+    from .gauge_automorphisms import orbit_identity
+    return orbit_identity(a) == orbit_identity(b)
 
 
 CONTROL_CHARACTERS = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
@@ -202,24 +301,17 @@ def check(spec, database=DATABASE):
         report = validation_report(spec)
         if report['normalized_entry']['parameters']:
             with closing(sqlite3.connect(database.resolve().as_uri() + '?mode=ro', uri=True)) as con:
-                matches = [{'entry_id': row[0], 'name': row[1]} for row in con.execute(
-                    'SELECT e.entry_id,e.name FROM entry_identity i JOIN entries e ON i.entry_id=e.entry_id WHERE i.fingerprint=?',
-                    (report['fingerprint'],))]
-                if not matches:
-                    matches = _automorphic_database_matches(report['normalized_entry'],con)
+                matches = _database_matches(report['normalized_entry'], report['fingerprint'], con)
             return {**report,
                     'status': 'exact_symbolic_template_match' if matches else 'no_exact_symbolic_template_match',
                     'matches': matches,
                     'action': 'Link the paper to the existing entry.' if matches else
-                    'No exact canonical template matches. A different normalized template or domain is not proof of a new family of physical models.'}
+                    'No matching symbolic template was found under the Atlas conventions.'}
         spec = specialize(report['normalized_entry'], {})
+    spec = normalize_spec(spec)
     result = canonicalize(spec)
     with closing(sqlite3.connect(database.resolve().as_uri() + '?mode=ro', uri=True)) as con:
-        matches = [{'entry_id': row[0], 'name': row[1]} for row in con.execute(
-            'SELECT e.entry_id,e.name FROM entry_identity i JOIN entries e ON i.entry_id=e.entry_id WHERE i.fingerprint=?',
-            (result['fingerprint'],))]
-        if not matches:
-            matches = _automorphic_database_matches(spec,con)
+        matches = _database_matches(spec, result['fingerprint'], con)
         algebra = json.loads(result['canonical_json'])['gauge_factors']
         candidates = [{'entry_id': row[0], 'name': row[1], 'algebra': row[2]} for row in con.execute(
             'SELECT e.entry_id,e.name,a.algebra FROM entry_identity i JOIN entries e ON i.entry_id=e.entry_id JOIN full_gauge_algebras a ON a.full_algebra_id=e.full_algebra_id WHERE a.canonical_json=?',
@@ -230,17 +322,34 @@ def check(spec, database=DATABASE):
             'same_algebra_candidates': [] if matches else candidates,
             'action': 'Link the paper to the existing entry; do not create a second field-content entry.' if matches else
             'No exact canonical match exists. No exact match does not prove physical novelty.',
-            'limits': 'Field-content equivalence includes global finite Dynkin-diagram automorphisms, not arbitrary physical-theory equivalence. General U(1) basis mixing and different regimes require reconciliation. This is not an SM-embedding, anomaly or viability check.'}
+            'limits': 'Field-content lookup includes global Dynkin-diagram automorphisms and invertible rational changes of Abelian generators. Theory reconciliation also checks the spacetime assignment.'}
 
 
-def _automorphic_database_matches(spec, con):
+def _database_matches(spec, fingerprint, con):
+    sql = 'SELECT entry_id,name FROM entries WHERE fingerprint=?'
+    matches = {key: {'entry_id': key, 'name': name}
+               for key, name in con.execute(sql, (fingerprint,))}
+    if _multiple_abelian(spec):
+        from .abelian_basis import match, screening_key
+        from .nonabelian_core import full_algebra_key
+        group, screen = _basis_group(spec), screening_key(spec)
+        rows = con.execute('SELECT entry_id,name,specification_json FROM entries '
+                           'WHERE full_algebra_id=? AND schema_version=? ORDER BY entry_id',
+                           (full_algebra_key(spec)['id'], spec['schema_version']))
+        for key, name, encoded in rows:
+            if key in matches:
+                continue
+            stored = json.loads(encoded)
+            if (_basis_group(stored) == group and screening_key(stored) == screen
+                    and match(spec, stored) is not None):
+                matches[key] = {'entry_id': key, 'name': name}
+        return list(matches.values())
+    if matches:
+        return list(matches.values())
     from .gauge_automorphisms import specifications
-    matches = {}
     for image in specifications(spec):
-        for row in con.execute(
-                'SELECT e.entry_id,e.name FROM entry_identity i JOIN entries e ON i.entry_id=e.entry_id WHERE i.fingerprint=?',
-                (identity(image)['fingerprint'],)):
-            matches[row[0]] = {'entry_id':row[0],'name':row[1]}
+        for key, name in con.execute(sql, (identity(image)['fingerprint'],)):
+            matches[key] = {'entry_id': key, 'name': name}
     return list(matches.values())
 
 
@@ -321,20 +430,31 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
         candidate['spacetime'].pop('note', None)
     if 'completion_assumed' not in candidate: refresh_flag(candidate)
     h=identity(candidate['specification'])['fingerprint']
-    existing = _fingerprints.get(h) if batch else next(
-        (e for e in result['entries'] if identity(e['specification'])['fingerprint']==h),None)
+    index = _fingerprints if batch else FingerprintIndex(result['entries'])
+    existing = index.get(h)
+    multiple = _multiple_abelian(candidate['specification'])
+    coordinate_conflict = False
+    if existing is not None and multiple:
+        source_time, target_time = _spacetime_key(candidate), _spacetime_key(existing)
+        same_coordinates = h == identity(existing['specification'])['fingerprint']
+        coordinate_conflict = bool(same_coordinates and source_time and target_time and source_time != target_time)
+        # A coordinate key can identify the ordinary component inventory
+        # while its super-Poincaré counterpart uses another charge basis.
+        if coordinate_conflict or (not same_coordinates and not (source_time and source_time == target_time)):
+            existing = None
     if existing is None:
-        # Coordinate fingerprints remain stable for evidence.  Reconcile the
-        # extra finite gauge-automorphism orbit before admitting a new entry.
-        from .gauge_automorphisms import find_equivalent
-        index = _fingerprints if batch else {
-            identity(e['specification'])['fingerprint']:e for e in result['entries']}
-        existing = find_equivalent(candidate['specification'],index)
+        if multiple:
+            existing = next(_basis_matches(candidate, index), None)
+        else:
+            from .gauge_automorphisms import find_equivalent
+            existing = find_equivalent(candidate['specification'], index)
+    if existing is None and coordinate_conflict:
+        raise IncompleteContent('Conflicting spacetime assignments for the same component spectrum. Review the sources before reconciling them.')
     if existing is not None and identity(existing['specification'])['fingerprint'] != h:
         from .gauge_automorphisms import rebind_reference
         candidate['references'] = [rebind_reference(ref,candidate['specification'],existing['specification'])
                                    for ref in candidate['references']]
-        if batch:
+        if batch and not coordinate_conflict:
             # Batch review callers can resolve their source-coordinate key
             # to the retained representative without creating a new entry.
             _fingerprints[h] = existing
@@ -393,6 +513,10 @@ def ingest(data, candidate, *, _fingerprints=None, contributor=None, timestamp=N
         if events:
             candidate['contributions'] = events
         result['entries'].append(candidate); target=candidate['id']
-        if batch: _fingerprints[h] = candidate
+        if batch:
+            if isinstance(index, FingerprintIndex):
+                index.add_entry(h, candidate)
+            else:
+                index[h] = candidate
     if not batch: validate(result)
     return result,target

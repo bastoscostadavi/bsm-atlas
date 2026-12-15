@@ -17,7 +17,7 @@ import signal
 import subprocess
 import time
 
-from .catalogue import (ROOT, SOURCE, exclusive_lock, ingest, load, normalize,
+from .catalogue import (ROOT, SOURCE, FingerprintIndex, equivalent_inventories, exclusive_lock, ingest, load, normalize,
                         identity, source_lock, text, validate, write_json)
 from .catalogue_identity import object_keys
 from .papers import ArxivClient, RetrievalBlocked, SourceUnavailable, arxiv_id, fetch_paper, job_id
@@ -298,14 +298,14 @@ def reconcile_entry(data, entry, *, fingerprints=None, contributor=None,
     occupied = {}
     for stored in data['entries']:
         for name in [stored['id'], *[a['id'] for a in stored.get('aliases', [])]]:
-            occupied[name] = stored['specification']
+            occupied[name] = stored
     fingerprint = identity(entry['specification'])['fingerprint']
-    if entry['id'] in occupied and identity(occupied[entry['id']])['fingerprint'] != fingerprint:
+    if entry['id'] in occupied and not equivalent_inventories(occupied[entry['id']], entry):
         entry = deepcopy(entry)
         base = entry['id']
         for length in range(12, 65, 4):
             identifier = base + '-' + fingerprint[:length]
-            if identifier not in occupied or identity(occupied[identifier])['fingerprint'] == fingerprint:
+            if identifier not in occupied or equivalent_inventories(occupied[identifier], entry):
                 entry['id'] = identifier
                 break
         else:
@@ -623,7 +623,7 @@ def ingest_batch(directory, source=SOURCE, write=False, rebuild=False, *, jobs=N
         with source_lock(source, wait=_source_wait) if write else nullcontext():
             data = load(source)
             before = deepcopy(data)
-            fingerprints = {identity(entry['specification'])['fingerprint']:entry for entry in data['entries']}
+            fingerprints = FingerprintIndex(data['entries'])
             report = {'dry_run': not write, 'accepted_jobs': [], 'ignored_jobs': [],
                       'already_recorded_jobs': [], 'entry_ids': []}
             receipts = []

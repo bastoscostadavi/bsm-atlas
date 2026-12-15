@@ -9,7 +9,7 @@ import json
 
 from .entry_validation import (IncompleteContent, object_keys,
     primitive_charge_scale, conjugate, normalize_spec as validate_numerical)
-from .scalar_conventions import real_scalar, orient_reps, is_scalar
+from .scalar_conventions import conjugate_reps, is_scalar, real_scalar
 from .json_memo import memoized_specification
 
 SCHEMA = 'field-content-2'
@@ -71,38 +71,86 @@ def _canonicalize_with_trace(spec, observer=None, *, symmetry_tags=None):
             and (observer is None or symmetry_tags is not None)):
         from .factor_orbits import stabilizer_plan, representative_orders
         plans, sign_domains, bound = stabilizer_plan(factors,fields,groups,symmetry_tags)
-    if bound > MAX_CANONICAL_CHOICES:
-        raise IncompleteContent('Factor-permutation/sign search exceeds safe bound; reconcile manually')
-    orderings = [representative_orders(plan) for plan in plans] if plans is not None else [permutations(group) for group in groups]
+    def encode(value):
+        return json.dumps(value, sort_keys=True, separators=(',', ':'))
+
+    # Encode each possible representation and the invariant row fields once.
+    # Scalar orientation still uses the first nonzero Abelian charge, or the
+    # first differing Dynkin weight when all the charges vanish.
+    columns = {factor['id']: i for i, factor in enumerate(factors)}
+    abelian_columns = {i for i, factor in enumerate(factors) if factor['family'] == 'U1'}
+    field_data = []
+    for field in fields:
+        reps = field['gauge_representations']
+        row_tail = ',' + encode({'lorentz': field['lorentz'], 'reality': field['reality']})[1:]
+        direct = tuple(encode(reps[a['id']]) for a in factors)
+        charges = {i: int(reps[factors[i]['id']]['charge']) for i in abelian_columns}
+        charge_signs = {i: 1 if q > 0 else -1 for i, q in charges.items() if q}
+        scalar = field['reality'] == 'real_module'
+        if scalar:
+            dual_reps = conjugate_reps(reps, factors)
+            conjugated = tuple(encode(dual_reps[a['id']]) for a in factors)
+            dual_comparison = {i: reps[a['id']]['dynkin'] < dual_reps[a['id']]['dynkin']
+                               for i, a in enumerate(factors)
+                               if i not in abelian_columns and direct[i] != conjugated[i]}
+        else:
+            # A generator sign change reverses only its Abelian charge.
+            conjugated = tuple(encode({'charge': str(-charges[i])}) if i in charges else token
+                               for i, token in enumerate(direct))
+            dual_comparison = {}
+        field_data.append((direct, conjugated, charge_signs, dual_comparison,
+                           scalar, row_tail, field['copies']))
+    gauge_json = encode([{k: a[k] for k in ('family', 'rank')} for group in groups for a in group])
+    payload_start = '{"gauge_factors":' + gauge_json + ',"matter":['
+    payload_end = '],"schema_version":' + encode(SCHEMA) + '}'
+    simple_count = len(factors) - len(abelian_columns)
+
+    def actions():
+        if bound > MAX_CANONICAL_CHOICES:
+            from .factor_canonical_search import bounded_actions
+            grouped_columns = [tuple(columns[factor['id']] for factor in group) for group in groups]
+            yield from bounded_actions(field_data, grouped_columns, abelian_columns,
+                                       MAX_CANONICAL_CHOICES)
+            return
+        orderings = ([representative_orders(plan) for plan in plans] if plans is not None
+                     else [permutations(group) for group in groups])
+        for choices in product(*orderings):
+            order = [factor for group in choices for factor in group]
+            ordered_columns = tuple(columns[factor['id']] for factor in order)
+            abelian = order[simple_count:]
+            domains = ([sign_domains[a['id']] for a in abelian] if sign_domains is not None
+                       else [(-1, 1)] * len(abelian))
+            for signs in product(*domains):
+                flipped = {i for i, sign in zip(ordered_columns[simple_count:], signs) if sign < 0}
+                yield ordered_columns, flipped
+
     best = None
-    for choices in product(*orderings):
-        order = [a for group in choices for a in group]
-        abelian = [a for a in order if a['family']=='U1']
-        domains = [sign_domains[a['id']] for a in abelian] if sign_domains is not None else [(-1,1)]*len(abelian)
-        for signs in product(*domains):
-            orientation = {a['id']:s for a,s in zip(abelian,signs)}
-            merged = defaultdict(int)
-            row_keys = []
-            for f in fields:
-                reps = deepcopy(f['gauge_representations'])
-                for a in abelian:
-                    reps[a['id']]['charge'] = str(int(reps[a['id']]['charge'])*orientation[a['id']])
-                if f['reality'] == 'real_module':
-                    # Rechoose the scalar representative after every factor
-                    # permutation/generator sign choice, not only at intake.
-                    reps = orient_reps(reps,order)
-                content = {'lorentz':f['lorentz'],'reality':f['reality'],
-                           'gauge':[reps[a['id']] for a in order]}
-                row_key = json.dumps(content,sort_keys=True,separators=(',',':'))
-                merged[row_key] += f['copies']
-                row_keys.append(row_key)
-            rows = [{**json.loads(k),'copies':n} for k,n in sorted(merged.items())]
-            payload = json.dumps({'schema_version':SCHEMA,
-                'gauge_factors':[{k:a[k] for k in ['family','rank']} for a in order],
-                'matter':rows},sort_keys=True,separators=(',',':'))
-            if observer is not None:
-                observer(payload, order, fields, row_keys, sorted(merged))
-            if best is None or payload < best: best = payload
+    for ordered_columns, flipped in actions():
+        order = [factors[i] for i in ordered_columns]
+        ordered_abelian = ordered_columns[simple_count:]
+        ordered_simple = ordered_columns[:simple_count]
+        merged = defaultdict(int)
+        row_keys = []
+        for direct, conjugated, charges, comparisons, scalar, tail, copies in field_data:
+            dual = False
+            if scalar:
+                if charges:
+                    i = next(i for i in ordered_abelian if i in charges)
+                    dual = (charges[i] < 0) != (i in flipped)
+                else:
+                    dual = next((comparisons[i] for i in ordered_simple if i in comparisons), False)
+            same, opposite = (conjugated, direct) if dual else (direct, conjugated)
+            reps = (opposite[i] if i in flipped else same[i] for i in ordered_columns)
+            row_key = '{"gauge":[' + ','.join(reps) + ']' + tail
+            merged[row_key] += copies
+            row_keys.append(row_key)
+        sorted_keys = sorted(merged)
+        rows = ','.join('{"copies":' + str(merged[key]) + ',' + key[1:] for key in sorted_keys)
+        payload = payload_start + rows + payload_end
+        if observer is not None:
+            observer(payload, order, fields, row_keys, sorted_keys)
+        if best is None or payload < best:
+            best = payload
     return {'fingerprint':sha256(best.encode()).hexdigest(),'canonical_json':best}
 
 

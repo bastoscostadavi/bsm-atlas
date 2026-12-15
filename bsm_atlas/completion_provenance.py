@@ -15,6 +15,7 @@ from .entry_validation import IncompleteContent, object_keys
 KEY = 'assumed_parts'
 FLAG = 'completion_assumed'
 COORDINATES = 'canonical-1'
+SOURCE_BASES = 'source-bases-1'
 
 
 def empty(fingerprint):
@@ -32,6 +33,9 @@ def input_schema():
 
 
 def is_empty(parts):
+    if parts.get('coordinates') == SOURCE_BASES:
+        # Wrapped assessments are nonempty and independently require completion.
+        return False
     return not any(parts[key] for key in ('gauge_factors','matter','representations'))
 
 
@@ -140,9 +144,39 @@ def validate_assumptions(reference, spec, fingerprint=None):
     if KEY not in reference:return
     from .catalogue import identity
     parts=reference[KEY]
+    bound = fingerprint or identity(spec)['fingerprint']
+    if isinstance(parts,dict) and parts.get('coordinates') == SOURCE_BASES:
+        from .abelian_basis import match
+        from .catalogue import normalize
+        object_keys(parts, {'coordinates','fingerprint','assessments'})
+        if parts['fingerprint'] != bound:
+            raise IncompleteContent('Source-basis assessments belong to a different retained inventory')
+        if not isinstance(parts['assessments'],list) or not parts['assessments']:
+            raise IncompleteContent('Source-basis assessments require at least one assessment')
+        basis_keys = []
+        for assessment in parts['assessments']:
+            object_keys(assessment, {KEY}, {'specification'})
+            flags = assessment[KEY]
+            if not isinstance(flags,dict) or flags.get('coordinates') != COORDINATES:
+                raise IncompleteContent('Each source-basis assessment requires canonical-1 flags')
+            basis = assessment.get('specification',spec)
+            basis_key = bound
+            if 'specification' in assessment:
+                if not isinstance(basis,dict) or normalize(basis) != basis:
+                    raise IncompleteContent('Source-basis assessment requires a normalized source specification')
+                basis_key = identity(basis)['fingerprint']
+                if basis_key == bound or match(basis,spec) is None:
+                    raise IncompleteContent('Source-basis inventory must be a distinct equivalent representative')
+            validate_assumptions({KEY:flags},basis,basis_key)
+            if is_empty(flags):
+                raise IncompleteContent('Record a complete assessment directly on the retained inventory')
+            basis_keys.append(basis_key)
+        if basis_keys != sorted(set(basis_keys)) or basis_keys == [bound]:
+            raise IncompleteContent('Store distinct source-basis assessments in fingerprint order')
+        return
     object_keys(parts,{'coordinates','fingerprint','gauge_factors','matter','representations'})
     if parts['coordinates']!=COORDINATES:raise IncompleteContent('Stored assumed parts require canonical-1 coordinates')
-    if parts['fingerprint'] != (fingerprint or identity(spec)['fingerprint']):
+    if parts['fingerprint'] != bound:
         raise IncompleteContent('Assumed parts belong to a different mathematical inventory; reassess the flags')
     if any(not isinstance(parts[key],list) for key in ('gauge_factors','matter','representations')):
         raise IncompleteContent('Assumed parts must be lists')
@@ -184,12 +218,8 @@ def validate_flag(entry):
         raise IncompleteContent('completion_assumed must agree with the assessed paper references')
 
 
-def merge_assumptions(target,incoming):
-    """Keep source witnesses for each part when the same paper is re-extracted."""
-    if KEY not in incoming:return
-    if KEY not in target:target[KEY]=deepcopy(incoming[KEY]);return
-    a,b=target[KEY],incoming[KEY]
-    if a['fingerprint']!=b['fingerprint']:raise IncompleteContent('Cannot merge flags from different mathematical inventories')
+def _intersect_flags(a,b):
+    """Keep source witnesses for each part of the same coordinate inventory."""
     merged=empty(a['fingerprint']);merged['gauge_factors']=sorted(set(a['gauge_factors'])&set(b['gauge_factors']))
     ar={r['row']:r['copies'] for r in a['matter']};br={r['row']:r['copies'] for r in b['matter']}
     whole={row:min(ar[row],br[row]) for row in ar.keys()&br.keys()}
@@ -202,23 +232,85 @@ def merge_assumptions(target,incoming):
     for row,factor in sorted(keys):
         count=min(ar.get(row,0)+ac.get((row,factor),0),br.get(row,0)+bc.get((row,factor),0))-whole.get(row,0)
         if count>0:merged['representations'].append({'row':row,'factor':factor,'copies':count})
-    target[KEY]=merged
+    return merged
+
+
+def _assessments(parts):
+    if parts['coordinates'] == SOURCE_BASES:
+        return parts['assessments']
+    return [{KEY:parts}]
+
+
+def _combine_assessments(items, fingerprint):
+    """Intersect within each coordinate system and retain distinct assessments across bases."""
+    bases = {}
+    for item in items:
+        flags = item[KEY]
+        basis_key = flags['fingerprint']
+        if basis_key in bases:
+            flags = _intersect_flags(bases[basis_key][KEY],flags)
+            bases[basis_key][KEY] = flags
+        else:
+            bases[basis_key] = deepcopy(item)
+        if is_empty(flags):
+            return empty(fingerprint)
+    if set(bases) == {fingerprint}:
+        return bases[fingerprint][KEY]
+    return {'coordinates':SOURCE_BASES, 'fingerprint':fingerprint,
+            'assessments':[bases[key] for key in sorted(bases)]}
+
+
+def retain_source_assessments(parts, source, target_fingerprint):
+    """Preserve individual source charge cells through a mixed-generator transformation."""
+    assessments = []
+    for item in _assessments(parts):
+        flags = item[KEY]
+        assessment = {KEY:flags}
+        if flags['fingerprint'] != target_fingerprint:
+            assessment['specification'] = item.get('specification',source)
+        assessments.append(assessment)
+    return _combine_assessments(assessments,target_fingerprint)
+
+
+def merge_assumptions(target,incoming):
+    """Keep same-paper flags in the coordinates where their meaning is defined."""
+    if KEY not in incoming:return
+    if KEY not in target:target[KEY]=deepcopy(incoming[KEY]);return
+    a,b=target[KEY],incoming[KEY]
+    if a['fingerprint']!=b['fingerprint']:raise IncompleteContent('Cannot merge flags from different mathematical inventories')
+    target[KEY] = _combine_assessments([*_assessments(a),*_assessments(b)],a['fingerprint'])
 
 
 def display(entry):
-    """One-to-one canonical rows for highlighting exact parts in references."""
-    if not any(KEY in ref and not is_empty(ref[KEY]) for ref in entry['references']):return None
+    """Index each paper's flags into the field table for its own charge basis."""
+    parts = [ref[KEY] for ref in entry['references'] if KEY in ref and not is_empty(ref[KEY])]
+    if not parts:
+        return None
     from .catalogue import identity
-    from .presentation import matrix
     canonical=entry.get('identity',{}).get('canonical') or json.loads(identity(entry['specification'])['canonical_json'])
+    result = _display_canonical(canonical)
+    source_bases = {}
+    for assessment in parts:
+        for item in assessment.get('assessments', []):
+            fingerprint = item['assumed_parts']['fingerprint']
+            if 'specification' in item and fingerprint not in source_bases:
+                source_identity = identity(item['specification'])
+                source_bases[fingerprint] = _display_canonical(json.loads(source_identity['canonical_json']))
+    if source_bases:
+        result['sourceBases'] = source_bases
+    return result
+
+
+def _display_canonical(canonical):
+    from .presentation import matrix
     factors=[{**factor,'id':'factor'+str(i+1)} for i,factor in enumerate(canonical['gauge_factors'])]
     spec={'schema_version':canonical['schema_version'],'inventory_complete':True,'gauge_factors':factors,'matter':[]}
     if spec['schema_version']=='field-content-3':spec.update(parameters=canonical['parameters'],constraints=canonical['constraints'])
-    result={'factors':None,'rows':[]}
+    result={'factors':matrix(spec)['factors'],'rows':[]}
     for source in canonical['matter']:
         row={key:deepcopy(source[key]) for key in ('lorentz','reality','copies')}
         row['gauge_representations']={a['id']:deepcopy(rep) for a,rep in zip(factors,source['gauge'])}
         one=matrix({**spec,'matter':[row]});assert len(one['rows'])==1
-        result['factors']=one['factors'];shown=one['rows'][0]
+        shown=one['rows'][0]
         shown['sourceCopies']=source['copies'];result['rows'].append(shown)
     return result

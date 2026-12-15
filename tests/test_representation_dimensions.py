@@ -70,7 +70,7 @@ class RepresentationDimensions(unittest.TestCase):
     def test_reject_invalid_types_and_highest_weights(self):
         for family,labels in [('U1',[1]),('a',[1]),('A',[]),('B',[1]),('C',[1]),
                               ('D',[1,0]),('E',[0]*5),('F',[0]*3),('G',[0]*3),
-                              ('A',[0]*65),('A',[-1]),('A',[True]),('A',[1.0]),
+                              ('A',[0]*150),('A',[-1]),('A',[True]),('A',[1.0]),
                               ('A',['1']),('A',None),('A','1'),(None,[1])]:
             with self.subTest(family=family,labels=labels):
                 with self.assertRaises(ValueError):weyl_dimension(family,labels)

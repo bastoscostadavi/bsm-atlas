@@ -96,8 +96,10 @@ def _canonicalize_with_trace(encoded, observer=None):
     orderings = (permutations(source_names) if choices <= MAX_CANONICAL_CHOICES else
                  _role_orderings(spec, source_names, charges, atoms, factor_choices))
     best, best_mapping, best_constraints, best_charges = None, None, None, None
+    identity_candidate = None
     for ordering in orderings:
         mapping = dict(zip(ordering, names))
+        identity_ordering = ordering == names
         constraints = sorted({_rename(a, mapping, names) + ' ' + op + ' ' + _rename(b, mapping, names)
                               for a, op, b, _ in atoms})
         renamed = [{key: _rename(p, mapping, names) for key, p in row.items()} for row in charges]
@@ -120,19 +122,29 @@ def _canonicalize_with_trace(encoded, observer=None):
             candidate = json.dumps(payload, sort_keys=True, separators=(',', ':'))
             if observer is not None:
                 observer(candidate, factors, spec['matter'], row_keys, sorted(merged))
+            if identity_ordering and (identity_candidate is None or candidate < identity_candidate):
+                identity_candidate = candidate
             if best is None or candidate < best:
                 best, best_mapping = candidate, mapping
                 best_constraints, best_charges = constraints, renamed
     # The public specification preserves factor IDs and source row order.
     # Only the identity payload removes those identifiers.
-    spec['parameters'] = {name: {'domain': 'integer'} for name in names}
-    spec['constraints'] = best_constraints
-    for row, charges in zip(spec['matter'], best_charges):
+    normalized = deepcopy(spec)
+    normalized['parameters'] = {name: {'domain': 'integer'} for name in names}
+    normalized['constraints'] = best_constraints
+    for row, charges in zip(normalized['matter'], best_charges):
         for key, charge in charges.items():
             row['gauge_representations'][key]['charge'] = charge
-    spec = normalize_parameterized(spec)
+    normalized = normalize_parameterized(normalized)
+    # Tied permutations of indistinguishable parameters can change their
+    # names on every pass without changing the canonical payload. If the
+    # input already attains that payload, keep its row coordinates. Preserve
+    # the existing map when its application already leaves the input fixed.
+    if identity_candidate == best and normalized != spec:
+        normalized = spec
+        best_mapping = {name: name for name in names}
     return {'fingerprint': sha256(best.encode()).hexdigest(), 'canonical_json': best,
-            'normalized_entry': spec, 'parameter_renaming': best_mapping,
+            'normalized_entry': normalized, 'parameter_renaming': best_mapping,
             'identity_convention': CONVENTION}
 
 

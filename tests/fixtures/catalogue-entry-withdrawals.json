@@ -278,5 +278,9 @@
   "conformal-sm-gravity": {
     "fingerprint": "805a2d91b1c8b262ad3aae1534b2b3f7ec8b19be0323865289dd2fdc25078587",
     "reason": "Unextended Standard Model gauge and matter inventory, identical to R_SM"
+  },
+  "u1-smnur-all-sm-yukawas": {
+    "fingerprint": "8c03f2cc81e322d797af572fd00d9ec88d110a59be944d85da6f2adb6e9b8021",
+    "reason": "The sole source, P15, no longer supports this inventory after its definitive Sol review. It supports the separately specified Yukawa-compatible charge inventories."
   }
 }

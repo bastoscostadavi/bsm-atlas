@@ -138,7 +138,10 @@
           }
         },
         "assumed_parts": {
-          "$ref": "#/$defs/assumed_parts"
+          "oneOf": [
+            {"$ref": "#/$defs/assumed_parts"},
+            {"$ref": "#/$defs/source_basis_assessments"}
+          ]
         },
         "inventory_witness": {
           "type": "object", "additionalProperties": false,
@@ -218,6 +221,29 @@
             "$ref": "#/$defs/contribution"
           },
           "description": "Atlas proposal, addition and review events; separate from scientific authorship of theories. Absent history is unknown."
+        }
+      }
+    },
+    "source_basis_assessments": {
+      "description": "Paper-specific assessments in charge bases related by an exact gauge-generator transformation. Each canonical assessment uses its own source inventory. An omitted specification denotes the retained inventory.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coordinates", "fingerprint", "assessments"],
+      "properties": {
+        "coordinates": {"const": "source-bases-1"},
+        "fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "assessments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["assumed_parts"],
+            "properties": {
+              "specification": {"$ref": "entry.schema.json"},
+              "assumed_parts": {"$ref": "#/$defs/assumed_parts"}
+            }
+          }
         }
       }
     },

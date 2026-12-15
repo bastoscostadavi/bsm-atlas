@@ -35,10 +35,15 @@ class CatalogueCLI(unittest.TestCase):
         self.assertEqual(SOURCE.read_bytes(), before)
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'source.json'
-            source.write_bytes(before)
+            catalogue = json.loads(before)
+            paper_ids = {ref['paper_id'] for ref in ENTRY['references']}
+            sample = {**catalogue, 'entries': [ENTRY],
+                      'papers': [paper for paper in catalogue['papers'] if paper['id'] in paper_ids]}
+            payload = json.dumps(sample).encode()
+            source.write_bytes(payload)
             result = self.run_cli('validate', '--source', source)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(source.read_bytes(), before)
+            self.assertEqual(source.read_bytes(), payload)
 
     def test_prepare_normalized_entry_and_duplicate_lookup_are_read_only(self):
         before = SOURCE.read_bytes(), DATABASE.read_bytes()

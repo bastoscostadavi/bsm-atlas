@@ -25,7 +25,8 @@ def cartan(family, rank):
     valid = (family == 'A' and rank >= 1 or family in {'B','C'} and rank >= 2
              or family == 'D' and rank >= 4 or family == 'E' and rank in {6,7,8}
              or family == 'F' and rank == 4 or family == 'G' and rank == 2)
-    if not valid or rank > 64:
+    max_rank = 149 if family == 'A' else 64
+    if not valid or rank > max_rank:
         raise ValueError('Unsupported fixed Cartan type/rank for scalar counting')
     a = [[2 if i == j else 0 for j in range(rank)] for i in range(rank)]
     if family == 'E':

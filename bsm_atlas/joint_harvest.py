@@ -22,7 +22,7 @@ from threading import Event
 import unicodedata
 
 from .completion_provenance import input_schema
-from .catalogue import ROOT, SOURCE, load, source_lock, exclusive_lock, write_json, validate, identity
+from .catalogue import ROOT, SOURCE, FingerprintIndex, load, source_lock, exclusive_lock, write_json, validate, identity
 from .harvest import context, prompt, extracted_entries, reconcile_entry, worker_command, check_worker, check_prompt_size, event_usage, contribution_context
 from .papers import job_id
 from .citations import base_id
@@ -238,6 +238,29 @@ def evidence_flags(evidence, body):
     return sorted(flags)
 
 
+def expand_reference_recipe(entry):
+    """Expand an inherited inventory and preserve its whole-theory declaration."""
+    recipe = json.loads(entry['specification_json'])
+    if not isinstance(recipe, dict) or 'reference_spectrum' not in recipe:
+        return
+    if (set(recipe) != {'reference_spectrum', 'additions'}
+            or recipe['reference_spectrum'] not in ('R_SM', 'R_MSSM')
+            or not isinstance(recipe['additions'], list)):
+        raise ValueError('Invalid reference-spectrum recipe')
+    name = recipe['reference_spectrum']
+    if name == 'R_MSSM' and not recipe['additions']:
+        from .spacetime import SUPER
+        if 'spacetime_json' in entry:
+            declared = json.loads(entry['spacetime_json'])
+            if not isinstance(declared, dict) or (declared.get('algebra'), declared.get('N')) != (SUPER, 1):
+                raise ValueError('The inherited MSSM requires N=1 super-Poincaré spacetime')
+        else:
+            entry['spacetime_json'] = json.dumps({'algebra': SUPER, 'N': 1})
+    reference = read(ROOT / 'atlas/reference_spectra.json')[name]['specification']
+    reference['matter'].extend(recipe['additions'])
+    entry['specification_json'] = json.dumps(reference)
+
+
 def validate_response(paper, result, body, definitions):
     schema_check(result, response_schema(require_spacetime=False))
     if result['confidence'] in ('medium','low') and not result['uncertainty_reason'].strip():
@@ -245,13 +268,7 @@ def validate_response(paper, result, body, definitions):
     plain = {'outcome': result['outcome'], 'reason': result['reason'], 'entries': [
         {k: e[k] for k in ('id', 'name', 'specification_json', 'locators', 'assumed_parts', 'spacetime_json') if k in e} for e in result['entries']]}
     for entry in plain['entries']:
-        specification=json.loads(entry['specification_json'])
-        if isinstance(specification,dict) and 'reference_spectrum' in specification:
-            if set(specification)!={'reference_spectrum','additions'} or specification['reference_spectrum'] not in ('R_SM','R_MSSM') or not isinstance(specification['additions'],list):
-                raise ValueError('Invalid reference-spectrum recipe')
-            reference=deepcopy(read(ROOT/'atlas/reference_spectra.json')[specification['reference_spectrum']]['specification'])
-            reference['matter'].extend(specification['additions'])
-            entry['specification_json']=json.dumps(reference)
+        expand_reference_recipe(entry)
     entries = extracted_entries(paper, plain)
     if result['coverage'] == 'unusable' and entries:
         raise ValueError('Unusable text cannot establish model inventories')
@@ -362,7 +379,7 @@ def intake(batch, rows, source=SOURCE):
     with source_lock(source, wait=True):
         data=validate(read(source), _specification_cache=_INTAKE_SPECIFICATION_CACHE)
         links=load_links(path_for(source))
-        fingerprints={identity(e['specification'])['fingerprint']:e for e in data['entries']}
+        fingerprints = FingerprintIndex(data['entries'])
         for row in rows:
             paper=deepcopy(row['paper']);job=Path(batch)/'jobs'/job_id(paper['arxiv'])
             row.setdefault('quality',quality_assessment(row))

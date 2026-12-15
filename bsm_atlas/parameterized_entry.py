@@ -121,6 +121,6 @@ def validation_report(spec):
             'parameter_domain_nonempty': 'not_proven', 'anomalies': 'not_checked_not_an_intake_requirement',
             'family_equivalence': 'not_certified',
         },
-        'action': 'Use the standardized z1,z2,... template and reconcile its exact template fingerprint before intake. Keep an optional source parameter map on the paper reference. Specialize the original input with --values in its own parameter names for numerical reconciliation.',
-        'limits': 'The fingerprint removes parameter names and factor/row order, not general reparameterizations, logically equivalent domains, overlaps, U(1) basis mixing or pointwise charge rescalings. Constraints remain part of the template; their satisfiability and anomalies are not certified.',
+        'action': 'Use the standardized z1,z2,... template and run the duplicate check before intake. Keep an optional source parameter map on the paper reference. Specialize the original input with --values in its own parameter names for numerical reconciliation.',
+        'limits': 'The coordinate fingerprint removes parameter names and factor/row order. Duplicate lookup also compares global Dynkin-diagram automorphisms and constant invertible rational changes of multiple Abelian generators over the whole polynomial template. It preserves the recorded constraints and does not solve for domain equivalence or arbitrary reparameterizations.',
     }

@@ -80,34 +80,60 @@ def orbit_identity(spec):
     return {'fingerprint': best['fingerprint'], 'canonical_json': best['canonical_json']}
 
 
-def matching_specification(spec, fingerprint):
-    """Find an explicit global node action with the requested existing identity."""
+def _matching_specification(spec, fingerprint):
     from .catalogue import identity
     for variant in specifications(spec):
         if identity(variant)['fingerprint'] == fingerprint:
             return variant
+    return None
+
+
+def matching_specification(spec, fingerprint):
+    """Find an explicit global node action with the requested existing identity."""
+    image = _matching_specification(spec,fingerprint)
+    if image is not None:
+        return image
     raise IncompleteContent('Inventories are not related by a supported gauge automorphism')
 
 
 def rebind_reference(reference, source, target):
     """Transport exact evidence coordinates along a proved gauge relabelling.
 
-    Partial assumed multiplicities are split into identical source rows before
-    using the ordinary provenance tracer.  No assumption is dropped or added.
+    A finite node relabelling transports the evidence into target coordinates.
+    A mixed Abelian basis can carry a single assumed charge cell into a linear
+    combination. Keep the original assessment and its verified inventory then.
     """
-    import json
-    from .catalogue import identity
-    from .completion_provenance import empty, from_specification, validate_assumptions
+    from .catalogue import identity, normalize
+    from .completion_provenance import (SOURCE_BASES, empty, from_specification,
+                                        retain_source_assessments, validate_assumptions)
     result = deepcopy(reference)
     old, new = identity(source), identity(target)
     if old['fingerprint'] == new['fingerprint']:
         return result
-    image = matching_specification(source, new['fingerprint'])
-    if result.get('parameter_names'):
+    multiple_abelian = sum(f['family']=='U1' for f in source['gauge_factors']) >= 2
+    image = None
+    if not multiple_abelian:
+        image = matching_specification(source,new['fingerprint'])
+    elif screening_key(source) == screening_key(target):
+        # First try to preserve the ordinary coordinate trace if a finite
+        # relabelling could suffice. The general matcher is an independent
+        # exact proof when this restricted search is inconclusive.
+        try:
+            image = _matching_specification(source,new['fingerprint'])
+        except IncompleteContent:
+            pass
+    if image is None:
+        from .abelian_basis import match
+        basis = match(source,target)
+        if basis is None:
+            raise IncompleteContent('Inventories are not related by a supported gauge automorphism')
+        parameter_map = basis['parameter_map']
+    elif result.get('parameter_names'):
         forward = identity(image)['parameter_renaming']
         backward = {v:k for k,v in new['parameter_renaming'].items()}
-        result['parameter_names'] = {k:backward[forward[v]]
-                                     for k,v in result['parameter_names'].items()}
+        parameter_map = {k:backward[v] for k,v in forward.items()}
+    if result.get('parameter_names'):
+        result['parameter_names'] = {k:parameter_map[v] for k,v in result['parameter_names'].items()}
     witness = result.get('inventory_witness')
     if witness is not None:
         if witness['fingerprint'] != old['fingerprint']:
@@ -117,6 +143,10 @@ def rebind_reference(reference, source, target):
     if parts is None:
         return result
     validate_assumptions(reference, source, old['fingerprint'])
+    if image is None or parts['coordinates'] == SOURCE_BASES:
+        result['assumed_parts'] = retain_source_assessments(parts,normalize(source),new['fingerprint'])
+        validate_assumptions(result,target,new['fingerprint'])
+        return result
     if not any(parts[k] for k in ('gauge_factors','matter','representations')):
         result['assumed_parts'] = empty(new['fingerprint'])
         return result
@@ -153,7 +183,18 @@ def rebind_reference(reference, source, target):
 
 def find_equivalent(spec, fingerprints):
     """Reuse an existing coordinate representative when any orbit image matches."""
+    if not fingerprints:
+        return None
     from .catalogue import identity
+
+    def algebra(inventory):
+        return tuple(sorted((a['family'], a['rank']) for a in inventory['gauge_factors']))
+
+    group = algebra(spec)
+    screen = screening_key(spec)
+    if not any(algebra(entry['specification']) == group
+               and screening_key(entry['specification']) == screen for entry in fingerprints.values()):
+        return None
     for image in specifications(spec):
         existing = fingerprints.get(identity(image)['fingerprint'])
         if existing is not None:

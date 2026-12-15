@@ -58,6 +58,19 @@ class FactorProofs(unittest.TestCase):
   expected=from_specification(source,parts)
   with patch('bsm_atlas.catalogue_identity.LEGACY_EXHAUSTIVE_CHOICES',1):actual=from_specification(source,parts)
   self.assertEqual(actual,expected)
+ def test_mixed_scalar_orientation_keeps_saved_coordinate_fingerprint(self):
+  source=diagonal(2)
+  source['gauge_factors'].insert(0,{'id':'c','family':'A','rank':2})
+  for row,weight in zip(source['matter'],([0,2],[1,0])):
+   row['gauge_representations']['c']={'dynkin':weight}
+  neutral=deepcopy(source['matter'][0]);neutral['copies']=11
+  neutral['gauge_representations']['x0']['charge']='0'
+  dual=deepcopy(source['matter'][0])
+  dual['gauge_representations']['x0']['charge']='-1'
+  dual['gauge_representations']['c']['dynkin']=[2,0]
+  source['matter'].extend((neutral,dual))
+  self.assertEqual(canonicalize(source)['fingerprint'],
+                   '984d48edf61ce7f686f909ac3c82d65fa21d31c774f59dbefede190be4302867')
  def test_ten_interchangeable_abelian_scalars_are_finite_and_rename_invariant(self):
   source=diagonal(10);one=canonicalize(source);other=deepcopy(source);other['gauge_factors'].reverse();other['matter'].reverse();two=canonicalize(other);self.assertEqual(one['fingerprint'],two['fingerprint'])
  def test_coset_generation_count(self):

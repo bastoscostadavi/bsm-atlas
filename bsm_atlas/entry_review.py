@@ -10,6 +10,7 @@ from copy import deepcopy
 from hashlib import sha256
 from functools import lru_cache
 import json
+import re
 import os
 from pathlib import Path
 import signal
@@ -20,7 +21,8 @@ import tempfile
 from threading import Event, Lock
 import time
 
-from .catalogue import SOURCE, ROOT, identity, validate, write_json, source_lock, exclusive_lock
+from .catalogue import (SOURCE, ROOT, FingerprintIndex, equivalent_inventories,
+                        identity, validate, write_json, source_lock, exclusive_lock)
 from .completion_provenance import refresh_flag
 from .corpus import CORPUS
 from .corpus_queue import AwaitingSource
@@ -356,8 +358,45 @@ def review_path(source=SOURCE):
     return Path(source).with_name('extraction_reviews.json')
 
 
+def current_sol_decision(record, paper=None):
+    """Return the final decision for the current version of the paper."""
+    if record is None:
+        return None
+    sol = record.get('sol')
+    arxiv = (paper if paper is not None else (record.get('paper') or {})).get('arxiv')
+    if (isinstance(sol, dict) and arxiv and sol.get('arxiv') == arxiv
+            and sol.get('model') == 'gpt-6.2-sol'
+            and sol.get('state') in ('definitive', 'unresolved')):
+        return sol
+    return None
+
+
+def current_no_entry_resolution(record, paper=None):
+    """Recognize a user closure bound to an unchanged exact-version Sol retry."""
+    sol = current_sol_decision(record, paper)
+    resolution = (record or {}).get('inventory_resolution', {})
+    if not isinstance(resolution, dict):
+        return None
+    if (sol is not None and sol['state'] == 'unresolved'
+            and sol.get('outcome') == 'retry'
+            and isinstance(sol.get('receipt_sha256'), str)
+            and re.fullmatch(r'[0-9a-f]{64}', sol['receipt_sha256'])
+            and resolution.get('schema_version') == 'paper-no-inventory-resolution-1'
+            and resolution.get('authority') == 'user'
+            and resolution.get('state') == 'resolved'
+            and resolution.get('outcome') == 'no_entry'
+            and resolution.get('basis') == 'sol_source_underspecified'
+            and resolution.get('arxiv') == sol['arxiv']
+            and resolution.get('sol_receipt_sha256') == sol.get('receipt_sha256')
+            and resolution.get('sol_decision_sha256') == record_digest(sol)):
+        return resolution
+    return None
+
+
 def review_route(record):
     """Only applied Luna/Terra model-inventory disagreements enter the Sol queue."""
+    if current_sol_decision(record) is not None:
+        return {'needs_terra_retry': False, 'needs_sol': False, 'next_pass': None}
     retry = record['state'] in ('unresolved', 'stale_baseline')
     sol = not retry and record.get('applied', False) and record.get('inventory_agrees') is False
     return {'needs_terra_retry': retry, 'needs_sol': sol,
@@ -367,7 +406,8 @@ def review_route(record):
 def reviews(source=SOURCE):
     path = review_path(source)
     result = read(path) if path.exists() else {'schema_version': VERSION, 'papers': {}}
-    if set(result) != {'schema_version', 'papers'} or result['schema_version'] != VERSION:
+    keys = set(result) - {'publication_only'}
+    if keys != {'schema_version', 'papers'} or result['schema_version'] != VERSION:
         raise ValueError('Unsupported extraction review store')
     for record in result['papers'].values():
         scope_inventory_record(record)
@@ -383,11 +423,27 @@ def scope_inventory_record(record):
     for key in ('baseline', 'terra'):
         if record.get(key) is not None:
             record[key] = {'fingerprints': record[key]['fingerprints']}
-    clean = bool(record.get('applied')) and not record['quality']['needs_followup']
-    record['checked'] = clean and bool(record.get('inventory_agrees'))
-    before = set((record.get('baseline') or {}).get('fingerprints', []))
-    for entry in record.get('entries', []):
-        entry['checked'] = clean and entry['fingerprint'] in before
+    sol = current_sol_decision(record)
+    if sol is not None:
+        record.setdefault('terra_entries', record.get('entries', []))
+        resolved_empty = current_no_entry_resolution(record) is not None
+        record['checked'] = resolved_empty or (sol['state'] == 'definitive'
+                                              and sol.get('outcome') in ('entries', 'skip'))
+        if resolved_empty:
+            record['resolution_status'] = 'resolved_without_entry'
+        else:
+            record.pop('resolution_status', None)
+        record['entries'] = (deepcopy(sol.get('entries', []))
+                             if record['checked'] and sol['outcome'] == 'entries' else [])
+    else:
+        record.pop('resolution_status', None)
+        if 'terra_entries' in record:
+            record['entries'] = record.pop('terra_entries')
+        clean = bool(record.get('applied')) and not record['quality']['needs_followup']
+        record['checked'] = clean and bool(record.get('inventory_agrees'))
+        before = set((record.get('baseline') or {}).get('fingerprints', []))
+        for entry in record.get('entries', []):
+            entry['checked'] = clean and entry['fingerprint'] in before
     record.update(review_route(record))
     return record
 
@@ -427,6 +483,57 @@ def fingerprint(spec):
     return _fingerprint(specification_key(spec))
 
 
+def _same_inventory_set(left, right):
+    """Comparison is of sets: a receipt may list two bases of one theory."""
+    covered = set()
+    for entry in left:
+        matches = [i for i, other in enumerate(right) if equivalent_inventories(entry, other)]
+        if not matches:
+            return False
+        covered.update(matches)
+    return len(covered) == len(right)
+
+
+def replace_inventory(data, links, paper, wanted, previous_entries, extractor):
+    """Apply one exact paper inventory using ordinary catalogue reconciliation."""
+    paper_id = paper['id']
+    reserved = {name: e
+                for e in data['entries']
+                for name in [e['id'], *[a['id'] for a in e.get('aliases', [])]]}
+    retained = []
+    for entry in data['entries']:
+        refs = [r for r in entry['references'] if r['paper_id'] != paper_id]
+        # Keep an orphan when the reviewer returns it in another basis. A
+        # sole paper locator can be the legacy spacetime evidence.
+        keep = bool(refs) or any(equivalent_inventories(entry, other) for other in wanted)
+        if keep and not refs and 'spacetime' not in entry:
+            from .spacetime import audit
+            assignment = audit(entry, {paper_id: paper})
+            entry['spacetime'] = {k: assignment[k] for k in ('algebra', 'N') if k in assignment}
+        if len(refs) != len(entry['references']):
+            entry['references'] = refs
+            refresh_flag(entry)
+        if keep:
+            retained.append(entry)
+    data['entries'] = retained
+    fingerprints = FingerprintIndex(retained, fingerprint)
+    targets = set()
+    for candidate in wanted:
+        candidate = deepcopy(candidate)
+        candidate_fingerprint = fingerprint(candidate['specification'])
+        if candidate['id'] in reserved and not equivalent_inventories(reserved[candidate['id']], candidate):
+            candidate['id'] += '-' + candidate_fingerprint[:12]
+        for ref in candidate['references']:
+            ref['paper_id'] = paper_id
+        data, target = reconcile_entry(data, candidate, fingerprints=fingerprints)
+        targets.add(target)
+    paper['extractor'] = extractor
+    paper['extraction_status'] = 'complete'
+    links['papers'][paper_id] = bind_luna_receipt(links['papers'].get(paper_id),
+        previous_entries, data['entries'], paper, fingerprints=fingerprints)
+    return targets
+
+
 def _apply_result(job, row, baseline, data, links, store):
     """Apply one receipt to a private batch copy; never touch shared files."""
     job = Path(job)
@@ -436,11 +543,7 @@ def _apply_result(job, row, baseline, data, links, store):
                 and row.get('coverage') == 'full_text')
     terra = inventory_snapshot(row) if accepted else None
     before = baseline['snapshot']
-    inventory_agrees = bool(accepted and terra['fingerprints'] == before['fingerprints'])
-    if accepted and not inventory_agrees:
-        from .gauge_automorphisms import orbit_identity
-        inventory_agrees = ({orbit_identity(e['specification'])['fingerprint'] for e in baseline['entries']}
-                            == {orbit_identity(e['specification'])['fingerprint'] for e in row.get('entries',[])})
+    inventory_agrees = bool(accepted and _same_inventory_set(baseline['entries'], row.get('entries', [])))
     clean = accepted and not quality['needs_followup']
     record = {'paper': baseline['paper'], 'model': MODEL, 'reasoning': 'medium', 'scope': SCOPE,
               'state': ('agreement' if inventory_agrees else 'disagreement') if accepted else 'unresolved',
@@ -469,56 +572,27 @@ def _apply_result(job, row, baseline, data, links, store):
         record = previous
     else:
         paper = next(p for p in data['papers'] if p['id'] == paper_id)
-        current = capture(data, links, paper)['snapshot']
+        current = capture(data, links, paper)
         # A prior crash may already have written Terra's inventory while
         # leaving the annotation file or review receipt to be recovered.
         recovered = (accepted and paper.get('extractor', {}).get('model') == MODEL
-                     and current['fingerprints'] == terra['fingerprints'])
+                     and _same_inventory_set(current['entries'], row.get('entries', [])))
         selection = baseline.get('confidence_selection')
         receipt_changed = (selection is not None and
             record_digest(links['papers'].get(paper_id)) != selection['luna_receipt_sha256'])
-        if (current['fingerprints'] != before['fingerprints'] or receipt_changed) and not recovered:
+        if (current['snapshot']['fingerprints'] != before['fingerprints'] or receipt_changed) and not recovered:
             record.update(state='stale_baseline', checked=False,
                           applied=False, reason='Paper changed while Terra was running')
             record.update(review_route(record))
         elif accepted:
-            wanted = set(terra['fingerprints'])
-            from .gauge_automorphisms import orbit_identity
-            wanted_orbits = None
-            reserved = {name: fingerprint(e['specification'])
-                        for e in data['entries']
-                        for name in [e['id'], *[a['id'] for a in e.get('aliases', [])]]}
-            retained = []
-            for entry in data['entries']:
-                if any(r['paper_id'] == paper_id for r in entry['references']):
-                    entry['references'] = [r for r in entry['references'] if r['paper_id'] != paper_id]
-                    refresh_flag(entry)
-                # Keep an orphan temporarily if Terra returns the same
-                # specification, to preserve its established ID and aliases.
-                keep = bool(entry['references'] or fingerprint(entry['specification']) in wanted)
-                if not keep and wanted:
-                    if wanted_orbits is None:
-                        wanted_orbits = {orbit_identity(e['specification'])['fingerprint'] for e in row['entries']}
-                    keep = orbit_identity(entry['specification'])['fingerprint'] in wanted_orbits
-                if keep:
-                    retained.append(entry)
-            data['entries'] = retained
-            fingerprints = {fingerprint(e['specification']): e for e in retained}
-            for candidate in row['entries']:
-                candidate = deepcopy(candidate)
-                candidate_fingerprint = fingerprint(candidate['specification'])
-                if candidate['id'] in reserved and reserved[candidate['id']] != candidate_fingerprint:
-                    candidate['id'] += '-' + candidate_fingerprint[:12]
-                for ref in candidate['references']:
-                    ref['paper_id'] = paper_id
-                data, _ = reconcile_entry(data, candidate, fingerprints=fingerprints)
-            paper['extractor'] = {'provider': 'openai', 'model': MODEL, 'reasoning': 'medium'}
-            paper['extraction_status'] = 'complete'
-            links['papers'][paper_id] = bind_luna_receipt(links['papers'].get(paper_id),
-                baseline['entries'], data['entries'], paper, fingerprints=fingerprints)
+            targets = replace_inventory(data, links, paper, row['entries'],
+                baseline['entries'], {'provider': 'openai', 'model': MODEL, 'reasoning': 'medium'})
             resolved_fingerprints = set()
-            for fp in terra['fingerprints']:
-                entry = fingerprints[fp]
+            # A submitted coordinate fingerprint may also label another
+            # spacetime assignment. Follow the actual reconciliation result.
+            for entry in data['entries']:
+                if entry['id'] not in targets:
+                    continue
                 resolved = fingerprint(entry['specification'])
                 resolved_fingerprints.add(resolved)
                 record['entries'].append({'entry_id': entry['id'], 'fingerprint': resolved,

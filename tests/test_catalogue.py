@@ -39,7 +39,7 @@ def intake_candidate(entry):
     return result
 
 
-NEW_COPIES=sum(f['copies'] for e in intake_source()['entries'] for f in e['specification']['matter'])+1
+NEW_COPIES = 1 + max(row['copies'] for entry in SOURCE['entries'] for row in entry['specification']['matter'])
 
 
 class CatalogueTests(unittest.TestCase):
@@ -59,10 +59,10 @@ class CatalogueTests(unittest.TestCase):
                 self.assertIn(alias, {item['id'] for item in ENTRIES[target].get('aliases', [])})
                 self.assertTrue(any(factor['family'] == 'A' and factor['rank'] == 2
                                     for factor in ENTRIES[target]['specification']['gauge_factors']))
-        # The broader Terra review also recovers the explicitly specified
-        # scalar-triplet and minimal left-right inventories in this paper.
+        # The final Sol review also identifies the Majorana triplet in this paper.
         self.assertEqual(set(papers['1112.6419v3']['entryIds']),
-                         {'numsm','sm-six-singlet-weyl-fermions','sm-complex-scalar-triplet','lr-triplet-matter'})
+                         {'numsm','sm-six-singlet-weyl-fermions','sm-complex-scalar-triplet','lr-triplet-matter',
+                          'mdm-majorana-triplet'})
         for entry_id, copies in [('numsm', 3), ('sm-six-singlet-weyl-fermions', 6)]:
             spec = ENTRIES[entry_id]['specification']
             singlets = [row for row in spec['matter'] if row['lorentz']['irreps'] == [['1/2', '0']]
@@ -89,6 +89,7 @@ class CatalogueTests(unittest.TestCase):
         current={e['id']:e for e in DATA['entries']}
         withdrawn=json.loads((ROOT/'tests/fixtures/catalogue-source-withdrawals.json').read_text())
         papers={p['id']:p for p in DATA['papers']}
+        registry = json.loads((ROOT/'atlas/extraction_reviews.json').read_bytes())['papers']
         for pid,decision in withdrawn.items():
             self.assertEqual(papers[pid]['arxiv'],decision['arxiv'])
             self.assertEqual(papers[pid]['entryIds'],[])
@@ -102,6 +103,13 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(actual['identity']['fingerprint'],expected['fingerprint'])
             for layer in ['coreId','semisimpleId','fullAlgebraId']:self.assertEqual(actual[layer],expected[layer])
             removed={pid for pid,decision in withdrawn.items() if key in decision['baseline_entries']}
+            # A definitive Sol inventory can replace an older paper link.
+            for pid in expected['paperIds']:
+                decision = registry.get(pid, {}).get('sol', {})
+                if (decision.get('state') == 'definitive'
+                        and decision.get('arxiv') == papers[pid]['arxiv']
+                        and key not in {row['entry_id'] for row in decision.get('entries', [])}):
+                    removed.add(pid)
             self.assertFalse(removed & set(actual['paperIds']))
             self.assertLessEqual(set(expected['paperIds'])-removed,set(actual['paperIds']))
         self.assertGreaterEqual(len(current),len(baseline))
@@ -131,11 +139,15 @@ class CatalogueTests(unittest.TestCase):
             self.assertLessEqual({'id','arxiv','title','authors'},set(p))
             self.assertLessEqual(set(p),{'id','arxiv','title','authors','extraction_status','extractor','url','date','date_precision','author_names'})
         self.assertFalse(next(p for p in DATA['papers'] if p['id']=='R01')['entryIds'])
-        self.assertFalse(any(a['algebra']=='su(2)' for a in DATA['semisimpleAlgebras']))
+        # The withdrawn R01 source contributes no theory to the SU(2) group.
+        su2_ids = {entry_id for algebra in DATA['semisimpleAlgebras']
+                   if algebra['algebra'] == 'su(2)' for entry_id in algebra['entryIds']}
+        self.assertFalse(any('R01' in entry['paperIds'] for entry in DATA['entries']
+                             if entry['id'] in su2_ids))
 
     def test_bad_objects_cannot_be_stored(self):
         for change in ['extras','partial','copies','weight','charge-array','charge-float','charge-unknown','unnormalized','unknown-paper','duplicate','wrong-rank','unversioned','duplicate-alias','control-name','control-author']:
-            bad=deepcopy(SOURCE);e=bad['entries'][0];s=e['specification'];f=s['matter'][0]
+            bad=intake_source();e=bad['entries'][0];s=e['specification'];f=s['matter'][0]
             if change=='extras':e['interactions']=[]
             if change=='partial':s['inventory_complete']=False
             if change=='copies':f['copies']=True

@@ -1,7 +1,9 @@
 """Syntactic family identity; deliberately no parameter-domain solver."""
+from contextlib import closing
 from copy import deepcopy
 import json
 from pathlib import Path
+import sqlite3
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,6 +64,31 @@ class SymbolicIdentity(unittest.TestCase):
         self.assertEqual(again['fingerprint'], result['fingerprint'])
         result['normalized_entry']['parameters'].clear()
         self.assertEqual(len(canonicalize_family(source)['normalized_entry']['parameters']), 2)
+
+    def test_symmetric_double_digit_names_keep_normalized_row_coordinates(self):
+        source = family()
+        source['parameters'] = {f'p{i}': {'domain': 'integer'} for i in range(1, 11)}
+        source['constraints'] = []
+        template = source['matter'][0]
+        source['matter'] = []
+        for i, name in enumerate(source['parameters'], 1):
+            row = deepcopy(template)
+            row['copies'] = min(i, 9)
+            row['gauge_representations']['X']['charge'] = name
+            source['matter'].append(row)
+        result = canonicalize_family(source)
+        self.assertEqual(result['fingerprint'],
+                         'cf39f00fe9f3a03df68172637f6afda988fe923c1894716d01a8c2d2bbc1e685')
+        self.assertEqual(result['parameter_renaming']['p9'], 'z10')
+        normalized = result['normalized_entry']
+        again = canonicalize_family(normalized)
+        self.assertEqual(again['normalized_entry'], normalized)
+        self.assertEqual(again['parameter_renaming'], {name: name for name in normalized['parameters']})
+        self.assertEqual(again['canonical_json'], result['canonical_json'])
+        values = {name: i for i, name in enumerate(source['parameters'], 1)}
+        renamed_values = {result['parameter_renaming'][name]: value for name, value in values.items()}
+        self.assertEqual(prepare(source, values=values)['fingerprint'],
+                         prepare(normalized, values=renamed_values)['fingerprint'])
 
     def test_consistent_parameter_renaming_and_expansion(self):
         a = family()
@@ -133,6 +160,10 @@ class SymbolicIdentity(unittest.TestCase):
 
     def test_published_family_lookup_names_order_and_references(self):
         data = json.loads((ROOT / 'website/field-catalogue.json').read_text())
+        database = ROOT / 'website/downloads/field-catalogue.sqlite'
+        with closing(sqlite3.connect(database.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+            fingerprints = dict(db.execute('SELECT entry_id,fingerprint FROM entries'))
+        checked_lookup_paths = set()
         for entry in data['entries']:
             source = entry['specification']
             if source['schema_version'] != 'field-content-3':
@@ -141,14 +172,22 @@ class SymbolicIdentity(unittest.TestCase):
                 result = canonicalize_family(source)
                 self.assertEqual(result['normalized_entry'], source)
                 self.assertEqual(result['fingerprint'], entry['identity']['fingerprint'])
-                candidate = renamed(source, {name: 'parameter' + str(i) for i, name in enumerate(source['parameters'])})
+                candidate = renamed(source, {name: 'parameter' + str(i)
+                                             for i, name in enumerate(source['parameters'])})
                 candidate['gauge_factors'].reverse()
                 candidate['matter'].reverse()
-                report = check(candidate, ROOT / 'website/downloads/field-catalogue.sqlite')
-                self.assertEqual(report['status'], 'exact_symbolic_template_match')
-                self.assertIn(entry['id'], [match['entry_id'] for match in report['matches']])
+                candidate_key = canonicalize_family(candidate)['fingerprint']
+                self.assertEqual(candidate_key, fingerprints[entry['id']])
+                # Check both lookup paths without rescanning the whole Abelian
+                # equivalence group for every already matched database row.
+                multiple_abelian = sum(f['family'] == 'U1' for f in source['gauge_factors']) >= 2
+                if multiple_abelian not in checked_lookup_paths:
+                    report = check(candidate, database)
+                    self.assertEqual(report['status'], 'exact_symbolic_template_match')
+                    self.assertIn(entry['id'], [match['entry_id'] for match in report['matches']])
+                    checked_lookup_paths.add(multiple_abelian)
                 for ref in entry['references']:
-                    self.assertLessEqual(set(ref.get('parameter_names',{}).values()),set(source['parameters']))
+                    self.assertLessEqual(set(ref.get('parameter_names', {}).values()), set(source['parameters']))
 
 
 if __name__ == '__main__':

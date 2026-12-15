@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 from bsm_atlas.scalar_conventions import dual_weight, representation_type, real_scalar
 from bsm_atlas.catalogue_identity import canonicalize, normalize_spec, IncompleteContent
+from bsm_atlas.field_conventions import weyl_dimension
 
 def single(family='A', weight=(0,), charge=0, reality='complex', copies=1):
     return {'schema_version':'field-content-2','inventory_complete':True,
@@ -30,6 +31,16 @@ class ScalarModules(unittest.TestCase):
             s=single(family,weight)
             self.assertEqual(representation_type(s['gauge_factors'],s['matter'][0]['gauge_representations']),expected)
         self.assertEqual(dual_weight('E',(1,0,0,0,0,0)),(0,0,0,0,0,1))
+
+    def test_large_type_a_fundamental_keeps_exact_duality_and_dimension(self):
+        fundamental = (1,) + (0,) * 148
+        self.assertEqual(dual_weight('A', fundamental), fundamental[::-1])
+        self.assertEqual(weyl_dimension('A', fundamental), 150)
+        self.assertEqual(fp(single(weight=fundamental)), fp(single(weight=fundamental[::-1])))
+        for family, rank in (('A', 150), ('B', 65)):
+            with self.subTest(family=family, rank=rank):
+                with self.assertRaisesRegex(ValueError, 'Unsupported fixed Cartan type/rank'):
+                    dual_weight(family, (0,) * rank)
 
     def test_complex_singlet_equals_two_real_not_one(self):
         a=single();b=single(reality='real',copies=2);c=single(reality='real')

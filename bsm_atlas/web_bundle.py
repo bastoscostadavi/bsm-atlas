@@ -10,6 +10,8 @@ import json
 import re
 import unicodedata
 
+from .completion_provenance import is_empty
+
 PAGE_SIZE = 20
 SHARD_BYTES = 64 * 1024
 EVIDENCE_BYTES = 32 * 1024
@@ -236,7 +238,7 @@ def make_bundle(data, annotations, *, source_sha256, downloads=None, worker_sour
         if 'completion_assumed' in entry:
             bodies[entry['id']]['completion_assumed'] = entry['completion_assumed']
         assumptions = {ref['paper_id']: ref['assumed_parts'] for ref in entry['references']
-                       if ref.get('assumed_parts') and any(ref['assumed_parts'][key] for key in ('gauge_factors','matter','representations'))}
+                       if ref.get('assumed_parts') and not is_empty(ref['assumed_parts'])}
         if assumptions:
             bodies[entry['id']]['assumedParts'] = assumptions
             bodies[entry['id']]['completionRegime'] = entry['completionRegime']

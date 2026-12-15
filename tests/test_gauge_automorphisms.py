@@ -4,10 +4,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from bsm_atlas.catalogue import identity, ingest, normalize, validate
 from bsm_atlas.completion_provenance import from_specification, validate_assumptions
-from bsm_atlas.gauge_automorphisms import (diagram_automorphisms, orbit_identity,
+from bsm_atlas.gauge_automorphisms import (diagram_automorphisms, find_equivalent, orbit_identity,
     rebind_reference, specifications, screening_key)
 from bsm_atlas.scalar_conventions import cartan
 
@@ -49,6 +50,19 @@ class GaugeAutomorphismTests(unittest.TestCase):
         self.assertEqual(orbit_identity(a),orbit_identity(b))
         c=deepcopy(a);c['matter'][0]['gauge_representations']['g']['dynkin'].reverse()
         self.assertNotEqual(orbit_identity(a),orbit_identity(c))
+
+    def test_orbit_search_is_skipped_without_a_coarse_candidate(self):
+        src = normalize(spectrum())
+        unlike = normalize(spectrum(weights=((1, 1),), copies=(1,)))
+        index = {identity(unlike)['fingerprint']: {'specification': unlike}}
+        with patch('bsm_atlas.gauge_automorphisms.specifications') as enumerate_orbit:
+            self.assertIsNone(find_equivalent(src, {}))
+            self.assertIsNone(find_equivalent(src, index))
+            enumerate_orbit.assert_not_called()
+        target = normalize(conjugated(src))
+        entry = {'specification': target}
+        index[identity(target)['fingerprint']] = entry
+        self.assertIs(find_equivalent(src, index), entry)
 
     def test_triality_e6_and_inactive_action_pruning(self):
         for family,rank,weight in [('D',4,[1,0,0,0]),('E',6,[1,0,0,0,0,0])]:

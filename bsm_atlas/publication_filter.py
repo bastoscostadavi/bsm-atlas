@@ -1,15 +1,23 @@
-"""Publish Luna-origin inventories only after a conclusive Terra extraction."""
+"""Apply current inventory reviews to a publication copy of the catalogue."""
 from copy import deepcopy
 
 from .catalogue import identity
 from .atlas_scope import four_dimensional, dimensions, standard_model_only
 from .completion_provenance import refresh_flag
+from .entry_review import current_sol_decision, current_no_entry_resolution
 from .literature import bind_luna_receipt
-
+from .spacetime import POINCARE, SUPER
 
 
 def source_exclusion(record, paper):
-    """A current, exact-paper Terra source judgment supersedes older approvals."""
+    """Return the current source judgment that prevents older approvals."""
+    if current_no_entry_resolution(record, paper) is not None:
+        return 'resolved_without_entry'
+    sol = current_sol_decision(record, paper)
+    if sol is not None:
+        if sol['state'] == 'unresolved':
+            return 'sol_unresolved'
+        return 'sol_skip' if sol.get('outcome') == 'skip' else None
     if (record and record.get('model') == 'gpt-6.1-terra'
             and record.get('paper', {}).get('arxiv') == paper['arxiv']):
         decision = (record.get('source_adjudication') or {}).get('decision')
@@ -18,11 +26,32 @@ def source_exclusion(record, paper):
     return None
 
 
-def publication_support(record, paper, fingerprint):
-    """Return the actual current or preserved approval for one exact inventory."""
+def publication_support(record, paper, fingerprint, entry=None):
+    """Return the current or preserved approval for one exact inventory."""
     from hashlib import sha256
     import json
     if source_exclusion(record, paper):
+        return None
+    sol = current_sol_decision(record, paper)
+    if sol is not None:
+        if sol.get('outcome') != 'entries' or entry is None or not sol.get('receipt_sha256'):
+            return None
+        assignment = entry.get('spacetime') or {}
+        spacetime = {key: assignment[key] for key in ('algebra', 'N') if key in assignment}
+        algebra, supersymmetries = spacetime.get('algebra'), spacetime.get('N')
+        explicit = ((algebra == POINCARE and 'N' not in spacetime)
+                    or (algebra == SUPER and type(supersymmetries) is int
+                        and supersymmetries in (1, 2, 3, 4)))
+        if not explicit:
+            return None
+        for accepted in sol.get('entries', []):
+            if (accepted.get('entry_id') == entry['id']
+                    and accepted.get('fingerprint') == fingerprint
+                    and accepted.get('spacetime') == spacetime
+                    and accepted.get('checked') is True):
+                return {'kind': 'sol', 'paper': {'arxiv': paper['arxiv']}, 'model': sol['model'],
+                        'fingerprints': [fingerprint], 'entry_id': entry['id'], 'spacetime': spacetime,
+                        'receipt_sha256': sol['receipt_sha256']}
         return None
     def terra(row):
         return bool(row and row.get('applied') and row.get('state') in ('agreement','disagreement','recovered')
@@ -62,7 +91,7 @@ def reviewed_luna_snapshot(data, links, registry):
                 for decision in record.get('manual_exclusions', [])}
     retained, removed_refs, removed_entries, affected = [], [], [], set()
     before_by_paper = {}
-    approved_entries = set()
+    approved_entries, sol_entries = set(), set()
     scope_excluded = []
     sm_only_excluded = []
     for original, entry in zip(data['entries'], result['entries']):
@@ -71,7 +100,7 @@ def reviewed_luna_snapshot(data, links, registry):
             excluded.add(fingerprint)
             scope_excluded.append({'entry_id': entry['id'], 'fingerprint': fingerprint,
                                    'dimensions': dimensions(entry['specification']),
-                                   'reason': 'Atlas entries are restricted to four dimensions'})
+                                   'reason': 'Atlas theories are restricted to four dimensions'})
         if standard_model_only(entry['specification'], fingerprint=fingerprint):
             excluded.add(fingerprint)
             sm_only_excluded.append({'entry_id': entry['id'], 'fingerprint': fingerprint,
@@ -83,13 +112,17 @@ def reviewed_luna_snapshot(data, links, registry):
             paper = papers[paper_id]
             record = records.get(paper_id)
             luna_origin = paper.get('extractor', {}).get('model') == 'gpt-6-luna' or record is not None
-            support = publication_support(record,paper,fingerprint)
-            witness=ref.get('inventory_witness',{})
-            source_witness=(witness.get('fingerprint')==fingerprint and witness.get('model')=='gpt-6.1-terra'
-                            and not source_exclusion(record,paper))
+            support = publication_support(record, paper, fingerprint, entry)
+            witness = ref.get('inventory_witness', {})
+            source_witness = (witness.get('fingerprint') == fingerprint
+                              and witness.get('model') == 'gpt-6.1-terra'
+                              and current_sol_decision(record, paper) is None
+                              and not source_exclusion(record, paper))
             approved = bool(fingerprint not in excluded and (support or source_witness))
             if approved and ((support or {}).get('kind')=='terra' or source_witness):
                 approved_entries.add(entry['id'])
+            if approved and (support or {}).get('kind') == 'sol':
+                sol_entries.add(entry['id'])
             if fingerprint not in excluded and (not luna_origin or approved):
                 references.append(ref)
             else:
@@ -128,7 +161,7 @@ def reviewed_luna_snapshot(data, links, registry):
             continue
         annotations['papers'][paper_id] = bind_luna_receipt(annotations['papers'].get(paper_id),
             before_by_paper[paper_id], retained, papers[paper_id], fingerprints=fingerprints)
-    report = {'policy': 'Luna-origin model references require a completed Terra inventory review; use Terra corrections',
+    report = {'policy': 'Use definitive Sol decisions when available and completed Terra reviews otherwise',
               'before': {'entries': len(data['entries']), 'papers': len(data['papers'])},
               'after': {'entries': len(retained), 'papers': len(result['papers'])},
               'source_excluded_papers': [{'paper_id': pid, 'arxiv': papers[pid]['arxiv'], 'decision': source_exclusion(record, papers[pid])}
@@ -137,7 +170,8 @@ def reviewed_luna_snapshot(data, links, registry):
               'scope_excluded_entries': scope_excluded,
               'sm_only_excluded_entries': sm_only_excluded,
               'retained_terra_reviewed_entries': len(approved_entries),
-              'retained_other_supported_entries': len(retained)-len(approved_entries),
+              'retained_sol_reviewed_entries': len(sol_entries),
+              'retained_other_supported_entries': len(retained)-len(approved_entries | sol_entries),
               'removed_luna_only_entry_ids': sorted(removed_entries),
               'removed_unverified_luna_references': removed_refs,
               'affected_luna_papers': len(affected)}

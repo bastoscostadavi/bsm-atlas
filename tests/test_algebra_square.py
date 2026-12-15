@@ -125,7 +125,7 @@ class AlgebraSquare(unittest.TestCase):
     def test_full_algebra_does_not_merge_matter_or_symbolic_templates(self):
         fixed = ENTRIES['two-higgs-doublets']
         other = ENTRIES['nmssm-matter']
-        family = ENTRIES['u1-smnur-all-sm-yukawas']
+        family = ENTRIES['yukawa-compatible-u1-three-neutrino-family']
         self.assertEqual(fixed['fullAlgebraId'], other['fullAlgebraId'])
         self.assertNotEqual(fixed['coreId'], other['coreId'])
         self.assertNotEqual(fixed['identity']['fingerprint'], other['identity']['fingerprint'])
@@ -140,6 +140,8 @@ class AlgebraSquare(unittest.TestCase):
         self.assertEqual(result['abelianRank'], 1)
 
     def test_csv_has_one_row_per_full_algebra(self):
+        previous_limit = csv.field_size_limit(16 * 1024 * 1024)
+        self.addCleanup(csv.field_size_limit, previous_limit)
         with (ROOT / 'website/downloads/full-gauge-algebras.csv').open(newline='') as stream:
             rows = list(csv.DictReader(stream))
         self.assertEqual(len(rows),len(FULL))
