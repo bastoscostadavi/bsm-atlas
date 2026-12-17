@@ -20,14 +20,12 @@ atlas/.extraction_reviews.json-*
 atlas/.attributions.json-*
 atlas/.attribution_reviews.json-*
 atlas/.proposals.json-*
-# Local research checkpoints and generated previews stay outside source diffs.
-output/attribution-research/
-output/attribution-research-history/
-output/attribution-terra/
-output/authorship/
+
 # Reproducible research exports and public data chunks are build outputs.
 .build/
 website/data/
+website/catalogue.schema.json
+website/entry.schema.json
 website/atlas-bootstrap.js
 website/field-catalogue-data.js
 website/field-catalogue.json
@@ -44,6 +42,10 @@ corpus/
 output/
 .pytest_cache/
 *.log
+
+# Reproducible tables written by paper/analysis/plot_catalogue_statistics.py.
+paper/analysis/data/catalogue_connections_per_model.csv
+paper/analysis/data/catalogue_models_per_paper.csv
 
 # Reproducible manuscript build intermediates.
 paper/**/*.aux

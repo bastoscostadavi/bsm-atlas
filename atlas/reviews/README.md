@@ -21,31 +21,21 @@ The obsolete leptoquark and seesaw URLs are retained as aliases of their
 corrected complete theories. Incorrect aliases of the horizontal theory are
 preserved in the review files rather than redirected to an unrelated theory.
 
-## Reproduction and publication
+## Review history and publication
 
-The two review scripts are dry runs by default:
+The November reviews checked each inventory fingerprint and saved the
+original records before updating the catalogue and its literature links.
+The dated JSON files preserve those decisions. The one-time migration
+scripts are available in Git history at `a5890d5`.
 
-```sh
-python3 -B scripts/review_leading_entries.py
-python3 -B scripts/review_front_page_followup.py
-```
-
-`--write` applies each review once, with fingerprint guards and the shared
-ingestion lock. They preserve the original records before modifying the working
-catalogue and literature store. A second application refuses to overwrite the
-saved review or silently alter an already-corrected inventory.
-
-The publication source is an immutable release pinned by `atlas/snapshot.json`.
-Repairing the working files does not update that release. A fresh frozen build,
-successful checks, and a newly published data snapshot are required to put
-these corrections on the website. The validated review snapshot is published as
-[atlas-6ab84d764fc1-e83c0c6a-gauge-matter-13](https://github.com/bastoscostadavi/bsm-atlas/releases/tag/atlas-6ab84d764fc1-e83c0c6a-gauge-matter-13)
-and pinned by `atlas/snapshot.json`. Its local prepared assets are under
-`.build/leading-entry-review/`.
+The snapshot from the 9 November review was published as
+[atlas-6ab84d764fc1-e83c0c6a-gauge-matter-13](https://github.com/bastoscostadavi/bsm-atlas/releases/tag/atlas-6ab84d764fc1-e83c0c6a-gauge-matter-13).
+The [current release descriptor](../snapshot.json) identifies the sources
+for the current build.
 
 ## Inverse-seesaw generation completion, 19 November 2026
 
-`scripts/review_inverse_seesaw_generations.py` restores three SM generations
+The review restored three SM generations
 in `dcdm-inverse-seesaw` by explicit curator request. The source paper,
 [2509.19596v1, Sec. 3](https://arxiv.org/html/2509.19596v1#S3), uses one
 generation for simplicity and mentions the three-generation SM extension.
@@ -53,14 +43,12 @@ The six singlet Weyl fermions and one complex singlet scalar are unchanged.
 The resulting spectrum has real field dimension 210, displays `R_SM`, and
 sorts after SM plus a real or complex singlet scalar (185 or 186).
 This completed spectrum already exists as `singlet-majoron-double-inverse-seesaw`;
-the review merges its source reference there and retains the old entry URL as
+the review merged its source reference there and retained the old URL as
 an alias rather than adding a duplicate spectrum.
 
-The script is a dry run unless passed `--write`. It guards the original
-fingerprint, reconciles duplicate spectra, and preserves the superseded entry
-and detached annotations in `2026-11-19-inverse-seesaw-generations.json`.
-The reference locator explicitly records the generation completion. The
-published correction is pinned by `atlas/snapshot.json`.
+The [review record](2026-11-19-inverse-seesaw-generations.json) preserves
+the superseded theory and detached annotations. The reference locator
+records the generation completion.
 
 ## Gauge-factor automorphism consolidation, 30 November 2026
 
@@ -101,11 +89,8 @@ overridden for every supported gauge-automorphism representative of each
 withdrawn inventory. One- or two-generation **new sectors** added to a complete
 SM are outside this withdrawal.
 
-Reproduce with `python3 -B scripts/review_sm_baseline_scope.py` (dry run by
-default); `--write` requires the original inventory fingerprints and refuses to
-overwrite an earlier audit. The working totals decrease from 9,034 to 9,023
-entries and from 3,953 to 3,942 theories with exactly the SM gauge algebra. A new
-immutable data release is required to publish these withdrawals.
+These withdrawals reduced the working catalogue from 9,034 to 9,023
+theories. The number with exactly the SM gauge algebra fell from 3,953 to 3,942.
 
 ## Abelian generator changes, 10 December 2026
 

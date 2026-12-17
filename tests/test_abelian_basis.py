@@ -75,6 +75,16 @@ class AbelianBasisTests(unittest.TestCase):
         self.assertIsNone(match(a, b))
         self.assertIsNone(match(b, a))
 
+    def test_tied_horizontal_charges_keep_relative_signs_and_multiplicities(self):
+        # The quark sector of the horizontal U(1) example has two charge magnitudes.
+        copies = (2, 1, 2, 1, 2, 1)
+        charges = (1, -2, -1, 2, -1, 2)
+        for sign in (1, -1):
+            spec = spectrum([(sign * q,) for q in charges], copies=copies)
+            rows = normalize(spec)['matter']
+            self.assertEqual([(r['copies'], int(r['gauge_representations']['u0']['charge']))
+                              for r in rows], list(zip(copies, (-1, 2, 1, -2, 1, -2))))
+
     def test_standard_display_is_independent_of_the_rational_generator_basis(self):
         original = [(1, 0), (0, 1), (2, -1)]
         changed = [('1/2', 1), (1, 1), (0, 1)]

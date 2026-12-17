@@ -77,8 +77,6 @@ then replaces only topic records and their display scripts. Scientific record
 routes, theory identities, properties, paper references and search indexes remain
 unchanged. This avoids repeating physics calculations for a keyword-only update.
 
-The [synthetic scale test](../benchmarks/README.md) exercises 100,000 papers, a large catalogue, and a theory with thousands of references. It tests delivery and indexing; it does not measure scientific extraction quality or browser rendering speed.
-
 ## Deployment speed
 
 The Pages workflow caches checked catalogue results after a successful full

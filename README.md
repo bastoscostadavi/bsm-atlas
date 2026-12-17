@@ -100,7 +100,7 @@ python3 -B scripts/data_snapshot.py prepare --freeze --terra-reviewed-luna --upl
 
 The only tracked file the command updates is `atlas/snapshot.json`. Commit and push that descriptor to deploy the new snapshot. It never replaces the live catalogue or reprocesses papers. An interrupted upload can be resumed with `python3 -B scripts/data_snapshot.py upload`; published releases are reused, never overwritten.
 
-See [website architecture](website/README.md) for loading, cache and publication behavior and [the scale test](benchmarks/README.md) for reproducible synthetic measurements.
+See [website architecture](website/README.md) for loading, caching and publication behavior.
 
 ## Repository map
 

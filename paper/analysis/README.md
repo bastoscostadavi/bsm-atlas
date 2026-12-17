@@ -23,6 +23,10 @@ cp output/icml2027/main.bbl paper/icml2027/main.bbl
 cp output/icml2027/main.pdf paper/bsm-atlas.pdf
 ```
 
+The statistics script also regenerates `data/catalogue_models_per_paper.csv`
+and `data/catalogue_connections_per_model.csv` from the frozen inputs. These
+two local exports are excluded from version control.
+
 The [manuscript folder](../icml2027/) contains the LaTeX and BibTeX sources, the compiled bibliography, the census macros and the three PDF figures. The plotting scripts put PNG previews in [figures](figures/). Build intermediates stay in `output/icml2027/`.
 
 ## Rebuild the statistics from the release
