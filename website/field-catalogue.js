@@ -159,6 +159,7 @@
    }
    for(const check of checks)if(check.kind==='gravitational_u1')equations.push(equation(check.factors,check.coefficient,true));
    return '<section class="anomaly-equations" aria-label="Anomaly equations"><h3>Anomaly equations</h3>'+
+     (entry.regime?.abelianBasis?'<p>These coefficients use the original generator basis recorded in the specification.</p>':'')+
      (legend.length?'<p class="anomaly-factor-key">'+legend.join(' · ')+'</p>':'')+
      '<div class="anomaly-equation-grid">'+equations.join('')+'</div></section>';
  }
@@ -170,12 +171,25 @@
    const labels={cancels:'Vanish',nonzero:'Nonzero',conditions_not_resolved:'Cancellation conditions'};
    const metrics=[];
    if(labels[p.status])metrics.push('<div><dt>Perturbative anomalies</dt><dd data-status="'+esc(p.status)+'">'+esc(labels[p.status])+'</dd></div>');
-   if(parameters.total.status==='computed'&&parameters.total.value!=null)metrics.push('<div><dt>Renormalizable operators</dt><dd>'+esc(parameters.total.value)+'</dd></div>');
+   const total=parameters.total;
+   let operatorDetails='';
+   if(total.status==='computed'&&total.value!=null){
+     metrics.push('<div><dt>Renormalizable operators</dt><dd>'+esc(total.value)+'</dd></div>');
+   }else if(total.status==='conditional'){
+     metrics.push('<div><dt>Renormalizable operators</dt><dd>Depends on charges</dd></div>');
+     const conditions=total.conditions.map(({when,additional})=>
+       '<li>Add '+esc(additional)+' if '+when.map(condition=>'<code>'+esc(condition)+'</code>').join(' and ')+'.</li>').join('');
+     operatorDetails='<details><summary>Operator count by charge assignment</summary><p>Start with '+
+       esc(total.unconditional)+'. Apply every condition that holds for the same allowed assignment.</p><ul>'+conditions+'</ul></details>';
+   }else if(total.reason){
+     metrics.push('<div><dt>Renormalizable operators</dt><dd>Count unavailable</dd></div>');
+     operatorDetails='<p>'+esc(total.reason)+'</p>';
+   }
    if(!metrics.length)return '';
    const convention=parameters.convention?'<p>'+esc(parameters.convention)+'</p>':'';
    return '<section class="entry-detail entry-properties" id="properties-'+esc(entry.id)+'" aria-label="Properties">'+
      '<div class="detail-heading"><h2>Properties</h2></div>'+convention+'<dl class="property-summary">'+metrics.join('')+'</dl>'+
-     anomalyEquations(entry)+'<a class="property-method-link" href="#conventions/properties">Calculation methods ↗</a></section>';
+     operatorDetails+anomalyEquations(entry)+'<a class="property-method-link" href="#conventions/properties">Calculation methods ↗</a></section>';
  }
 
  function create(data,document){
@@ -348,7 +362,7 @@
        const sourceBasis=assessment.fingerprint!==parts.fingerprint;
        const table=sourceBasis?regime.sourceBases?.[assessment.fingerprint]:regime;
        if(!table)return '';
-       return (sourceBasis?'<p>Charges in the basis used for this assessment.</p>':'')+completionTable(assessment,table);
+       return (sourceBasis||e.regime?.abelianBasis?'<p>Charges in the basis used for this assessment.</p>':'')+completionTable(assessment,table);
      }).join('');
      return body?'<details class="reference-completion"><summary>Atlas-supplied parts</summary>'+body+'</details>':'';
    }
@@ -411,7 +425,8 @@
        const l=row.lorentz,dimension=dimensions.length>1?'<span class="matrix-note">'+esc(l.spacetime.dimension||'?')+'D</span>':'';
        return '<tr class="'+(row.template?'template-row':'')+'"><td><span class="math">'+lorentzLabel(l)+'</span>'+dimension+'</td>'+columns.map(c=>'<td>'+gaugeCell(row,c,r)+'</td>').join('')+'<td>'+esc(row.copies??'?')+'</td></tr>';
      }).join('');
-     return parameterMetadata(r,e)+'<div class="matrix-wrap"><table style="'+(columns.length>2?'min-width:'+((columns.length+2)*105+80)+'px':'')+'" class="representation-matrix'+(isCore?' core-matrix':'')+'" aria-label="'+esc(label)+'"><thead><tr><th>Spacetime<span class="matrix-algebra">'+esc(algebra)+'</span></th>'+columns.map(c=>'<th>'+gaugeHeading(c)+(r.chargeConvention&&c.positions.some(i=>r.factors[i].type==='U1')?'<span class="matrix-algebra">'+esc(r.chargeConvention)+'</span>':'')+algebraDiagrams(c,r)+'</th>').join('')+'<th>Multiplicity</th>'+'</tr></thead><tbody>'+baseline+cells+'</tbody></table></div>';
+     const basis=r.abelianBasis?'<p class="matrix-note"><a href="#conventions/notation">Standard Abelian charge basis</a></p>':'';
+     return parameterMetadata(r,e)+basis+'<div class="matrix-wrap"><table style="'+(columns.length>2?'min-width:'+((columns.length+2)*105+80)+'px':'')+'" class="representation-matrix'+(isCore?' core-matrix':'')+'" aria-label="'+esc(label)+'"><thead><tr><th>Spacetime<span class="matrix-algebra">'+esc(algebra)+'</span></th>'+columns.map(c=>'<th>'+gaugeHeading(c)+(r.chargeConvention&&c.positions.some(i=>r.factors[i].type==='U1')?'<span class="matrix-algebra">'+esc(r.chargeConvention)+'</span>':'')+algebraDiagrams(c,r)+'</th>').join('')+'<th>Multiplicity</th>'+'</tr></thead><tbody>'+baseline+cells+'</tbody></table></div>';
    }
    function parameterMetadata(r,e){
      if(!Object.keys(r.parameters||{}).length)return '';
@@ -501,8 +516,11 @@
      '<h3>Matter</h3><p>The atlas records the gauge representations of each theory, its matter. These specify how the fields transform under gauge symmetry. The tables initially show representations by their dimensions. For <span class="math">𝔤<sub>SM</sub></span>, the tuple <span class="math">(3, 2; 1)</span> denotes an su(3) triplet, an su(2) doublet and u(1) charge +1. Non-Abelian representations appear before the semicolon; Abelian charges follow it.</p><p>Dimensions do not always distinguish representations, so the database stores their highest-weight Dynkin labels. There is one nonnegative integer for each simple-root node, in <a href="'+esc(data.representationConvention.nodeNumberingReference)+'">Bourbaki order</a>. The same example is <span class="math">([1,0], [1]; 1)</span>. For su(3), [1,0] is the fundamental and [0,1] its conjugate; all-zero labels denote a singlet.</p>'+
      '<h3>Spacetime representations</h3><p>The Spacetime column gives each component field’s Lorentz representation. In four dimensions the Lorentz algebra is so(1,3), and a field has a <span class="math">(j<sub>L</sub>, j<sub>R</sub>)</span> label. A scalar is <span class="math">(0, 0)</span>, a left-handed Weyl fermion is <span class="math">(½, 0)</span>, and a vector is <span class="math">(½, ½)</span>.</p><p>All independent 4D Weyl fermions are written as left-handed fields. A right-handed field is replaced by its left-handed charge conjugate, which conjugates its non-Abelian representations and negates its u(1) charges. A Dirac fermion is recorded as two left-handed Weyl fields.</p>'+
      '<h3>Multiplicity</h3><p>Multiplicity counts independent fields with the same Lorentz and gauge representations; it is not the dimension of either representation. The SM quark doublet, for example, has multiplicity 3 because there are three generations, not 6 because it transforms as a colour triplet and a weak doublet.</p><p>Scalars count irreducible real gauge modules. A complex scalar in a real-type gauge representation contributes two such modules; in a complex- or pseudoreal-type representation it contributes one. A neutral complex singlet therefore counts 2, while a charged Higgs doublet counts 1. Conjugate scalar representations describe the same real module; this identification does not apply to Weyl fermions.</p>'+
-     '<h3>u(1) charges</h3><p>For each u(1) factor, a fixed charge assignment is rescaled so that all charges are integers with gcd 1. The same normalization is applied to the entire matter content, including scalars and fermions. Ordinary SM hypercharge is therefore written as <span class="math">q = 6Y</span>.</p><p>Each row carries one charge per u(1) factor. Three generations with charges [0,−3,3] must be recorded as separate rows, rather than as three identical fields. With several u(1) factors, the charges follow the generator order shown in the columns.</p>'+
-     '<h3>Symbolic charge families</h3><p>A paper may specify a family of charge assignments rather than a single numerical choice. We keep the family as one theory, with integer parameters <code>z1, z2, …</code> and the constraints stated by the source. Charge polynomials are expanded, like terms are collected, and monomials follow descending lexicographic order. For example:</p><p><code>(z1 + z2)**2 → z1**2 + 2*z1*z2 + z2**2</code></p><p>Parameter names are assigned consistently across the charges and constraints. Renaming parameters or reordering factors and rows does not create a new template. Constraints remain part of the theory, but we do not try to prove that differently written domains or general reparameterizations describe the same family. Choosing an allowed integer point gives a numerical assignment, which is then normalized to primitive charges. Original parameter names are available under Parameter constraints.</p>'+
+     '<h3>u(1) charges and generator bases</h3><p>Each matter row carries one charge per u(1) generator. Three generations with charges [0,−3,3] occupy three separate rows. We use one normalization across all fermions and scalars. For a single generator, we clear denominators and divide by the greatest common divisor of the nonzero charges. Ordinary SM hypercharge becomes <span class="math">q = 6Y</span>.</p>'+
+     '<p>For k generators, let Q be the matrix of charges. A common change of basis <span class="math">Q → QA</span> with <span class="math">A ∈ GL(k, ℚ)</span> preserves the theory. For example, <span class="math">(Q₁, Q₂)</span> and <span class="math">(Q₁, Q₁ + Q₂)</span> describe the same assignment.</p>'+
+     '<p>To display numerical charges for several generators, we fix the matter-row order, take the reduced row-echelon form of the transpose of Q over the rationals, then transpose back. We scale each nonzero column to coprime integers and make its first charge of largest absolute value positive. We keep zero columns for generators that act trivially on all matter.</p>'+
+     '<p>The numbered u(1) columns use this standard basis. Anomaly coefficients, paper assessments and symbolic charge families retain their recorded bases.</p>'+
+     '<h3>Symbolic charge families</h3><p>A paper may specify a family of charge assignments rather than a single numerical choice. We keep the family as one theory, with integer parameters <code>z1, z2, …</code> and the constraints stated by the source. Charge polynomials are expanded, like terms are collected, and monomials follow descending lexicographic order. For example:</p><p><code>(z1 + z2)**2 → z1**2 + 2*z1*z2 + z2**2</code></p><p>Parameter names are assigned consistently across the charges and constraints. For families with matching constraints, we check whether one constant change of generators maps all charge polynomials coefficient by coefficient, allowing parameter renaming and reordering of factors and rows. Constraints remain part of the theory, but we do not try to prove that differently written domains or general reparameterizations describe the same family. Choosing an allowed integer point gives a numerical assignment, which is then normalized to primitive charges. Original parameter names are available under Parameter constraints.</p>'+
      '<h3>Catalogue order</h3><p>Algebras are ordered by semisimple rank, dimension and Cartan type, then by the number of u(1) factors. Within each algebra, matter spectra are ordered by total real dimension of the Lorentz × gauge field representation, including multiplicities. Equal dimensions are resolved by the exact canonical representation labels and symbolic metadata.</p><p>For example, the SM field representation has dimension 184. Adding a real singlet, a complex singlet or a second Higgs doublet gives 185, 186 or 188. This counts the recorded field components, not on-shell polarizations. Gauge connections are already specified by the algebra.</p>'+
      '<h3>Display and diagrams</h3><p>The notation selector changes how a representation is displayed, not how it is stored. Choose Dimensions, Dynkin labels, Young diagrams or Compare notations to see the alternatives together. Young diagrams are available for A-series representations; an unavailable diagram does not mean the representation is unknown. The small Dynkin diagrams in column headings describe the gauge algebra, not an individual matter representation.</p>'+
      '<h3>SM shorthand</h3><p>We use <span class="math">R<sub>SM</sub> = F<sub>SM</sub> ⊕ H<sub>SM</sub></span> to avoid repeating the SM matter content in every theory. F<sub>SM</sub> contains three generations of left-handed Weyl fermions, and H<sub>SM</sub> is one complex Higgs doublet. No right-handed neutrino is included. Gauge connections are already implied by the algebra and are not additional matter rows.</p><details id="sm-reference"><summary>SM matter table</summary>'+templateTable(data.templates.R_SM)+'</details>'+
@@ -541,6 +559,7 @@
      <p>We count independent Hermitian, Lorentz- and gauge-invariant operators of mass dimension at most four with freely variable real coefficients, before field-basis redefinitions. We denote this count by <span class="math">N<sub>ops</sub></span>. Matter kinetic terms are canonically normalized. The count uses the component field content and allows all Lorentz- and gauge-invariant interactions, including for spectra that admit supersymmetry.</p>
      <p>The script finds gauge singlets in scalar products of degrees one through four, fermion bilinears and scalar–fermion–fermion products. Representation characters, symmetric powers and identical-field statistics determine the independent contractions, including flavor multiplicities. Each independent flavor component and gauge contraction is counted. A self-adjoint operator counts once. A complex operator O with an unconstrained complex coefficient contributes two Hermitian operators, <span class="math">O + O†</span> and <span class="math">i(O − O†)</span>, corresponding to the real and imaginary parts of its coefficient.</p>
      <p>Gauge kinetic operators, including Abelian kinetic mixing, and one theta term per simple non-Abelian factor are included. Fixed matter kinetic terms, vacuum energy, gravity and Abelian theta terms are excluded.</p>
+     <p>For charge-dependent counts, start with the unconditional count and add each increment whose conditions hold for the chosen assignment. Numeric range filters select only theories with a single count.</p>
      <div class="property-table-wrap"><table class="property-reference-table" aria-label="Reference checks of renormalizable operator counts"><thead><tr><th scope="col">Theory</th><th scope="col">Renormalizable operators</th></tr></thead><tbody>
        <tr><th scope="row">Standard Model</th><td>61</td></tr>
        <tr><th scope="row">SM + one real scalar singlet</th><td>67</td></tr>

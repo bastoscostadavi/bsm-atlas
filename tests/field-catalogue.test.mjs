@@ -38,6 +38,19 @@ assert.deepEqual(propertyIds({totalMin:'80',totalMax:'60'}),[]);
 assert.deepEqual(propertyIds({totalMin:'9007199254740993',totalMax:'9007199254740993'}),['large']);
 assert(!context.FieldCatalogue.matchesProperties({properties:{parameters:{total:{status:'not_computed',value:null}}}},{totalMin:'60'}));
 assert(context.FieldCatalogue.matchesProperties({properties:{anomalies:{perturbative:{status:'cancels'}},parameters:{total:{status:'computed',value:70}}}},{anomalyFree:'1',totalMin:'60',totalMax:'80'}));
+const conditionalCount={status:'conditional',value:null,unconditional:3,
+  conditions:[{when:['z1 == 0','z2 == 0'],additional:12}]};
+const conditionalEntry={id:'charge-family',properties:{
+  anomalies:{perturbative:{status:'unsupported'}},parameters:{total:conditionalCount}}};
+const conditionalMarkup=context.FieldCatalogue.propertiesPanel(conditionalEntry);
+assert(conditionalMarkup.includes('Start with 3'));
+assert(conditionalMarkup.includes('Add 12 if <code>z1 == 0</code> and <code>z2 == 0</code>'));
+assert(!context.FieldCatalogue.matchesProperties(conditionalEntry,{totalMin:'3'}));
+const missingMarkup=context.FieldCatalogue.propertiesPanel({id:'heavy-vector',properties:{
+  anomalies:{perturbative:{status:'unsupported'}},parameters:{total:{
+    status:'not_computed',value:null,reason:'Unsupported vector matter.'}}}});
+assert(missingMarkup.includes('Count unavailable'));
+assert(missingMarkup.includes('Unsupported vector matter.'));
 assert(findEntries(data,{q:'singlet'}).length>0);
 assert(findEntries(data,{q:'vector-like'}).length>0);
 assert.equal(esc('<img onerror="x">'),'&lt;img onerror=&quot;x&quot;&gt;');
@@ -73,6 +86,10 @@ const equationEntry={specification:{gauge_factors:[{id:'weak',family:'A',rank:1}
   {kind:'gravitational_u1',factors:['x'],coefficient:'2'},
   {kind:'gravitational_u1',factors:['y'],coefficient:'4'}]}}}};
 const equationMarkup=context.FieldCatalogue.anomalyEquations(equationEntry);
+assert(!equationMarkup.includes('original generator basis'));
+const originalBasisMarkup=context.FieldCatalogue.anomalyEquations({
+ ...equationEntry,regime:{...equationEntry.regime,abelianBasis:{sourceFactors:['x','y']}}});
+assert(originalBasisMarkup.includes('original generator basis'));
 const equationText=x=>x.replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<sub>(.*?)<\/sub>/g,'_$1').replace(/<[^>]+>/g,'');
 const equations=new Map(Array.from(equationMarkup.matchAll(/<span class="math">(.*?)<\/span><span>=<\/span><span class="anomaly-coefficient">(.*?)<\/span>/g),m=>[equationText(m[1]),m[2]]));
 assert.equal(equations.get('su(2)^2 × u(1)_1'),'1');
@@ -290,6 +307,13 @@ assert(matterBody().includes('>(½, 0)</span>'));
 assert(matterBody().includes('data-baseline="mssm-matter" aria-expanded="true"'));
 delete app.state.baselineOpen['mssm-matter'];
 Object.assign(app.state,beforeMssm);
+const numericalMulti=data.entries.find(e=>e.abelianRank>1&&e.specification.schema_version==='field-content-2'&&e.completionRegime);
+assert(numericalMulti?.regime.abelianBasis);
+Object.assign(app.state,{q:'',open:numericalMulti.id,solo:true,panel:'references'});app.render();
+assert(results().includes('Standard Abelian charge basis'));
+assert(results().includes('u(1)<sub>1</sub>')&&results().includes('u(1)<sub>2</sub>'));
+assert(results().includes('Charges in the basis used for this assessment.'));
+Object.assign(app.state,beforeMssm);
 const phaseModel=data.entries.find(e=>e.id==='mssm-three-dynamical-phases-eft');
 const phaseSpacetime=phaseModel.spacetime;
 phaseModel.spacetime={...phaseSpacetime,note:'The phase-relaxation EFT promotes three hidden-sector phases'};
@@ -306,6 +330,7 @@ assert(results().includes('<summary>Atlas-supplied parts</summary>'));
 assert(results().includes('aria-label="Atlas-supplied parts of this paper inventory"'));
 assert(results().includes('class="assumed-part"'));
 const completed=completionFixture.data.entries[0],originalFactorLabel=completed.completionRegime.factors[0].label;
+assert(!results().includes('Standard Abelian charge basis'));
 completed.completionRegime.factors[0].label='<unsafe>';completionApp.render();
 assert(results().includes('&lt;unsafe&gt;'));assert(!results().includes('<unsafe>'));
 completed.completionRegime.factors[0].label=originalFactorLabel;
@@ -341,6 +366,7 @@ assert(!content().includes('id="problem-filter"'));
 context.location.hash='#notation';app.route();app.render();
 assert.equal(app.state.view,'conventions');assert.equal(app.state.conventionsSection,'notation');
 for(const phrase of ['Bourbaki','all-zero labels denote a singlet','left-handed fields','negates its u(1) charges','Scalars count irreducible real gauge modules','three generations, not 6','Symbolic charge families','descending lexicographic order','we do not try to prove that differently written domains','SM matter table','MSSM matter table','Supersymmetry','coupling space','A scalar is <span class="math">(0, 0)</span>','a left-handed Weyl fermion is <span class="math">(½, 0)</span>'])assert(content().includes(phrase),phrase);
+for(const phrase of ['across all fermions and scalars','A ∈ GL(k, ℚ)','(Q₁, Q₁ + Q₂)','act trivially on all matter','one constant change of generators maps all charge polynomials','including for spectra that admit supersymmetry','unconditional count'])assert(content().includes(phrase),phrase);
 assert(content().includes('([0,1], [0]; -4)'));
 assert(!content().includes('Distinct vacua of the same field assignment share a theory.'));
 assert(!content().includes('id="notation-guide"'));

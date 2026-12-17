@@ -16,11 +16,18 @@ non-Abelian representations and multiplicities, with u(1) factors omitted.
 Each card includes an Open theories link; theory-name lists stay hidden.
 
 All theory tables show component fields by Lorentz representation, gauge
-representation and multiplicity. Notation explains how supersymmetry
-restricts the couplings for MSSM field content. The compact Properties
-panel shows renormalizable operator counts for the general component theory
-and perturbative anomaly equations, including cubic coefficients, structural
-zeros and mixed gravitational coefficients.
+representation and multiplicity. Numerical tables with multiple u(1)
+generators display charges in a standard basis. The specifications,
+anomaly coefficients and individual paper assessments retain their
+recorded bases. The Notation section explains the basis change and how
+supersymmetry restricts the couplings for MSSM field content.
+
+The Properties panel shows renormalizable operator counts for the general
+component theory and perturbative anomaly equations, including cubic
+coefficients, structural zeros and mixed gravitational coefficients. For charge-dependent counts,
+the panel shows a starting value and the conditions for each increment.
+Numeric range filters use only fixed counts. When the calculation is
+unavailable the panel explains why.
 Global anomaly classification is outside the explorer's scope. A shared Properties
 page (`#properties`) explains calculation methods, assumptions and coverage.
 Full properties travel with the theory body and share its bounded cache. Compact
@@ -39,9 +46,9 @@ Every data URL includes a content hash. An open tab stays on one snapshot, inclu
 
 ## Builds, downloads and publication
 
-`make build` generates static chunks under `website/data/`, a small bootstrap, schemas, and complete JSON/CSV/SQLite research exports. Generated data, bulk exports and working data stores are ignored by Git. Research exports remain available locally for analysis and regression checks, but are excluded from the public site package.
+`make build` generates static chunks under `website/data/`, a small bootstrap, schemas, and complete JSON/CSV/SQLite research exports. Generated data, bulk exports and working data stores are ignored by Git.
 
-The source JSON and new paper–theory annotations are gzip-compressed Release assets pinned by `atlas/snapshot.json`, with compressed and uncompressed hashes and lengths. Complete JSON, CSV and SQLite downloads are also Release assets. Browser download links point to the same immutable publication used to build the site; they do not change with search filters.
+The source JSON and new paper–theory annotations are gzip-compressed Release assets pinned by `atlas/snapshot.json`, with compressed and uncompressed hashes and lengths. The browser links to the pinned source catalogue and matching release assets. The build serves the theory CSV and SQLite database from `downloads/` so they include the current property calculations. These downloads always cover the full catalogue.
 
 To publish while ingestion continues:
 
@@ -60,7 +67,7 @@ are omitted. Luna annotations retain their inventory bindings. The selection
 report remains alongside the prepared assets; the live ingestion stores are
 preserved. Omit the flag only for an explicitly unfiltered publication.
 
-GitHub Actions restores and verifies those exact sources, builds, runs the checks and packages only the runtime assets, schemas, vendored diagrams and static chunks into `.build/site`. Bulk research exports, worker receipts, prompts and paper text do not enter the Pages artifact. `scripts/package_site.py` rejects a package whose source hash differs from the pinned snapshot.
+GitHub Actions restores and verifies those exact sources, builds, runs the checks and packages the runtime assets, schemas, vendored diagrams, static chunks and compressed public exports into `.build/site`. Worker receipts, prompts and paper text stay out of the Pages artifact. `scripts/package_site.py` rejects a package whose source hash differs from the pinned snapshot.
 
 Navigation topics can also be refreshed through the existing **Update published
 Atlas display** workflow with `refresh_topics` enabled (the default). It reuses

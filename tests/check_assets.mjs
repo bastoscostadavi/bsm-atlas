@@ -87,5 +87,15 @@ assert.equal(preview.subarray(1,4).toString(),'PNG');
 assert.equal(preview.readUInt32BE(16),1200);assert.equal(preview.readUInt32BE(20),630);
 assert(html.includes('social-preview.png?v=20261201-map-1'));
 for(const file of ['field-catalogue.sqlite','field-catalogue.csv','nonabelian-cores.csv','semisimple-algebras.csv','full-gauge-algebras.csv','authors.csv','entry-authors.csv'])assert(fs.existsSync(new URL('downloads/'+file,website)));
+const manifestPath=JSON.parse(read('atlas-bootstrap.js').split(' = ')[1].trim().replace(/;$/,''));
+const manifest=JSON.parse(read(manifestPath)),downloads=JSON.parse(read(manifest.catalogue)).downloads;
+for(const key of ['catalogue','sqlite','field-catalogue','nonabelian-cores','semisimple-algebras','full-gauge-algebras','authors','entry-authors']){
+ const target=downloads[key];
+ assert(target,key+' has an explicit matching download');
+ if(!target.startsWith('https://'))assert(fs.existsSync(new URL(target,website)),target);
+}
+for(const key of ['catalogue','field-catalogue'])assert(html.includes('data-download="'+key+'" href="'+downloads[key]+'"'));
 for(const file of ['problems.csv','model-problems.csv','entry-problems.csv'])assert(!fs.existsSync(new URL('downloads/'+file,website)));
+assert.equal(downloads['field-catalogue'],'downloads/field-catalogue.csv.gz');
+assert.equal(downloads.sqlite,'downloads/field-catalogue.sqlite.gz');
 console.log('Static assets and catalogue exports agree.');
