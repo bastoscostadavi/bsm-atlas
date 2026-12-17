@@ -225,7 +225,6 @@
     "sm-four-singlet-neutrinos": "da3be9f4f3b2ae422077d2f964bbcec3347ba73842231ca19ff90863eb1cb760",
     "sm-dirac-singlet-doublet": "1729a7c889f0a1eddad760f69b7db846018a4b20bc16b46e32521b1362628889",
     "minimal-unnatural-composite-higgs-ir": "419a3d9ef8760cbaab8e8db7f3bd54e7eb345445987d6a544b3cf643c340a78b",
-    "u1r-bl-minimal": "c45a5a2e20aa3979f6ddc2f852d67856b82af0536dcf9f0f9bf84d22ccd8ff8e",
     "minimal-right-triplet-left-right": "a0405052cd4fb15da9da310ad9089a605a5a5a893d73f2465a60899f20f8c7bf",
     "mssm-with-majorana-gravitino": "0e63e3625d922cc7d13c1eb411ad2e9656e54f10b71142102083c4bcc7cbe442",
     "sm-majorana-singlet-charged-scalar": "85c4d0e6282b0de04a0196473a646171eaed04ac6fe72acf3f275383f992211d",
@@ -382,7 +381,6 @@
     "supersymmetric-flipped-su5": "1c42f831b9077b32bd9febc2f902d30d73fe90e6eedcf0ef50814db6734f1d3b",
     "supersymmetric-flipped-su5-three-singlets": "e52fbc10a093abaefee056bdc744f1982350500034e19868485e2523c3ddc591",
     "exact-parity-mirror-seesaw": "7611c0052d41aa7a8a65c19576d783324ca4a9f9e1b3a687138461296883d257",
-    "sm-u1-yprime-three-neutrinos-chi": "e09bb0f9512e85a87a15a4a6b76638f5d2524aa50ce24991b35160d877e1efdc",
     "horizontal-2hdm-a-half": "1be99bdd8a27979836c21f4dbe496ff92cc642fee8877abf0444e6c3baca740d",
     "horizontal-2hdm-a-third": "a44bb61c1f8527597d029b0b00ec1693f6ccd694ac0419bdee4a98ce82fb3a82",
     "horizontal-2hdm-a-quarter": "b54c362b32c54834c854a315f791befde5af036e3d2ec019b693f49d6e7ea141",
@@ -483,14 +481,11 @@
     "composite-lr-doublets-three-singlets": "a259010a51339d4ca268258d0068a51fbdab8fe86925d274f081dfb824928bd4",
     "lr-doublets-complex-singlet-three-families": "472b70d31977c8a2f24ca1188f0bec92cf1ddc8c13af2e1389e2df2eac6b99ec",
     "sm-zprime-h-effective": "9649eed5a593dcc4a54addfbbea8fdec5ee98509761efe7ea6ecc4b032a99542",
-    "sm-zprime-yprime-effective": "bae78a734d670813ebf78c2740e7556676ff968d14e39a90628ae242316dbae0",
     "sm-zprime-yprime-f-effective": "4fb1ea680f2102ac3dec00ca34eb1b07d3e7048d31473d6c617ae063c906b436",
     "sm-zprime-lepton-number-effective": "e9832c1d567c8260dbdae5b96e38cd7cb87d79ebbb4c1167a0e2302393fb322b",
     "sm-zprime-10-effective": "c26a45f2aa848988a595d149fa0ab93e20b49f773ddc906d9e7ac2090b2091bd",
     "sm-zprime-5-effective": "bee08222b47500c6e61282f45ab4a91008e5b7cbf556ce18b3e8cc50b7adb71f",
-    "sm-zprime-x-effective": "c2a8c5e28da15d9d2da52fccb1a68a325090dba525635e28d3d49e920c7292be",
     "sm-zprime-16-effective": "20aaec8fc117a725c26f9bc293482ac335adc377cee30cbf87bd022ed3b36531",
-    "sm-zprime-t3r-effective": "deddc6eb0cf388d9644c8aa717184aa6a281d839937dc74e52b1ceaf0d244ef6",
     "sm-vectorlike-three-families-pati-salam-vector-resonances": "3eca0682c1dc661ebeb471cb5bb5c1f8e536f751db286505531240f7f9e2cf90",
     "sm-three-dirac-e": "5c00cbff5f0efae1aed2a9ac5279f895c240394b9e639e8d65b6796743a7ccfc",
     "sm-three-delta1": "856c4c89bf2a824a4c5634620fab75d15295e32cba88ac3eaf9439d8f0347ee0",
@@ -784,7 +779,6 @@
     "scale-invariant-sm-nr-real-singlet-hidden-su3-2flavor": "de511213b1d630fc6b5df82c115e466f46ae0470c24dc7ea7ce64a9e445c6415",
     "mssm-plus-vectorlike-10-10bar-plus-singlet": "1108c8468768bdef79cf009eaf677b38f77b4edf1385e9e06ac0bbe74fdb53e5",
     "su3xsu3-heavy-axion-diagonal-qcd": "8cf2522e953d1280158def4ada85fb9e7895be2eb2b0529d37b36fef46174bbf",
-    "minimal-susy-zprime-y-bl": "25f1aa5b8275846bec5f31d5d6dfe7ed0ed36c5f8712b0252aba6a54ce41f28f",
     "su4-u1x-vector-leptoquark-partial-compositeness": "11b1016c18fbf48c72f9770c47f5a1c33127299c8efa12a8d6cd1ee5cec70c56",
     "vectorlike-confinement-dichamp-su3hc": "8d500d24c63e0dd3cc7cfde8f855b4be3556266aed8f530b2fca8ac4f509a16c",
     "nmssm-u1d-singlet-channel-chi-messengers": "8821d598f94b8db99d8040bffa6a57abcdcb17d6bce743e00fe0625e6eaaef0e",
@@ -922,8 +916,6 @@
     "cheng-dobrescu-matchev-1ai-composite-eft": "c2eaf89ad51fdcbdaa508c1617b53c52f15b92d4e1dffe8018880f04c0f8ed6b",
     "cheng-dobrescu-matchev-2ai-composite-eft": "5a1429759659d4220a1a17af6d635a34aeb2a2b5ac16950e96666489d79bc38d",
     "cheng-dobrescu-matchev-2aii-composite-eft": "5a5e296b3a3ee3cb238cb04975650500f278c5e928d93469f3d2e14ce2c0c9bf",
-    "cheng-dobrescu-matchev-2aiii-composite-eft": "6bcae7222f86e0c17fb2f3de9dc9541c29a210b3514f5e8b8ec19b5f046f8b58",
-    "cheng-dobrescu-matchev-2aiv-composite-eft": "c1fae1b2b0607db4053c69bd568519f0bfce5676b2bc1354bd3f821e1a6b14b7",
     "su3-simple-little-higgs-universal-broken-phase": "56cd0cd04e92b3b37f71d0a01274830f81c3a97faca94c8a21e25c50d38a1bf4",
     "su3-simple-little-higgs-anomaly-free-broken-phase": "e5aefce060e991a3cdf586654f7c59fee99867bfd7443a2e0a35f98696fc933d",
     "mssm-four-dynamical-phases-eft": "f1cf45091b5737a5294c5cb28136f876e694baec5f1c580530d7b4d239b60b4b",
@@ -1196,8 +1188,6 @@
       "cheng-dobrescu-matchev-1ai-composite-eft",
       "cheng-dobrescu-matchev-2ai-composite-eft",
       "cheng-dobrescu-matchev-2aii-composite-eft",
-      "cheng-dobrescu-matchev-2aiii-composite-eft",
-      "cheng-dobrescu-matchev-2aiv-composite-eft",
       "chiral-bilepton-331-sextet-dirac-neutrinos",
       "cocktail",
       "colored-zee-babu-model",
@@ -1459,7 +1449,6 @@
       "mdm-scalar-sextuplet-y-half",
       "mev-axion-three-pq-singlets-four-higgs-doublets",
       "mev-axion-two-pq-singlets-three-higgs-doublets",
-      "foot-hernandez-pisano-pleitez-sextet-331",
       "minimal-accelerated-trinification-n2",
       "minimal-accelerated-trinification-n2-nmssm",
       "minimal-bl-pure",
@@ -1475,7 +1464,7 @@
       "minimal-susy-left-right-triplets",
       "minimal-susy-so10",
       "minimal-susy-so10-gut-3x16-10-45-16-16bar",
-      "minimal-susy-zprime-y-bl",
+      "supersymmetric-chi-minimal",
       "minimal-technicolor-su4-five-doublets",
       "minimal-technicolor-su4-four-doublets",
       "minimal-technicolor-su4-one-doublet",
@@ -1863,7 +1852,6 @@
       "sm-u1-dirac-kinetic-mixing-eft",
       "sm-u1-lmu-ltau-dirac-dm-complex-scalar",
       "sm-u1-r2-leptoquarks",
-      "sm-u1-yprime-three-neutrinos-chi",
       "sm-u1x-vectorlike-lepton-quark-doublets-two-scalars",
       "sm-v-two-g-vectorlike-t",
       "sm-v2-tilde-vector-eft",
@@ -1924,9 +1912,6 @@
       "sm-zprime-5-effective",
       "sm-zprime-h-effective",
       "sm-zprime-lepton-number-effective",
-      "sm-zprime-t3r-effective",
-      "sm-zprime-x-effective",
-      "sm-zprime-yprime-effective",
       "sm-zprime-yprime-f-effective",
       "sm4-four-right-handed-neutrinos",
       "sm4-with-right-handed-neutrino",
@@ -1973,7 +1958,6 @@
       "su5-su2-family",
       "su6-derived-u1x-three-generation-model",
       "supersymmetric-a4-three-higgs-pairs",
-      "supersymmetric-chi-minimal",
       "supersymmetric-e6-chi-three-27",
       "supersymmetric-e6-chi-three-27-extra-doublets",
       "supersymmetric-e6-eta-three-27",
@@ -2006,7 +1990,6 @@
       "susy-so10-bl-i3r-two-adjoints",
       "susy-so10-bl-single-adjoint",
       "susy-so10-i3r-single-adjoint",
-      "minimal-susy-so10",
       "susy-so10-minimal-plus-120",
       "susy-so10-safe-higgs-hybrid-inflation",
       "susy-so10-seven-higgs",
@@ -2041,7 +2024,6 @@
       "trinification-su4-su5-flavor",
       "triplet-extended-mssm",
       "triplet-lq-vlq-doublet",
-      "twin-higgs-linear-scalar-sector",
       "twin-susy-left-right-realistic",
       "twin-susy-left-right-toy",
       "two-complex-scalar-dark-u1-ratio-10",
@@ -2070,7 +2052,6 @@
       "u1-sm-top-only-charge",
       "u1-smnur-all-sm-yukawas",
       "u1-ybl-charge-family",
-      "u1r-bl-minimal",
       "ued-orbifold-framework",
       "ultra-minimal-walking-technicolor",
       "umt-linear-effective-theory",
@@ -47270,7 +47251,7 @@
           }
         ]
       },
-      "minimal-susy-zprime-y-bl": {
+      "supersymmetric-chi-minimal": {
         "neutrino_masses": [
           {
             "paperId": "arxiv-0812-3661v2",
@@ -47480,6 +47461,40 @@
             ],
             "needsReview": false,
             "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-1806-07396v2",
+            "rationale": "The paper gives the Yukawa terms and symmetry-breaking sequence that generate Majorana masses and implement the type-I seesaw in this gauge extension.",
+            "evidence": [
+              {
+                "quote": "From the Yukawa interactions in Eq. 178 it is clear that after symmetry breaking this leads to the type-I seesaw formula for neutrino masses.",
+                "locator": "L007507–L007513; Section 0.7.2.2"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-9604229v1",
+            "rationale": "The model’s right-handed neutrinos receive Majorana masses through U(1)Y′ breaking, and the paper uses the seesaw to calculate light-neutrino masses and mixing, checking them against stated phenomenology.",
+            "evidence": [
+              {
+                "quote": "This offers the possibility to explain the smallness of the $\\n_e$, $\\n_{\\m}$ and $\\n_{\\t}$ masses via the seesaw mechanism",
+                "locator": "L000458–L000463; Section 3, Gauge and Yukawa couplings"
+              },
+              {
+                "quote": "The eigenvalues of this matrix are m_{\\n_e}=8.9\\cdot10^{-7}\\,\\mbox{eV}\\;,\\qquad m_{\\n_{\\m}}=1.9\\cdot10^{-3}\\,\\mbox{eV}\\quad\\mbox{and}\\quad m_{\\n_{\\t}}=2.2\\,\\mbox{eV}\\;.",
+                "locator": "L001481–L001485; Section 4, Physical mass matrices"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
           }
         ],
         "matter_antimatter_asymmetry": [
@@ -47505,6 +47520,25 @@
               {
                 "quote": "In this case, the leptogenesis can be possible through the resonant leptogenesis mechanism due to an enhancement of the CP asymmetry parameter $\\epsilon$ via well-degenerated right-handed neutrinos.",
                 "locator": "L000992–L000997; Section 4"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-9604229v1",
+            "rationale": "The paper quantitatively develops and tests baryogenesis in this extended-gauge model: right-handed-neutrino decays generate a lepton asymmetry that electroweak sphalerons convert to the cosmic baryon asymmetry.",
+            "evidence": [
+              {
+                "quote": "The cosmological baryon asymmetry can be explained by the nonperturbative electroweak reprocessing of a lepton asymmetry generated in the out-of-equilibrium decay of heavy right-handed Majorana neutrinos.",
+                "locator": "L000198–L000201; Abstract"
+              },
+              {
+                "quote": "The generated asymmetry, Y_{B-L}=5\\cdot10^{-10}, is even bigger than requested",
+                "locator": "L001460–L001466; Section 4, Physical mass matrices"
               }
             ],
             "needsReview": true,
@@ -47646,6 +47680,21 @@
             ],
             "needsReview": false,
             "reviewReasons": []
+          },
+          {
+            "paperId": "arxiv-hep-ph-9604229v1",
+            "rationale": "The model’s predicted tau-neutrino mass is explicitly identified as being in the range needed for cold-plus-hot dark-matter models.",
+            "evidence": [
+              {
+                "quote": "These values fulfill the MSW condition (\\ref{68}) and the $\\n_{\\t}$ mass is in the correct range for the cold-plus-hot dark matter models.",
+                "locator": "L001487–L001489; Section 4, Physical mass matrices"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
           }
         ]
       },
@@ -65109,25 +65158,6 @@
           }
         ]
       },
-      "u1r-bl-minimal": {
-        "neutrino_masses": [
-          {
-            "paperId": "arxiv-1806-07396v2",
-            "rationale": "The paper gives the Yukawa terms and symmetry-breaking sequence that generate Majorana masses and implement the type-I seesaw in this gauge extension.",
-            "evidence": [
-              {
-                "quote": "From the Yukawa interactions in Eq. 178 it is clear that after symmetry breaking this leads to the type-I seesaw formula for neutrino masses.",
-                "locator": "L007507–L007513; Section 0.7.2.2"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
       "three-flavor-hidden-qcd-dark-photon-eft": {
         "dark_matter": [
           {
@@ -75744,67 +75774,6 @@
           }
         ]
       },
-      "sm-u1-yprime-three-neutrinos-chi": {
-        "neutrino_masses": [
-          {
-            "paperId": "arxiv-hep-ph-9604229v1",
-            "rationale": "The model’s right-handed neutrinos receive Majorana masses through U(1)Y′ breaking, and the paper uses the seesaw to calculate light-neutrino masses and mixing, checking them against stated phenomenology.",
-            "evidence": [
-              {
-                "quote": "This offers the possibility to explain the smallness of the $\\n_e$, $\\n_{\\m}$ and $\\n_{\\t}$ masses via the seesaw mechanism",
-                "locator": "L000458–L000463; Section 3, Gauge and Yukawa couplings"
-              },
-              {
-                "quote": "The eigenvalues of this matrix are m_{\\n_e}=8.9\\cdot10^{-7}\\,\\mbox{eV}\\;,\\qquad m_{\\n_{\\m}}=1.9\\cdot10^{-3}\\,\\mbox{eV}\\quad\\mbox{and}\\quad m_{\\n_{\\t}}=2.2\\,\\mbox{eV}\\;.",
-                "locator": "L001481–L001485; Section 4, Physical mass matrices"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "dark_matter": [
-          {
-            "paperId": "arxiv-hep-ph-9604229v1",
-            "rationale": "The model’s predicted tau-neutrino mass is explicitly identified as being in the range needed for cold-plus-hot dark-matter models.",
-            "evidence": [
-              {
-                "quote": "These values fulfill the MSW condition (\\ref{68}) and the $\\n_{\\t}$ mass is in the correct range for the cold-plus-hot dark matter models.",
-                "locator": "L001487–L001489; Section 4, Physical mass matrices"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "matter_antimatter_asymmetry": [
-          {
-            "paperId": "arxiv-hep-ph-9604229v1",
-            "rationale": "The paper quantitatively develops and tests baryogenesis in this extended-gauge model: right-handed-neutrino decays generate a lepton asymmetry that electroweak sphalerons convert to the cosmic baryon asymmetry.",
-            "evidence": [
-              {
-                "quote": "The cosmological baryon asymmetry can be explained by the nonperturbative electroweak reprocessing of a lepton asymmetry generated in the out-of-equilibrium decay of heavy right-handed Majorana neutrinos.",
-                "locator": "L000198–L000201; Abstract"
-              },
-              {
-                "quote": "The generated asymmetry, Y_{B-L}=5\\cdot10^{-10}, is even bigger than requested",
-                "locator": "L001460–L001466; Section 4, Physical mass matrices"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
       "sm-two-higgs-third-generation-squarks": {
         "matter_antimatter_asymmetry": [
           {
@@ -76589,12 +76558,88 @@
               "locator_has_valid_line",
               "quote_near_locator"
             ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-9811316v1",
+            "rationale": "Model 2a(iii) is among the models stated to allow acceptable neutrino masses, with right-handed-neutrino Majorana masses arising from a singlet vev.",
+            "evidence": [
+              {
+                "quote": "The models allow acceptable neutrino masses",
+                "locator": "L002600–L002605; Section 4"
+              },
+              {
+                "quote": "We also assume that the Majorana masses for the right-handed neutrinos come from",
+                "locator": "L00429–L004441; Section 4"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "locator_has_valid_line",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-9811316v1",
+            "rationale": "Model 2a(iv) is included in the model class that the conclusion says allows acceptable neutrino masses; right-handed-neutrino Majorana masses are explicitly assumed to arise from a singlet vev.",
+            "evidence": [
+              {
+                "quote": "The models allow acceptable neutrino masses",
+                "locator": "L002600–L002605; Section 4"
+              },
+              {
+                "quote": "We also assume that the Majorana masses for the right-handed neutrinos come from",
+                "locator": "L00429–L004441; Section 4"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "locator_has_valid_line",
+              "quote_near_locator"
+            ]
           }
         ],
         "ultraviolet_completion": [
           {
             "paperId": "arxiv-hep-ph-9811316v1",
             "rationale": "The paper constructs this extension to protect phenomenological constraints against Planck-scale effects that can violate global symmetries, using its gauge symmetry to forbid harmful operators.",
+            "evidence": [
+              {
+                "quote": "it is important to search for extensions of the MSSM which remain viable independent of the quantum gravitational effects.",
+                "locator": "L00364–L00370; Section 4"
+              },
+              {
+                "quote": "the gauge group introduced in [6] is in fact sufficient to replace any discrete symmetry required by the phenomenological constraints",
+                "locator": "L00173–L001177; Section 1"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "locator_has_valid_line",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-9811316v1",
+            "rationale": "This model is part of the gauge extension developed to remain viable under Planck-scale effects on global symmetries and to forbid the resulting dangerous operators.",
+            "evidence": [
+              {
+                "quote": "it is important to search for extensions of the MSSM which remain viable independent of the quantum gravitational effects.",
+                "locator": "L00364–L00370; Section 4"
+              },
+              {
+                "quote": "the gauge group introduced in [6] is in fact sufficient to replace any discrete symmetry required by the phenomenological constraints",
+                "locator": "L00173–L001177; Section 1"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "locator_has_valid_line",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-9811316v1",
+            "rationale": "The model is developed to protect against Planck-scale effects that violate global symmetries, using a gauge symmetry to forbid harmful operators.",
             "evidence": [
               {
                 "quote": "it is important to search for extensions of the MSSM which remain viable independent of the quantum gravitational effects.",
@@ -76631,53 +76676,7 @@
               "locator_has_valid_line",
               "quote_near_locator"
             ]
-          }
-        ]
-      },
-      "cheng-dobrescu-matchev-2aiii-composite-eft": {
-        "neutrino_masses": [
-          {
-            "paperId": "arxiv-hep-ph-9811316v1",
-            "rationale": "Model 2a(iii) is among the models stated to allow acceptable neutrino masses, with right-handed-neutrino Majorana masses arising from a singlet vev.",
-            "evidence": [
-              {
-                "quote": "The models allow acceptable neutrino masses",
-                "locator": "L002600–L002605; Section 4"
-              },
-              {
-                "quote": "We also assume that the Majorana masses for the right-handed neutrinos come from",
-                "locator": "L00429–L004441; Section 4"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "ultraviolet_completion": [
-          {
-            "paperId": "arxiv-hep-ph-9811316v1",
-            "rationale": "This model is part of the gauge extension developed to remain viable under Planck-scale effects on global symmetries and to forbid the resulting dangerous operators.",
-            "evidence": [
-              {
-                "quote": "it is important to search for extensions of the MSSM which remain viable independent of the quantum gravitational effects.",
-                "locator": "L00364–L00370; Section 4"
-              },
-              {
-                "quote": "the gauge group introduced in [6] is in fact sufficient to replace any discrete symmetry required by the phenomenological constraints",
-                "locator": "L00173–L001177; Section 1"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "matter_representations": [
+          },
           {
             "paperId": "arxiv-hep-ph-9811316v1",
             "rationale": "The paper chooses this model's U(1)_mu charge assignments to control allowed operators, protecting against proton decay and other phenomenologically unacceptable interactions.",
@@ -76696,53 +76695,7 @@
               "locator_has_valid_line",
               "quote_near_locator"
             ]
-          }
-        ]
-      },
-      "cheng-dobrescu-matchev-2aiv-composite-eft": {
-        "neutrino_masses": [
-          {
-            "paperId": "arxiv-hep-ph-9811316v1",
-            "rationale": "Model 2a(iv) is included in the model class that the conclusion says allows acceptable neutrino masses; right-handed-neutrino Majorana masses are explicitly assumed to arise from a singlet vev.",
-            "evidence": [
-              {
-                "quote": "The models allow acceptable neutrino masses",
-                "locator": "L002600–L002605; Section 4"
-              },
-              {
-                "quote": "We also assume that the Majorana masses for the right-handed neutrinos come from",
-                "locator": "L00429–L004441; Section 4"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "ultraviolet_completion": [
-          {
-            "paperId": "arxiv-hep-ph-9811316v1",
-            "rationale": "The model is developed to protect against Planck-scale effects that violate global symmetries, using a gauge symmetry to forbid harmful operators.",
-            "evidence": [
-              {
-                "quote": "it is important to search for extensions of the MSSM which remain viable independent of the quantum gravitational effects.",
-                "locator": "L00364–L00370; Section 4"
-              },
-              {
-                "quote": "the gauge group introduced in [6] is in fact sufficient to replace any discrete symmetry required by the phenomenological constraints",
-                "locator": "L00173–L001177; Section 1"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "matter_representations": [
+          },
           {
             "paperId": "arxiv-hep-ph-9811316v1",
             "rationale": "The chosen U(1)_mu charges control the allowed matter and messenger operators, including prohibiting interactions that would cause rapid proton decay.",
@@ -77535,8 +77488,6 @@
       "cheng-dobrescu-matchev-1ai-composite-eft",
       "cheng-dobrescu-matchev-2ai-composite-eft",
       "cheng-dobrescu-matchev-2aii-composite-eft",
-      "cheng-dobrescu-matchev-2aiii-composite-eft",
-      "cheng-dobrescu-matchev-2aiv-composite-eft",
       "chiral-bilepton-331-sextet-dirac-neutrinos",
       "cocktail",
       "colored-zee-babu-model",
@@ -77803,7 +77754,6 @@
       "mdm-scalar-sextuplet-y-half",
       "mev-axion-three-pq-singlets-four-higgs-doublets",
       "mev-axion-two-pq-singlets-three-higgs-doublets",
-      "foot-hernandez-pisano-pleitez-sextet-331",
       "minimal-bl-pure",
       "minimal-conformal-b-minus-l-scalar-dark-matter",
       "minimal-extended-seesaw-global-z4",
@@ -77816,7 +77766,7 @@
       "minimal-susy-left-right-triplets",
       "minimal-susy-so10",
       "minimal-susy-so10-gut-3x16-10-45-16-16bar",
-      "minimal-susy-zprime-y-bl",
+      "supersymmetric-chi-minimal",
       "minimal-technicolor-su4-five-doublets",
       "minimal-technicolor-su4-four-doublets",
       "minimal-technicolor-su4-one-doublet",
@@ -78202,7 +78152,6 @@
       "sm-u1-dirac-kinetic-mixing-eft",
       "sm-u1-lmu-ltau-dirac-dm-complex-scalar",
       "sm-u1-r2-leptoquarks",
-      "sm-u1-yprime-three-neutrinos-chi",
       "sm-u1x-vectorlike-lepton-quark-doublets-two-scalars",
       "sm-v-two-g-vectorlike-t",
       "sm-v2-tilde-vector-eft",
@@ -78264,9 +78213,6 @@
       "sm-zprime-5-effective",
       "sm-zprime-h-effective",
       "sm-zprime-lepton-number-effective",
-      "sm-zprime-t3r-effective",
-      "sm-zprime-x-effective",
-      "sm-zprime-yprime-effective",
       "sm-zprime-yprime-f-effective",
       "sm4-four-right-handed-neutrinos",
       "sm4-with-right-handed-neutrino",
@@ -78316,7 +78262,6 @@
       "su6-derived-u1x-three-generation-model",
       "su6-fundamental-twenty-three-flavour-partially-gauged-technicolour",
       "supersymmetric-a4-three-higgs-pairs",
-      "supersymmetric-chi-minimal",
       "supersymmetric-e6-chi-three-27",
       "supersymmetric-e6-chi-three-27-extra-doublets",
       "supersymmetric-e6-eta-three-27",
@@ -78350,7 +78295,6 @@
       "susy-so10-bl-i3r-two-adjoints",
       "susy-so10-bl-single-adjoint",
       "susy-so10-i3r-single-adjoint",
-      "minimal-susy-so10",
       "susy-so10-minimal-plus-120",
       "susy-so10-safe-higgs-hybrid-inflation",
       "susy-so10-seven-higgs",
@@ -78383,7 +78327,6 @@
       "trinification-su4-su5-flavor",
       "triplet-extended-mssm",
       "triplet-lq-vlq-doublet",
-      "twin-higgs-linear-scalar-sector",
       "twin-susy-left-right-realistic",
       "twin-susy-left-right-toy",
       "two-complex-scalar-dark-u1-ratio-10",
@@ -117627,6 +117570,43 @@
               "quote_found",
               "quote_near_locator"
             ]
+          },
+          {
+            "paperId": "arxiv-0812-3661v2",
+            "rationale": "Sneutrino and Higgs vacuum expectation values generate gauge-boson masses in this model and break the stated gauge symmetry.",
+            "evidence": [
+              {
+                "quote": "In this theory the gauge boson masses are generated by the vacuum expectation values of sneutrinos",
+                "locator": "L00229–L00235; Section “Symmetry Breaking and R-parity Violation”"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "locator_has_valid_line",
+              "quote_near_locator"
+            ]
+          }
+        ],
+        "type_i_seesaw": [
+          {
+            "paperId": "arxiv-0812-3661v2",
+            "rationale": "The paper explicitly calculates a type-I seesaw contribution to light-neutrino masses from the right-handed-neutrino mass matrix and neutrino Yukawa coupling.",
+            "evidence": [
+              {
+                "quote": "where $M_\\nu^I$ is the type I seesaw contribution",
+                "locator": "L00367–L003385; Section “Mass Spectrum,” “Neutralinos and Neutrinos”"
+              },
+              {
+                "quote": "M_\\nu^I\t&=&\t\\frac{1}{2} Y_\\nu^D M_{\\nu^C}^{-1} \\left(Y_\\nu^D\\right)^T v_u^2,",
+                "locator": "L00381–L00383; Section “Mass Spectrum,” “Neutralinos and Neutrinos”"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "locator_has_valid_line",
+              "quote_near_locator"
+            ]
           }
         ]
       },
@@ -124135,6 +124115,20 @@
               "quote_near_locator"
             ]
           }
+        ],
+        "higgs_beh": [
+          {
+            "paperId": "arxiv-2204-04191v4",
+            "rationale": "The paper studies the heavy-hypercharge Z′ charge assignment in its electroweak fit; the Higgs charge yields the mass-mixing contribution to T.",
+            "evidence": [
+              {
+                "quote": "pure heavy hypercharge improves the fit only by mildly",
+                "locator": "L000757–L000760; Section 4"
+              }
+            ],
+            "needsReview": false,
+            "reviewReasons": []
+          }
         ]
       },
       "complex-singlet-portal": {
@@ -125447,47 +125441,6 @@
           }
         ]
       },
-      "minimal-susy-zprime-y-bl": {
-        "higgs_beh": [
-          {
-            "paperId": "arxiv-0812-3661v2",
-            "rationale": "Sneutrino and Higgs vacuum expectation values generate gauge-boson masses in this model and break the stated gauge symmetry.",
-            "evidence": [
-              {
-                "quote": "In this theory the gauge boson masses are generated by the vacuum expectation values of sneutrinos",
-                "locator": "L00229–L00235; Section “Symmetry Breaking and R-parity Violation”"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "type_i_seesaw": [
-          {
-            "paperId": "arxiv-0812-3661v2",
-            "rationale": "The paper explicitly calculates a type-I seesaw contribution to light-neutrino masses from the right-handed-neutrino mass matrix and neutrino Yukawa coupling.",
-            "evidence": [
-              {
-                "quote": "where $M_\\nu^I$ is the type I seesaw contribution",
-                "locator": "L00367–L003385; Section “Mass Spectrum,” “Neutralinos and Neutrinos”"
-              },
-              {
-                "quote": "M_\\nu^I\t&=&\t\\frac{1}{2} Y_\\nu^D M_{\\nu^C}^{-1} \\left(Y_\\nu^D\\right)^T v_u^2,",
-                "locator": "L00381–L00383; Section “Mass Spectrum,” “Neutralinos and Neutrinos”"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
       "minimal-bl-pure": {
         "type_i_seesaw": [
           {
@@ -125700,6 +125653,21 @@
               {
                 "quote": "Such an RHN appears in type-I seesaw scenario which explains the origin of light neutrino masses.",
                 "locator": "L000062; Introduction"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-9604229v1",
+            "rationale": "The paper connects the model’s right-handed singlet neutrinos, their Majorana masses, and Dirac masses to induced light-neutrino masses through the seesaw formula.",
+            "evidence": [
+              {
+                "quote": "The Majorana masses of the light neutrinos are given by the seesaw formula",
+                "locator": "L001470–L001479; Section 4, Physical mass matrices"
               }
             ],
             "needsReview": true,
@@ -126077,6 +126045,25 @@
               "quote_found",
               "quote_near_locator"
             ]
+          },
+          {
+            "paperId": "arxiv-hep-ph-9604229v1",
+            "rationale": "The paper analyzes CP-violating, out-of-equilibrium decays of this model’s heavy right-handed Majorana neutrinos, solving the Boltzmann equations for the lepton asymmetry and its conversion to baryon asymmetry by electroweak sphalerons.",
+            "evidence": [
+              {
+                "quote": "The lepton asymmetry is generated by the $CP$ violating decay of the right-handed neutrinos.",
+                "locator": "L000548–L000549; Section 3, Reaction rates for lepton number violating processes"
+              },
+              {
+                "quote": "We have seen that the cosmic baryon asymmetry can be explained by the lepton number violating decays of heavy Majorana neutrinos combined with the anomalous electroweak $(B+L)$ violation.",
+                "locator": "L001515–L001518; Conclusions"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
           }
         ],
         "dimensional_transmutation": [
@@ -126270,6 +126257,27 @@
               {
                 "quote": "we consider the singlet scalar to be in equilibrium sourcing Z' with the latter acting as source of DM.",
                 "locator": "L000104; Section II"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          }
+        ],
+        "msw": [
+          {
+            "paperId": "arxiv-hep-ph-9604229v1",
+            "rationale": "The model-specific physical neutrino mass matrix and mixing are evaluated against the MSW solar-neutrino condition, which the paper says they satisfy.",
+            "evidence": [
+              {
+                "quote": "These values fulfill the MSW condition",
+                "locator": "L001483–L001489; Section 4, Physical mass matrices"
+              },
+              {
+                "quote": "Therefore the $\\n_e$-$\\n_{\\m}$ mixing angle complies with the MSW condition",
+                "locator": "L001509–L001512; Section 4, Physical mass matrices"
               }
             ],
             "needsReview": true,
@@ -143094,6 +143102,23 @@
             "needsReview": false,
             "reviewReasons": []
           }
+        ],
+        "higgs_beh": [
+          {
+            "paperId": "arxiv-2204-04191v4",
+            "rationale": "The T3R-like Z′ is discussed as an acceptable fit; its Higgs charge induces the mass mixing responsible for the T correction.",
+            "evidence": [
+              {
+                "quote": "an acceptable fit is provided by an appropriate linear combination near T_3R",
+                "locator": "L000757–L000761; Section 4"
+              }
+            ],
+            "needsReview": true,
+            "reviewReasons": [
+              "quote_found",
+              "quote_near_locator"
+            ]
+          }
         ]
       },
       "pati-salam-two-heavy-higgs-bidoublet": {
@@ -146357,41 +146382,6 @@
               "quote_found",
               "quote_near_locator"
             ]
-          }
-        ]
-      },
-      "sm-zprime-t3r-effective": {
-        "higgs_beh": [
-          {
-            "paperId": "arxiv-2204-04191v4",
-            "rationale": "The T3R-like Z′ is discussed as an acceptable fit; its Higgs charge induces the mass mixing responsible for the T correction.",
-            "evidence": [
-              {
-                "quote": "an acceptable fit is provided by an appropriate linear combination near T_3R",
-                "locator": "L000757–L000761; Section 4"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
-      "sm-zprime-yprime-effective": {
-        "higgs_beh": [
-          {
-            "paperId": "arxiv-2204-04191v4",
-            "rationale": "The paper studies the heavy-hypercharge Z′ charge assignment in its electroweak fit; the Higgs charge yields the mass-mixing contribution to T.",
-            "evidence": [
-              {
-                "quote": "pure heavy hypercharge improves the fit only by mildly",
-                "locator": "L000757–L000760; Section 4"
-              }
-            ],
-            "needsReview": false,
-            "reviewReasons": []
           }
         ]
       },
@@ -155944,67 +155934,6 @@
           }
         ]
       },
-      "sm-u1-yprime-three-neutrinos-chi": {
-        "type_i_seesaw": [
-          {
-            "paperId": "arxiv-hep-ph-9604229v1",
-            "rationale": "The paper connects the model’s right-handed singlet neutrinos, their Majorana masses, and Dirac masses to induced light-neutrino masses through the seesaw formula.",
-            "evidence": [
-              {
-                "quote": "The Majorana masses of the light neutrinos are given by the seesaw formula",
-                "locator": "L001470–L001479; Section 4, Physical mass matrices"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "msw": [
-          {
-            "paperId": "arxiv-hep-ph-9604229v1",
-            "rationale": "The model-specific physical neutrino mass matrix and mixing are evaluated against the MSW solar-neutrino condition, which the paper says they satisfy.",
-            "evidence": [
-              {
-                "quote": "These values fulfill the MSW condition",
-                "locator": "L001483–L001489; Section 4, Physical mass matrices"
-              },
-              {
-                "quote": "Therefore the $\\n_e$-$\\n_{\\m}$ mixing angle complies with the MSW condition",
-                "locator": "L001509–L001512; Section 4, Physical mass matrices"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "leptogenesis": [
-          {
-            "paperId": "arxiv-hep-ph-9604229v1",
-            "rationale": "The paper analyzes CP-violating, out-of-equilibrium decays of this model’s heavy right-handed Majorana neutrinos, solving the Boltzmann equations for the lepton asymmetry and its conversion to baryon asymmetry by electroweak sphalerons.",
-            "evidence": [
-              {
-                "quote": "The lepton asymmetry is generated by the $CP$ violating decay of the right-handed neutrinos.",
-                "locator": "L000548–L000549; Section 3, Reaction rates for lepton number violating processes"
-              },
-              {
-                "quote": "We have seen that the cosmic baryon asymmetry can be explained by the lepton number violating decays of heavy Majorana neutrinos combined with the anomalous electroweak $(B+L)$ violation.",
-                "locator": "L001515–L001518; Conclusions"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
       "sm-two-higgs-third-generation-squarks": {
         "electroweak_baryogenesis": [
           {
@@ -156838,98 +156767,6 @@
         ]
       },
       "cheng-dobrescu-matchev-2aii-composite-eft": {
-        "higgs_beh": [
-          {
-            "paperId": "arxiv-hep-ph-9811316v1",
-            "rationale": "The model uses Higgs vacuum expectation values to generate quark and lepton masses; the singlet vev also breaks U(1)μ and generates the Higgsino mass.",
-            "evidence": [
-              {
-                "quote": "the quark and lepton masses are generated by the Yukawa couplings to the Higgs vevs.",
-                "locator": "L00411–L00412; Section 4"
-              },
-              {
-                "quote": "its scalar component acquires a vev.",
-                "locator": "L00221–L00224; Section 2"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "type_i_seesaw": [
-          {
-            "paperId": "arxiv-hep-ph-9811316v1",
-            "rationale": "This model includes right-handed neutrinos with Majorana masses from ⟨N⟩ and Yukawa couplings to the Higgs, establishing the singlet-neutrino mass structure for light neutrino masses.",
-            "evidence": [
-              {
-                "quote": "We also assume that the Majorana masses for the right-handed neutrinos come from ⟨N⟩",
-                "locator": "L00440–L00442; Section 4"
-              },
-              {
-                "quote": "the most general Yukawa couplings of the neutrinos to the Higgs.",
-                "locator": "L00435–L00437; Section 4"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
-      "cheng-dobrescu-matchev-2aiii-composite-eft": {
-        "higgs_beh": [
-          {
-            "paperId": "arxiv-hep-ph-9811316v1",
-            "rationale": "The model uses Higgs vacuum expectation values to generate quark and lepton masses; the singlet vev also breaks U(1)μ and generates the Higgsino mass.",
-            "evidence": [
-              {
-                "quote": "the quark and lepton masses are generated by the Yukawa couplings to the Higgs vevs.",
-                "locator": "L00411–L00412; Section 4"
-              },
-              {
-                "quote": "its scalar component acquires a vev.",
-                "locator": "L00221–L00224; Section 2"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          }
-        ],
-        "type_i_seesaw": [
-          {
-            "paperId": "arxiv-hep-ph-9811316v1",
-            "rationale": "This model includes right-handed neutrinos with Majorana masses from ⟨N⟩ and Yukawa couplings to the Higgs, establishing the singlet-neutrino mass structure for light neutrino masses.",
-            "evidence": [
-              {
-                "quote": "We also assume that the Majorana masses for the right-handed neutrinos come from ⟨N⟩",
-                "locator": "L00440–L00442; Section 4"
-              },
-              {
-                "quote": "the most general Yukawa couplings of the neutrinos to the Higgs.",
-                "locator": "L00435–L00437; Section 4"
-              }
-            ],
-            "needsReview": true,
-            "reviewReasons": [
-              "quote_found",
-              "locator_has_valid_line",
-              "quote_near_locator"
-            ]
-          }
-        ]
-      },
-      "cheng-dobrescu-matchev-2aiv-composite-eft": {
         "higgs_beh": [
           {
             "paperId": "arxiv-hep-ph-9811316v1",
