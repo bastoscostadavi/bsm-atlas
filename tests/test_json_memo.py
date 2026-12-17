@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from bsm_atlas.json_memo import memoized_specification
-from bsm_atlas.catalogue_identity import canonicalize, normalize_spec
+from bsm_atlas.catalogue_identity import _canonicalize_with_trace, canonicalize, normalize_spec
 from bsm_atlas.nonabelian_core import restrict_nonabelian
 from bsm_atlas.presentation import matrix
 
@@ -68,7 +68,9 @@ class JsonMemoTests(unittest.TestCase):
         original = deepcopy(spec)
         for function in (normalize_spec, canonicalize, restrict_nonabelian, matrix):
             with self.subTest(function=function.__name__):
-                expected = function.__wrapped__(deepcopy(spec))
+                # Canonicalization now caches its normalized input internally.
+                uncached = _canonicalize_with_trace if function is canonicalize else function.__wrapped__
+                expected = uncached(deepcopy(spec))
                 result = function(spec)
                 self.assertEqual(result, expected)
                 result.clear()

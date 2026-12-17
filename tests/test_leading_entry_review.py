@@ -44,8 +44,10 @@ class LeadingEntryReview(unittest.TestCase):
         self.assertEqual(sum(a['family'] == 'U1' for a in spec['gauge_factors']), 2)
         quarks = [row for row in spec['matter'] if any(row['gauge_representations']['colour']['dynkin'])]
         self.assertEqual(sum(row['copies'] for row in quarks), 9)
-        self.assertEqual(sorted((r['copies'], r['gauge_representations']['horizontal']['charge']) for r in quarks),
-                         [(1, '-2'), (1, '2'), (1, '2'), (2, '-1'), (2, '-1'), (2, '1')])
+        # The first quark of maximal charge magnitude sets the column sign.
+        charges = [(r['copies'], int(r['gauge_representations']['horizontal']['charge'])) for r in quarks]
+        self.assertEqual(max((q for _, q in charges), key=abs), 2)
+        self.assertEqual(sorted(charges), [(1, -2), (1, -2), (1, 2), (2, -1), (2, 1), (2, 1)])
         self.assertEqual(matter_dimension(json.loads(identity(spec)['canonical_json'])), 184)
 
     def test_followup_restores_colour_and_bminusl_conjugations(self):
