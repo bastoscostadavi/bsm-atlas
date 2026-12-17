@@ -58,7 +58,9 @@ class AtlasScopeTests(unittest.TestCase):
             original=deepcopy((data,registry))
             with self.subTest(dimension=dimension):
                 result,_,report=reviewed_luna_snapshot(data,{'schema_version':'atlas-literature-links-1','papers':{}},registry)
-                self.assertEqual(result['entries'],[self.entry]);self.assertEqual(result['papers'],[self.paper])
+                # The retained 4D theory has no recorded completion assumptions.
+                self.assertEqual(result['entries'], [{**self.entry, 'completion_assumed': False}])
+                self.assertEqual(result['papers'], [self.paper])
                 self.assertEqual(report['scope_excluded_entries'][0]['dimensions'],[dimension])
                 self.assertEqual((data,registry),original)
 
