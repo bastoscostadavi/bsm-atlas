@@ -1,0 +1,4357 @@
+{
+  "source_sha256": "90a4c5bd6efda2fb8bb4b5d220620fec280b13194f83ed1dcec3810f3d05aabb",
+  "entries": 8085,
+  "fixed_multi_u1": 1595,
+  "symbolic_multi_u1": 528,
+  "exact_comparisons": 256,
+  "blocked": [],
+  "groups": [
+    [
+      {
+        "id": "minimal-bl-pure",
+        "name": "Pure minimal gauged B−L extension of the Standard Model",
+        "references": 220,
+        "fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+      },
+      {
+        "id": "u1r-bl-minimal",
+        "name": "Minimal SU(3)c × SU(2)L × U(1)I3R × U(1)B−L model",
+        "references": 6,
+        "fingerprint": "c45a5a2e20aa3979f6ddc2f852d67856b82af0536dcf9f0f9bf84d22ccd8ff8e",
+        "basis_to_retained": {
+          "source_factors": [
+            "R",
+            "BL"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "3",
+              "0"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "sm-u1-yprime-three-neutrinos-chi",
+        "name": "SM with U(1) Y′, three right-handed neutrinos and a breaking scalar",
+        "references": 11,
+        "fingerprint": "e09bb0f9512e85a87a15a4a6b76638f5d2524aa50ce24991b35160d877e1efdc",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "Yprime"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "2/5"
+            ],
+            [
+              "0",
+              "-3/5"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "nonexotic-u1x-minus-six-fifths",
+        "name": "Non-exotic U(1)X model with x_H = −6/5",
+        "references": 5,
+        "fingerprint": "d56c007e6f3960cd5afc8b9ed4659b001911fd0af4827a94e6ae6b14ad98cdc8",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "X"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "3/5"
+            ],
+            [
+              "0",
+              "1/5"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "minimal-ux-xh-minus-3",
+        "name": "Minimal U(1)X model, xH = −3",
+        "references": 1,
+        "fingerprint": "96109b47eb0ea3781aaf5ea4764ef13e8398d26e03f537db7a76f6c58b103b39",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "3/2"
+            ],
+            [
+              "0",
+              "1/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "minimal-ux-xh-minus-2",
+        "name": "Minimal U(1)X model, xH = −2",
+        "references": 12,
+        "fingerprint": "a0278cd8e6c54db2cb11ca7d27fc792f11acaae93d145a4f6f4d193a7df82e9f",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "minimal-ux-xh-minus-1",
+        "name": "Minimal U(1)X model, xH = −1",
+        "references": 3,
+        "fingerprint": "4f2321b15524315b1ba1569868e2c669c2167b6c4e9a774819744d5bf26030f9",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/2"
+            ],
+            [
+              "0",
+              "1/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "minimal-ux-xh-one-half",
+        "name": "Minimal U(1)X model, xH = 0.5",
+        "references": 1,
+        "fingerprint": "60bb9f2d993bb1edbddc5fe89bfbe579dd550bdcb3b88fef4319b8b8ad5d07d2",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1/4"
+            ],
+            [
+              "0",
+              "1/4"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "minimal-ux-xh-plus-1",
+        "name": "Minimal U(1)X model, xH = +1",
+        "references": 3,
+        "fingerprint": "8383c4b59dc47d2c00bdc0f9a8f8479f87132589c426a1a65e9890f2804345a2",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1/2"
+            ],
+            [
+              "0",
+              "3/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "conformal-u1prime-xh2",
+        "name": "Classically conformal U(1)′ extended SM (x_H=2)",
+        "references": 3,
+        "fingerprint": "1fa528ffbac10a7e79ef1f1f12b80c598a2b9499cbad35b920342685a88b55db",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "U1prime"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-2"
+            ],
+            [
+              "0",
+              "3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "conformal-u1prime-orthogonal",
+        "name": "Conformal orthogonal U(1)′ extended SM",
+        "references": 4,
+        "fingerprint": "b759bcec0fcc0dbd6a84079b84d8ccc17cd18fbff8d4274c4bc77ece7e99e7d9",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "16/41"
+            ],
+            [
+              "0",
+              "1/41"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "conformal-u1prime-xh-minus-five-halves",
+        "name": "Conformal U(1)′ extended SM, x_H = −5/2",
+        "references": 2,
+        "fingerprint": "f203dfb8d308db46f027b7d11113acd332ac1b43d5c4053d774eff4825cd986e",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "5/2"
+            ],
+            [
+              "0",
+              "3/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "minimal-u1x-xh-minus-thirteen-tenths",
+        "name": "Minimal U(1)X model at xH = −13/10",
+        "references": 2,
+        "fingerprint": "2f49c4501f2ff4e8dc406ef54e6ceaf23ea26687245e5051e19dbd34a8d52355",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "13/20"
+            ],
+            [
+              "0",
+              "1/20"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "minimal-u1-r-b-minus-l-three-neutrinos",
+        "name": "Minimal U(1)R × U(1)B−L benchmark",
+        "references": 2,
+        "fingerprint": "418c9ab02e250a7ecad7b68add4e2dbe796a86a86a3dc7077373fb51b1930811",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/5"
+            ],
+            [
+              "0",
+              "1/5"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "super-weak-u1z-opposite-neutrino-charges",
+        "name": "Super-weak U(1)Z extension with opposite neutrino charges",
+        "references": 7,
+        "fingerprint": "4e2aaa41125c1ad284f0dfb886102490a844640f93103cf7efe3a18235401ed3",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "Z"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "0",
+              "-1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "minimal-u1x-xh-ten",
+        "name": "Minimal U(1)_X model, x_H = 10",
+        "references": 2,
+        "fingerprint": "afed22e3da670b3a3bf9375d5000f1a0a590d9c7629d39844d0b1cc3acecf7aa",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-5"
+            ],
+            [
+              "0",
+              "3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "conformal-u1prime-rhn-xh-minus-23-over-40",
+        "name": "Conformal U(1)' model with three right-handed neutrinos, x_H=-23/40",
+        "references": 2,
+        "fingerprint": "8bb2c436cf90662fc1284595cb761a247c6aade12c195421015c050b75247a9a",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "23/40"
+            ],
+            [
+              "0",
+              "1/40"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "conformal-majoron-u1-prime-benchmark",
+        "name": "Conformal U(1)′ Majoron model, 7 keV benchmark",
+        "references": 1,
+        "fingerprint": "fb54a07b575e418c4d015c0a44143caa52012197e2eb44a0a4f62e4fd999a79f",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "X"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B−L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/62500"
+            ],
+            [
+              "0",
+              "3/62500"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak": {
+              "target": "left",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "minimal-gauged-b-minus-l-three-neutrinos-01f9827c8888",
+        "name": "Minimal gauged B−L with three right-handed neutrinos",
+        "references": 2,
+        "fingerprint": "01f9827c8888efff2dd20287085b9ee2fa906c3637a434f7d2e5f466cd25ed0f"
+      },
+      {
+        "id": "minimal-u1-chi-three-neutrinos-d74910c196d6",
+        "name": "Minimal U(1)χ model with three right-handed neutrinos",
+        "references": 1,
+        "fingerprint": "d74910c196d69b0bbd036c629f7dad3f86d55ca69e1fc3b31aab4ba320320aaf",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "z"
+          ],
+          "target_factors": [
+            "y",
+            "z"
+          ],
+          "matrix": [
+            [
+              "1",
+              "2/5"
+            ],
+            [
+              "0",
+              "3/5"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "sm-hidden-photon-eft",
+        "name": "Standard Model with a hidden photon (EFT)",
+        "references": 140,
+        "fingerprint": "eb375b6742d41037861a67ff0a9d795793d9cbde66a083183e384d89838cd4fe"
+      },
+      {
+        "id": "sm-zprime-yprime-effective",
+        "name": "SM with a heavy-hypercharge Z′ effective gauge interaction",
+        "references": 8,
+        "fingerprint": "bae78a734d670813ebf78c2740e7556676ff968d14e39a90628ae242316dbae0",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "Z"
+          ],
+          "target_factors": [
+            "Y",
+            "hidden"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "supersymmetric-chi-minimal",
+        "name": "Supersymmetric chi model with three right-handed-neutrino multiplets",
+        "references": 2,
+        "fingerprint": "9b7555c333a8860cd245a5d2d3122178eddeda1f20083ed3fc4caed76a1620e8"
+      },
+      {
+        "id": "minimal-susy-zprime-y-bl",
+        "name": "Supersymmetric minimal Z' model (Y, B-L) with RH neutrino superfields",
+        "references": 19,
+        "fingerprint": "25f1aa5b8275846bec5f31d5d6dfe7ed0ed36c5f8712b0252aba6a54ce41f28f",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "2/3"
+            ],
+            [
+              "0",
+              "-5/3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "mssm-u1r-u1bl-right-handed-neutrinos",
+        "name": "MSSM with gauged right-handed isospin and B-L",
+        "references": 5,
+        "fingerprint": "f2b9db1a0670ffee3fa625a9cc7b2e99b715799ca973d107a44e67d09a226cf7",
+        "basis_to_retained": {
+          "source_factors": [
+            "r",
+            "b"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "3",
+              "2"
+            ],
+            [
+              "1",
+              "-1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "l": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "mssm-gut-normalized-u1x-three-neutrinos",
+        "name": "MSSM with GUT-normalized U(1)X and three right-handed neutrino multiplets",
+        "references": 1,
+        "fingerprint": "d5967f4069deb1a922cef65f7b5fc5f6d2cdf7eaf198778384c27fe78d79ef40",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-2/3"
+            ],
+            [
+              "0",
+              "1/3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "susy-u1x-xh-minus-half",
+        "name": "Minimal SUSY U(1)X model at x_H = −1/2",
+        "references": 1,
+        "fingerprint": "f93f72de40e2c61efea7208b1a780ebe1e8375f0910814d8c8ee3fa304471c62",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "X"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1/6"
+            ],
+            [
+              "0",
+              "-5/6"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "supersymmetric-e6-chi-three-27",
+        "name": "Supersymmetric E6-inspired chi/N spectrum with three 27-plets",
+        "references": 13,
+        "fingerprint": "e31a187717f3861f320e53cdc16d3588cf49cc4452d52770399a6ccce2865360"
+      },
+      {
+        "id": "me6ssm-low-energy-db76a7d031fb",
+        "name": "ME6SSM low-energy spectrum",
+        "references": 1,
+        "fingerprint": "db76a7d031fb022c2ee2dd04a0afadec79c0d0edd56585399e53c48c8241d2c1",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "X"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1/21"
+            ],
+            [
+              "0",
+              "-5/21"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "sm-u1-dirac-kinetic-mixing-eft",
+        "name": "SM with a kinetically mixed U(1) and Dirac DM EFT",
+        "references": 278,
+        "fingerprint": "d88b67ec7c163631ba77df72d3d1174d3e982d8facf13afe5dda16dd0dd55ca1"
+      },
+      {
+        "id": "y-sequential-u1-vector-singlet-1807-02503",
+        "name": "Y-sequential U(1) with a vector-like singlet fermion",
+        "references": 1,
+        "fingerprint": "d2d2d56785aa2b685bcfec9c9a1e55e4f0dcefe715b7f0b8d5b485915474eac2",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "target_factors": [
+            "Y",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "-1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "bl-ssm",
+        "name": "B-L supersymmetric Standard Model",
+        "references": 45,
+        "fingerprint": "9f5384a6885073e4e608e433fc661befdc16157aac0c4f74455c6ef9c04b31a2"
+      },
+      {
+        "id": "supersymmetric-yprime-b-minus-l",
+        "name": "Supersymmetric U(1)Y′ × U(1)B−L extension",
+        "references": 1,
+        "fingerprint": "cae5ca21260a969aea0176c5f08a5de9014a854d51b9990b6614cf493fe89d01",
+        "basis_to_retained": {
+          "source_factors": [
+            "yp",
+            "bl"
+          ],
+          "target_factors": [
+            "y",
+            "b"
+          ],
+          "matrix": [
+            [
+              "3",
+              "0"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "sm-gauged-baryon-number-eft",
+        "name": "Gauged baryon-number portal EFT",
+        "references": 9,
+        "fingerprint": "e3e4766e171f9df30109dc280231b1e8d6a989b1af0aeacc286ef025a32187c8"
+      },
+      {
+        "id": "minimal-quiver-standard-model",
+        "name": "Minimal Quiver Standard Model",
+        "references": 3,
+        "fingerprint": "b5dd9e90a2e2b7879cb61728e421971cd5467e232bc6824415cc7097e5cd2d7c",
+        "basis_to_retained": {
+          "source_factors": [
+            "U3_abelian",
+            "extra_abelian"
+          ],
+          "target_factors": [
+            "y",
+            "b"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "-3",
+              "0"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "inelastic-bl-scalar-dark-matter",
+        "name": "B−L extension with three right-handed neutrinos and charge-one and charge-two scalars",
+        "references": 13,
+        "fingerprint": "847a4df5ce7681e90ff379f2f48a1c5ee659fcd108d00eafb819c6832712d51f"
+      },
+      {
+        "id": "single-u1-dark-parity-scalar-n1",
+        "name": "Single-U(1) dark parity model with scalar dark matter, n=1",
+        "references": 2,
+        "fingerprint": "10756ce6393c11b5b1dd2ac3fb090540c15a335c26efccc7ff134166825c7569",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "n"
+          ],
+          "target_factors": [
+            "Y",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "-3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "single-u1-dark-parity-scalar-n0",
+        "name": "Single-U(1) dark parity model with scalar dark matter, n=0",
+        "references": 3,
+        "fingerprint": "66177541778a269577e2345a6ab29a8bd8c9679c6e0da27d6f3afa763a348739",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "n"
+          ],
+          "target_factors": [
+            "Y",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1/2"
+            ],
+            [
+              "0",
+              "3/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "u1x-pseudoscalar-dm-xh-minus-1",
+        "name": "U(1)X pseudoscalar dark matter model, xH = -1",
+        "references": 1,
+        "fingerprint": "94e5dbfe6e20e5870653540dea828ec04b66d1ba5a440f875f1decce1aa95b4d",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "X"
+          ],
+          "target_factors": [
+            "Y",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/2"
+            ],
+            [
+              "0",
+              "1/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "u1x-pseudoscalar-dm-xh-2",
+        "name": "U(1)X pseudoscalar dark matter model, xH = 2",
+        "references": 1,
+        "fingerprint": "ef657adf3a5f2f356b7e8b86a71ae69c47c675c8d27a1e950ffeedecde368aaa",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "X"
+          ],
+          "target_factors": [
+            "Y",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "sm-stueckelberg-b-minus-l-eft",
+        "name": "Standard Model with a Stueckelberg B-L vector EFT",
+        "references": 16,
+        "fingerprint": "ee7aeda3361c2af29afc363f98504370ed013959a407dddf4fb7ecd9de2756f6"
+      },
+      {
+        "id": "sm-zprime-x-effective",
+        "name": "SM with the Figure 5 U(1)X Z′ effective gauge interaction",
+        "references": 1,
+        "fingerprint": "c2a8c5e28da15d9d2da52fccb1a68a325090dba525635e28d3d49e920c7292be",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "Z"
+          ],
+          "target_factors": [
+            "Y",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "1",
+              "2/5"
+            ],
+            [
+              "0",
+              "-3/5"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "sm-u1z-negative-quark-charge",
+        "name": "SM with U(1)_Z and negative quark charge",
+        "references": 1,
+        "fingerprint": "6b19adf71d1eb045e572a3fb40e982f06aa588566f69af3c9cbd78f70e2202a3",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "Z"
+          ],
+          "target_factors": [
+            "Y",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/2"
+            ],
+            [
+              "0",
+              "-1/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "sm-zprime-t3r-effective",
+        "name": "SM with a T3R Z′ effective gauge interaction",
+        "references": 1,
+        "fingerprint": "deddc6eb0cf388d9644c8aa717184aa6a281d839937dc74e52b1ceaf0d244ef6",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "Z"
+          ],
+          "target_factors": [
+            "Y",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "ssm-x-c1-2-c2-1",
+        "name": "Supersymmetric U(1)X benchmark with C1=2, C2=1 and flavon pair",
+        "references": 1,
+        "fingerprint": "45f52dd906c61ee5962b1fda0438a45a2679d8e6049806a2c7120878e31635c8"
+      },
+      {
+        "id": "mssm-u1-prime-sterile-neutrinos",
+        "name": "Supersymmetric U(1)-extended Standard Model with sterile neutrinos",
+        "references": 1,
+        "fingerprint": "a977f06cab1562695ec9dca5c2625901951aea5f66ad7a9450c65798ba211595",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "3/5"
+            ],
+            [
+              "0",
+              "-2/5"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "mssm-u1x-right-isospin-half-charge",
+        "name": "MSSM with U(1)x, three right-handed neutrinos and breaking singlets, q=1/2",
+        "references": 3,
+        "fingerprint": "652f8964ad1e6cfdb772edd5e919681e19907a845d073d2df03dae7818d2fbdd"
+      },
+      {
+        "id": "supersymmetric-b-minus-l-charge-one",
+        "name": "Supersymmetric B−L model with charge-one breaking fields",
+        "references": 4,
+        "fingerprint": "6e824955b271de729158dd4edf503e86d4933d4bd8a7c68c839947669f665c01",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "b"
+          ],
+          "target_factors": [
+            "Y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/3"
+            ],
+            [
+              "0",
+              "-1/3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "mssm-u1x-three-neutrinos-xy-breaking",
+        "name": "Supersymmetric SM × U(1)X zero-mode EFT with three right-handed neutrinos and X, X̄, Y",
+        "references": 4,
+        "fingerprint": "b7bc4bbc18938da4077438475e46126edd2fd173c9e522926d016e99eba41393"
+      },
+      {
+        "id": "supersymmetric-b-minus-l-charge-two",
+        "name": "Supersymmetric B−L model with charge-two breaking fields",
+        "references": 22,
+        "fingerprint": "4be073c92bca6d6e8a525274fb12ec9bef9ee34c2a3c16f33ede509ed9192eb9",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "b"
+          ],
+          "target_factors": [
+            "Y",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "2/3"
+            ],
+            [
+              "0",
+              "-5/3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "u1x-mssm-singlet-neutrinos",
+        "name": "U(1)X-extended MSSM with singlet and right-handed neutrinos",
+        "references": 17,
+        "fingerprint": "d139f5ef7c290f3e28d034300580ee38de88891c0a2b7e2771138dfee2f475df",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "Y",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1"
+            ],
+            [
+              "0",
+              "5"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "exotic-bl-dirac-seesaw-charge-six",
+        "name": "Exotic B−L Dirac seesaw with charge-three and charge-six scalars",
+        "references": 2,
+        "fingerprint": "c519254bda98c5d0805c461c0235d71051ae4b09a971c6dcf75e70817d4514f1"
+      },
+      {
+        "id": "u1r-dirac-seesaw-extra-singlet",
+        "name": "U(1)R Dirac seesaw with an additional singlet scalar",
+        "references": 1,
+        "fingerprint": "b8d33dd0ef201b7f24047cacc0ab9b0a3b96dd9f10ab530a742fbfc5453acad4",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "r"
+          ],
+          "target_factors": [
+            "y",
+            "b"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "-3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "dark-vectorlike-lepton-reference-model",
+        "name": "SM with dark U(1) and vector-like doublet and charged singlet leptons",
+        "references": 1,
+        "fingerprint": "605d05f7db352787e4b550a0dd27a14b05273d98cddbd2a8d41b6eb518d97125"
+      },
+      {
+        "id": "abelian-vectorized-lepton-portal",
+        "name": "Abelian vectorized lepton portal",
+        "references": 3,
+        "fingerprint": "ab609147e00207757f435fec7485960029f8dc59259fcf3639858dd79842e796",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "dark_x"
+          ],
+          "target_factors": [
+            "Y",
+            "dark"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "6",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "cheng-dobrescu-matchev-2aii-composite-eft",
+        "name": "Model 2a(ii), light DSB composite EFT",
+        "references": 1,
+        "fingerprint": "5a5e296b3a3ee3cb238cb04975650500f278c5e928d93469f3d2e14ce2c0c9bf"
+      },
+      {
+        "id": "cheng-dobrescu-matchev-2aiii-composite-eft",
+        "name": "Model 2a(iii), light DSB composite EFT",
+        "references": 1,
+        "fingerprint": "6bcae7222f86e0c17fb2f3de9dc9541c29a210b3514f5e8b8ec19b5f046f8b58",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "mu"
+          ],
+          "target_factors": [
+            "Y",
+            "mu"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1/9"
+            ],
+            [
+              "0",
+              "1/9"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "C": {
+              "target": "C",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "W": {
+              "target": "W",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "cheng-dobrescu-matchev-2aiv-composite-eft",
+        "name": "Model 2a(iv), light DSB composite EFT",
+        "references": 1,
+        "fingerprint": "c1fae1b2b0607db4053c69bd568519f0bfce5676b2bc1354bd3f821e1a6b14b7",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "mu"
+          ],
+          "target_factors": [
+            "Y",
+            "mu"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-2/9"
+            ],
+            [
+              "0",
+              "1/9"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "C": {
+              "target": "C",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "W": {
+              "target": "W",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "effective-zprime-vector-up-quark",
+        "name": "Effective Z' with one vector-like up-type quark (T, T^c) and a U(1)'-breaking scalar",
+        "references": 9,
+        "fingerprint": "0d6f8eaecee6d0cd88bb43ee3c131b10e6c722e178948c039efd649672b8f1ed"
+      },
+      {
+        "id": "mini-little-higgs-minimal-top",
+        "name": "Mini little Higgs with one vector-like top partner",
+        "references": 1,
+        "fingerprint": "7606375423ad4b80dbce29dc3333d61fc1b2a88520942ad8d171411e2369841e",
+        "basis_to_retained": {
+          "source_factors": [
+            "U1_1",
+            "U1_2"
+          ],
+          "target_factors": [
+            "Y",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1/2",
+              "1/20"
+            ],
+            [
+              "1/2",
+              "-1/20"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "a4-modular-inverse-seesaw-u1r",
+        "name": "A4-modular inverse seesaw with U(1)R",
+        "references": 2,
+        "fingerprint": "7c9836d42d4d14ddcf4cf8923ccfe17b4da7de25c45c07cce8d816b90ff7c9de"
+      },
+      {
+        "id": "u1prime-inverse-seesaw-xh-xphi-1",
+        "name": "U(1)′ inverse seesaw model (x_H = x_Φ = 1)",
+        "references": 1,
+        "fingerprint": "131c0cbfda14485d224ec1a964243475705d37932bc23894c6a518629e0f6aae",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "U1prime"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "U1_R"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/2"
+            ],
+            [
+              "0",
+              "-1/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "u1-prime-inverse-seesaw-xh-minus-six-fifths",
+        "name": "U(1)' inverse seesaw with x_H = -6/5",
+        "references": 1,
+        "fingerprint": "68c7d875539b48a52cfa4e517d9fe438f4a31197f264f572ef51663720a8ace7",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "U1_R"
+          ],
+          "matrix": [
+            [
+              "1",
+              "2/15"
+            ],
+            [
+              "0",
+              "-1/15"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "gauged-2hdm-u1-a",
+        "name": "Gauged type-I two-Higgs-doublet model U(1) A",
+        "references": 5,
+        "fingerprint": "1cd28e360197fe1f7e3811cf5e57115c60a4467d356d1bb868477ff920b3135a"
+      },
+      {
+        "id": "gauged-2hdm-u1-d",
+        "name": "Gauged type-I two-Higgs-doublet model U(1) D",
+        "references": 2,
+        "fingerprint": "7f331e3641267d23c79973e686553638fa699e7726eee4567ac824d60e406297",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/2"
+            ],
+            [
+              "0",
+              "-1/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "gauged-2hdm-b-minus-l",
+        "name": "Gauged B−L type-I two-Higgs-doublet model",
+        "references": 5,
+        "fingerprint": "7a0a98c1fb483825b6e044e63bab50a849b29186bace5469bd8b7ab6f12e08da",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/3"
+            ],
+            [
+              "0",
+              "-1/3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "triplet-leptons-u1x-universal-benchmark",
+        "name": "Triplet leptons with U(1)_X: universal charge benchmark",
+        "references": 2,
+        "fingerprint": "dd53c6a4795c8fa1d337345e536eaeef7ce49ea641ea52b1517001e9127a3c20"
+      },
+      {
+        "id": "ma-u1x-triplets-n1-0-n4-1",
+        "name": "U(1)X triplet model, n1=0 and n4=1",
+        "references": 1,
+        "fingerprint": "ed2c300fd311895a4a4a6df4df1ee59baf066d70148bd2d6ca8c0e4e10792ad3",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "Y",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "12"
+            ],
+            [
+              "0",
+              "13"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "ma-u1x-triplets-n1-1-n4-1",
+        "name": "U(1)X triplet model, n1=n4=1",
+        "references": 1,
+        "fingerprint": "2744d210581a9612ec284387930d9300b6ca284ab7266bfa9adf28a0a0f852c2",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "Y",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1"
+            ],
+            [
+              "0",
+              "13"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "gauged-ir3-family-lepton-number",
+        "name": "Gauged right-handed isospin and family lepton number",
+        "references": 2,
+        "fingerprint": "ee62f484ebdba252ff314c429e205e16fbd0322d87b5587d629e830b1473b1cc"
+      },
+      {
+        "id": "b-plus-3-le-minus-lmu-minus-ltau-three-neutrinos",
+        "name": "Gauged B+3(L_e-L_mu-L_tau) with three right-handed neutrinos",
+        "references": 1,
+        "fingerprint": "5d621ffc7f1daa2ad7cbd6489e5099d6d878c4bcd48f16d7c1d57c668394dc5f",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/3"
+            ],
+            [
+              "0",
+              "-1/3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "u1-prime-supersymmetric-exotics-0911-1996",
+        "name": "Supersymmetric U(1)' model with exotic quarks and leptons",
+        "references": 1,
+        "fingerprint": "96da62f17ff2ca6c97be5822208b7b38042cf1c07e3fb08f9b61864558446760"
+      },
+      {
+        "id": "zprime-mediated-susy-x-minus-one-quarter",
+        "name": "Z′-mediated supersymmetry breaking model, x = −1/4",
+        "references": 1,
+        "fingerprint": "9bacc4a2f49ebc9d27ecc0e4c6504d85ae081c2f3bf8115d9dfe8064094cbefc",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "minimal-supersymmetric-blr-inverse-seesaw",
+        "name": "Minimal supersymmetric U(1)R × U(1)B−L model with inverse seesaw",
+        "references": 8,
+        "fingerprint": "ace620541542497cf231b004cfc632ab245052f5c2e0d40e7a07e70a78c5f57d"
+      },
+      {
+        "id": "blssmis-assignment-ii",
+        "name": "B-L supersymmetric inverse-seesaw model, assignment II",
+        "references": 2,
+        "fingerprint": "7fad0dbc87ac940816a442cc2409a2742705106532b6376e48f1f1219a824bc6",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "BL"
+          ],
+          "target_factors": [
+            "r",
+            "b"
+          ],
+          "matrix": [
+            [
+              "1/3",
+              "0"
+            ],
+            [
+              "-1/3",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "l",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "three-family-supersymmetric-trinification-u1-squared",
+        "name": "Three-family supersymmetric trinification with U(1)²",
+        "references": 1,
+        "fingerprint": "7071b1a24658091a20186356fd1fda9644c06ef87b50fd3c804ee0cc45f5513f"
+      },
+      {
+        "id": "trinification-u1-u1-three-generations",
+        "name": "Three-generation supersymmetric trinification with U(1)²",
+        "references": 2,
+        "fingerprint": "86262c97552e3d991e63977d655be336d05157f92a0e1b52189882b38fb87213",
+        "basis_to_retained": {
+          "source_factors": [
+            "a",
+            "b"
+          ],
+          "target_factors": [
+            "a",
+            "b"
+          ],
+          "matrix": [
+            [
+              "-1/2",
+              "-3/2"
+            ],
+            [
+              "1/2",
+              "-1/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "l": {
+              "target": "l",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "r": {
+              "target": "r",
+              "nodes": [
+                0,
+                1
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "sm-plus-plus-low-energy",
+        "name": "Standard Model++ low-energy gauge–matter spectrum",
+        "references": 5,
+        "fingerprint": "8179592172ae47933e03326b4d2a1b2b830d4ba6a5ddf98c7821721627e1e9b9"
+      },
+      {
+        "id": "3211-model",
+        "name": "Four-dimensional 3211 model",
+        "references": 1,
+        "fingerprint": "164a57a525a448a57f28d0f30b2a58509edff9c528468f7ec219bff39f7732cf",
+        "basis_to_retained": {
+          "source_factors": [
+            "U1_R",
+            "U1_B-L"
+          ],
+          "target_factors": [
+            "Y",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "3",
+              "0"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "su3-su2-u1-u1prime-frere-tytgat-moreno-orloff-1993",
+        "name": "SM with an extended U(1)′ gauge symmetry",
+        "references": 3,
+        "fingerprint": "aecf5e7522ef5bf418713bf47fdf1452bf9648e1b6d8dc27945702051b049ac3",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "U1prime"
+          ],
+          "target_factors": [
+            "Y",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "1",
+              "2/5"
+            ],
+            [
+              "0",
+              "3/5"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "sm-u1-prime-right-handed-benchmark",
+        "name": "Right-handed U(1)-prime extension with one breaking singlet",
+        "references": 1,
+        "fingerprint": "a714f5cd93bd543c9c8c592facc4b7054af493b9439981b630a62b6f61783c6e",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "prime"
+          ],
+          "target_factors": [
+            "Y",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "-3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "classically-conformal-b-minus-l-two-higgs-model",
+        "name": "Classically conformal U(1)_{B-L} extension with two Higgs doublets",
+        "references": 2,
+        "fingerprint": "93598f3a66e809b318980e68eb24b82024b761d0e28777c22d53734f4346a5c3"
+      },
+      {
+        "id": "gauged-u1r-atomki-model-3",
+        "name": "Gauged U(1)_R Atomki model 3",
+        "references": 1,
+        "fingerprint": "44fe1051cf1d1df63dc5df54ec458e4a1bc302d5f508f646cbf181bd64ac0b4b",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "u1r"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B_minus_L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "-3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "extended-b-l-inert-doublet-three-rh-neutrinos",
+        "name": "Extended U(1)_{B-L} with inert doublet and three right-handed neutrinos",
+        "references": 11,
+        "fingerprint": "4b5740e784e81c4fec9ceb92b4aa3eeddc6e1eca6a419b13a815338bbe9a8e34"
+      },
+      {
+        "id": "so10-pati-salam-triplet-2113",
+        "name": "Asymmetric left-right phase with triplet breaking",
+        "references": 1,
+        "fingerprint": "1c29e60f3f13b0f0cf9c06cbc6db6c8cf1b2aa86eaaf55d3e9a93fc137b0f103",
+        "basis_to_retained": {
+          "source_factors": [
+            "R",
+            "BL"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B_minus_L"
+          ],
+          "matrix": [
+            [
+              "3",
+              "0"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "u1-r-three-neutrinos-singlet-triplet",
+        "name": "U(1)_R extension with right-handed neutrinos, singlet and triplet scalars",
+        "references": 1,
+        "fingerprint": "1ebc93d33bcadee9e7c21e4eaf58aa75f35c4c3d184efaf458680a0b98d60128"
+      },
+      {
+        "id": "bl-type-ii-seesaw-triplet",
+        "name": "Gauged B−L model with scalar triplet",
+        "references": 2,
+        "fingerprint": "c9f3c47c67a0657535eec9a0efacd545b8ebac6a1ad3666655daa40f97dceffa",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "BL"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "R"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/3"
+            ],
+            [
+              "0",
+              "-1/3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "u1x-type-ii-seesaw-xh-minus-one",
+        "name": "U(1)_X type-II seesaw, x_H = -1",
+        "references": 2,
+        "fingerprint": "0cabf81ade53acd6121997d5f5b07d614c422152f80e073a25c67a1346896ff3"
+      },
+      {
+        "id": "u1x-type-ii-seesaw-xh-zero",
+        "name": "U(1)_X type-II seesaw, x_H = 0",
+        "references": 1,
+        "fingerprint": "a563a56a0ca2273ba638ce7ea8d2c961499ca1e21489ad397e04feb32073fe5e",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-1"
+            ],
+            [
+              "0",
+              "2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "u1x-type-ii-seesaw-xh-one",
+        "name": "U(1)_X type-II seesaw, x_H = 1",
+        "references": 1,
+        "fingerprint": "52c3bbffb5e2fad1f42db5e1c0138ce49868a184f3a7b3d2a46cf2af80dafedb",
+        "basis_to_retained": {
+          "source_factors": [
+            "y",
+            "x"
+          ],
+          "target_factors": [
+            "y",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-2"
+            ],
+            [
+              "0",
+              "3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "family-number-x-one-sixth",
+        "name": "Family-number gauge model, x = 1/6",
+        "references": 1,
+        "fingerprint": "35298f3f483e0edc5ac895c43064329ab08d43e809fb488918f22d3883df8444"
+      },
+      {
+        "id": "family-number-x-minus-one-sixth",
+        "name": "Family-number gauge model, x = -1/6",
+        "references": 1,
+        "fingerprint": "766b6a84a4bd3e0eda173f51c04435b95c505a8deb65ad0d5455e75c4d88c1ad",
+        "basis_to_retained": {
+          "source_factors": [
+            "X",
+            "N"
+          ],
+          "target_factors": [
+            "X",
+            "N"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-2"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "family-number-x-one-half",
+        "name": "Family-number gauge model, x = 1/2",
+        "references": 1,
+        "fingerprint": "5818efd5251bd20f14f224e7e027813704f517b81c28d2b483df036dd6dd0ff1",
+        "basis_to_retained": {
+          "source_factors": [
+            "X",
+            "N"
+          ],
+          "target_factors": [
+            "X",
+            "N"
+          ],
+          "matrix": [
+            [
+              "1",
+              "2"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "family-number-x-minus-one-half",
+        "name": "Family-number gauge model, x = -1/2",
+        "references": 1,
+        "fingerprint": "fc60d7247302096eb110e7ffbd5bbd0527ec934dc2b35bc3e75b4bf69098f263",
+        "basis_to_retained": {
+          "source_factors": [
+            "X",
+            "N"
+          ],
+          "target_factors": [
+            "X",
+            "N"
+          ],
+          "matrix": [
+            [
+              "1",
+              "-4"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "c": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "w": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "two-hidden-u1-dark-photon",
+        "name": "Two-hidden-U(1) dark photon model",
+        "references": 3,
+        "fingerprint": "f0ef33784452cc4f3c45f8d4268388bcf0f2760f30c2a44e933ad765d6bedeb3"
+      },
+      {
+        "id": "masso-redondo-parafermion-sm-spectators",
+        "name": "Two hidden U(1) factors with a vectorlike parafermion",
+        "references": 5,
+        "fingerprint": "1bf2a373cd12465ae14a1d5512d13b82f559e69d9718dea4aaa245fc1b141083",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "hidden1",
+            "hidden2"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "X1",
+            "X2"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "-1",
+              "1"
+            ],
+            [
+              "0",
+              "0",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "higgs-stueckelberg-dark-dirac-fermion",
+        "name": "Higgs–Stueckelberg model with a dark Dirac fermion",
+        "references": 1,
+        "fingerprint": "e9562d43c573fbd2a5514f424b564c04debb6f97ef810039fc0eff4616f82bdc",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "C",
+            "X"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "X1",
+            "X2"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0",
+              "-1"
+            ],
+            [
+              "0",
+              "0",
+              "1"
+            ],
+            [
+              "0",
+              "-1",
+              "0"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "lorentz-violating-two-u1-two-dirac",
+        "name": "Two-U(1) vectorlike two-fermion sector with SM spectators",
+        "references": 2,
+        "fingerprint": "3c289ffc8eb757f62157665ce704cc27d474c1a8b422f1c8fea42163542da45e"
+      },
+      {
+        "id": "assisted-freeze-out-two-u1-33eb4b404cbf",
+        "name": "Assisted freeze-out model with two extra U(1)s",
+        "references": 1,
+        "fingerprint": "33eb4b404cbfcfb9c993c197999cbca59b8785b8dd44b7679b87b3510312b82d",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "X_prime",
+            "X_double_prime"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "A",
+            "B"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "-2"
+            ],
+            [
+              "0",
+              "-1",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "two-u1-darker-matter",
+        "name": "Two-U(1) darker matter model",
+        "references": 2,
+        "fingerprint": "04d7ac49e4e5b731d7b20f86405a9d8fbe4c2e57b1e98651b9e9c9c654fde49f",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "X1",
+            "X2"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "A",
+            "B"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "-1",
+              "-1"
+            ],
+            [
+              "0",
+              "-1",
+              "1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "extended-abelian-higgs-sm-spectator",
+        "name": "Extended Abelian-Higgs model with SM-spectator completion",
+        "references": 3,
+        "fingerprint": "351778b6a8a6cd67ac0f799e8e2f325c24899adccb8eef9724f0fc9fd4176171"
+      },
+      {
+        "id": "semilocal-u1-u1-two-scalars",
+        "name": "Semilocal U(1) × U(1) model with two scalars",
+        "references": 2,
+        "fingerprint": "b79438d0e8a1eb2dd469116a9c9f4b6c5caec39b1a9acf13e1a560f8deff375f",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "L",
+            "R"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "A",
+            "G"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0",
+              "0"
+            ],
+            [
+              "0",
+              "-1/2",
+              "-1/2"
+            ],
+            [
+              "0",
+              "-1/2",
+              "1/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "exotic-bl-dirac-seesaw",
+        "name": "Exotic B−L Dirac seesaw with one charge-three scalar",
+        "references": 3,
+        "fingerprint": "e4784f7bddaee89cd749dd171bc54d59f18411c30839415e65990deecab5b3bf"
+      },
+      {
+        "id": "u1r-dirac-seesaw",
+        "name": "U(1)_R tree-level Dirac seesaw",
+        "references": 1,
+        "fingerprint": "61f18f548a7d68ba8b52e46d5f1b8cfe52ba2a4411754e000c9a2a49c6aab1f5",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "R"
+          ],
+          "target_factors": [
+            "y",
+            "b"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1"
+            ],
+            [
+              "0",
+              "-3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "inverse-seesaw-u1r-lmu-ltau",
+        "name": "U(1)R × U(1)Lmu−Ltau inverse seesaw",
+        "references": 1,
+        "fingerprint": "8498c61b13cb1ae4c648b1e81beb94a263f8091a494e5ba8a28b450b69447ed7"
+      },
+      {
+        "id": "bl-le-lmu-inverse-seesaw",
+        "name": "B−L and L_e−L_mu inverse seesaw",
+        "references": 1,
+        "fingerprint": "6c14ab3b7da5b4674ce440162a31afeb95acf933351007b90f2ee1603eb13ae3",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "BL",
+            "X"
+          ],
+          "target_factors": [
+            "y",
+            "r",
+            "x"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/3",
+              "0"
+            ],
+            [
+              "0",
+              "-1/3",
+              "0"
+            ],
+            [
+              "0",
+              "0",
+              "-1"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "c",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "w",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "light-dark-sector-dynamical-inverse-seesaw",
+        "name": "Light dark sector with dynamically generated inverse seesaw",
+        "references": 3,
+        "fingerprint": "90e13ce60da8d8500c28f82d1855b837ec9fc3edef2aadb7d7a90e203ddbe13a"
+      },
+      {
+        "id": "twin-hypercharges",
+        "name": "Twin hypercharges model",
+        "references": 1,
+        "fingerprint": "dfd5204b1b063331ed5b52ddd567abbe293449d4cd45a1d31063af5f543375d4",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y1",
+            "Y2"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "dark"
+          ],
+          "matrix": [
+            [
+              "1/2",
+              "-1/12"
+            ],
+            [
+              "1/2",
+              "1/12"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "u1r-nonuniversal-framework",
+        "name": "Non-universal U(1)R framework",
+        "references": 1,
+        "fingerprint": "293417014c011c78c45cdbe5ee555e6667aafff0f708ea92451f6168e1660c8f"
+      },
+      {
+        "id": "bminusl-dirac-neutrinos",
+        "name": "B−L extension with Dirac neutrinos",
+        "references": 1,
+        "fingerprint": "c1b6c7eb24db216a9f1eceb9234903be527e6dc9d16042fd1dc1f46f125c8178",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "BminusL"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "R"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/3"
+            ],
+            [
+              "0",
+              "-1/3"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "b-l-asymmetric-matter",
+        "name": "U(1)_{B-L} asymmetric matter model",
+        "references": 2,
+        "fingerprint": "52d11329b74d2693187f1b6dc0af3e354bef3473dcf9312744f6b5c2f886b5d7"
+      },
+      {
+        "id": "dark-charge-single-weyl-singlet",
+        "name": "Dark-charge model with one neutral Weyl singlet",
+        "references": 1,
+        "fingerprint": "d27a46f8b9f0066fa943c98a377a72ca713d0ecd3586fd8771a0d40d6d54781f",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "N"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "B_minus_L"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/2"
+            ],
+            [
+              "0",
+              "-1/2"
+            ]
+          ],
+          "parameter_map": {},
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "invisible-u1-vectorlike-dark-fermion",
+        "name": "Invisible U(1) with vector-like dark fermion and breaking scalar",
+        "references": 3,
+        "fingerprint": "d57d40f5fa3678a925ded40e67ff354da74d05bd1698f06ec83e051e7b9b64b9"
+      },
+      {
+        "id": "sm-dark-u1-dirac-fermion-higgs-3045b83d45e9",
+        "name": "SM with a dark U(1), Dirac fermion and dark Higgs",
+        "references": 1,
+        "fingerprint": "3045b83d45e991509892abf385b8fb905f7f3c3b8beb49998a5558af24a23105",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "dark"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "-1"
+            ]
+          ],
+          "parameter_map": {
+            "z1": "z1"
+          },
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "u1-two-complex-scalars-spectator",
+        "name": "U(1) theory with two charged complex scalars and SM spectators",
+        "references": 1,
+        "fingerprint": "792ca6c784578c22064b4e35060c07061ed85c7a92f240551c874ead5063823f"
+      },
+      {
+        "id": "u1-two-complex-scalars-charge-q",
+        "name": "U(1) theory with two complex scalars",
+        "references": 1,
+        "fingerprint": "2be3a268e4241b620b0bf2408e7650b4a445114925f89b9e4126ff5dac70691c",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "-1"
+            ]
+          ],
+          "parameter_map": {
+            "z1": "z1"
+          },
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "minimal-u1x-three-neutrinos",
+        "name": "Minimal U(1)_X extended Standard Model",
+        "references": 10,
+        "fingerprint": "203ef74e0f888fea82036cbe6282fc77fffaf5a80b81c658c1dcc8974cd021a9"
+      },
+      {
+        "id": "minimal-u1x-three-rhn-aa757f64f07a",
+        "name": "Minimal U(1)_X model with three right-handed neutrinos",
+        "references": 7,
+        "fingerprint": "aa757f64f07ab7931615d1ebf3cfcdca5fd5476763bd4866d51f7dce1eff7e7d",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "parameter_map": {
+            "z1": "z1",
+            "z2": "z2"
+          },
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "general-u1-x-singlet-neutral",
+        "name": "General U(1)_X extension with neutral singlet scalar",
+        "references": 2,
+        "fingerprint": "40e591b2d4a3e5d42c1230745ecb684a7c93eecae5c482ea1b792a6f6a3a48e4"
+      },
+      {
+        "id": "general-u1x-singlet-neutral",
+        "name": "General U(1)X extension with neutral singlet scalar",
+        "references": 2,
+        "fingerprint": "718c5177ec6c6fb87826a5263d0ce9e98a895614fa8aaf237cab4ac9042baae7",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "parameter_map": {
+            "z1": "z1",
+            "z2": "z2"
+          },
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "alternative-u1x-two-doublets-three-singlets",
+        "name": "Alternative U(1)X model with two Higgs doublets and three singlets",
+        "references": 5,
+        "fingerprint": "fcd589ac3cc42b2e44792e6a2136ccb50db51aa3c635207f639eccbd05e5a600"
+      },
+      {
+        "id": "case-ii-alternative-u1",
+        "name": "Case II alternative U(1) extension",
+        "references": 1,
+        "fingerprint": "c76b4e9fe94b54502034ce05e64d6238a7265bebf8e996bab9c45de00ab6e9f5",
+        "basis_to_retained": {
+          "source_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "1"
+            ]
+          ],
+          "parameter_map": {
+            "z1": "z1",
+            "z2": "z2"
+          },
+          "simple_factors": {
+            "colour": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "weak_L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "le-minus-lmu-leptoquark-dark-fermion",
+        "name": "Gauged electron-minus-muon lepton number with leptoquark and dark fermion",
+        "references": 1,
+        "fingerprint": "79797fcab1f349317aab0462f1d6cb8a8ad9797d293cb5dc86dbce4d2d0a5718"
+      },
+      {
+        "id": "le-minus-lmu-electron-leptoquark-dark-fermion",
+        "name": "Gauged electron-minus-muon lepton number with electron-coupled leptoquark and dark fermion",
+        "references": 1,
+        "fingerprint": "394a65e96161da4c4ad02e11ea6195345819c164bd2739a4cd93bbc9dc9e25a7",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "X"
+          ],
+          "target_factors": [
+            "Y",
+            "X"
+          ],
+          "matrix": [
+            [
+              "1",
+              "0"
+            ],
+            [
+              "0",
+              "-1"
+            ]
+          ],
+          "parameter_map": {
+            "z1": "z1",
+            "z2": "z2"
+          },
+          "simple_factors": {
+            "C": {
+              "target": "C",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "L": {
+              "target": "L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "id": "gauged-b-minus-l-two-component-dark-matter-b5dbe2e47eda",
+        "name": "Gauged B−L seesaw with two-component dark matter",
+        "references": 1,
+        "fingerprint": "b5dbe2e47eda5b3b57ac7bbe89478d0bc125d4787ae97fd26d678b1ab271df69"
+      },
+      {
+        "id": "dark-charge-delta-one-vectorlike-family",
+        "name": "Dark-charge model with delta = 1 and vectorlike dark fermions",
+        "references": 1,
+        "fingerprint": "79ee1e335644d0582ee35484dc83ef3a1df31a1e1e4f7855cff9bac281166ab6",
+        "basis_to_retained": {
+          "source_factors": [
+            "Y",
+            "N"
+          ],
+          "target_factors": [
+            "hypercharge",
+            "BL"
+          ],
+          "matrix": [
+            [
+              "1",
+              "1/2"
+            ],
+            [
+              "0",
+              "-1/2"
+            ]
+          ],
+          "parameter_map": {
+            "z1": "z1"
+          },
+          "simple_factors": {
+            "C": {
+              "target": "colour",
+              "nodes": [
+                0,
+                1
+              ]
+            },
+            "L": {
+              "target": "weak_L",
+              "nodes": [
+                0
+              ]
+            }
+          }
+        }
+      }
+    ]
+  ],
+  "before": 8085,
+  "after": 8004,
+  "merged_entries": 81,
+  "merges": [
+    {
+      "removed_id": "u1r-bl-minimal",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "c45a5a2e20aa3979f6ddc2f852d67856b82af0536dcf9f0f9bf84d22ccd8ff8e",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "sm-u1-yprime-three-neutrinos-chi",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "e09bb0f9512e85a87a15a4a6b76638f5d2524aa50ce24991b35160d877e1efdc",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "nonexotic-u1x-minus-six-fifths",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "d56c007e6f3960cd5afc8b9ed4659b001911fd0af4827a94e6ae6b14ad98cdc8",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "minimal-ux-xh-minus-3",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "96109b47eb0ea3781aaf5ea4764ef13e8398d26e03f537db7a76f6c58b103b39",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "minimal-ux-xh-minus-2",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "a0278cd8e6c54db2cb11ca7d27fc792f11acaae93d145a4f6f4d193a7df82e9f",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "minimal-ux-xh-minus-1",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "4f2321b15524315b1ba1569868e2c669c2167b6c4e9a774819744d5bf26030f9",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "minimal-ux-xh-one-half",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "60bb9f2d993bb1edbddc5fe89bfbe579dd550bdcb3b88fef4319b8b8ad5d07d2",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "minimal-ux-xh-plus-1",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "8383c4b59dc47d2c00bdc0f9a8f8479f87132589c426a1a65e9890f2804345a2",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "conformal-u1prime-xh2",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "1fa528ffbac10a7e79ef1f1f12b80c598a2b9499cbad35b920342685a88b55db",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "conformal-u1prime-orthogonal",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "b759bcec0fcc0dbd6a84079b84d8ccc17cd18fbff8d4274c4bc77ece7e99e7d9",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "conformal-u1prime-xh-minus-five-halves",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "f203dfb8d308db46f027b7d11113acd332ac1b43d5c4053d774eff4825cd986e",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "minimal-u1x-xh-minus-thirteen-tenths",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "2f49c4501f2ff4e8dc406ef54e6ceaf23ea26687245e5051e19dbd34a8d52355",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "minimal-u1-r-b-minus-l-three-neutrinos",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "418c9ab02e250a7ecad7b68add4e2dbe796a86a86a3dc7077373fb51b1930811",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "super-weak-u1z-opposite-neutrino-charges",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "4e2aaa41125c1ad284f0dfb886102490a844640f93103cf7efe3a18235401ed3",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "minimal-u1x-xh-ten",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "afed22e3da670b3a3bf9375d5000f1a0a590d9c7629d39844d0b1cc3acecf7aa",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "conformal-u1prime-rhn-xh-minus-23-over-40",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "8bb2c436cf90662fc1284595cb761a247c6aade12c195421015c050b75247a9a",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "conformal-majoron-u1-prime-benchmark",
+      "retained_id": "minimal-bl-pure",
+      "old_fingerprint": "fb54a07b575e418c4d015c0a44143caa52012197e2eb44a0a4f62e4fd999a79f",
+      "retained_fingerprint": "0580d5c6a992a95ce88dc66651377557d12d295274bb02f4055bae0729c1e864"
+    },
+    {
+      "removed_id": "minimal-u1-chi-three-neutrinos-d74910c196d6",
+      "retained_id": "minimal-gauged-b-minus-l-three-neutrinos-01f9827c8888",
+      "old_fingerprint": "d74910c196d69b0bbd036c629f7dad3f86d55ca69e1fc3b31aab4ba320320aaf",
+      "retained_fingerprint": "01f9827c8888efff2dd20287085b9ee2fa906c3637a434f7d2e5f466cd25ed0f"
+    },
+    {
+      "removed_id": "sm-zprime-yprime-effective",
+      "retained_id": "sm-hidden-photon-eft",
+      "old_fingerprint": "bae78a734d670813ebf78c2740e7556676ff968d14e39a90628ae242316dbae0",
+      "retained_fingerprint": "eb375b6742d41037861a67ff0a9d795793d9cbde66a083183e384d89838cd4fe"
+    },
+    {
+      "removed_id": "minimal-susy-zprime-y-bl",
+      "retained_id": "supersymmetric-chi-minimal",
+      "old_fingerprint": "25f1aa5b8275846bec5f31d5d6dfe7ed0ed36c5f8712b0252aba6a54ce41f28f",
+      "retained_fingerprint": "9b7555c333a8860cd245a5d2d3122178eddeda1f20083ed3fc4caed76a1620e8"
+    },
+    {
+      "removed_id": "mssm-u1r-u1bl-right-handed-neutrinos",
+      "retained_id": "supersymmetric-chi-minimal",
+      "old_fingerprint": "f2b9db1a0670ffee3fa625a9cc7b2e99b715799ca973d107a44e67d09a226cf7",
+      "retained_fingerprint": "9b7555c333a8860cd245a5d2d3122178eddeda1f20083ed3fc4caed76a1620e8"
+    },
+    {
+      "removed_id": "mssm-gut-normalized-u1x-three-neutrinos",
+      "retained_id": "supersymmetric-chi-minimal",
+      "old_fingerprint": "d5967f4069deb1a922cef65f7b5fc5f6d2cdf7eaf198778384c27fe78d79ef40",
+      "retained_fingerprint": "9b7555c333a8860cd245a5d2d3122178eddeda1f20083ed3fc4caed76a1620e8"
+    },
+    {
+      "removed_id": "susy-u1x-xh-minus-half",
+      "retained_id": "supersymmetric-chi-minimal",
+      "old_fingerprint": "f93f72de40e2c61efea7208b1a780ebe1e8375f0910814d8c8ee3fa304471c62",
+      "retained_fingerprint": "9b7555c333a8860cd245a5d2d3122178eddeda1f20083ed3fc4caed76a1620e8"
+    },
+    {
+      "removed_id": "me6ssm-low-energy-db76a7d031fb",
+      "retained_id": "supersymmetric-e6-chi-three-27",
+      "old_fingerprint": "db76a7d031fb022c2ee2dd04a0afadec79c0d0edd56585399e53c48c8241d2c1",
+      "retained_fingerprint": "e31a187717f3861f320e53cdc16d3588cf49cc4452d52770399a6ccce2865360"
+    },
+    {
+      "removed_id": "y-sequential-u1-vector-singlet-1807-02503",
+      "retained_id": "sm-u1-dirac-kinetic-mixing-eft",
+      "old_fingerprint": "d2d2d56785aa2b685bcfec9c9a1e55e4f0dcefe715b7f0b8d5b485915474eac2",
+      "retained_fingerprint": "d88b67ec7c163631ba77df72d3d1174d3e982d8facf13afe5dda16dd0dd55ca1"
+    },
+    {
+      "removed_id": "supersymmetric-yprime-b-minus-l",
+      "retained_id": "bl-ssm",
+      "old_fingerprint": "cae5ca21260a969aea0176c5f08a5de9014a854d51b9990b6614cf493fe89d01",
+      "retained_fingerprint": "9f5384a6885073e4e608e433fc661befdc16157aac0c4f74455c6ef9c04b31a2"
+    },
+    {
+      "removed_id": "minimal-quiver-standard-model",
+      "retained_id": "sm-gauged-baryon-number-eft",
+      "old_fingerprint": "b5dd9e90a2e2b7879cb61728e421971cd5467e232bc6824415cc7097e5cd2d7c",
+      "retained_fingerprint": "e3e4766e171f9df30109dc280231b1e8d6a989b1af0aeacc286ef025a32187c8"
+    },
+    {
+      "removed_id": "single-u1-dark-parity-scalar-n1",
+      "retained_id": "inelastic-bl-scalar-dark-matter",
+      "old_fingerprint": "10756ce6393c11b5b1dd2ac3fb090540c15a335c26efccc7ff134166825c7569",
+      "retained_fingerprint": "847a4df5ce7681e90ff379f2f48a1c5ee659fcd108d00eafb819c6832712d51f"
+    },
+    {
+      "removed_id": "single-u1-dark-parity-scalar-n0",
+      "retained_id": "inelastic-bl-scalar-dark-matter",
+      "old_fingerprint": "66177541778a269577e2345a6ab29a8bd8c9679c6e0da27d6f3afa763a348739",
+      "retained_fingerprint": "847a4df5ce7681e90ff379f2f48a1c5ee659fcd108d00eafb819c6832712d51f"
+    },
+    {
+      "removed_id": "u1x-pseudoscalar-dm-xh-minus-1",
+      "retained_id": "inelastic-bl-scalar-dark-matter",
+      "old_fingerprint": "94e5dbfe6e20e5870653540dea828ec04b66d1ba5a440f875f1decce1aa95b4d",
+      "retained_fingerprint": "847a4df5ce7681e90ff379f2f48a1c5ee659fcd108d00eafb819c6832712d51f"
+    },
+    {
+      "removed_id": "u1x-pseudoscalar-dm-xh-2",
+      "retained_id": "inelastic-bl-scalar-dark-matter",
+      "old_fingerprint": "ef657adf3a5f2f356b7e8b86a71ae69c47c675c8d27a1e950ffeedecde368aaa",
+      "retained_fingerprint": "847a4df5ce7681e90ff379f2f48a1c5ee659fcd108d00eafb819c6832712d51f"
+    },
+    {
+      "removed_id": "sm-zprime-x-effective",
+      "retained_id": "sm-stueckelberg-b-minus-l-eft",
+      "old_fingerprint": "c2a8c5e28da15d9d2da52fccb1a68a325090dba525635e28d3d49e920c7292be",
+      "retained_fingerprint": "ee7aeda3361c2af29afc363f98504370ed013959a407dddf4fb7ecd9de2756f6"
+    },
+    {
+      "removed_id": "sm-u1z-negative-quark-charge",
+      "retained_id": "sm-stueckelberg-b-minus-l-eft",
+      "old_fingerprint": "6b19adf71d1eb045e572a3fb40e982f06aa588566f69af3c9cbd78f70e2202a3",
+      "retained_fingerprint": "ee7aeda3361c2af29afc363f98504370ed013959a407dddf4fb7ecd9de2756f6"
+    },
+    {
+      "removed_id": "sm-zprime-t3r-effective",
+      "retained_id": "sm-stueckelberg-b-minus-l-eft",
+      "old_fingerprint": "deddc6eb0cf388d9644c8aa717184aa6a281d839937dc74e52b1ceaf0d244ef6",
+      "retained_fingerprint": "ee7aeda3361c2af29afc363f98504370ed013959a407dddf4fb7ecd9de2756f6"
+    },
+    {
+      "removed_id": "mssm-u1-prime-sterile-neutrinos",
+      "retained_id": "ssm-x-c1-2-c2-1",
+      "old_fingerprint": "a977f06cab1562695ec9dca5c2625901951aea5f66ad7a9450c65798ba211595",
+      "retained_fingerprint": "45f52dd906c61ee5962b1fda0438a45a2679d8e6049806a2c7120878e31635c8"
+    },
+    {
+      "removed_id": "supersymmetric-b-minus-l-charge-one",
+      "retained_id": "mssm-u1x-right-isospin-half-charge",
+      "old_fingerprint": "6e824955b271de729158dd4edf503e86d4933d4bd8a7c68c839947669f665c01",
+      "retained_fingerprint": "652f8964ad1e6cfdb772edd5e919681e19907a845d073d2df03dae7818d2fbdd"
+    },
+    {
+      "removed_id": "supersymmetric-b-minus-l-charge-two",
+      "retained_id": "mssm-u1x-three-neutrinos-xy-breaking",
+      "old_fingerprint": "4be073c92bca6d6e8a525274fb12ec9bef9ee34c2a3c16f33ede509ed9192eb9",
+      "retained_fingerprint": "b7bc4bbc18938da4077438475e46126edd2fd173c9e522926d016e99eba41393"
+    },
+    {
+      "removed_id": "u1x-mssm-singlet-neutrinos",
+      "retained_id": "mssm-u1x-three-neutrinos-xy-breaking",
+      "old_fingerprint": "d139f5ef7c290f3e28d034300580ee38de88891c0a2b7e2771138dfee2f475df",
+      "retained_fingerprint": "b7bc4bbc18938da4077438475e46126edd2fd173c9e522926d016e99eba41393"
+    },
+    {
+      "removed_id": "u1r-dirac-seesaw-extra-singlet",
+      "retained_id": "exotic-bl-dirac-seesaw-charge-six",
+      "old_fingerprint": "b8d33dd0ef201b7f24047cacc0ab9b0a3b96dd9f10ab530a742fbfc5453acad4",
+      "retained_fingerprint": "c519254bda98c5d0805c461c0235d71051ae4b09a971c6dcf75e70817d4514f1"
+    },
+    {
+      "removed_id": "abelian-vectorized-lepton-portal",
+      "retained_id": "dark-vectorlike-lepton-reference-model",
+      "old_fingerprint": "ab609147e00207757f435fec7485960029f8dc59259fcf3639858dd79842e796",
+      "retained_fingerprint": "605d05f7db352787e4b550a0dd27a14b05273d98cddbd2a8d41b6eb518d97125"
+    },
+    {
+      "removed_id": "cheng-dobrescu-matchev-2aiii-composite-eft",
+      "retained_id": "cheng-dobrescu-matchev-2aii-composite-eft",
+      "old_fingerprint": "6bcae7222f86e0c17fb2f3de9dc9541c29a210b3514f5e8b8ec19b5f046f8b58",
+      "retained_fingerprint": "5a5e296b3a3ee3cb238cb04975650500f278c5e928d93469f3d2e14ce2c0c9bf"
+    },
+    {
+      "removed_id": "cheng-dobrescu-matchev-2aiv-composite-eft",
+      "retained_id": "cheng-dobrescu-matchev-2aii-composite-eft",
+      "old_fingerprint": "c1fae1b2b0607db4053c69bd568519f0bfce5676b2bc1354bd3f821e1a6b14b7",
+      "retained_fingerprint": "5a5e296b3a3ee3cb238cb04975650500f278c5e928d93469f3d2e14ce2c0c9bf"
+    },
+    {
+      "removed_id": "mini-little-higgs-minimal-top",
+      "retained_id": "effective-zprime-vector-up-quark",
+      "old_fingerprint": "7606375423ad4b80dbce29dc3333d61fc1b2a88520942ad8d171411e2369841e",
+      "retained_fingerprint": "0d6f8eaecee6d0cd88bb43ee3c131b10e6c722e178948c039efd649672b8f1ed"
+    },
+    {
+      "removed_id": "u1prime-inverse-seesaw-xh-xphi-1",
+      "retained_id": "a4-modular-inverse-seesaw-u1r",
+      "old_fingerprint": "131c0cbfda14485d224ec1a964243475705d37932bc23894c6a518629e0f6aae",
+      "retained_fingerprint": "7c9836d42d4d14ddcf4cf8923ccfe17b4da7de25c45c07cce8d816b90ff7c9de"
+    },
+    {
+      "removed_id": "u1-prime-inverse-seesaw-xh-minus-six-fifths",
+      "retained_id": "a4-modular-inverse-seesaw-u1r",
+      "old_fingerprint": "68c7d875539b48a52cfa4e517d9fe438f4a31197f264f572ef51663720a8ace7",
+      "retained_fingerprint": "7c9836d42d4d14ddcf4cf8923ccfe17b4da7de25c45c07cce8d816b90ff7c9de"
+    },
+    {
+      "removed_id": "gauged-2hdm-u1-d",
+      "retained_id": "gauged-2hdm-u1-a",
+      "old_fingerprint": "7f331e3641267d23c79973e686553638fa699e7726eee4567ac824d60e406297",
+      "retained_fingerprint": "1cd28e360197fe1f7e3811cf5e57115c60a4467d356d1bb868477ff920b3135a"
+    },
+    {
+      "removed_id": "gauged-2hdm-b-minus-l",
+      "retained_id": "gauged-2hdm-u1-a",
+      "old_fingerprint": "7a0a98c1fb483825b6e044e63bab50a849b29186bace5469bd8b7ab6f12e08da",
+      "retained_fingerprint": "1cd28e360197fe1f7e3811cf5e57115c60a4467d356d1bb868477ff920b3135a"
+    },
+    {
+      "removed_id": "ma-u1x-triplets-n1-0-n4-1",
+      "retained_id": "triplet-leptons-u1x-universal-benchmark",
+      "old_fingerprint": "ed2c300fd311895a4a4a6df4df1ee59baf066d70148bd2d6ca8c0e4e10792ad3",
+      "retained_fingerprint": "dd53c6a4795c8fa1d337345e536eaeef7ce49ea641ea52b1517001e9127a3c20"
+    },
+    {
+      "removed_id": "ma-u1x-triplets-n1-1-n4-1",
+      "retained_id": "triplet-leptons-u1x-universal-benchmark",
+      "old_fingerprint": "2744d210581a9612ec284387930d9300b6ca284ab7266bfa9adf28a0a0f852c2",
+      "retained_fingerprint": "dd53c6a4795c8fa1d337345e536eaeef7ce49ea641ea52b1517001e9127a3c20"
+    },
+    {
+      "removed_id": "b-plus-3-le-minus-lmu-minus-ltau-three-neutrinos",
+      "retained_id": "gauged-ir3-family-lepton-number",
+      "old_fingerprint": "5d621ffc7f1daa2ad7cbd6489e5099d6d878c4bcd48f16d7c1d57c668394dc5f",
+      "retained_fingerprint": "ee62f484ebdba252ff314c429e205e16fbd0322d87b5587d629e830b1473b1cc"
+    },
+    {
+      "removed_id": "zprime-mediated-susy-x-minus-one-quarter",
+      "retained_id": "u1-prime-supersymmetric-exotics-0911-1996",
+      "old_fingerprint": "9bacc4a2f49ebc9d27ecc0e4c6504d85ae081c2f3bf8115d9dfe8064094cbefc",
+      "retained_fingerprint": "96da62f17ff2ca6c97be5822208b7b38042cf1c07e3fb08f9b61864558446760"
+    },
+    {
+      "removed_id": "blssmis-assignment-ii",
+      "retained_id": "minimal-supersymmetric-blr-inverse-seesaw",
+      "old_fingerprint": "7fad0dbc87ac940816a442cc2409a2742705106532b6376e48f1f1219a824bc6",
+      "retained_fingerprint": "ace620541542497cf231b004cfc632ab245052f5c2e0d40e7a07e70a78c5f57d"
+    },
+    {
+      "removed_id": "trinification-u1-u1-three-generations",
+      "retained_id": "three-family-supersymmetric-trinification-u1-squared",
+      "old_fingerprint": "86262c97552e3d991e63977d655be336d05157f92a0e1b52189882b38fb87213",
+      "retained_fingerprint": "7071b1a24658091a20186356fd1fda9644c06ef87b50fd3c804ee0cc45f5513f"
+    },
+    {
+      "removed_id": "3211-model",
+      "retained_id": "sm-plus-plus-low-energy",
+      "old_fingerprint": "164a57a525a448a57f28d0f30b2a58509edff9c528468f7ec219bff39f7732cf",
+      "retained_fingerprint": "8179592172ae47933e03326b4d2a1b2b830d4ba6a5ddf98c7821721627e1e9b9"
+    },
+    {
+      "removed_id": "su3-su2-u1-u1prime-frere-tytgat-moreno-orloff-1993",
+      "retained_id": "sm-plus-plus-low-energy",
+      "old_fingerprint": "aecf5e7522ef5bf418713bf47fdf1452bf9648e1b6d8dc27945702051b049ac3",
+      "retained_fingerprint": "8179592172ae47933e03326b4d2a1b2b830d4ba6a5ddf98c7821721627e1e9b9"
+    },
+    {
+      "removed_id": "sm-u1-prime-right-handed-benchmark",
+      "retained_id": "sm-plus-plus-low-energy",
+      "old_fingerprint": "a714f5cd93bd543c9c8c592facc4b7054af493b9439981b630a62b6f61783c6e",
+      "retained_fingerprint": "8179592172ae47933e03326b4d2a1b2b830d4ba6a5ddf98c7821721627e1e9b9"
+    },
+    {
+      "removed_id": "gauged-u1r-atomki-model-3",
+      "retained_id": "classically-conformal-b-minus-l-two-higgs-model",
+      "old_fingerprint": "44fe1051cf1d1df63dc5df54ec458e4a1bc302d5f508f646cbf181bd64ac0b4b",
+      "retained_fingerprint": "93598f3a66e809b318980e68eb24b82024b761d0e28777c22d53734f4346a5c3"
+    },
+    {
+      "removed_id": "so10-pati-salam-triplet-2113",
+      "retained_id": "extended-b-l-inert-doublet-three-rh-neutrinos",
+      "old_fingerprint": "1c29e60f3f13b0f0cf9c06cbc6db6c8cf1b2aa86eaaf55d3e9a93fc137b0f103",
+      "retained_fingerprint": "4b5740e784e81c4fec9ceb92b4aa3eeddc6e1eca6a419b13a815338bbe9a8e34"
+    },
+    {
+      "removed_id": "bl-type-ii-seesaw-triplet",
+      "retained_id": "u1-r-three-neutrinos-singlet-triplet",
+      "old_fingerprint": "c9f3c47c67a0657535eec9a0efacd545b8ebac6a1ad3666655daa40f97dceffa",
+      "retained_fingerprint": "1ebc93d33bcadee9e7c21e4eaf58aa75f35c4c3d184efaf458680a0b98d60128"
+    },
+    {
+      "removed_id": "u1x-type-ii-seesaw-xh-zero",
+      "retained_id": "u1x-type-ii-seesaw-xh-minus-one",
+      "old_fingerprint": "a563a56a0ca2273ba638ce7ea8d2c961499ca1e21489ad397e04feb32073fe5e",
+      "retained_fingerprint": "0cabf81ade53acd6121997d5f5b07d614c422152f80e073a25c67a1346896ff3"
+    },
+    {
+      "removed_id": "u1x-type-ii-seesaw-xh-one",
+      "retained_id": "u1x-type-ii-seesaw-xh-minus-one",
+      "old_fingerprint": "52c3bbffb5e2fad1f42db5e1c0138ce49868a184f3a7b3d2a46cf2af80dafedb",
+      "retained_fingerprint": "0cabf81ade53acd6121997d5f5b07d614c422152f80e073a25c67a1346896ff3"
+    },
+    {
+      "removed_id": "family-number-x-minus-one-sixth",
+      "retained_id": "family-number-x-one-sixth",
+      "old_fingerprint": "766b6a84a4bd3e0eda173f51c04435b95c505a8deb65ad0d5455e75c4d88c1ad",
+      "retained_fingerprint": "35298f3f483e0edc5ac895c43064329ab08d43e809fb488918f22d3883df8444"
+    },
+    {
+      "removed_id": "family-number-x-one-half",
+      "retained_id": "family-number-x-one-sixth",
+      "old_fingerprint": "5818efd5251bd20f14f224e7e027813704f517b81c28d2b483df036dd6dd0ff1",
+      "retained_fingerprint": "35298f3f483e0edc5ac895c43064329ab08d43e809fb488918f22d3883df8444"
+    },
+    {
+      "removed_id": "family-number-x-minus-one-half",
+      "retained_id": "family-number-x-one-sixth",
+      "old_fingerprint": "fc60d7247302096eb110e7ffbd5bbd0527ec934dc2b35bc3e75b4bf69098f263",
+      "retained_fingerprint": "35298f3f483e0edc5ac895c43064329ab08d43e809fb488918f22d3883df8444"
+    },
+    {
+      "removed_id": "masso-redondo-parafermion-sm-spectators",
+      "retained_id": "two-hidden-u1-dark-photon",
+      "old_fingerprint": "1bf2a373cd12465ae14a1d5512d13b82f559e69d9718dea4aaa245fc1b141083",
+      "retained_fingerprint": "f0ef33784452cc4f3c45f8d4268388bcf0f2760f30c2a44e933ad765d6bedeb3"
+    },
+    {
+      "removed_id": "higgs-stueckelberg-dark-dirac-fermion",
+      "retained_id": "two-hidden-u1-dark-photon",
+      "old_fingerprint": "e9562d43c573fbd2a5514f424b564c04debb6f97ef810039fc0eff4616f82bdc",
+      "retained_fingerprint": "f0ef33784452cc4f3c45f8d4268388bcf0f2760f30c2a44e933ad765d6bedeb3"
+    },
+    {
+      "removed_id": "assisted-freeze-out-two-u1-33eb4b404cbf",
+      "retained_id": "lorentz-violating-two-u1-two-dirac",
+      "old_fingerprint": "33eb4b404cbfcfb9c993c197999cbca59b8785b8dd44b7679b87b3510312b82d",
+      "retained_fingerprint": "3c289ffc8eb757f62157665ce704cc27d474c1a8b422f1c8fea42163542da45e"
+    },
+    {
+      "removed_id": "two-u1-darker-matter",
+      "retained_id": "lorentz-violating-two-u1-two-dirac",
+      "old_fingerprint": "04d7ac49e4e5b731d7b20f86405a9d8fbe4c2e57b1e98651b9e9c9c654fde49f",
+      "retained_fingerprint": "3c289ffc8eb757f62157665ce704cc27d474c1a8b422f1c8fea42163542da45e"
+    },
+    {
+      "removed_id": "semilocal-u1-u1-two-scalars",
+      "retained_id": "extended-abelian-higgs-sm-spectator",
+      "old_fingerprint": "b79438d0e8a1eb2dd469116a9c9f4b6c5caec39b1a9acf13e1a560f8deff375f",
+      "retained_fingerprint": "351778b6a8a6cd67ac0f799e8e2f325c24899adccb8eef9724f0fc9fd4176171"
+    },
+    {
+      "removed_id": "u1r-dirac-seesaw",
+      "retained_id": "exotic-bl-dirac-seesaw",
+      "old_fingerprint": "61f18f548a7d68ba8b52e46d5f1b8cfe52ba2a4411754e000c9a2a49c6aab1f5",
+      "retained_fingerprint": "e4784f7bddaee89cd749dd171bc54d59f18411c30839415e65990deecab5b3bf"
+    },
+    {
+      "removed_id": "bl-le-lmu-inverse-seesaw",
+      "retained_id": "inverse-seesaw-u1r-lmu-ltau",
+      "old_fingerprint": "6c14ab3b7da5b4674ce440162a31afeb95acf933351007b90f2ee1603eb13ae3",
+      "retained_fingerprint": "8498c61b13cb1ae4c648b1e81beb94a263f8091a494e5ba8a28b450b69447ed7"
+    },
+    {
+      "removed_id": "twin-hypercharges",
+      "retained_id": "light-dark-sector-dynamical-inverse-seesaw",
+      "old_fingerprint": "dfd5204b1b063331ed5b52ddd567abbe293449d4cd45a1d31063af5f543375d4",
+      "retained_fingerprint": "90e13ce60da8d8500c28f82d1855b837ec9fc3edef2aadb7d7a90e203ddbe13a"
+    },
+    {
+      "removed_id": "bminusl-dirac-neutrinos",
+      "retained_id": "u1r-nonuniversal-framework",
+      "old_fingerprint": "c1b6c7eb24db216a9f1eceb9234903be527e6dc9d16042fd1dc1f46f125c8178",
+      "retained_fingerprint": "293417014c011c78c45cdbe5ee555e6667aafff0f708ea92451f6168e1660c8f"
+    },
+    {
+      "removed_id": "dark-charge-single-weyl-singlet",
+      "retained_id": "b-l-asymmetric-matter",
+      "old_fingerprint": "d27a46f8b9f0066fa943c98a377a72ca713d0ecd3586fd8771a0d40d6d54781f",
+      "retained_fingerprint": "52d11329b74d2693187f1b6dc0af3e354bef3473dcf9312744f6b5c2f886b5d7"
+    },
+    {
+      "removed_id": "sm-dark-u1-dirac-fermion-higgs-3045b83d45e9",
+      "retained_id": "invisible-u1-vectorlike-dark-fermion",
+      "old_fingerprint": "3045b83d45e991509892abf385b8fb905f7f3c3b8beb49998a5558af24a23105",
+      "retained_fingerprint": "d57d40f5fa3678a925ded40e67ff354da74d05bd1698f06ec83e051e7b9b64b9"
+    },
+    {
+      "removed_id": "u1-two-complex-scalars-charge-q",
+      "retained_id": "u1-two-complex-scalars-spectator",
+      "old_fingerprint": "2be3a268e4241b620b0bf2408e7650b4a445114925f89b9e4126ff5dac70691c",
+      "retained_fingerprint": "792ca6c784578c22064b4e35060c07061ed85c7a92f240551c874ead5063823f"
+    },
+    {
+      "removed_id": "minimal-u1x-three-rhn-aa757f64f07a",
+      "retained_id": "minimal-u1x-three-neutrinos",
+      "old_fingerprint": "aa757f64f07ab7931615d1ebf3cfcdca5fd5476763bd4866d51f7dce1eff7e7d",
+      "retained_fingerprint": "203ef74e0f888fea82036cbe6282fc77fffaf5a80b81c658c1dcc8974cd021a9"
+    },
+    {
+      "removed_id": "general-u1x-singlet-neutral",
+      "retained_id": "general-u1-x-singlet-neutral",
+      "old_fingerprint": "718c5177ec6c6fb87826a5263d0ce9e98a895614fa8aaf237cab4ac9042baae7",
+      "retained_fingerprint": "40e591b2d4a3e5d42c1230745ecb684a7c93eecae5c482ea1b792a6f6a3a48e4"
+    },
+    {
+      "removed_id": "case-ii-alternative-u1",
+      "retained_id": "alternative-u1x-two-doublets-three-singlets",
+      "old_fingerprint": "c76b4e9fe94b54502034ce05e64d6238a7265bebf8e996bab9c45de00ab6e9f5",
+      "retained_fingerprint": "fcd589ac3cc42b2e44792e6a2136ccb50db51aa3c635207f639eccbd05e5a600"
+    },
+    {
+      "removed_id": "le-minus-lmu-electron-leptoquark-dark-fermion",
+      "retained_id": "le-minus-lmu-leptoquark-dark-fermion",
+      "old_fingerprint": "394a65e96161da4c4ad02e11ea6195345819c164bd2739a4cd93bbc9dc9e25a7",
+      "retained_fingerprint": "79797fcab1f349317aab0462f1d6cb8a8ad9797d293cb5dc86dbce4d2d0a5718"
+    },
+    {
+      "removed_id": "dark-charge-delta-one-vectorlike-family",
+      "retained_id": "gauged-b-minus-l-two-component-dark-matter-b5dbe2e47eda",
+      "old_fingerprint": "79ee1e335644d0582ee35484dc83ef3a1df31a1e1e4f7855cff9bac281166ab6",
+      "retained_fingerprint": "b5dbe2e47eda5b3b57ac7bbe89478d0bc125d4787ae97fd26d678b1ab271df69"
+    }
+  ],
+  "original_sha256": {
+    "catalogue.json": "90a4c5bd6efda2fb8bb4b5d220620fec280b13194f83ed1dcec3810f3d05aabb",
+    "literature_links.json": "0eeaac496b497a1eab67ac4c8da819634ef962207d8ace1a800df24014a21c3f",
+    "extraction_reviews.json": "999bc26a6247a08629efffb02ca716684d520257471cc98307c07c6d09aaf71a"
+  },
+  "affected_annotation_objects_verified": 1663,
+  "affected_literature_papers": 610,
+  "merged_literature_rows": 7,
+  "updated_sha256": {
+    "catalogue.json": "0ff41723e51de0c8dc4726a2e3a47e387f62b6985f443e1c0ae0a33aaf2e9b54",
+    "literature_links.json": "39db608651312801c3c6b9245d4d21db6efdab13b6cd2dbabedf2f6d06a8622e",
+    "extraction_reviews.json": "57ece9b5fb862e259c713fb6c5c3ab569edcd12fad06e58300e055e996548379"
+  },
+  "consolidated_sha256": "0ff41723e51de0c8dc4726a2e3a47e387f62b6985f443e1c0ae0a33aaf2e9b54"
+}

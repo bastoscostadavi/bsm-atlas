@@ -1,0 +1,653 @@
+\documentclass[aspectratio=169]{beamer}
+
+% ── Minimalist theme ──────────────────────────────────────────────────────────
+\usetheme{default}
+\usecolortheme{dove}            % white/gray; no colored decorations
+\usefonttheme[onlymath]{serif}  % clean serif math, sans-serif prose
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+  \hfill{\scriptsize\color{black!35}\insertframenumber}\kern1.8em\vspace{0.5em}}
+\setbeamertemplate{frametitle}{%
+  \vspace{0.6em}%
+  {\usebeamerfont{frametitle}\insertframetitle}\par
+  \vspace{0.18em}{\color{black!15}\hrule height 0.3pt}\vspace{0.1em}}
+\setbeamertemplate{itemize item}{\small---}
+\setbeamertemplate{itemize subitem}{\small--}
+
+\setbeamerfont{frametitle}{size=\normalsize, series=\bfseries}
+\setbeamercolor{frametitle}{fg=black}
+\setbeamercolor{normal text}{fg=black!87}
+\setbeamercolor{structure}{fg=black!55}
+
+% Section divider: numbered TOC, current section highlighted
+\setbeamertemplate{section in toc}{%
+  \leavevmode\inserttocsectionnumber.\ \inserttocsection\par}
+\setbeamertemplate{subsection in toc}{%
+  \par\vspace{.32em}\leavevmode\hspace*{1.7em}%
+  {\small\ifnum\inserttocsubsectionnumber=\value{subsection}\relax
+     \color{ink}\bfseries
+   \else
+     \color{black!48}%
+   \fi
+   \inserttocsectionnumber.\inserttocsubsectionnumber
+   \enspace\inserttocsubsection}\par}
+\setbeamertemplate{section in toc shaded}[default][48]
+\setbeamercolor{section in toc}{fg=black}
+\setbeamercolor{section in toc shaded}{fg=black}
+
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,amsmath,amssymb,graphicx,qrcode,tikz}
+\usetikzlibrary{arrows.meta}
+\graphicspath{{figures/}{../icml2027/figures/}}
+\definecolor{ink}{HTML}{205DA9}
+\definecolor{warm}{HTML}{A3451E}
+\newcommand{\hi}[1]{{\color{ink}#1}}
+\newcommand{\capline}[1]{\par\vspace{1em}{\small #1\par}}
+\newcommand{\source}[1]{\par\vspace{.8em}{\scriptsize\color{black!55}#1\par}}
+\newcommand{\su}{\mathfrak{su}}
+\newcommand{\uo}{\mathfrak{u}(1)}
+\newcommand{\gsm}{\mathfrak{g}_{\mathrm{SM}}}
+\newcommand{\site}{\href{https://bsm-atlas.org/}{\texttt{bsm-atlas.org}}}
+\newcommand{\authorsline}{Davi Bastos Costa \quad Chenhao Tan\\[.5em]
+  {\small\color{black!55}Data Science Institute, University of Chicago}}
+\newcommand{\kuhn}[2]{%
+\begin{tikzpicture}[>=Latex,thick]
+  \node[align=center,minimum width=4.8cm,minimum height=1.65cm,
+    draw=ink!55,rounded corners=4pt,fill=ink!7] (n) at (-3.8,0)
+    {\textbf{Normal science}\\[4pt]\small #1};
+  \node[align=center,minimum width=4.8cm,minimum height=1.65cm,
+    draw=warm!55,rounded corners=4pt,fill=orange!10] (r) at (3.8,0)
+    {\textbf{Revolutionary science}\\[4pt]\small #2};
+  \draw[->,black!65] (n.12) to[bend left=23] node[above,font=\scriptsize]{crisis} (r.168);
+  \draw[->,black!65] (r.192) to[bend left=23] node[below,font=\scriptsize]{new paradigm} (n.-12);
+\end{tikzpicture}}
+\newcommand{\smtable}[1]{%
+  \begingroup\small\setlength{\tabcolsep}{10pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule Field & Lorentz irrep & $(\su(3),\su(2))_q$ & Copies\\ \midrule
+    $Q$ & $(\frac12,0)$ & $(\mathbf3,\mathbf2)_{1}$ & 3\\
+    $u^c$ & $(\frac12,0)$ & $(\overline{\mathbf3},\mathbf1)_{-4}$ & 3\\
+    $d^c$ & $(\frac12,0)$ & $(\overline{\mathbf3},\mathbf1)_{2}$ & 3\\
+    $L$ & $(\frac12,0)$ & $(\mathbf1,\mathbf2)_{-3}$ & 3\\
+    $e^c$ & $(\frac12,0)$ & $(\mathbf1,\mathbf1)_{6}$ & 3\\
+    $H$ & $(0,0)$ & $(\mathbf1,\mathbf2)_{3}$ & 1\\
+    #1
+    \bottomrule
+  \end{tabular}\endgroup}
+% Forces and matter are the two inputs, shown in the same order for every theory.
+\newcommand{\smassignment}[1]{%
+  \begin{tabular}{@{}l@{\hspace{1.7em}}c@{}}
+    \begin{tabular}[c]{@{}l@{}}
+      \hi{\textbf{Forces}}\\[.15em]
+      \small Gauge algebra
+    \end{tabular}
+    & $\displaystyle\gsm=\su(3)\oplus\su(2)\oplus\uo$\\[1.25em]
+    \begin{tabular}[c]{@{}l@{}}
+      \textcolor{warm}{\textbf{Matter}}\\[.15em]
+      \small Field representations\\
+      \small and multiplicities
+    \end{tabular}
+    & \smtable{#1}
+  \end{tabular}}
+
+% Tree-level potential along H = (0,h/sqrt(2)), with dimensionless plot units.
+% In these units V is h^4 +/- 2 h^2. The two signs of h are gauge equivalent.
+\newcommand{\higgsplot}[1]{%
+  \begin{tikzpicture}[x=1.38cm,y=.73cm,>=Latex]
+    \path[use as bounding box] (-2,-1.35) rectangle (2,2.75);
+    \draw[->,black!45] (-1.82,0) -- (1.82,0) node[right,font=\scriptsize] {$h$};
+    \draw[->,black!45] (0,-1.27) -- (0,2.45) node[left,font=\scriptsize] {$V$};
+    \ifnum#1=1
+      \draw[ink,very thick,domain=-.91:.91,samples=81] plot (\x,{(\x)^4+2*(\x)^2});
+      \fill[ink] (0,0) circle[radius=2pt];
+    \else
+      \draw[warm,very thick,domain=-1.665:1.665,samples=121] plot (\x,{(\x)^4-2*(\x)^2});
+      \foreach \v in {-1,1}{
+        \draw[warm!65,densely dashed] (\v,0)--(\v,-1);
+        \fill[warm] (\v,-1) circle[radius=2pt];}
+    \fi
+  \end{tikzpicture}}
+\newcommand{\atlaspanel}{%
+  % Keep the full MSSM caption, which extends below the adjacent panel.
+  \begin{tikzpicture}[x=\linewidth,y=\linewidth]
+    \clip (0,0) -- (1,0) -- (1,.16) -- (.92,.16) --
+          (.92,.76) -- (0,.76) -- cycle;
+    \node[anchor=south west,inner sep=0pt] at (0,0)
+      {\includegraphics[trim=2 42 202 6,clip,width=\linewidth]{atlas_map.pdf}};
+  \end{tikzpicture}}
+\newcommand{\stats}[2]{\includegraphics[trim=#1 2 #2 2,clip,height=4.85cm]{catalogue_statistics.pdf}}
+% Two schematic correlations in units of deviations from SM expectations.
+\newcommand{\rates}[1]{%
+ \begin{tikzpicture}[>=Latex,x=1.1cm,y=1cm]
+  \draw[->,black!40] (-2.2,0)--(2.2,0) node[above] {$\Delta R_1$};
+  \draw[->,black!40] (0,-1.6)--(0,1.6) node[left] {$\Delta R_2$};
+  \draw[ink,thick] (-1.65,{-#1*1.32})--(1.65,{#1*1.32});
+  \ifnum#1=1
+    \node[above left,font=\scriptsize] at (0,0) {SM};
+  \else
+    \node[below left,font=\scriptsize] at (0,0) {SM};
+  \fi
+  \draw[warm,fill=warm,fill opacity=.1] (1,-.8) circle[radius=.32cm];
+  \fill[warm] (1,-.8) circle[radius=2pt];
+ \end{tikzpicture}}
+\title{BSM Atlas: Forces and Matter Beyond the Standard Model}
+\author{Davi Bastos Costa, James Evans, Chenhao Tan}
+\institute{Data Science Institute, University of Chicago}
+\date{}
+\AtBeginSubsection[]{
+  \begin{frame}[plain]{Outline}
+    \vfill\tableofcontents[currentsection,hideothersubsections]\vfill
+  \end{frame}
+}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]
+  \centering
+  \vfill
+  {\large\bfseries BSM Atlas: Forces and Matter Beyond the Standard Model}\\[1.35em]
+  \authorsline\\[1.8em]
+  {\small\color{black!55}\site}
+  \vfill
+\end{frame}
+
+\section{Background and Motivation}
+
+\subsection{Background}
+
+\begin{frame}{Background}
+  \centering
+  \begin{tabular}{@{}l@{\hspace{1.7em}}l@{\hspace{1.7em}}l@{}}
+    Master's & \textcolor{black!60}{USP} & Particle physics with Gustavo Burdman \\[.8em]
+    PhD & \textcolor{black!60}{UChicago} & Formal theory with Clay Cordova \\[.8em]
+    Postdoc 1 & \textcolor{black!60}{CIAAM USP} & AI with Renato Vicente \\[.8em]
+    Postdoc 2 & \textcolor{black!60}{UChicago} & AI for Science with Chenhao Tan
+  \end{tabular}
+  \par\vspace{2em}
+  {\large\hi{How would I do physics differently with AI?}}
+\end{frame}
+
+\subsection{Philosophical Prelude}
+
+\begin{frame}{Philosophical Prelude}
+  \centering
+  \kuhn{Solve puzzles within a paradigm}{Change the paradigm}
+  \source{Thomas S. Kuhn, \emph{The Structure of Scientific Revolutions} (1962)}
+\end{frame}
+
+\begin{frame}{What kind of science could AI do?}
+  \centering
+  {\small\color{black!60}When I started this project}\par\bigskip
+  \kuhn{I was convinced it could.}{I thought it probably couldn't.}
+  \capline{Today I'm much less sure where to draw that line.}
+\end{frame}
+
+\begin{frame}{Particle Physics as Normal Science}
+  \centering
+  {\large Paradigm: Quantum field theory}\par\bigskip
+  \begin{tabular}{@{}l@{\hspace{2.5em}}l@{}}
+    \toprule Puzzle & One possible solution\\ \midrule
+    Neutrino masses & Type-I seesaw\\[.35em]
+    Dark matter abundance & Thermal freeze-out\\[.35em]
+    Matter--antimatter asymmetry & Leptogenesis\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\subsection{Systematic exploration of BSM theories with AI}
+
+\begin{frame}{1,330 extensions of the Standard Model in one line}
+  \centering
+  {\large $\displaystyle
+    \mathrm{SM}
+    +\underbrace{n_S\,S}_{\text{real scalar singlets}}
+    +\underbrace{n_N\,N}_{\text{sterile Weyl fermions}}
+    +\underbrace{n_H\,H'}_{\text{extra Higgs doublets}}$}
+  \par\bigskip
+  If multiplicity can run from 0 to 10:
+  \par\medskip
+  {\Large $11\times11\times11-1=\hi{1{,}330}$} extensions of the SM
+  \par\vspace{1.7em}
+  \hi{$\mathrm{SM}+S$}\quad
+  \begin{minipage}[c]{.72\textwidth}
+    \small Testing just one of these theories can take a paper.
+  \end{minipage}
+  \source{Burgess, Pospelov and ter Veldhuis, \href{https://arxiv.org/abs/hep-ph/0011335}{hep-ph/0011335}}
+\end{frame}
+
+\begin{frame}{Individual theories as examples of general mechanisms}
+  \centering
+  When time is limited, we often choose the simplest theory\\
+  that illustrates a general mechanism.
+  \par\vspace{1.6em}
+  \begin{columns}[c,onlytextwidth]
+    \column{.385\textwidth}\raggedleft
+    \begin{tikzpicture}[x=3.4mm,y=3.4mm]
+      \foreach \i in {0,...,99}{
+        \ifnum\i<3 \def\dotcol{ink}\else
+          \ifnum\i<32 \def\dotcol{warm}\else\def\dotcol{black!25}\fi
+        \fi
+        \fill[\dotcol] ({mod(\i,10)},{-floor(\i/10)}) circle[radius=1.15mm];}
+    \end{tikzpicture}\hspace{1.2em}
+    \column{.61\textwidth}\raggedright
+    The 100 most cited \texttt{hep-ph} papers on INSPIRE
+    \par\bigskip
+    \begin{tabular}{@{}r@{\hspace{.9em}}l@{}}
+      \hi{\textbf{3}} & \hi{Proposing and studying a new theory}\\[.5em]
+      \textcolor{warm}{\textbf{29}} & \textcolor{warm}{General mechanisms}\\[.5em]
+      \textcolor{black!60}{\textbf{68}} & Tools and other resources
+    \end{tabular}
+  \end{columns}
+  \source{INSPIRE, 26 November 2026. Classification by GPT-6.2 Sol, BSM Atlas, \S{}1.}
+\end{frame}
+
+\begin{frame}{Systematic exploration of BSM theories with AI}
+  \centering
+  {\large $\hi{\mathrm{SM}+S}\quad\longrightarrow\quad
+    \mathrm{SM}+n_S\,S+n_N\,N+n_H\,H'$}
+  \par\vspace{1.4em}
+  With AI, we could scan the parameter space of each of the \hi{1,330 theories}\\
+  and calculate the same set of observables for all of them.
+  \par\vspace{2em}
+  \begin{columns}[T,onlytextwidth]
+    \column{.47\textwidth}\raggedright
+    \hi{A BSM foundation model}\par\medskip
+    \small Pretrain on simulations across theories, then adapt the model to infer field content from data.
+    \column{.47\textwidth}\raggedright
+    \hi{Reinforcement learning}\par\medskip
+    \small Use agreement with experiment as a reward to learn which theories and parameter values to try next.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{BSM Atlas}
+  \centering
+  Start by building an atlas of every BSM theory physicists have proposed so far.
+  \par\bigskip
+  \begin{columns}[c,onlytextwidth]
+    \column{.455\textwidth}\centering
+    \atlaspanel
+    \column{.515\textwidth}\raggedright
+    We assigned AI agents to extract field inventories from all \hi{146,066 papers} listed primarily under \texttt{hep-ph} in our November 2026 arXiv snapshot.
+    \par\bigskip
+    The catalogue contains \hi{11,688 distinct theories} across \hi{258 gauge algebras}.
+  \end{columns}
+  \source{BSM Atlas, 15 December 2026. \quad\site}
+\end{frame}
+
+\section{An Atlas of Forces and Matter BSM}
+
+\begin{frame}{Live demo of the BSM Atlas}
+  \centering
+  {\large\hi{\site}}\par\bigskip
+  \href{https://bsm-atlas.org/}{\qrcode[height=2.25cm]{https://bsm-atlas.org/}}
+  \par\bigskip
+  {\small\href{https://bsm-atlas.org/\#theory/real-singlet-z2}{Real singlet}\qquad
+  \href{https://bsm-atlas.org/\#theory/mssm-matter}{MSSM}\qquad
+  \href{https://bsm-atlas.org/\#sources?search=1702.06417v3}{arXiv:1702.06417v3}}
+  \capline{The same catalogue is available in JSON, CSV and SQLite.}
+\end{frame}
+
+
+\subsection{Forces and Matter}
+
+\begin{frame}{The defining ingredients of the Standard Model}
+  \centering
+  \smassignment{}
+\end{frame}
+
+\begin{frame}{The predictive power of the Standard Model}
+  \centering
+  SM renormalizable Lagrangian has just \hi{19 independent parameters}.
+  \par\vspace{1.6em}
+  $\displaystyle
+     \underbrace{3}_{\substack{\text{gauge}\\\text{couplings}}}
+    +\underbrace{2}_{\substack{\text{Higgs}\\\text{potential}}}
+    +\underbrace{9}_{\substack{\text{charged fermion}\\\text{masses}}}
+    +\underbrace{4}_{\substack{\text{quark}\\\text{mixing}}}
+    +\underbrace{1}_{\substack{\text{strong CP}\\\text{angle}}}
+    =\hi{19}$
+  \par\vspace{1.7em}
+  Once we fix their values, the SM makes \hi{infinitely many predictions},\\
+  with remarkable agreement across a wide range of experiments.
+\end{frame}
+
+\begin{frame}{The most general layer of the Atlas}
+  \centering
+  I use ``forces'' and ``matter'' as shorthand for the same two ingredients.
+  \par\vspace{1.7em}
+  {\Large $s=(\hi{\mathfrak g},\,\textcolor{warm}{\mathcal R})$}
+  \par\bigskip
+  \begin{tabular}{@{}ll@{\hspace{1.1em}}l@{}}
+    \hi{Forces} & $\hi{\mathfrak g}$ & The local gauge algebra\\[.7em]
+    \textcolor{warm}{Matter} & $\textcolor{warm}{\mathcal R}$ &
+      \begin{tabular}[t]{@{}l@{}}The Lorentz and gauge representations\\
+        of the fields, with their multiplicities\end{tabular}
+  \end{tabular}
+  \par\vspace{1.7em}
+  In the Atlas, we call one such assignment \hi{a theory}.
+\end{frame}
+
+\begin{frame}{Two phases of the same theory}
+  \centering
+  $\displaystyle V(H)=m^2 H^\dagger H+\lambda(H^\dagger H)^2,
+     \qquad \lambda>0$
+  \par\smallskip
+  {\small Tree-level Higgs potential along $H=(0,h/\sqrt{2})^T$}
+  \par\bigskip
+  \begin{columns}[c,onlytextwidth]
+    \column{.5\textwidth}\centering
+    \hi{$m^2>0$}\par
+    \higgsplot{1}\par
+    $\langle H\rangle=0$\\[.2em]
+    \small Electroweak symmetry is unbroken.
+    \column{.5\textwidth}\centering
+    \textcolor{warm}{$m^2<0$}\par
+    \higgsplot{-1}\par
+    $\langle H\rangle\ne 0$\\[.2em]
+    \small Electroweak symmetry breaks to $U(1)_{\rm em}$.
+  \end{columns}
+  \capline{The vacuum changes. \hi{The gauge algebra and field table stay the same.}}
+\end{frame}
+
+\subsection{Conventions}
+
+\begin{frame}{How we store fields in the Atlas}
+  \centering
+  We use common conventions to compare field content across papers.
+  \par\bigskip
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Quark doublet $Q$ & Usual notation & Stored in the Atlas\\ \midrule
+    Lorentz representation & Left-handed Weyl & $\hi{(\tfrac12,0)}$\\[.6em]
+    $\su(3)\oplus\su(2)$ & $(\mathbf3,\mathbf2)$ & $\hi{[1,0],\ [1]}$\\[.6em]
+    Hypercharge & $Y=\tfrac16$ & $\hi{q=6Y=1}$\\
+    \bottomrule
+  \end{tabular}
+  \capline{We use Dynkin labels for non-Abelian representations and fix a basis\\
+  and normalization for Abelian charges.}
+\end{frame}
+
+\subsection{Sources and Construction}
+
+\begin{frame}{How we built the Atlas}
+  \centering
+  \begin{tabular}{@{}lrl@{}}
+    \toprule Reader & Papers & Task\\ \midrule
+    GPT-6 Luna & 146,066 & Extract the field inventories\\[.4em]
+    GPT-6.1 Terra & Subset & Read independently\\[.4em]
+    GPT-6.2 Sol & 9,547 & Review disagreements\\ \bottomrule
+  \end{tabular}
+  \capline{Our code checks representations and merges equivalent inventories.}
+  \par\bigskip
+  \hi{31,307 linked papers}\quad$\longleftrightarrow$\quad\hi{11,688 theories}
+\end{frame}
+
+\subsection{Problems, Mechanisms and Authors}
+
+\begin{frame}{Problems, mechanisms and authors}
+  \centering
+  We match keywords in the titles and abstracts of linked papers.
+  \par\vspace{1.5em}
+  \begin{tabular}{@{}l@{\hspace{2.2em}}l@{}}
+    \toprule Index & Example \\ \midrule
+    \hi{13 problems} & Neutrino masses \\[.5em]
+    \hi{31 mechanisms} & Type-I seesaw \\ \bottomrule
+  \end{tabular}
+  \capline{Every theory linked to a paper inherits its topic tags.}
+  \par\vspace{1.4em}
+  We credit each theory to the \hi{authors of its earliest linked paper}.\\
+  The attribution can change if we find an earlier source.
+\end{frame}
+
+\subsection{Derived Properties}
+
+\begin{frame}{Mixed gauge anomaly cancellation}
+  \centering
+  \includegraphics[width=.31\textwidth]{triangle.pdf}
+  \par\medskip
+  $\displaystyle\mathcal A_{\su(2)^2\uo}
+   =\underbrace{3(+1)}_{\text{quarks}}+\underbrace{1(-3)}_{\text{leptons}}=0$
+  \capline{The mixed anomaly cancels within each SM generation.}
+\end{frame}
+
+\begin{frame}{Counting coefficients in the renormalizable Lagrangian}
+  \centering
+  \begin{tabular}{@{}lr@{}}
+    \toprule Matter content & Real coefficients\\ \midrule
+    Standard Model & 61\\[.25em]
+    \hi{SM $+$ one real singlet scalar} & \hi{67}\\[.25em]
+    SM $+$ three sterile Weyl fermions & 91\\[.25em]
+    SM $+$ a second Higgs doublet & 127\\
+    \bottomrule
+  \end{tabular}
+  \par\bigskip
+  $\hi{S,\quad S^2,\quad S^3,\quad S^4,\quad S H^\dagger H,\quad S^2H^\dagger H}$
+  \capline{We count coefficients before field redefinitions. In the SM, the 61 coefficients\\reduce to 19 independent physical parameters.}
+\end{frame}
+
+\subsection{A Finer Classification}
+
+\begin{frame}{A finer classification by Lagrangian}
+  \centering
+  {\large $\mathrm{SM}+S$}\par\medskip
+  A real singlet allows six additional terms in the scalar potential.
+  \par\bigskip
+  \begin{tabular}{@{}l@{\hspace{1.6em}}l@{}}
+    \toprule Symmetries imposed & Allowed terms involving $S$ \\ \midrule
+    SM gauge symmetry & $\hi{S^2,\ S^4,\ S^2 H^\dagger H},\ S,\ S^3,\ S H^\dagger H$ \\[.7em]
+    Also $S\mapsto -S$ & $\hi{S^2,\ S^4,\ S^2 H^\dagger H}$ \\ \bottomrule
+  \end{tabular}
+  \par\vspace{1.7em}
+  Within each theory, we plan to group papers by the operators they include\\
+  or by the symmetries they impose and any terms that break them.
+\end{frame}
+
+\section{The landscape of BSM theories}
+
+\subsection{The Structure of Theory Space}
+
+\begin{frame}{How to read the Atlas}
+  \centering
+  \begin{columns}[c,onlytextwidth]
+    \column{.59\textwidth}\centering
+    \atlaspanel
+    \column{.395\textwidth}\raggedright
+    \small\textbf{From the center out}\par\medskip
+    Non-Abelian factors\\[.25em]
+    Full gauge algebra\\[.25em]
+    Matter up to Abelian charges
+    \par\bigskip
+    \textbf{One spike per theory}\par\medskip
+    Length grows with the log of the paper count. Color gives the year of the first linked paper.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{From 11,688 theories to 7,646 non-Abelian spectra}
+  \centering
+  \includegraphics[width=.85\textwidth]{atlas_map.pdf}
+  \capline{A spectrum is the field content after dropping all $\uo$ factors and charges.}
+\end{frame}
+
+\begin{frame}{The role of Abelian charges in the Standard Model sector}
+  \centering
+  \begin{tabular}{@{}lrrr@{}}
+  \toprule Semisimple algebra & Full theories & Distinct spectra & Decrease\\ \midrule
+  $\su(3)\oplus\su(2)$ & 7,766 & 4,111 & \hi{47.1\%}\\[.35em]
+  All others & 3,922 & 3,535 & 9.9\%\\ \midrule
+  Total & 11,688 & 7,646 & 34.6\%\\ \bottomrule
+  \end{tabular}
+  \capline{Abelian charges account for much of the diversity of theories\\sharing the SM's non-Abelian gauge algebra.}
+\end{frame}
+
+\subsection{The Distribution of Scientific Attention}
+
+\begin{frame}{Theories per paper and papers per theory}
+  \centering
+  \stats{6}{361}\hspace{1.5em}\stats{126}{241}
+  \capline{64.5\% of linked papers study one theory.\\74.7\% of theories have just one linked paper.}
+\end{frame}
+
+\begin{frame}{One paper on gauge coupling unification}
+  \centering
+  {\large\itshape Unification with Vector-like fermions and signals at LHC}\par
+  \source{Bhattacherjee, Byakti, Kushwaha and Vempati, \href{https://arxiv.org/abs/1702.06417v3}{arXiv:1702.06417v3}}
+  \par\bigskip
+  \begin{columns}[c,onlytextwidth]
+  \column{.50\textwidth}\raggedleft
+  \begin{tikzpicture}[x=3.2mm,y=3.2mm]
+    \foreach \i in {0,...,98}{
+      \ifnum\i<78 \def\dotcol{ink}\else\def\dotcol{black!22}\fi
+      \fill[\dotcol] ({mod(\i,11)},{-floor(\i/11)}) circle[radius=1.05mm];}
+  \end{tikzpicture}\hspace{1.5em}
+  \column{.50\textwidth}\raggedright
+  \textbf{99 theories}\par\medskip
+  \small\hi{78 appear only in this paper.}\\[.4em]
+  21 also appear elsewhere.
+  \end{columns}
+  \capline{One physics question can motivate dozens of field assignments.}
+\end{frame}
+
+\begin{frame}{Ten theories appear in two thirds of the linked papers}
+  \centering
+  \begin{columns}[c,onlytextwidth]
+  \column{.39\textwidth}\centering
+  \stats{245}{119}
+  \column{.60\textwidth}\centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.10}
+  \begin{tabular}{@{}l@{\hspace{1.2em}}r@{}}
+    \toprule Theory & Linked papers \\ \midrule
+    MSSM & \hi{11,221}\\
+    Two-Higgs-doublet model & \hi{3,863}\\
+    SM + real singlet & \hi{2,748}\\
+    $\nu$MSM & \hi{1,909}\\
+    NMSSM & \hi{1,841}\\
+    SM + complex singlet & \hi{1,262}\\
+    SM + hidden Dirac fermion (EFT) & \hi{967}\\
+    MSSM + 3 singlet neutrino superfields & \hi{857}\\
+    SM + hidden Weyl fermion (EFT) & \hi{775}\\
+    Minimal type II seesaw & \hi{729}\\
+    \bottomrule
+  \end{tabular}
+  \end{columns}
+  \capline{Of the 31,307 linked papers, \hi{20,799} study at least one of these ten theories.}
+\end{frame}
+
+\subsection{Problems and Mechanisms Across Theories}
+
+\begin{frame}{Problems and mechanisms in the literature}
+  \centering
+  \includegraphics[height=4.65cm]{topic_counts.pdf}
+  \capline{Of all 11,688 theories, \hi{53.5\%} match at most one problem\\
+  and \hi{90.0\%} match at most one mechanism.}
+\end{frame}
+
+\section{Prospective applications}
+
+\subsection{BSM AI Search}
+
+\begin{frame}{Reinforcement learning}
+  \centering
+  A \hi{policy} tells an agent how to choose an action in a given state.
+  \par\vspace{1.5em}
+  \begin{tikzpicture}[>=Latex,thick]
+    \node[draw=ink!55,fill=ink!7,rounded corners=4pt,
+          minimum width=3.7cm,minimum height=1.45cm] (agent) at (-3.8,0)
+          {\textbf{Agent}};
+    \node[draw=warm!55,fill=orange!10,rounded corners=4pt,
+          minimum width=3.7cm,minimum height=1.45cm] (env) at (3.8,0)
+          {\textbf{Environment}};
+    \draw[->,black!68] (agent.north) -- ++(0,.72)
+      -| (env.north) node[pos=.25,above,font=\small]{Action};
+    \draw[->,black!68] (env.south) -- ++(0,-.72)
+      -| (agent.south) node[pos=.25,below,font=\small]{New state and reward};
+  \end{tikzpicture}
+  \par\vspace{1.4em}
+  The agent learns from experience to improve its policy.\\[.25em]
+  Its goal is to maximize the \hi{expected total reward over time}.
+\end{frame}
+
+\begin{frame}{Reinforcement learning for searches over theories and parameters}
+  \centering
+  $\displaystyle s=(\mathfrak g,\mathcal R)\qquad \theta=(\text{masses, couplings, vacuum},\ldots)$
+  \par\bigskip
+  \begin{tabular}{@{}ll@{}}
+  \toprule Move & Example\\ \midrule
+  Change the theory $s$ & Add a real singlet $S$\\[.5em]
+  Change the parameters $\theta$ & Vary the Higgs portal coupling $\lambda$\\ \bottomrule
+  \end{tabular}
+  \par\bigskip
+  {\large$\displaystyle r(s,\theta)=\log p\Bigl(
+    \underbrace{\vphantom{\mu(s,\theta)}\color{warm}D}_{\text{\color{warm}measurements}}
+    \,\Bigm|\,
+    \underbrace{\hi{\mu(s,\theta)}}_{\text{\hi{predictions}}}
+    \Bigr)$}
+  \capline{At each step, we compare the new predictions with the same measurements.}
+\end{frame}
+
+\subsection{Simulation-Based Inference of Forces and Matter}
+
+\begin{frame}{Inferring field content from experimental data}
+  \centering
+  \begin{columns}[c,onlytextwidth]
+  \column{.5\textwidth}\centering \rates{1}\\[.3em] Theory A
+  \column{.5\textwidth}\centering \rates{-1}\\[.3em] Theory B
+  \end{columns}
+  \capline{\hi{Blue shows how two rates change as a coupling varies.}\\
+  {\color{warm}The same illustrative measurement appears in both panels.}}
+\end{frame}
+
+\begin{frame}{Identifying theories with a classifier}
+  \centering
+  Each theory $s$ in the Atlas defines one class.
+  \par\vspace{1.6em}
+  \begin{tabular}{@{}l@{\hspace{1.6em}}l@{}}
+    \hi{Simulate} & For each theory, sample parameter points $\theta$ and simulate\\
+                  & measurements $D$ across all channels at each point.\\[.85em]
+    \hi{Train} & Label each simulated dataset $D$ with the theory $s$\\
+               & that generated it. Train a classifier on these pairs.
+  \end{tabular}
+  \par\vspace{1.5em}
+  $\displaystyle D_{\rm obs}\quad\xrightarrow{\ \text{classifier}\ }\quad
+    \hi{p_\varphi(s\mid D_{\rm obs})}$
+  \capline{Given real measurements, the classifier ranks the candidate theories.}
+\end{frame}
+
+\subsection{BSM Benchmark}
+
+\begin{frame}{How we built the BSM Benchmark questions}
+  \centering
+  For each question, we gave an AI agent one theory from the Atlas\\
+  and one of its linked papers.
+  \par\vspace{1.5em}
+  \begin{tabular}{@{}l@{\hspace{1.4em}}l@{}}
+    \hi{From the Atlas} & Gauge algebra, matter representations, charges\\
+                         & and multiplicities in Atlas conventions.\\[.8em]
+    \textcolor{warm}{From the paper} & Physical assumptions needed for the calculation,\\
+                         & such as the vacuum and parameter values.\\[.8em]
+    \textbf{Solver's task} & Derive a published result, usually a number,\\
+                         & without the theory's name or a citation.
+  \end{tabular}
+  \par\vspace{1.5em}
+  We checked the worked solution against the paper.
+\end{frame}
+
+\begin{frame}{BSM Benchmark}
+  \centering
+  \includegraphics[trim=0 82 0 64,clip,width=.98\textwidth]{benchmark.pdf}
+  \source{200 questions, 1 December 2026. Provisional scores against a draft key.\\Astra contributed to question writing.}
+\end{frame}
+
+
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\Large\bfseries Thank you}\\[1.1em]
+  \authorsline\\[.45em]
+  {\small\color{black!55}\href{mailto:davicosta@uchicago.edu}{davicosta@uchicago.edu}}\\[1.4em]
+  \qrcode[height=1.9cm]{https://bsm-atlas.org/}\\[.45em]
+  {\small\site}
+  \vfill
+\end{frame}
+\end{document}

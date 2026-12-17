@@ -1,0 +1,675 @@
+{
+  "landscape": {
+    "one_paper_theories": 8729,
+    "distinct_sole_papers": 3734,
+    "one_paper_by_paper_size": {
+      "1": 926,
+      "2": 1003,
+      "3": 808,
+      "4": 768,
+      "5": 578,
+      "6": 530,
+      "7": 446,
+      "8": 397,
+      "9": 249,
+      "10": 296,
+      "11": 182,
+      "12": 173,
+      "13": 184,
+      "14": 143,
+      "15": 95,
+      "16": 125,
+      "17": 76,
+      "18": 125,
+      "19": 98,
+      "20": 31,
+      "21": 60,
+      "22": 116,
+      "23": 47,
+      "24": 41,
+      "25": 41,
+      "26": 91,
+      "27": 74,
+      "28": 30,
+      "29": 57,
+      "30": 62,
+      "31": 87,
+      "32": 19,
+      "34": 46,
+      "35": 31,
+      "36": 35,
+      "38": 10,
+      "41": 36,
+      "42": 13,
+      "43": 2,
+      "44": 7,
+      "45": 53,
+      "47": 36,
+      "48": 75,
+      "49": 38,
+      "55": 38,
+      "57": 23,
+      "62": 30,
+      "64": 51,
+      "70": 59,
+      "74": 32,
+      "82": 78,
+      "99": 78
+    },
+    "median_theories_in_sole_paper": 6,
+    "sole_paper_at_least": {
+      "2": 7803,
+      "5": 5224,
+      "10": 3024
+    },
+    "most_theories_in_one_paper": [
+      {
+        "paper_id": "arxiv-1702-06417v3",
+        "theories": 99,
+        "one_paper": 78
+      }
+    ],
+    "top_n_distinct_papers": {
+      "1": 11221,
+      "5": 18722,
+      "10": 20799,
+      "50": 24652,
+      "100": 25907
+    },
+    "earliest_linked_year": {
+      "1973": {
+        "theories": 1,
+        "one_paper": 0
+      },
+      "1974": {
+        "theories": 1,
+        "one_paper": 0
+      },
+      "1980": {
+        "theories": 2,
+        "one_paper": 0
+      },
+      "1981": {
+        "theories": 1,
+        "one_paper": 0
+      },
+      "1983": {
+        "theories": 1,
+        "one_paper": 0
+      },
+      "1986": {
+        "theories": 2,
+        "one_paper": 0
+      },
+      "1987": {
+        "theories": 1,
+        "one_paper": 0
+      },
+      "1988": {
+        "theories": 1,
+        "one_paper": 0
+      },
+      "1990": {
+        "theories": 1,
+        "one_paper": 0
+      },
+      "1991": {
+        "theories": 3,
+        "one_paper": 0
+      },
+      "1992": {
+        "theories": 133,
+        "one_paper": 60
+      },
+      "1993": {
+        "theories": 154,
+        "one_paper": 65
+      },
+      "1994": {
+        "theories": 146,
+        "one_paper": 80
+      },
+      "1995": {
+        "theories": 223,
+        "one_paper": 142
+      },
+      "1996": {
+        "theories": 209,
+        "one_paper": 130
+      },
+      "1997": {
+        "theories": 161,
+        "one_paper": 103
+      },
+      "1998": {
+        "theories": 217,
+        "one_paper": 115
+      },
+      "1999": {
+        "theories": 129,
+        "one_paper": 77
+      },
+      "2000": {
+        "theories": 124,
+        "one_paper": 67
+      },
+      "2001": {
+        "theories": 184,
+        "one_paper": 105
+      },
+      "2002": {
+        "theories": 198,
+        "one_paper": 126
+      },
+      "2003": {
+        "theories": 130,
+        "one_paper": 82
+      },
+      "2004": {
+        "theories": 187,
+        "one_paper": 109
+      },
+      "2005": {
+        "theories": 251,
+        "one_paper": 151
+      },
+      "2006": {
+        "theories": 211,
+        "one_paper": 150
+      },
+      "2007": {
+        "theories": 189,
+        "one_paper": 115
+      },
+      "2008": {
+        "theories": 282,
+        "one_paper": 196
+      },
+      "2009": {
+        "theories": 376,
+        "one_paper": 256
+      },
+      "2010": {
+        "theories": 329,
+        "one_paper": 246
+      },
+      "2011": {
+        "theories": 376,
+        "one_paper": 246
+      },
+      "2012": {
+        "theories": 397,
+        "one_paper": 273
+      },
+      "2013": {
+        "theories": 535,
+        "one_paper": 405
+      },
+      "2014": {
+        "theories": 384,
+        "one_paper": 261
+      },
+      "2015": {
+        "theories": 794,
+        "one_paper": 576
+      },
+      "2016": {
+        "theories": 729,
+        "one_paper": 571
+      },
+      "2017": {
+        "theories": 570,
+        "one_paper": 462
+      },
+      "2018": {
+        "theories": 521,
+        "one_paper": 410
+      },
+      "2019": {
+        "theories": 442,
+        "one_paper": 364
+      },
+      "2020": {
+        "theories": 481,
+        "one_paper": 403
+      },
+      "2021": {
+        "theories": 528,
+        "one_paper": 451
+      },
+      "2022": {
+        "theories": 428,
+        "one_paper": 360
+      },
+      "2023": {
+        "theories": 345,
+        "one_paper": 314
+      },
+      "2024": {
+        "theories": 492,
+        "one_paper": 462
+      },
+      "2025": {
+        "theories": 461,
+        "one_paper": 446
+      },
+      "2026": {
+        "theories": 358,
+        "one_paper": 350
+      }
+    },
+    "earliest_through_2000": {
+      "theories": 1510,
+      "one_paper": 839
+    },
+    "one_paper_semisimple_spectra": 5344,
+    "sm_semisimple_reduction": 3655,
+    "topic_breadth": {
+      "empirical_topics": [
+        "dark_matter",
+        "matter_antimatter_asymmetry",
+        "neutrino_masses"
+      ],
+      "theories_by_empirical_topic_count": {
+        "0": 5489,
+        "1": 3893,
+        "2": 1639,
+        "3": 667
+      },
+      "papers_matching_all_empirical_topics": 343,
+      "theories_matching_all_in_one_paper": 505,
+      "exactly_one_problem_and_one_mechanism": 759
+    }
+  },
+  "catalogue_sha256": "0c4adb26450536ef471b9c451a918988802b9cab919802eaa8048e584dc89e50",
+  "source_release": "atlas-0c4adb264505-19162de5-gauge-matter-26-entry-review-ce6c1835b743",
+  "abelian_basis_consolidation": null,
+  "snapshot_access_date": "2026-12-15",
+  "input_sha256": {
+    "paper/analysis/data/catalogue_statistics_inputs.json": "837e7b018bc658c583c042e07546fa56841e1f5fcf85441ecbe9b52cc08c5af0",
+    "paper/analysis/census.json": "9b9e725e3f04436102ad33329bff41d7978d237fbeef03c1c7aeb075e445cde6",
+    "atlas/catalogue.json": "0c4adb26450536ef471b9c451a918988802b9cab919802eaa8048e584dc89e50",
+    "atlas/literature_links.json": "19162de51dbbb22ede5c49f73df1e4eb88eae96663ca8ade0a0e861825c204a0",
+    "data/manifest-6f2c47a490f896a129aadfce5de86c81c13dbc59e88515276c673796d31b3ecc.json": "6f2c47a490f896a129aadfce5de86c81c13dbc59e88515276c673796d31b3ecc",
+    "data/blobs/5db233ff914945d087009a5bad381104f7970c6bfa98508bf2ab4cbbf94241db.json": "5db233ff914945d087009a5bad381104f7970c6bfa98508bf2ab4cbbf94241db",
+    "data/blobs/55ce66c4423bf325a4a3ce76b1bf24191dd8d39d7ee032ee6092cdcb7d9b8986.json": "55ce66c4423bf325a4a3ce76b1bf24191dd8d39d7ee032ee6092cdcb7d9b8986",
+    "atlas-map.js": "6387875376ece6b6f27920572587b47f71b022fd22a2c99a8432eba693915522",
+    "field-catalogue.css": "fe56cb380521a1b51f4faf284bb6341ea2a7ebaad1996d30063ff20776b7a3fb",
+    "data/blobs/e2d8bd3ad15efac85a8e8be0c0e3a1ba855cd4fb905d06d07d7cd0110cc9660d.json": "e2d8bd3ad15efac85a8e8be0c0e3a1ba855cd4fb905d06d07d7cd0110cc9660d",
+    "data/blobs/3a686293411b594b036ffc843151031c73b5d3116446648f40cef1fc12b9f21f.json": "3a686293411b594b036ffc843151031c73b5d3116446648f40cef1fc12b9f21f",
+    "paper/analysis/data/atlas_map_inputs.json.gz": "00224e88fbde72c2aa7f8a69b0f00e622971a082eb421c0bb8f2050bd4713255",
+    "atlas/topic-metadata.json.gz": "bb26403c26e001657347256dbe55c39b50a14603908388cb1c0a1de042556362",
+    "paper/analysis/data/topic-keywords.json": "0678f300b5682eca8493edebb97ca79ec7033c89f9acf6a24ee982931b3103c8"
+  },
+  "problem_ids": [
+    "cosmological_constant",
+    "dark_matter",
+    "flavor_patterns",
+    "gauge_structure",
+    "higgs_hierarchy",
+    "matter_antimatter_asymmetry",
+    "matter_representations",
+    "neutrino_masses",
+    "quantum_gravity",
+    "strong_cp",
+    "three_generations",
+    "ultraviolet_completion",
+    "unification"
+  ],
+  "problem_count": 13,
+  "linked_papers": 31307,
+  "model_entries": 11688,
+  "paper_links": 62595,
+  "assessed_models": 11688,
+  "unassessed_models": 0,
+  "models_per_paper_histogram": {
+    "1": 20197,
+    "2": 5484,
+    "3": 2184,
+    "4": 1187,
+    "5": 639,
+    "6": 419,
+    "7": 301,
+    "8": 182,
+    "9": 116,
+    "10": 121,
+    "11": 82,
+    "12": 69,
+    "13": 56,
+    "14": 38,
+    "15": 28,
+    "16": 27,
+    "17": 17,
+    "18": 17,
+    "19": 18,
+    "20": 13,
+    "21": 11,
+    "22": 14,
+    "23": 8,
+    "24": 8,
+    "25": 6,
+    "26": 6,
+    "27": 5,
+    "28": 6,
+    "29": 5,
+    "30": 4,
+    "31": 4,
+    "32": 5,
+    "34": 3,
+    "35": 3,
+    "36": 2,
+    "38": 1,
+    "41": 1,
+    "42": 1,
+    "43": 1,
+    "44": 1,
+    "45": 2,
+    "47": 1,
+    "48": 4,
+    "49": 1,
+    "55": 1,
+    "57": 1,
+    "62": 1,
+    "64": 2,
+    "70": 1,
+    "74": 1,
+    "82": 1,
+    "99": 1
+  },
+  "papers_per_model_histogram": {
+    "1": 8729,
+    "2": 1326,
+    "3": 477,
+    "4": 287,
+    "5": 154,
+    "6": 105,
+    "7": 77,
+    "8": 55,
+    "9": 36,
+    "10": 33,
+    "11": 20,
+    "12": 43,
+    "13": 19,
+    "14": 18,
+    "15": 21,
+    "16": 17,
+    "17": 9,
+    "18": 10,
+    "19": 10,
+    "20": 11,
+    "21": 8,
+    "22": 8,
+    "23": 5,
+    "24": 2,
+    "25": 8,
+    "26": 4,
+    "27": 5,
+    "28": 9,
+    "29": 9,
+    "30": 3,
+    "31": 6,
+    "32": 2,
+    "33": 4,
+    "34": 6,
+    "35": 3,
+    "36": 4,
+    "37": 8,
+    "38": 3,
+    "39": 1,
+    "40": 3,
+    "41": 3,
+    "42": 3,
+    "43": 1,
+    "44": 2,
+    "46": 3,
+    "47": 1,
+    "48": 4,
+    "49": 5,
+    "50": 1,
+    "51": 2,
+    "53": 1,
+    "54": 1,
+    "55": 3,
+    "56": 2,
+    "57": 5,
+    "58": 1,
+    "59": 3,
+    "61": 2,
+    "62": 2,
+    "63": 1,
+    "64": 2,
+    "65": 1,
+    "66": 1,
+    "67": 1,
+    "68": 2,
+    "70": 1,
+    "72": 1,
+    "73": 2,
+    "74": 1,
+    "76": 1,
+    "77": 1,
+    "78": 2,
+    "79": 1,
+    "81": 1,
+    "84": 1,
+    "85": 1,
+    "86": 1,
+    "88": 1,
+    "89": 2,
+    "91": 1,
+    "93": 1,
+    "95": 1,
+    "97": 1,
+    "98": 1,
+    "102": 1,
+    "104": 1,
+    "110": 1,
+    "111": 1,
+    "112": 2,
+    "116": 1,
+    "118": 1,
+    "128": 1,
+    "131": 1,
+    "143": 1,
+    "149": 1,
+    "150": 1,
+    "154": 1,
+    "157": 1,
+    "162": 1,
+    "164": 2,
+    "169": 2,
+    "170": 1,
+    "180": 1,
+    "181": 1,
+    "185": 1,
+    "187": 1,
+    "196": 1,
+    "199": 1,
+    "204": 1,
+    "205": 1,
+    "214": 1,
+    "222": 2,
+    "225": 1,
+    "238": 1,
+    "251": 1,
+    "271": 1,
+    "277": 1,
+    "279": 1,
+    "280": 1,
+    "302": 1,
+    "310": 1,
+    "347": 1,
+    "383": 1,
+    "384": 1,
+    "620": 1,
+    "729": 1,
+    "775": 1,
+    "857": 1,
+    "967": 1,
+    "1262": 1,
+    "1841": 1,
+    "1909": 1,
+    "2748": 1,
+    "3863": 1,
+    "11221": 1
+  },
+  "maximum_models_per_paper": 99,
+  "most_models_papers": [
+    {
+      "paper_id": "arxiv-1702-06417v3",
+      "arxiv": "1702.06417v3",
+      "title": "Unification with Vector-like fermions and signals at LHC",
+      "models": 99
+    }
+  ],
+  "maximum_papers_per_model": 11221,
+  "most_papers_models": [
+    {
+      "id": "mssm-matter",
+      "name": "MSSM"
+    }
+  ],
+  "problems_histogram": {
+    "0": 2469,
+    "1": 3785,
+    "2": 2833,
+    "3": 1444,
+    "4": 569,
+    "5": 270,
+    "6": 131,
+    "7": 66,
+    "8": 32,
+    "9": 26,
+    "10": 27,
+    "11": 13,
+    "12": 12,
+    "13": 11
+  },
+  "maximum_problems_per_model": 13,
+  "most_problems_models": [
+    {
+      "id": "real-singlet-z2",
+      "name": "Real singlet extension"
+    },
+    {
+      "id": "sm-hidden-weyl-fermion-eft",
+      "name": "Standard Model with one hidden Weyl fermion (EFT)"
+    },
+    {
+      "id": "two-higgs-doublets",
+      "name": "Two-Higgs-doublet model"
+    },
+    {
+      "id": "dfsz-matter",
+      "name": "DFSZ source Higgs orientation"
+    },
+    {
+      "id": "sm-complex-scalar-triplet",
+      "name": "Minimal type II seesaw"
+    },
+    {
+      "id": "numsm",
+      "name": "nuMSM"
+    },
+    {
+      "id": "dirac-neutrinos-complex-singlet-decay",
+      "name": "Dirac-neutrino Standard Model extension with a complex singlet scalar"
+    },
+    {
+      "id": "mssm-matter",
+      "name": "MSSM"
+    },
+    {
+      "id": "mssm-three-singlet-neutrino-superfields",
+      "name": "MSSM with three singlet neutrino chiral multiplets (above M)"
+    },
+    {
+      "id": "sm-gauged-bl-three-neutrinos",
+      "name": "Gauged B-L with three right-handed neutrinos"
+    },
+    {
+      "id": "minimal-supersymmetric-su5",
+      "name": "Minimal supersymmetric SU(5)"
+    }
+  ],
+  "mechanism_ids": [
+    "affleck_dine",
+    "ars",
+    "asymmetric_dark_matter",
+    "coannihilation",
+    "coleman_weinberg",
+    "dimensional_transmutation",
+    "dynamical_symmetry_breaking",
+    "electroweak_baryogenesis",
+    "freeze_in",
+    "froggatt_nielsen",
+    "gim",
+    "giudice_masiero",
+    "gut_baryogenesis",
+    "higgs_beh",
+    "inverse_seesaw",
+    "kobayashi_maskawa",
+    "leptogenesis",
+    "linear_seesaw",
+    "little_higgs",
+    "misalignment",
+    "msw",
+    "nelson_barr",
+    "peccei_quinn",
+    "radiative_neutrino_mass",
+    "relaxion",
+    "stueckelberg",
+    "thermal_freeze_out",
+    "twin_higgs",
+    "type_i_seesaw",
+    "type_ii_seesaw",
+    "type_iii_seesaw"
+  ],
+  "mechanism_count": 31,
+  "mechanism_assessed_models": 11688,
+  "mechanism_unassessed_models": 0,
+  "mechanisms_histogram": {
+    "0": 7603,
+    "1": 2914,
+    "2": 675,
+    "3": 226,
+    "4": 90,
+    "5": 45,
+    "6": 32,
+    "7": 21,
+    "8": 14,
+    "9": 11,
+    "10": 15,
+    "11": 6,
+    "12": 6,
+    "13": 5,
+    "14": 5,
+    "16": 3,
+    "17": 2,
+    "18": 2,
+    "19": 2,
+    "21": 2,
+    "23": 2,
+    "24": 2,
+    "26": 1,
+    "27": 2,
+    "28": 1,
+    "29": 1
+  },
+  "maximum_mechanisms_per_model": 29,
+  "most_mechanisms_models": [
+    {
+      "id": "mssm-matter",
+      "name": "MSSM"
+    }
+  ],
+  "definition": "Distinct topics matched in available titles and abstracts of linked papers. All entries are counted; missing abstracts can reduce counts.",
+  "topic_method": "title-abstract-keywords-1",
+  "topic_summary": {
+    "completePapers": 29809,
+    "entryTopicLinks": 6929,
+    "linkedPapers": 31307,
+    "matchedEntries": 4085
+  },
+  "complete_metadata_models": 11057
+}

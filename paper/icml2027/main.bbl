@@ -1,4 +1,4 @@
-\begin{thebibliography}{19}
+\begin{thebibliography}{26}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -20,10 +20,24 @@ Allanach, B.~C., Davighi, J., and Melville, S.
 \newblock {An Anomaly-free Atlas: charting the space of flavour-dependent gauged $U(1)$ extensions of the Standard Model}, 2018.
 \newblock URL \url{https://arxiv.org/abs/1812.04602v5}.
 
+\bibitem[Allanach et~al.(2021)Allanach, Gripaios, and Tooby-Smith]{SemisimpleExtensions}
+Allanach, B.~C., Gripaios, B., and Tooby-Smith, J.
+\newblock Semisimple extensions of the {Standard Model} gauge algebra.
+\newblock \emph{Phys. Rev. D}, 104:\penalty0 035035, 2021.
+\newblock \doi{10.1103/PhysRevD.104.035035}.
+\newblock URL \url{https://arxiv.org/abs/2104.14555}.
+
 \bibitem[Alloul et~al.(2013)Alloul, Christensen, Degrande, Duhr, and Fuks]{FeynRules}
 Alloul, A., Christensen, N.~D., Degrande, C., Duhr, C., and Fuks, B.
 \newblock {FeynRules 2.0---A complete toolbox for tree-level phenomenology}, 2013.
 \newblock URL \url{https://arxiv.org/abs/1310.1921}.
+
+\bibitem[{ATLAS Collaboration}(2015)]{ATLASpMSSMRun1}
+{ATLAS Collaboration}.
+\newblock {Summary of the ATLAS experiment's sensitivity to supersymmetry after LHC Run 1 -- interpreted in the phenomenological MSSM}.
+\newblock \emph{JHEP}, 10:\penalty0 134, 2015.
+\newblock \doi{10.1007/JHEP10(2015)134}.
+\newblock URL \url{https://arxiv.org/abs/1508.06608}.
 
 \bibitem[{ATLAS Collaboration}(2024)]{ATLASpMSSM}
 {ATLAS Collaboration}.
@@ -31,20 +45,64 @@ Alloul, A., Christensen, N.~D., Degrande, C., Duhr, C., and Fuks, B.
 \newblock \emph{JHEP}, 05:\penalty0 106, 2024.
 \newblock URL \url{https://arxiv.org/abs/2402.01392}.
 
+\bibitem[Baretz et~al.(2026)Baretz, Fieg, Ganesh, Ghosh, Knapp-P{\'e}rez, Rudolph, and Whiteson]{AMBer}
+Baretz, J.~B., Fieg, M., Ganesh, V., Ghosh, A., Knapp-P{\'e}rez, V., Rudolph, J., and Whiteson, D.
+\newblock Towards {AI}-assisted neutrino flavor theory design.
+\newblock \emph{Communications Physics}, 9:\penalty0 227, 2026.
+\newblock \doi{10.1038/s42005-026-02627-2}.
+\newblock URL \url{https://arxiv.org/abs/2506.08080}.
+
+\bibitem[Batra et~al.(2006)Batra, Dobrescu, and Spivak]{BatraDobrescuSpivak2006}
+Batra, P., Dobrescu, B.~A., and Spivak, D.
+\newblock {Anomaly-Free Sets of Fermions}.
+\newblock \emph{J. Math. Phys.}, 47:\penalty0 082301, 2006.
+\newblock \doi{10.1063/1.2222081}.
+\newblock URL \url{https://arxiv.org/abs/hep-ph/0510181}.
+
+\bibitem[Bhattacherjee et~al.(2018)Bhattacherjee, Byakti, Kushwaha, and Vempati]{BhattacherjeeVectorLikeUnification}
+Bhattacherjee, B., Byakti, P., Kushwaha, A., and Vempati, S.~K.
+\newblock Unification with vector-like fermions and signals at {LHC}.
+\newblock \emph{JHEP}, 05:\penalty0 090, 2018.
+\newblock \doi{10.1007/JHEP05(2018)090}.
+\newblock URL \url{https://arxiv.org/abs/1702.06417v3}.
+
 \bibitem[Bilal(2008)]{BilalAnomalies}
 Bilal, A.
 \newblock {Lectures on Anomalies}, 2008.
 \newblock URL \url{https://arxiv.org/abs/0802.0634}.
 
-\bibitem[{BSM Benchmark project}({n.d.})]{BSMBenchmark}
-{BSM Benchmark project}, {n.d.}
-\newblock URL \url{https://github.com/bastoscostadavi/bsm-benchmark}.
-\newblock Accessed 9 November 2026.
+\bibitem[Brehmer et~al.(2018)Brehmer, Cranmer, Louppe, and Pavez]{LikelihoodML}
+Brehmer, J., Cranmer, K., Louppe, G., and Pavez, J.
+\newblock Constraining effective field theories with machine learning.
+\newblock \emph{Phys. Rev. Lett.}, 121:\penalty0 111801, 2018.
+\newblock \doi{10.1103/PhysRevLett.121.111801}.
+\newblock URL \url{https://arxiv.org/abs/1805.00013}.
 
-\bibitem[Cahill-Rowley et~al.(2013)Cahill-Rowley, Hewett, Ismail, Peskin, and Rizzo]{Snowmass}
-Cahill-Rowley, M.~W., Hewett, J.~L., Ismail, A., Peskin, M.~E., and Rizzo, T.~G.
-\newblock {pMSSM Benchmark Models for Snowmass 2013}, 2013.
-\newblock URL \url{https://arxiv.org/abs/1305.2419}.
+\bibitem[{BSM Atlas}(2026{\natexlab{a}})]{BSMAtlasCensusRelease}
+{BSM Atlas}.
+\newblock {BSM Atlas} data.
+\newblock GitHub release, 2026{\natexlab{a}}.
+\newblock URL \url{https://github.com/bastoscostadavi/bsm-atlas/releases/tag/atlas-0c4adb264505-19162de5-gauge-matter-26-entry-review-ce6c1835b743}.
+\newblock Catalogue snapshot used for the 15 December 2026 census.
+
+\bibitem[{BSM Atlas}(2026{\natexlab{b}})]{BSMAtlasWebsite}
+{BSM Atlas}.
+\newblock {BSM Atlas}: Gauge algebras and matter, 2026{\natexlab{b}}.
+\newblock URL \url{https://bsm-atlas.org/}.
+\newblock Accessed 15 December 2026.
+
+\bibitem[{BSM Benchmark project}(2026)]{BSMBenchmark}
+{BSM Benchmark project}.
+\newblock {BSM Benchmark}, 2026.
+\newblock URL \url{https://github.com/bastoscostadavi/bsm-benchmark}.
+\newblock Public benchmark results, 1 December 2026.
+
+\bibitem[Caron et~al.(2017)Caron, Kim, Rolbiecki, {Ruiz de Austri}, and Stienen]{SUSYAI}
+Caron, S., Kim, J.~S., Rolbiecki, K., {Ruiz de Austri}, R., and Stienen, B.
+\newblock {The BSM-AI project: SUSY-AI -- generalizing LHC limits on supersymmetry with machine learning}.
+\newblock \emph{Eur. Phys. J. C}, 77:\penalty0 257, 2017.
+\newblock \doi{10.1140/epjc/s10052-017-4814-9}.
+\newblock URL \url{https://arxiv.org/abs/1605.02797}.
 
 \bibitem[Costa(2020)]{Costa2020Um}
 Costa, D.~B.
@@ -64,43 +122,42 @@ Costa, D.~B., Dobrescu, B.~A., and Fox, P.~J.
 \newblock \emph{Phys. Rev. D}, 101:\penalty0 095032, 2020.
 \newblock URL \url{https://arxiv.org/abs/2001.11991}.
 
+\bibitem[Ethier et~al.(2021)Ethier, Magni, Maltoni, Mantani, Nocera, Rojo, Slade, Vryonidou, and Zhang]{SMEFiTCombined}
+Ethier, J.~J., Magni, G., Maltoni, F., Mantani, L., Nocera, E.~R., Rojo, J., Slade, E., Vryonidou, E., and Zhang, C.
+\newblock Combined {SMEFT} interpretation of {Higgs}, diboson, and top quark data from the {LHC}.
+\newblock \emph{JHEP}, 11:\penalty0 089, 2021.
+\newblock \doi{10.1007/JHEP11(2021)089}.
+\newblock URL \url{https://arxiv.org/abs/2105.00006}.
+
 \bibitem[Fonseca(2017)]{Sym2Int}
 Fonseca, R.~M.
 \newblock {The Sym2Int program: going from symmetries to interactions}, 2017.
 \newblock URL \url{https://arxiv.org/abs/1703.05221}.
 
-\bibitem[{GAMBIT Collaboration} et~al.(2017){GAMBIT Collaboration}, Athron, et~al.]{GAMBIT}
-{GAMBIT Collaboration}, Athron, P., et~al.
-\newblock {GAMBIT: The Global and Modular Beyond-the-Standard-Model Inference Tool}, 2017.
-\newblock URL \url{https://arxiv.org/abs/1705.07908}.
-
-\bibitem[Grinstein et~al.(2011)Grinstein, Kagan, Trott, and Zupan]{FlavorSymmetricSectors}
-Grinstein, B., Kagan, A.~L., Trott, M., and Zupan, J.
-\newblock {Flavor Symmetric Sectors and Collider Physics}, 2011.
-\newblock URL \url{https://arxiv.org/abs/1108.4027v1}.
-
 \bibitem[{High Energy Physics Model Database}({n.d.})]{HEPMDB}
-{High Energy Physics Model Database}, {n.d.}
+{High Energy Physics Model Database}.
+\newblock {High Energy Physics Model Database (HEPMDB)}, {n.d.}
 \newblock URL \url{https://hepmdb.soton.ac.uk/}.
 \newblock Accessed 22 October 2026.
 
-\bibitem[Lee et~al.(2019)Lee, Lee, Kim, Kosiorek, Choi, and Teh]{SetTransformer}
-Lee, J., Lee, Y., Kim, J., Kosiorek, A.~R., Choi, S., and Teh, Y.~W.
-\newblock {Set Transformer: A Framework for Attention-based Permutation-Invariant Neural Networks}.
-\newblock In \emph{Proceedings of the 36th International Conference on Machine Learning}, volume~97 of \emph{PMLR}, pp.\  3744--3753, 2019.
-\newblock URL \url{https://arxiv.org/abs/1810.00825}.
+\bibitem[Maldacena(2016)]{MaldacenaBeauty}
+Maldacena, J.
+\newblock {The symmetry and simplicity of the laws of physics and the Higgs boson}.
+\newblock \emph{Eur. J. Phys.}, 37\penalty0 (1):\penalty0 015802, 2016.
+\newblock \doi{10.1088/0143-0807/37/1/015802}.
+\newblock URL \url{https://arxiv.org/abs/1410.6753}.
 
-\bibitem[Staub(2013)]{SARAH}
-Staub, F.
-\newblock {SARAH 4: A tool for (not only SUSY) model builders}, 2013.
-\newblock URL \url{https://arxiv.org/abs/1309.7223}.
+\bibitem[Martin(1997)]{SUSYPrimer}
+Martin, S.~P.
+\newblock {A Supersymmetry Primer}, 1997.
+\newblock URL \url{https://arxiv.org/abs/hep-ph/9709356}.
 
-\bibitem[{U.S. National Science Foundation}(2026)]{NSFAIDatasets}
-{U.S. National Science Foundation}.
-\newblock {Unlocking Dataset Value for AI-Enabled Scientific Discovery (AI Datasets)}.
-\newblock Program Solicitation NSF 26-512, 2026.
-\newblock URL \url{https://www.nsf.gov/funding/opportunities/ai-datasets-unlocking-dataset-value-ai-enabled-scientific-discovery/nsf26-512/solicitation}.
-\newblock Accessed 22 October 2026.
+\bibitem[Wojcik et~al.(2025)Wojcik, Eu, and Everett]{GraphBSMSearch}
+Wojcik, G.~N., Eu, S.~T., and Everett, L.~L.
+\newblock Graph reinforcement learning for exploring model spaces beyond the standard model.
+\newblock \emph{Phys. Rev. D}, 111:\penalty0 035007, 2025.
+\newblock \doi{10.1103/PhysRevD.111.035007}.
+\newblock URL \url{https://arxiv.org/abs/2407.07203}.
 
 \bibitem[Zelko et~al.(2026)Zelko, Bovy, and Koblischke]{DarkMatterFMRegistry}
 Zelko, I.~A., Bovy, J., and Koblischke, N.

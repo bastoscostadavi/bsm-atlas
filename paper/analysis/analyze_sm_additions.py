@@ -171,7 +171,7 @@ def analyze(source):
                 'full_MSSM_contained':contains(rows,mssm),
                 'scalar_additions':'; '.join(str(n)+' x S '+gauge_text(k) for k,n in sorted(S.items(),key=lambda x:str(x[0]))),
                 'fermion_additions':'; '.join(str(n)+' x '+kind+' '+gauge_text(k) for kind,k,n in blocks),
-                'url':'https://davibc.com/bsm-atlas/#entry/'+e['id']}
+                'url':'http://bsm-atlas.org/#entry/'+e['id']}
         rows_out.append(record)
         if not is_ordinary:continue
         ordinary.append(record)

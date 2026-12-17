@@ -52,3 +52,11 @@ paper/**/*.fls
 paper/**/*.fdb_latexmk
 paper/**/*.out
 paper/**/*.synctex.gz
+paper/**/*.nav
+paper/**/*.snm
+paper/**/*.toc
+paper/icml2027/main.pdf
+
+# Local submission bundles.
+paper/*-arxiv.zip
+paper/archive/*-arxiv-*.tar.gz

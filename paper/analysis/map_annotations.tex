@@ -1,0 +1,41 @@
+\documentclass[tikz,border=0pt]{standalone}
+\pdfminorversion=7
+\usepackage{amsfonts,mathptmx,helvet}
+\definecolor{labelink}{HTML}{162D48}
+\definecolor{connector}{HTML}{415A72}
+\definecolor{secondary}{HTML}{455667}
+\newcommand{\su}{\mathfrak{su}}
+\newcommand{\so}{\mathfrak{so}}
+\newcommand{\uone}{\mathfrak{u}(1)}
+\begin{document}
+\begin{tikzpicture}[x=.4pt,y=-.4pt,every node/.style={inner sep=0pt,outer sep=0pt},
+ leader/.style={draw=connector,line width=.41pt,line cap=round,line join=round,preaction={draw=white,line width=1.13pt}},
+ item/.style={font=\fontsize{8.8}{9}\selectfont,text=labelink},
+ sub/.style={font=\fontsize{7.2}{8}\selectfont,text=secondary},
+ main/.style={font=\fontsize{10.5}{11}\selectfont\bfseries,text=labelink}]
+\node[anchor=north west] at (0,0) {\includegraphics[width=480pt]{atlas_map.pdf}};
+\input{anchors.tex}
+\newcommand{\pin}[1]{\filldraw[draw=white,fill=connector,line width=.42pt] (#1) circle[radius=1.27pt];}
+\newcommand{\lefttag}[6]{
+  \draw[leader] (#1) -- (#2,#3) -- (#4,#3);\pin{#1}
+  \node[item,anchor=east] at (#4-9,#3-9) {#5};
+  \node[sub,anchor=east] at (#4-9,#3+14) {#6};}
+\newcommand{\righttag}[6]{
+  \draw[leader] (#1) -- (#2,#3) -- (#4,#3);\pin{#1}
+  \node[item,anchor=west] at (#4+9,#3-9) {#5};
+  \node[sub,anchor=west] at (#4+9,#3+14) {#6};}
+\node[main] at (296,280) {\theoryCount};
+\node[sub] at (296,307) {theories};
+\node[main] at (904,280) {\spectraCount};
+\node[sub] at (904,307) {spectra};
+\lefttag{leftSO}{140}{123}{121}{$\so(10)$}{\leftSOCount\ theories}
+\lefttag{leftSU}{129}{225}{113}{$\su(5)$}{\leftSUCount\ theories}
+\lefttag{Extra}{193}{485}{158}{SM $+\,\uone$}{\ExtraCount\ theories}
+\righttag{SM}{499}{190}{520}{SM algebra}{\SMCount\ theories}
+\righttag{MSSM}{553}{463}{570}{MSSM}{\MSSMCount\ papers}
+\lefttag{rightSO}{785}{119}{757}{$\so(10)$}{\rightSOCount\ theories}
+\lefttag{rightSU}{767}{275}{746}{$\su(5)$}{\rightSUCount\ theories}
+\righttag{NonAbelian}{1045}{403}{1060}{$\su(3)\oplus\su(2)$}{\NonAbelianCount\ theories}
+\righttag{Largest}{1023}{114}{1039}{\LargestCount\ theories}{one spectrum}
+\end{tikzpicture}
+\end{document}
