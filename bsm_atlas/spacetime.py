@@ -1,5 +1,6 @@
 """Four-dimensional spacetime assignments and exact supermultiplet checks."""
 from collections import Counter
+from copy import deepcopy
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -213,14 +214,22 @@ def review_records(root):
 
 
 def public_catalogue(source, root):
-    """Publish only inventories with a concrete four-dimensional assignment."""
+    """Publish inventories with concrete 4D spacetime and normalized charge signs."""
+    from .catalogue_identity import orient_charge_columns
+    from .completion_provenance import with_completion_defaults
     papers = {paper['id']: paper for paper in source['papers']}
     reviews = review_records(root)
     entries = []
     for entry in source['entries']:
         assignment = audit(entry, papers, reviews.get(entry['id']))
         if assignment['algebra'] is not None:
-            entries.append({**entry, 'spacetime': {
+            spec = entry['specification']
+            if spec['schema_version'] == 'field-content-2':
+                # Check the saved evidence against exact source bytes before
+                # choosing the display orientation.
+                spec = deepcopy(spec)
+                orient_charge_columns(spec)
+            entries.append({**with_completion_defaults(entry), 'specification': spec, 'spacetime': {
                 key: assignment[key] for key in ('algebra', 'N') if key in assignment}})
     return {**source, 'entries': entries}
 

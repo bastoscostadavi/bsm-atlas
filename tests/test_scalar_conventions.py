@@ -9,7 +9,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 from bsm_atlas.scalar_conventions import dual_weight, representation_type, real_scalar
+from bsm_atlas.catalogue import prepare, validate
 from bsm_atlas.catalogue_identity import canonicalize, normalize_spec, IncompleteContent
+from bsm_atlas.spacetime import public_catalogue
 from bsm_atlas.field_conventions import weyl_dimension
 
 def single(family='A', weight=(0,), charge=0, reality='complex', copies=1):
@@ -75,6 +77,50 @@ class ScalarModules(unittest.TestCase):
         for s in [a,b]:
             s['matter'][0]['lorentz']['irreps']=[['1/2','0']];s['matter'][0]['reality']='none'
         self.assertNotEqual(fp(a),fp(b))
+
+    def test_primitive_charge_signs_and_scalar_representatives(self):
+        source = single(weight=(1, 0), charge='1/3', reality='real_module')
+        source['gauge_factors'] += [{'id': 'x', 'family': 'U1', 'rank': 1},
+                                    {'id': 'zero', 'family': 'U1', 'rank': 1}]
+        scalar = source['matter'][0]
+        scalar['gauge_representations'].update(x={'charge': '-4'}, zero={'charge': '0'})
+        fermion = deepcopy(scalar)
+        fermion['lorentz']['irreps'] = [['1/2', '0']]
+        fermion['reality'] = 'none'
+        fermion['gauge_representations'].update(q={'charge': '-2/3'}, x={'charge': '2'})
+        source['matter'].append(fermion)
+        report = prepare(source)
+        signed = report['normalized_entry']
+        self.assertEqual([item['generator_orientation'] for item in report['transformations']],
+                         ['reversed', 'reversed', 'retained'])
+        self.assertEqual([item['positive_source_scale'] for item in report['transformations']],
+                         ['3', '1/2', None])
+        self.assertEqual([[row['gauge_representations'][key]['charge'] for key in ('q', 'x', 'zero')]
+                          for row in signed['matter']], [['-1', '2', '0'], ['2', '-1', '0']])
+        self.assertEqual(signed['matter'][0]['gauge_representations']['g']['dynkin'], [1, 0])
+        self.assertEqual(normalize_spec(signed), signed)
+        self.assertEqual(fp(source), fp(signed))
+
+    def test_tied_maximum_and_legacy_publication(self):
+        legacy = single(charge='-1', reality='real_module')
+        fermion = deepcopy(legacy['matter'][0])
+        fermion['lorentz']['irreps'] = [['1/2', '0']]
+        fermion['reality'] = 'none'
+        fermion['gauge_representations']['q']['charge'] = '1'
+        legacy['matter'].append(fermion)
+        entry = {'id': 'example', 'name': 'Example', 'specification': legacy,
+                 'references': [{'paper_id': 'p'}], 'spacetime': {'algebra': 'Poincaré'}}
+        data = {'schema_version': 'bsm-atlas-1',
+                'papers': [{'id': 'p', 'arxiv': '1234.5678v1', 'title': 'Example', 'authors': 'A. Author'}],
+                'entries': [entry]}
+        signed = public_catalogue(validate(data), ROOT)['entries'][0]['specification']
+        self.assertEqual(signed, normalize_spec(legacy))
+        self.assertEqual(signed['matter'][0]['gauge_representations']['q']['charge'], '1')
+        self.assertEqual(legacy['matter'][0]['gauge_representations']['q']['charge'], '-1')
+        reordered = deepcopy(signed)
+        reordered['matter'].reverse()
+        self.assertEqual(fp(reordered), fp(legacy))
+        self.assertEqual(fp(signed), fp(legacy))
 
     def test_factor_order_sign_scaling_and_higher_dimension(self):
         a=single(weight=(1,),charge=-2);b=deepcopy(a)

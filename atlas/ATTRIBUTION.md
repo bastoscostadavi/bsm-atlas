@@ -1,15 +1,15 @@
-# Entry authors
+# Theory authors
 
-Each entry credits the authors of its oldest associated paper. The source of
-truth is the entry’s `references` and the corresponding `papers` bibliography
+Each theory credits the authors of its oldest associated paper. The source of
+truth is the theory’s `references` and the corresponding `papers` bibliography
 in `catalogue.json`. This is bibliographic credit, not a separate claim of
 exhaustive historical priority.
 
 Earlier constructions established during source investigation are ordinary
-entry–paper associations. Background or inaccessible references are not added
-without support for the entry. A compact `inventory_witness` on a corrected
+theory–paper associations. Background or inaccessible references are not added
+without support for the theory. A compact `inventory_witness` on a corrected
 reference records the matching inventory fingerprint and assessor; it contains
-no model commentary. Current source exclusions still take precedence.
+no theory commentary. Current source exclusions still take precedence.
 
 Publications without a pinned arXiv version have an empty `arxiv`, an HTTPS
 `url`, a `date` and `date_precision`. This includes historical journal papers.
@@ -21,7 +21,7 @@ inferred.
 The generated `author_credit` contains only `paper_id`, `authors`, `date`,
 `date_precision`, `title` and `url`. Normalized `authors` and `entry_authors`
 exports contain only literature authors. There is one author record per normalized
-recorded name, shared across papers, and one link per author–entry pair. Unicode
+recorded name, shared across papers, and one link per author–theory pair. Unicode
 and whitespace are normalized; initials, spelling variants and homonyms are not
 resolved automatically. The source paper is evidence on the link, not part of
 the author identity. Existing public author profile URLs remain stable.
@@ -37,14 +37,14 @@ There are no legacy `entry_attributions`, `entry_attribution_reviews` or
 Atlas contributors are excluded from these two tables and the Authors page.
 Immutable `entry.contributions` events and the SQLite `entry_contributions`
 table separately record who proposed, added or reviewed an atlas record. An AI
-event stores its provider, exact model, action timestamp and recording timestamp.
+event stores its provider, exact theory, action timestamp and recording timestamp.
 New measured harvesting calls record this automatically. Missing historical
 actors or times are left unknown, never inferred from a paper's date.
 
-The Authors page counts distinct atlas entries only. Each entry displays the
+The Authors page counts distinct atlas theories only. Each theory displays the
 authors, paper date and source link once. There are no
-model-assessment paragraphs, review-status labels or origin-trail panels.
-The entry CSV exposes `authors`, `author_paper_id`, `paper_date`,
+theory-assessment paragraphs, review-status labels or origin-trail panels.
+The theory CSV exposes `authors`, `author_paper_id`, `paper_date`,
 `paper_date_precision` and `paper_url`.
 
 The author-run Luna/Terra commentary, raw responses, receipts, source caches

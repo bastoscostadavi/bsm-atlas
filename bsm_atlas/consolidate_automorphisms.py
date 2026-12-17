@@ -80,10 +80,11 @@ def remap_sidecar(value,mapping):
     return result
 
 
-def consolidate(data,plan):
+def consolidate(data,plan,*,rebind=rebind_reference,check_pair=None):
     """Pure in-memory consolidation with reference and old-URL preservation."""
     data=deepcopy(data);entries={e['id']:e for e in data['entries']}
     idmap={};fpmap={};merged=[]
+    papers={p['id']:p for p in data['papers']}
     before_links={(e['id'],r['paper_id']) for e in data['entries'] for r in e['references']}
     old_names={key for e in data['entries'] for key in [e['id'],*[a['id'] for a in e.get('aliases',[])]]}
     for group in plan['groups']:
@@ -94,15 +95,23 @@ def consolidate(data,plan):
                 raise ValueError('Audit no longer matches the entry: '+row['id'])
         for row in group[1:]:
             old=entries[row['id']];candidate=deepcopy(old)
-            candidate['references']=[rebind_reference(ref,old['specification'],target['specification'])
+            if check_pair is not None:
+                check_pair(old,target)
+            candidate['references']=[rebind(ref,old['specification'],target['specification'])
                                      for ref in old['references']]
             candidate['specification']=deepcopy(target['specification']);refresh_flag(candidate)
-            data['entries']=[e for e in data['entries'] if e['id']!=old['id']]
-            data,saved=ingest(data,candidate,_fingerprints={target_fp:target})
-            assert saved==target['id']
+            # The normal intake merges evidence into the same survivor object.
+            # Only papers actually referenced by the candidate are needed for
+            # its validation; the full catalogue is validated before writing.
+            local={'schema_version':data['schema_version'],'entries':[target],
+                   'papers':[papers[ref['paper_id']] for ref in candidate['references']]}
+            _,saved=ingest(local,candidate,_fingerprints={target_fp:target})
+            if saved!=target['id']:
+                raise ValueError('Consolidation did not reuse the intended theory')
             idmap[old['id']]=target['id'];fpmap[row['fingerprint']]=target_fp
             merged.append({'removed_id':old['id'],'retained_id':target['id'],
                            'old_fingerprint':row['fingerprint'],'retained_fingerprint':target_fp})
+    data['entries']=[e for e in data['entries'] if e['id'] not in idmap]
     after_links={(e['id'],r['paper_id']) for e in data['entries'] for r in e['references']}
     if {(idmap.get(e,e),p) for e,p in before_links} != after_links:
         raise ValueError('Consolidation changed the paper-reference membership')
@@ -116,7 +125,8 @@ def consolidate(data,plan):
     return data,{**idmap,**fpmap},merged
 
 
-def apply(plan,source=SOURCE,report=None,backup=None):
+def apply(plan,source=SOURCE,report=None,backup=None,*,consolidator=consolidate,
+          remap_store=None,policy=None):
     source=Path(source)
     report=Path(report or ROOT/'atlas/reviews/2026-11-30-gauge-automorphisms.json')
     backup=Path(backup or ROOT/'output/gauge-automorphism-consolidation-20261130/backups')
@@ -126,7 +136,7 @@ def apply(plan,source=SOURCE,report=None,backup=None):
             raise ValueError('Catalogue changed since the audit; run a fresh audit')
         if report.exists():
             raise ValueError('Refusing to overwrite an earlier consolidation report')
-        data,mapping,merges=consolidate(json.loads(raw),plan)
+        data,mapping,merges=consolidator(json.loads(raw),plan)
         if not merges:
             return {'before':len(data['entries']),'after':len(data['entries']),
                     'merged_entries':0,'merges':[]}
@@ -138,7 +148,8 @@ def apply(plan,source=SOURCE,report=None,backup=None):
             path=source.with_name(name)
             if not path.exists():
                 continue
-            original=path.read_bytes();old=json.loads(original);new=remap_sidecar(old,mapping)
+            original=path.read_bytes();old=json.loads(original)
+            new=remap_store(name,old,mapping) if remap_store else remap_sidecar(old,mapping)
             if new!=old:
                 sidecars[path]=(original,new)
         backup.mkdir(parents=True,exist_ok=False)
@@ -155,7 +166,7 @@ def apply(plan,source=SOURCE,report=None,backup=None):
                 'merged_entries':len(merges),'merges':merges,'original_sha256':hashes,
                 'backup_directory':str(backup.relative_to(ROOT)) if backup.is_relative_to(ROOT) else str(backup),
                 'updated_sidecars':[p.name for p in sidecars],
-                'policy':'Global finite Dynkin-diagram automorphisms on complete inventories; existing coordinate fingerprints retained; numerical/family overlaps unchanged.'}
+                'policy':policy or 'Global finite Dynkin-diagram automorphisms on complete inventories; existing coordinate fingerprints retained; numerical/family overlaps unchanged.'}
         report.parent.mkdir(parents=True,exist_ok=True)
         # A journal plus verified originals makes this multi-file update
         # recoverable if interrupted between individually atomic replacements.

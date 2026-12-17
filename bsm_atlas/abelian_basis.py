@@ -13,7 +13,7 @@ from functools import lru_cache
 import json
 
 from .charge_expressions import parse_charge, parse_constraints
-from .entry_validation import IncompleteContent
+from .entry_validation import IncompleteContent, primitive_charge_scale
 from .gauge_automorphisms import diagram_automorphisms
 from .scalar_conventions import dual_weight, is_scalar
 
@@ -64,6 +64,42 @@ def _extend(basis, size):
     pivots = set(_pivots(basis))
     return list(basis) + [tuple(int(i == j) for j in range(size))
                           for i in range(size) if i not in pivots]
+
+
+@dataclass(frozen=True)
+class ChargePresentation:
+    source_factors: tuple
+    transform: tuple
+
+    def apply(self, charges):
+        return [str(charge) for charge in _apply(tuple(map(Fraction, charges)), self.transform)]
+
+    def metadata(self):
+        return {'sourceFactors': list(self.source_factors),
+                'transform': [[str(value) for value in row] for row in self.transform]}
+
+
+def charge_presentation(spec):
+    """The primitive, signed transpose of rational RREF for ordered matter rows."""
+    factors = tuple(factor['id'] for factor in spec['gauge_factors'] if factor['family'] == 'U1')
+    charges = [tuple(Fraction(row['gauge_representations'][key]['charge']) for key in factors)
+               for row in spec['matter']]
+    # The pivot columns of Q^T select the first independent matter rows.
+    # Sending those rows to the standard units gives RREF(Q^T)^T. Complete
+    # their frame to preserve all generators, including neutral directions.
+    pivot_rows = [charges[i] for i in _pivots(zip(*charges))]
+    change = _inverse(_extend(pivot_rows, len(factors)))
+    reduced = [_apply(row, change) for row in charges]
+    scales = []
+    for column in zip(*reduced):
+        leading = max(column, key=abs)
+        scale = primitive_charge_scale(column) or 1
+        scales.append(-scale if leading < 0 else scale)
+    if not charges:
+        scales = [1] * len(factors)
+    transform = tuple(tuple(value * scale for value, scale in zip(row, scales))
+                      for row in change)
+    return ChargePresentation(factors, transform)
 
 
 def _coarse_weight(factor, weight):

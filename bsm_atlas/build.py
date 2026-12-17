@@ -12,11 +12,11 @@ ROOT=Path(__file__).resolve().parent.parent
 from .catalogue import load, identity, validate
 from .catalogue_identity import normalize_spec
 from .core_projection import attach_layers, spectrum_sort_key
-from .presentation import matrix, compact_baseline
+from .presentation import matrix, compact_baseline, standardize_abelian_display
 from .completion_provenance import display as completion_display
 from .field_conventions import REPRESENTATION_CONVENTION
 from .properties import assess as assess_properties, summary as property_summary
-from .spacetime import declared, public_catalogue, public_catalogue_bytes
+from .spacetime import SUPER, declared, public_catalogue, public_catalogue_bytes
 
 VERSION='gauge-matter-26'
 EXPORT_SCHEMA='bsm-atlas-export-2'
@@ -61,7 +61,8 @@ def main_data(source=None, *, include_properties=True, _specification_cache=None
     templates['F_SM']={**templates['R_SM'],'name':'SM fermions','rows':[r for r in templates['R_SM']['rows'] if r['lorentz']['component']!='S']}
     templates['H_SM']={**templates['R_SM'],'name':'SM Higgs','rows':[r for r in templates['R_SM']['rows'] if r['lorentz']['component']=='S']}
     for entry in entries:
-        compact_baseline(entry['regime'],templates)
+        compact_baseline(entry['regime'], templates, include_mssm=entry['spacetime']['algebra']==SUPER)
+        standardize_abelian_display(entry['specification'], entry['regime'])
     entries.sort(key=lambda entry:spectrum_sort_key(entry['identity']['canonical'])+(entry['id'],))
     paper_entries={p['id']:[] for p in source['papers']}
     for entry in entries:
@@ -201,8 +202,12 @@ def entry_csv(data):
 
 def write_outputs(data,check=False):
     payload=encoded(data)+'\n'
+    from .snapshot import download_links
     catalogue_raw=(ROOT/'atlas/catalogue.json').read_bytes()
-    catalogue=public_catalogue_bytes(catalogue_raw, ROOT)
+    release_links = download_links(ROOT)
+    # Preserve release checksums for the original JSON. Derived exports use
+    # the signed coordinates and explicit evidence defaults from main_data.
+    catalogue = catalogue_raw if release_links else public_catalogue_bytes(catalogue_raw, ROOT)
     outputs={'website/catalogue.json':catalogue,
         'website/field-catalogue.json':payload,
         'website/field-catalogue-data.js':'window.FIELD_CATALOGUE = '+payload.rstrip()+';\n',
@@ -221,20 +226,19 @@ def write_outputs(data,check=False):
     if public_bundle:
         from hashlib import sha256
         from .web_bundle import make_bundle
-        from .snapshot import download_links
+        from .site_downloads import compressed_exports, download_urls
         annotations={}
         for kind,name,variable in [('problems','problem-data.js','ATLAS_PROBLEMS'),('mechanisms','mechanism-data.js','ATLAS_MECHANISMS')]:
             text=(ROOT/'website'/name).read_text()
             prefix='window.'+variable+' = '
             if not text.startswith(prefix):raise ValueError('Invalid annotation export')
             annotations[kind]=json.loads(text[len(prefix):].strip().removesuffix(';'))
-        downloads=download_links(ROOT) if catalogue == catalogue_raw else {}
+        downloads = download_urls(release_links)
         files=make_bundle(data,annotations,source_sha256=sha256(catalogue).hexdigest(),downloads=downloads,worker_source=(ROOT/'website/atlas-store.js').read_bytes()+b'\n'+(ROOT/'website/atlas-search-worker.js').read_bytes())
         outputs.update({'website/'+name:raw for name,raw in files.items()})
         import re
-        fallback={'field-catalogue':'downloads/field-catalogue.csv','catalogue':'catalogue.json'}
         html=re.sub(r'(<a data-download="(catalogue|field-catalogue)" href=")[^"]*(")',
-                    lambda match:match[1]+downloads.get(match[2],fallback[match[2]])+match[3],html)
+                    lambda match:match[1]+downloads[match[2]]+match[3],html)
         assets={name:(outputs.get('website/'+name) or (ROOT/'website'/name).read_bytes()) for name in ['atlas-bootstrap.js','atlas-store.js','field-catalogue.js','problem-explorer.js','connection-explorer.js','atlas-map.js']}
     else:
         assets={'field-catalogue-data.js':outputs['website/field-catalogue-data.js'].encode('utf-8'),'field-catalogue.js':(ROOT/'website/field-catalogue.js').read_bytes(),
@@ -258,4 +262,6 @@ def write_outputs(data,check=False):
             with closing(sqlite3.connect(temporary)) as new,closing(sqlite3.connect(target.resolve().as_uri()+'?mode=ro',uri=True)) as old:
                 if list(new.iterdump())!=list(old.iterdump()):raise ValueError('Stale relational export')
         else:target.write_bytes(temporary.read_bytes())
+    if public_bundle:
+        compressed_exports(ROOT / 'website', downloads, check=check)
     print('Catalogue:',data['counts'],'(verified)' if check else '(built)')

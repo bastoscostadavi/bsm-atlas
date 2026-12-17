@@ -1,19 +1,19 @@
-# Gauge-algebra and matter conventions
+# Spacetime, gauge and matter conventions
 
-Version `gauge-matter-18`, November 25, 2026.
+Version `gauge-matter-26`, December 2026.
 
 ## Publication rule
 
-The atlas contains complete gauge-algebra and matter specifications, obtained from papers with any permitted atlas completions stated explicitly. Read the source, normalize and validate its specification, then reconcile duplicates before adding an entry. A paper can remain in the bibliography without an associated model.
+The atlas contains complete gauge-algebra and matter specifications, obtained from papers with any permitted atlas completions stated explicitly. Read the source, normalize and validate its specification, then reconcile duplicates before adding a theory. A paper can remain in the bibliography without an associated theory.
 
-Complete here means the gauge algebra, Lorentz and gauge representations, and multiplicities of a source-defined gauge–matter inventory, including an independent SM-neutral sector completed by the spectator convention below. Extraction scope `gauge-matter-inventory-4` does not require a portal, a renormalizable mechanism for every mass, specified interaction coefficients, anomaly cancellation, viable phenomenology or a further UV completion. Do not invent missing new-sector matter to supply any of those.
+Record the spacetime algebra, gauge algebra, and the representations and multiplicities under both for each source-defined inventory. The same rules apply when the atlas completes an independent SM-neutral sector with SM spectators. Extraction scope `gauge-matter-inventory-4` does not require a portal, a renormalizable mechanism for every mass, specified interaction coefficients, anomaly cancellation, viable phenomenology or a further UV completion. Do not invent missing new-sector matter to supply any of those.
 
-The gauge–matter specification identifies a discrete field-content slot. Higher-dimensional operators and their Wilson coefficients are not stored as new entries and do not disqualify a fully specified inventory. SM-only operator EFTs add no BSM field content; an explicit matter extension or independent neutral sector can qualify even when its masses or phenomenology use effective operators. Do not infer missing UV fields from those operators or substitute broken-phase labels or nonlinear coordinates for unspecified linear gauge representations.
+The gauge–matter specification identifies a discrete field-content slot. Higher-dimensional operators and their Wilson coefficients are not stored as new theories and do not disqualify a fully specified inventory. SM-only operator EFTs add no BSM field content; an explicit matter extension or independent neutral sector can qualify even when its masses or phenomenology use effective operators. Do not infer missing UV fields from those operators or substitute broken-phase labels or nonlinear coordinates for unspecified linear gauge representations.
 
 ## Unextended Standard Model exclusion
 
 The reference `R_SM` is a comparison and completion template, not a catalogue
-model entry. Reject any complete inventory equivalent to `R_SM`: the same
+theory. Reject any complete inventory equivalent to `R_SM`: the same
 internal gauge algebra, three SM fermion generations and one Higgs doublet.
 Changing interactions, gravitational terms, couplings or mass-generation
 mechanisms does not qualify an unchanged inventory. This applies equally to
@@ -26,11 +26,11 @@ and any separately supported BSM inventories.
 
 ## Four-dimensional scope
 
-Atlas model entries are restricted to four spacetime dimensions. Every stored matter row must have Lorentz dimension 4. Five- or higher-dimensional bulk inventories, and lower-dimensional toy models, are out of scope even if their gauge and matter assignments are complete.
+Atlas theories are restricted to four spacetime dimensions. Every stored matter row must have Lorentz dimension 4. Five- or higher-dimensional bulk inventories, and lower-dimensional toy theories, are out of scope even if their gauge and matter assignments are complete.
 
 A paper involving extra dimensions remains eligible only when it explicitly specifies a separate four-dimensional effective gauge algebra and complete matter inventory. Store that source-defined 4D regime only. Do not relabel bulk spinors as 4D fields, invent a compactification, infer an unprovided zero-mode spectrum, or mix bulk and brane fields. A discussion of three generations alone is insufficient. Four-dimensional effective operators are still allowed under the existing field-content rules; operator dimension is not spacetime dimension.
 
-If the paper supplies only an out-of-scope higher-dimensional inventory, return `skip` with the dimensional-scope reason, rather than `retry`. Keep the paper in the bibliography. Historical higher-dimensional extraction receipts and specifications remain preserved as research records and must not be republished as atlas entries.
+If the paper supplies only an out-of-scope higher-dimensional inventory, return `skip` with the dimensional-scope reason, rather than `retry`. Keep the paper in the bibliography. Historical higher-dimensional extraction receipts and specifications remain preserved as research records and must not be republished as atlas theories.
 
 ## Source and scope
 
@@ -42,7 +42,7 @@ An explicitly inherited SM/MSSM baseline can be expanded using the templates bel
 
 The authoritative source is `catalogue.json`: complete specifications and their paper references. Its JSON, CSV and SQLite exports describe the same objects.
 
-Mathematical specifications accept only the fields defined by the schema. Each matter row contains `lorentz`, `reality`, `copies` and `gauge_representations`; free-text field labels, symbols and annotations are not stored or accepted on intake. Entry names and bibliography belong outside the specification. Factor IDs and row IDs are linking keys, not additional mathematical properties. Readable algebra and representation notation is derived from exact data for display.
+Mathematical specifications accept only the fields defined by the schema. Each matter row contains `lorentz`, `reality`, `copies` and `gauge_representations`; free-text field labels, symbols and annotations are not stored or accepted on intake. Theory names and bibliography belong outside the specification. Factor IDs and row IDs are linking keys, not additional mathematical properties. Readable algebra and representation notation is derived from exact data for display.
 
 ## Gauge algebra
 
@@ -52,7 +52,7 @@ Use local compact Lie algebras and direct sums, not an inferred global gauge gro
 
 Each simple factor has a canonical Cartan family and rank, with an explicit factor ID. Normalize the low-rank algebra aliases B1=A1, D3=A3 and B2=C2, and map source weights accordingly. Repeated factors remain distinct slots. Source Sp(N) notation requires an explicit rank versus fundamental-dimension convention.
 
-A BSM extension can retain g_SM with added matter; it need not enlarge the gauge algebra. A sector labelled su(2) alone is not the full algebra of an SM-containing model. Only complete published entries can create an algebra category.
+A BSM extension can retain g_SM with added matter; it need not enlarge the gauge algebra. A sector labelled su(2) alone is not the full algebra of an SM-containing theory. Only complete published theories can create an algebra category.
 
 ## Exact non-Abelian representations
 
@@ -85,16 +85,16 @@ serializations over this finite orbit and selects the lexicographically least
 one as an additional reconciliation key. Ordinary numerical or symbolic
 fingerprints remain bound to their stored coordinate representative, so source
 evidence and display conventions do not need wholesale rewriting. Intake
-checks the orbit before adding a new inventory; equivalent entries retain an
+checks the orbit before adding a new inventory; equivalent theories retain an
 established ID and specification and combine paper references and aliases.
 Assumed-part coordinates and source parameter maps are transported along the
 explicit relabelling, rather than dropped or assigned to another inventory.
 
-Thus the SM plus three sterile Weyl fermions is one entry whether the quark
+Thus the SM plus three sterile Weyl fermions is one theory whether the quark
 doublets use 3 and the LH antiquarks bar3, or all colour representations are
 simultaneously conjugated. The familiar SM orientation can remain the display
 convention. Numerical members overlapping a symbolic charge family remain
-permitted separate entries; this reconciliation does not identify different
+permitted separate theories; this reconciliation does not identify different
 symbolic domains or prove arbitrary family reparameterizations equivalent.
 
 Audit an existing catalogue with
@@ -113,7 +113,7 @@ representations and multiplicities under both. These describe the field
 assignment before choosing a vacuum. For example, the Standard Model has the
 same assignment at zero and nonzero Higgs VEV. Symmetry breaking, soft terms,
 and the route by which a source derives an inventory do not create a second
-entry for the same assignment. A separately specified effective inventory
+theory for the same assignment. A separately specified effective inventory
 whose fields or representations change is assessed on its own.
 
 For an ordinary theory use `{"algebra":"Poincaré"}` in the theory's
@@ -187,31 +187,57 @@ A neutral complex singlet is therefore two real singlet copies. A charged Higgs 
 
 Source reality is established from the paper, not guessed from self-duality. Real/pseudoreal representation type uses the exact Tits/Frobenius-Schur indicator; tensor-product indicators multiply. A nonzero Abelian charge gives complex type.
 
-Choose a numerical scalar representative by making its first nonzero Abelian charge positive; with no such charge choose the lexicographically larger full weight tuple versus its dual. Conjugate all factors together. Do not apply scalar conjugation equivalence to Weyl fermions.
+A charged real scalar module can use either full gauge-conjugate representative in the displayed generator basis. Conjugate all factors together. With no Abelian charge, use the lexicographically larger full weight tuple versus its dual. Exact identity and saved provenance use the established canonical scalar orientation. Independent Weyl fermions retain their orientation.
 
 Numerical specifications store canonical component counts and `reality: real_module`, not source container counts. A table row never uses an unresolved scalar count. Symbolic families retain source container metadata; publication requires a correct uniform real-module display or a split into uniform families, not a guessed generic count.
 
 ## Abelian charges
 
-For a fixed numerical spectrum, apply one positive common rescaling per u(1) over the complete fermion and scalar inventory so all charges are integers with gcd1. The input factor IDs fix the displayed generator basis; a common sign reversal does not create a new numerical identity. Ordinary SM hypercharge is `q=6Y`. Never normalize rows, generations or scalar subsets independently.
+For each numerical u(1) column, clear denominators and divide by the gcd across the complete inventory, including fermions and scalars. Reverse the entire column when its charge of largest absolute value is negative, following Eq. (4) of [General Solution to the U(1) Anomaly Equations](https://doi.org/10.1103/PhysRevLett.123.151601). If both signs occur at the largest magnitude, use the first such row in specification order. Row order still has no effect on duplicate detection. An all-zero column stays zero, and ordinary SM hypercharge is displayed as `q=6Y`. Apply the rule to symbolic families after numerical specialization.
 
-Multiple u(1) factors retain an explicit generator basis. Independent gcd rescalings/signs do not exhaust GL(n,Z) basis equivalence or kinetic-mixing conventions.
+### Standard numerical charge tables
 
-Families use `field-content-3`: fixed gauge factors, non-Abelian and Lorentz representations, positive integer multiplicities, declared integer parameters and exact charge polynomials. For example, `parameters: {z1:{domain:integer}, z2:{domain:integer}}`, charge `z1**2+z2`, constraints `0<z1<z2<3`. A fixed entry has no symbolic charge parameters; this does not mean its Lagrangian has no free masses or couplings. This schema's `parameters` field is for charge families, not interaction coefficients or future EFT Wilson coefficients.
+With the matter rows fixed in specification order, take the reduced row-echelon form of the transposed charge matrix over the rationals and transpose back. Apply the primitive integer and sign convention above to each resulting column. Keep all columns, including the zero columns for generators that act trivially on matter.
+
+Numbered u(1) columns in the displayed component tables use this standard basis. The pinned source JSON retains the recorded coordinates. The JSON view records the change of generators in `regime.abelianBasis`. Multiply a row vector of recorded charges by `transform` to recover the displayed charges. Paper evidence and anomaly coefficients refer to their recorded coordinates. The `prepare` command also reports `charge_presentation` for numerical inputs, including specialized charge families.
+
+### Equivalence under a change of Abelian generators
+
+For a fixed numerical theory with Abelian algebra $\mathfrak u(1)^k$, write its charges as a matrix $Q$ with one row per distinct matter representation and one column per Abelian generator. Two assignments describe the same theory when the spacetime and gauge algebras agree and the matter rows can be matched, with multiplicities, so that
+
+$$Q' = Q A, \qquad A \in \mathrm{GL}(k,\mathbb Q).$$
+
+The same invertible matrix acts on **every** field. For example, the two columns $(Y,X)$ can be displayed as $(Y,X+Y)$. The Atlas records rational weights of the local gauge algebra and leaves the global charge lattice unspecified. If a primitive character lattice were part of the data, its changes of integral basis would instead belong to $\mathrm{GL}(k,\mathbb Z)$.
+
+For a catalogue example, write $y=6Y$ and $b=3(B-L)$. The eight matter rows of `minimal-bl-pure` use $(y,b)$. The corresponding rows of `minimal-u1-r-b-minus-l-three-neutrinos` use $(y,5b-y)$. The inverse $b=(x+y)/5$ recovers the first table from the second, including the Higgs and singlet scalar.
+
+To test a proposed row matching, compare the reduced row echelon forms of $Q^{\mathsf T}$ and $(Q')^{\mathsf T}$ over the rationals. Equality means the two sets of charge columns span the same subspace of charge assignments on the matched fields. Keep the declared $k$ in the comparison even when $Q$ has rank less than $k$. An additional generator that acts trivially on all matter still adds a gauge field.
+
+Use the existing row equivalences in this test. Aggregate identical copies, match spacetime representations, non-Abelian weights and multiplicities under the allowed factor relabelings, and consider all admissible matchings among indistinguishable rows. A real scalar module admits either a representative or its full gauge conjugate, which reverses all its Abelian charges together. Independent left-handed Weyl rows retain their orientation. Sorting rows by the displayed charges before row reduction can give a basis-dependent answer.
+
+Lookup and ingestion use `bsm_atlas.abelian_basis.match` to perform this comparison on normalized inventories. The matcher chooses linearly independent charge vectors from the source and searches for compatible images among the target vectors. It extends the map to the full Abelian algebra if some generators act trivially. A candidate must carry the complete source multiset of representations and copies to the target exactly. Basis-independent screening invariants narrow the search. If the search exceeds its work limit, it reports an unresolved comparison.
+
+A match returns the ordered Abelian factor IDs and the exact rational matrix taking the source charges to the retained coordinates, along with any simple-factor, Dynkin-node and parameter relabelings. The retained theory keeps its ID, recorded basis and coordinate fingerprint. Run `python3 -m bsm_atlas.consolidate_abelian` for a read-only catalogue audit. Its report lists a matrix for each proposed merge. The `--write` option rechecks the source hash, spacetime and matches, validates the consolidated catalogue, and backs up the affected files before applying the merges.
+
+### Symbolic charge families
+
+Families use `field-content-3`: fixed gauge factors, non-Abelian and Lorentz representations, positive integer multiplicities, declared integer parameters and exact charge polynomials. For example, `parameters: {z1:{domain:integer}, z2:{domain:integer}}`, charge `z1**2+z2`, constraints `0<z1<z2<3`. A fixed theory has no symbolic charge parameters; this does not mean its Lagrangian has no free masses or couplings. This schema's `parameters` field is for charge families, not interaction coefficients or future EFT Wilson coefficients.
 
 `integer-polynomial-1` permits integer literals, declared symbols, parentheses, +, -, *, and literal nonnegative powers **. Constraints are exact polynomial comparisons, conjoined with AND. No arrays, floats, undeclared symbols, arbitrary functions or eval. Parsing/expansion has explicit size/degree/coefficient limits.
 
-Do not enumerate a family. The website displays its parameter domain and constraints on the same entry. Specialization validates the integer point, evaluates charges exactly, then applies numerical primitive normalization, scalar counting, aggregation and duplicate reconciliation. Family generator coordinates need not have a common gcd1 at every point before that specialization.
+Do not enumerate a family. The website displays its parameter domain and constraints on the same theory. Specialization validates the integer point, evaluates charges exactly, then applies numerical primitive normalization, scalar counting, aggregation and duplicate reconciliation. Family generator coordinates need not have a common gcd1 at every point before that specialization.
 
-`symbolic-template-2` standardizes parameters as `z1,z2,...` everywhere in an entry. Expand each integer polynomial, collect equal monomials, discard zero coefficients, and order terms by descending lexicographic exponent tuple in that parameter order. For example, `(z1+z2)**2` becomes `z1**2 + 2*z1*z2 + z2**2`. An optional `parameter_names` map on a paper reference records source names.
+`symbolic-template-2` standardizes parameters as `z1,z2,...` everywhere in a theory. Expand each integer polynomial, collect equal monomials, discard zero coefficients, and order terms by descending lexicographic exponent tuple in that parameter order. For example, `(z1+z2)**2` becomes `z1**2 + 2*z1*z2 + z2**2`. An optional `parameter_names` map on a paper reference records source names.
 
 Factor IDs and matter-row order are not identity data; identical rows aggregate multiplicities. Simple factors are ordered by Cartan family and descending rank, with u(1) factors last. When the combined parameter and identical-factor relabeling search has at most 4096 choices, the canonical template is the lexicographically smallest JSON serialization over all those choices. Larger families first partition parameters by rename-invariant roles in the expanded charges, constraints and aggregated matter rows, then minimize over permutations within each role class and identical factors. Existing smaller templates keep their canonical forms. If this refined search still exceeds 4096 choices, comparison is blocked explicitly. This is a resource bound, not mathematical inequivalence; no heuristic fingerprint is accepted as a match.
 
-Constraints are retained in identity, with the same parameter renaming, expanded polynomials, split comparison chains and sorted/deduplicated comparisons. No logical domain solver is used: `z1 > 0` and `z1 >= 1` remain different templates despite defining the same integer domain. Do not drop constraints to manufacture a duplicate. Matching normalized templates reuse an entry; different templates do not prove different families of physical models. Parameter shifts, nonlinear reparameterizations, overlapping domains, pointwise charge rescalings and general u(1) basis mixing are not automatically identified.
+Constraints are retained in identity, with the same parameter renaming, expanded polynomials, split comparison chains and sorted/deduplicated comparisons. No logical domain solver is used: `z1 > 0` and `z1 >= 1` remain different templates despite defining the same integer domain. Do not drop constraints to manufacture a duplicate. Matching normalized templates reuse a theory; different templates do not prove different families of physical theories. Separate family templates can still differ by parameter shifts, nonlinear reparameterizations, overlapping domains or pointwise changes of generators.
 
 Constraints record the source's definition of a family. Syntax validation does not certify domain nonemptiness, anomaly cancellation or physical viability.
 
-Typed SQL tables `entry_parameters` and `entry_constraints` supplement the same entries. `matter_representations` separates `dynkin_json`, integer-only decimal `charge` and polynomial `charge_expression`; exactly one is present. Decimal text preserves arbitrarily large exact integer charges. The full specification is stored in `entries.specification_json`.
+A sufficient exact test for a change of generators across a family is a single constant $A\in\mathrm{GL}(k,\mathbb Q)$ satisfying $Q'(z)=Q(z)A$ as a polynomial identity after the same permitted row and parameter relabelings, with matching parameter domains and constraints. One can apply the numerical row-space test to coefficient matrices with one row per (field, monomial), using the union of monomials and zeros for missing terms. This certifies the change of basis even at parameter values where the charge rank drops. Agreement at sampled points alone cannot certify a family match.
+
+Typed SQL tables `entry_parameters` and `entry_constraints` supplement the same theories. `matter_representations` separates `dynkin_json`, integer-only decimal `charge` and polynomial `charge_expression`; exactly one is present. Decimal text preserves arbitrarily large exact integer charges. The full specification is stored in `entries.specification_json`.
 
 ## SM presentation templates
 
@@ -249,13 +275,13 @@ Semisimple gauge–matter ────────→ Full gauge–matter
 
 The upper-left view is the **semisimple part of the gauge algebra**, not a claim that the full algebra has no Abelian factors. It forgets matter and every u(1). The upper-right view restores all Abelian factors but still omits matter; its canonical key is the multiset of simple factors plus the Abelian rank, independent of generator names or matter charges. It does not specify a global group or quotient.
 
-The lower-left view retains Lorentz irreps, non-Abelian weights and multiplicities, forgetting all u(1) factors. The lower-right view is the complete gauge-matter entry, including exact charges and symbolic metadata when applicable. Both paths select the same underlying entries; selecting a matter core and a full algebra can also intersect those groupings.
+The lower-left view retains Lorentz irreps, non-Abelian weights and multiplicities, forgetting all u(1) factors. The lower-right view is the complete gauge-matter theory, including exact charges and symbolic metadata when applicable. Both paths select the same underlying theories; selecting a matter core and a full algebra can also intersect those groupings.
 
-All four derive from the same complete entries. A partial sector cannot create a category. Scalar real modules are decomposed again after restriction; a charged singlet yields two real singlets when its u(1) is forgotten. A source complex vector whose restricted gauge irrep becomes real similarly supplies two real vectors. Symbolic restriction removes Abelian factors before source-field realification; it never substitutes a fictitious parameter point.
+All four derive from the same complete theories. A partial sector cannot create a category. Scalar real modules are decomposed again after restriction; a charged singlet yields two real singlets when its u(1) is forgotten. A source complex vector whose restricted gauge irrep becomes real similarly supplies two real vectors. Symbolic restriction removes Abelian factors before source-field realification; it never substitutes a fictitious parameter point.
 
-The generated SQLite caches `full_gauge_algebras` alongside the semisimple and matter-core caches. `entry_layers` joins both branches. These are reproducible projections, not additional hand-curated model inventories. `downloads/full-gauge-algebras.csv` supplies the algebra-only view.
+The generated SQLite caches `full_gauge_algebras` alongside the semisimple and matter-core caches. `entry_layers` joins both branches. These are reproducible projections, not additional hand-curated theory inventories. `downloads/full-gauge-algebras.csv` supplies the algebra-only view.
 
-Identical restricted rows aggregate. Coarse grouping is not physical equivalence, symmetry breaking, a global group or an SM-embedding proof. Different interactions/global symmetries can share a full field-content entry.
+Identical restricted rows aggregate. Coarse grouping is not physical equivalence, symmetry breaking, a global group or an SM-embedding proof. Different interactions/global symmetries can share a full field-content theory.
 
 ## Browsing order
 
@@ -275,17 +301,19 @@ Dimension ties compare row signatures sorted in ascending order: spacetime dimen
 
 ## Ingestion and identity
 
-Use `python3 -m bsm_atlas prepare specification.json` for read-only normalization and `python3 -m bsm_atlas lookup specification.json` for duplicate preflight against the built SQLite export. `python3 -m bsm_atlas add candidate.json` validates and normalizes a full entry wrapper; `--write` saves it only after validation and duplicate reconciliation. Exact matches reuse an existing entry and combine paper links; aliases resolve to that entry. A nonmatch is not proof of a new physical theory. For `prepare --values`, use the parameter names of the supplied specification: original source names for a source candidate, or z-names for the standardized entry.
+Use `python3 -m bsm_atlas prepare specification.json` for read-only normalization and `python3 -m bsm_atlas lookup specification.json` for duplicate preflight against the built SQLite export. `python3 -m bsm_atlas add candidate.json` validates and normalizes a full theory wrapper; `--write` saves it only after validation and duplicate reconciliation. Exact matches reuse an existing theory and combine paper links; aliases resolve to that theory. A nonmatch is not proof of a new physical theory. For `prepare --values`, use the parameter names of the supplied specification: original source names for a source candidate, or z-names for the standardized theory.
 
-Numerical identity removes row ordering/splitting, factor ordering and permutations of identical factors, primitive common u(1) rescalings/signs, and the stated scalar equivalences. Intake additionally reconciles the finite Dynkin-diagram automorphisms described above while preserving coordinate-bound fingerprints. General multi-u(1) mixing, cross-regime dualities and symbolic reparameterizations are not exhaustively quotiented.
+The numerical fingerprint removes row ordering/splitting, factor ordering and permutations of identical factors, primitive common u(1) rescalings/signs, and the stated scalar equivalences. Intake additionally reconciles the finite Dynkin-diagram automorphisms and [changes of Abelian generators](#equivalence-under-a-change-of-abelian-generators) while preserving coordinate-bound fingerprints. Cross-regime dualities and general symbolic reparameterizations remain outside the automated comparison.
 
-Public JSON, CSV and SQLite contain complete specifications. Paper references may carry locators and parameter-name mappings; entry aliases are navigation aids, not identity data.
+The source JSON preserves the pinned inventory. The CSV and SQLite exports contain the normalized specifications. Paper references may carry locators and parameter-name mappings; theory aliases are navigation aids, not identity data.
 
-Each assessed paper–model reference records `assumed_parts`: exact gauge factors, whole matter rows, or individual representation/charge cells supplied by the atlas. An unflagged component of an assessed inventory comes from the source, including explicitly inherited content. There is no free-text assumption field or separate taxonomy of completion types.
+Each assessed paper–theory reference records `assumed_parts`: exact gauge factors, whole matter rows, or individual representation/charge cells supplied by the atlas. An unflagged component of an assessed inventory comes from the source, including explicitly inherited content. There is no free-text assumption field or separate taxonomy of completion types.
 
-Workers and manual intake use `coordinates: specification`, the submitted factor IDs and zero-based matter-row indices. The writer converts them to `coordinates: canonical-1`: factor and row positions in the exact canonical identity inventory. Each saved assessment is bound to the exact mathematical fingerprint; changing the inventory requires reassessing its flags. A saved matter flag has `{row, copies}`; a cell flag has `{row, factor, copies}`. These counts preserve the assumed portion when identical representation rows aggregate. Scalar realification, Weyl splitting, charge normalization, parameter renaming and factor permutations are traced by the same calculation used for mathematical identity. Genuine automorphisms are resolved by minimizing the provenance sidecar only among maps onto the same canonical inventory. This never changes a model fingerprint.
+Workers and manual intake use `coordinates: specification`, the submitted factor IDs and zero-based matter-row indices. The writer converts them to `coordinates: canonical-1`: factor and row positions in the exact canonical identity inventory. Each saved assessment is bound to the exact mathematical fingerprint; changing the inventory requires reassessing its flags. A saved matter flag has `{row, copies}`; a cell flag has `{row, factor, copies}`. These counts preserve the assumed portion when identical representation rows aggregate. Scalar realification, Weyl splitting, charge normalization, parameter renaming and factor permutations are traced by the same calculation used for mathematical identity. Genuine automorphisms are resolved by minimizing the provenance sidecar only among maps onto the same canonical inventory. This never changes a theory fingerprint.
 
-An object with three empty flag lists is an assessed source-complete reference; an absent object is unassessed. The derived `completion_assumed` entry flag is false when an assessed reference supplies the whole inventory, true when every reference is assessed and needs completion, and absent otherwise. Distinct paper references retain their own flags when models merge. When the same paper is reassessed, a direct source witness for a component removes its assumed status. Source-complete records do not inherit another paper's assumptions.
+When a change of Abelian basis mixes columns, an assumption about a single charge can become a statement about a linear combination of retained charges. For a nonempty assessment, `source-bases-1` records the source specification and its original `canonical-1` flags. Validation checks the source fingerprint and the exact equivalence to the retained theory. Each paper's flagged rows and charge cells are displayed in the basis in which they were assessed. Repeat assessments in the same coordinates use the ordinary merge rules. Partial assessments in different bases can coexist, and a source-complete assessment resolves them.
+
+Three empty flag lists mean the paper supplies the full inventory. We apply the same convention to older links with no recorded assumptions. The theory flag `completion_assumed` is true only if every linked paper requires a completion. Distinct paper references retain their own flags when theories merge. When the same paper is reassessed, a direct source witness for a component removes its assumed status. Source-complete records do not inherit another paper's assumptions.
 
 SQLite stores the nullable derived flag in `entries` and the nullable structured `assumed_parts_json` object in `entry_papers`. The website shows the flagged components under the corresponding reference. The SQL `matter` table stores row identifiers, Lorentz representations, scalar-counting conventions and multiplicities; `matter_representations` supplies the exact gauge components of those rows.
 

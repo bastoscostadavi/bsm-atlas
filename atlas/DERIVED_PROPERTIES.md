@@ -102,10 +102,29 @@ counts coefficients without constructing explicit invariant tensors or printing
 the full Lagrangian. Interaction enumeration is also deterministic; see
 [Sym2Int](https://renatofonseca.net/sym2int/).
 
-Resource limits on dimensions, weights, Weyl groups, character storage and
-multiplication operations give `resource_limit` with a null count, never a
-partial number. Symbolic charge families need separate counts on charge loci;
-they are `not_computed`. Non-4D, vector and higher-spin matter are unsupported.
+If the whole-character calculation reaches its budget, a factorized method
+uses the cycle index of each symmetric power through degree four. It projects
+each field combination separately on each simple factor and multiplies the
+resulting multiplicities. Flavor multiplicities enter the cycle index before
+the singlet projection. Shifted Weyl reflections give the representation
+multiplicities of each factor product, without building a character for the
+full product algebra. Projection can rule out field combinations using the
+centers of type-A factors before computing tensor products. [Racah–Speiser formula](https://www.phys.ens.fr/sites/default/files/2024-09/zuber_invariances_and_group_theory.pdf#page=132)
+
+The same method gives pointwise counts for symbolic charge families. The
+`conditional` result has an `unconditional` base and a list of additional
+counts. For an allowed assignment, add each increment whose polynomial
+equalities all hold. Simultaneously satisfied conditions contribute separately.
+The calculation drops a condition only if it can prove the charge locus
+inconsistent with the recorded domain. A family with a single verified count
+retains `computed` status. The numeric filter and CSV total column use only
+single counts. Full JSON and relational
+property records also carry the conditional formula.
+
+Bounded calculations that do not finish return `resource_limit` with a null
+count. Vector and higher-spin matter require additional information about
+kinetic terms, constraints and gauge redundancies. These theories and non-4D
+spectra have no count in this method.
 
 ### E6 component certificate
 
@@ -114,3 +133,40 @@ spectrum and gives 18 interaction types with 315 real matter coefficients.
 The potential counts by scalar degree are 0, 12, 38 and 183. Fermion masses
 and Yukawa interactions give 3 and 38 complex coefficients respectively.
 Including the gauge coupling and theta angle gives 317 operators.
+
+## Optional counts with exact supersymmetry
+
+The website, paper and default report use the general component count above,
+including for theories that admit a supersymmetric interpretation. To impose
+exact rigid supersymmetry on theories with a super-Poincaré assignment, run
+
+```sh
+python3 -B -m bsm_atlas.properties --catalogue atlas/catalogue.json \
+  --exact-susy --output output/exact-susy-properties.json
+```
+
+In Python, use `assess_entry(entry, exact_susy=True)` or pass the spacetime
+assignment to `assess(spec, spacetime=assignment)` in `bsm_atlas.properties`.
+For ordinary Poincaré theories the result is unchanged. An unresolved assignment
+has no operator count in this mode. For super-Poincaré theories the anomaly
+checker sums the oriented Weyl fields of the multiplets, including the adjoint
+gauginos. The anomaly hash still identifies the source component inventory.
+
+For N=1, the real count is twice the number of gauge singlets in degrees
+one through three of the symmetric algebra of the chiral multiplets. This
+gives the holomorphic superpotential coefficients. Add gauge kinetics, one
+theta angle per simple factor and one Fayet–Iliopoulos coefficient per Abelian
+factor. Gauge and superpotential couplings set the associated component
+interactions. Matter kinetic terms are fixed by canonical normalization.
+
+As checks, one neutral chiral multiplet gives six real coefficients. The MSSM
+spectrum gives four bilinears and 72 cubics in the general superpotential,
+for 152 real coefficients. Adding three gauge couplings, two theta angles
+and one Fayet–Iliopoulos coefficient gives 158 operators in total.
+
+Pure N=2 and N=4 super Yang–Mills with simple gauge factors have one gauge
+coupling and one theta angle per factor. Other extended SUSY interaction counts
+remain pending. Perturbative anomaly checks are independent of interaction
+counting coverage.
+
+Reference: [Martin, SUSY Primer](https://arxiv.org/abs/hep-ph/9709356).

@@ -113,6 +113,88 @@ class SolReviewTests(unittest.TestCase):
             self.freeze()
         self.assertFalse(self.baseline.exists())
 
+    def authorize_linked_inventory(self, *, recovered=False):
+        if recovered:
+            self.terra.update(state='recovered', inventory_agrees=None, comparison_available=False,
+                              recovery_kind='luna_validation_rejected')
+        else:
+            self.item['baseline'] = deepcopy(self.item['terra'])
+            self.terra.update(state='agreement', inventory_agrees=True, baseline=self.item['baseline'])
+        write_json(self.registry_path, {'schema_version': VERSION, 'papers': {'paper': self.terra}})
+        self.manifest['registry_sha256'] = sol.digest(self.registry_path)
+        self.manifest['linked_inventory_authorization'] = {
+            'schema_version': 'sol-linked-inventory-1', 'catalogue_sha256': sol.digest(self.source)}
+        write_json(self.run / 'manifest.json', self.manifest)
+
+    def test_linked_agreement_requires_opt_in_and_preserves_idempotence_after_skip(self):
+        self.authorize_linked_inventory()
+        authorization = self.manifest.pop('linked_inventory_authorization')
+        with self.assertRaisesRegex(ValueError, 'current Terra disagreement'):
+            self.freeze()
+        self.manifest['linked_inventory_authorization'] = authorization
+        write_json(self.snapshot, {'sources': {self.source.name: {'sha256': '0' * 64}}})
+        self.freeze()
+        self.save_receipt('skip')
+        self.assertEqual(self.apply()['state'], 'definitive')
+        self.assertEqual(sol.read(self.source)['entries'], [])
+        self.assertEqual(self.apply()['state'], 'already_applied')
+
+    def test_linked_recovery_requires_a_rejected_luna_comparison(self):
+        self.authorize_linked_inventory(recovered=True)
+        for change in ({'comparison_available': True}, {'recovery_kind': 'other'}):
+            with self.subTest(change=change):
+                write_json(self.registry_path, {'schema_version': VERSION,
+                           'papers': {'paper': {**self.terra, **change}}})
+                self.manifest['registry_sha256'] = sol.digest(self.registry_path)
+                with self.assertRaisesRegex(ValueError, 'Ineligible Sol linked'):
+                    self.freeze()
+        self.authorize_linked_inventory(recovered=True)
+        self.freeze()
+        self.save_receipt()
+        self.assertEqual(self.apply()['state'], 'definitive')
+        self.assertEqual(self.apply()['state'], 'already_applied')
+
+    def test_linked_scope_rejects_other_decisions_and_empty_memberships(self):
+        self.authorize_linked_inventory()
+        for change in ({'manual_exclusions': [{'fingerprint': fingerprint(self.spec)}]},
+                       {'inventory_resolution': {}}, {'sol': {'state': 'definitive'}},
+                       {'state': 'unresolved'}, {'applied': False}, {'inventory_agrees': False}):
+            with self.subTest(change=change):
+                write_json(self.registry_path, {'schema_version': VERSION,
+                           'papers': {'paper': {**self.terra, **change}}})
+                self.manifest['registry_sha256'] = sol.digest(self.registry_path)
+                with self.assertRaisesRegex(ValueError, 'Ineligible Sol linked'):
+                    self.freeze()
+        write_json(self.source, {**self.data, 'entries': []})
+        self.authorize_linked_inventory()
+        with self.assertRaisesRegex(ValueError, 'Ineligible Sol linked'):
+            self.freeze()
+        self.assertFalse(self.baseline.exists())
+
+    def test_linked_inventory_binds_authorization_hash_and_current_membership(self):
+        self.authorize_linked_inventory()
+        authorization = self.manifest['linked_inventory_authorization']
+        for change in ({'retry_authorization': {}},
+                       {'linked_inventory_authorization': {**authorization, 'schema_version': 'other'}}):
+            with self.assertRaisesRegex(ValueError, 'Invalid Sol linked'):
+                sol.freeze_baseline(self.run, {**self.manifest, **change}, source=self.source)
+        authorization['catalogue_sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'catalogue changed'):
+            self.freeze()
+        authorization['catalogue_sha256'] = sol.digest(self.source)
+        frozen = self.freeze()
+        self.save_receipt()
+        write_json(self.source, {**self.data, 'entries': []})
+        self.assertIn('Current inventory changed', self.apply()['reason'])
+        frozen['memberships']['paper'] = []
+        write_json(self.baseline, frozen)
+        self.assertIn('Ineligible Sol linked', self.apply()['reason'])
+        frozen['catalogue_sha256'] = '0' * 64
+        write_json(self.baseline, frozen)
+        with self.assertRaisesRegex(ValueError, 'authorized linked catalogue'):
+            self.apply()
+        self.assertNotIn('sol', self.record())
+
     def test_verified_inventory_uses_sol_and_preserves_luna_annotations(self):
         self.freeze()
         self.save_receipt()

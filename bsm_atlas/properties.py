@@ -5,6 +5,7 @@ The build uses the same assessment, so new entries acquire results automatically
 """
 import argparse
 from collections import Counter
+from functools import partial
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -12,6 +13,7 @@ from pathlib import Path
 from .anomalies import assess as assess_anomalies
 from .catalogue import identity
 from .parameter_counts import assess as assess_parameters
+from .spacetime import SUPER, audit, declared, review_records
 
 
 def json_safe_counts(value):
@@ -25,10 +27,15 @@ def json_safe_counts(value):
     return value
 
 
-def assess(spec, fingerprint=None):
+def assess(spec, fingerprint=None, *, spacetime=None):
+    """Count unrestricted component operators unless given a spacetime constraint."""
+    if spacetime and spacetime.get('algebra') == SUPER:
+        # Public matter tables omit vector multiplets. Reconstruct the complete
+        # assignment from the source fields before counting or checking anomalies.
+        spacetime = declared(spec, {'algebra': SUPER, 'N': spacetime['N']})
     fingerprint = fingerprint or identity(spec)['fingerprint']
-    anomalies = assess_anomalies(spec)
-    parameters = assess_parameters(spec, fingerprint)
+    anomalies = assess_anomalies(spec, spacetime)
+    parameters = assess_parameters(spec, fingerprint, spacetime)
     return {'fingerprint': fingerprint, 'anomalies': anomalies, 'parameters': json_safe_counts(parameters)}
 
 
@@ -40,14 +47,17 @@ def summary(entries):
                 ('total_parameters', lambda p: p['parameters']['total']['status']))}
 
 
-def assess_entry(entry):
-    return {'id': entry['id'], 'properties': assess(entry['specification'])}
+def assess_entry(entry, *, exact_susy=False):
+    assignment = entry.get('spacetime') if exact_susy else None
+    return {'id': entry['id'], 'properties': assess(entry['specification'], spacetime=assignment)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--catalogue', type=Path, default=Path(__file__).resolve().parent.parent / 'atlas/catalogue.json')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--exact-susy', action='store_true',
+                        help='Impose exact supersymmetry for theories with a super-Poincaré assignment.')
     parser.add_argument('--workers', type=int, default=1, help='Independent assessment processes; output order is deterministic.')
     args = parser.parse_args()
     raw = args.catalogue.read_bytes()
@@ -55,14 +65,21 @@ def main():
     if args.workers < 1 or args.workers > 8:
         parser.error('--workers must be between 1 and 8')
     inputs = [{'id': e['id'], 'specification': e['specification']} for e in source['entries']]
+    if args.exact_susy:
+        papers = {paper['id']: paper for paper in source.get('papers', [])}
+        reviews = review_records(Path(__file__).resolve().parent.parent)
+        for row, entry in zip(inputs, source['entries']):
+            row['spacetime'] = (audit(entry, papers, reviews.get(entry['id']))
+                                if 'name' in entry and 'references' in entry else entry.get('spacetime'))
+    calculate = partial(assess_entry, exact_susy=args.exact_susy)
     if args.workers == 1:
-        entries = list(map(assess_entry, inputs))
+        entries = list(map(calculate, inputs))
     else:
         import sys
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(max_workers=args.workers) as executor:
             entries = []
-            for entry in executor.map(assess_entry, inputs, chunksize=1):
+            for entry in executor.map(calculate, inputs, chunksize=1):
                 entries.append(entry)
                 if len(entries) % 100 == 0:
                     print(f'Assessed {len(entries)}/{len(inputs)} entries', file=sys.stderr, flush=True)

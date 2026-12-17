@@ -12,7 +12,7 @@ from .catalogue import (DATABASE, SOURCE, IncompleteContent, check, ingest, load
 
 def harvest_arguments(commands):
     from .harvest import DEFAULT_MODEL
-    harvest = commands.add_parser('harvest', help='Extract paper-isolated specifications and write validated entries automatically')
+    harvest = commands.add_parser('harvest', help='Extract paper-isolated specifications and write validated theories automatically')
     actions = harvest.add_subparsers(dest='action', required=True)
     selection = actions.add_parser('select', help='Rank unrecorded primary-hep-ph papers and pin arXiv versions; no model calls')
     selection.add_argument('--output-dir', type=Path, required=True)
@@ -87,7 +87,7 @@ def harvest_arguments(commands):
     cleanup.add_argument('--source', type=Path)
     cleanup.add_argument('--write', action='store_true')
     cleanup.add_argument('--discard-uningested', action='store_true', help='Explicitly retire old pilot/unimported terminal responses without ingestion')
-    synchronization = actions.add_parser('sync-status', help='Backfill paper extraction markers from a saved run; never adds models')
+    synchronization = actions.add_parser('sync-status', help='Backfill paper extraction markers from a saved run; never adds theories')
     synchronization.add_argument('directory', type=Path)
     synchronization.add_argument('--source', type=Path, default=SOURCE)
     synchronization.add_argument('--manifest', type=Path, help='Original frozen manifest; supplies metadata for retrieval failures')
@@ -171,7 +171,7 @@ def main(argv=None):
     validate = commands.add_parser('validate', help='Validate the authoritative catalogue')
     validate.add_argument('--source', type=Path, default=SOURCE)
     add = commands.add_parser('add', help='Normalize and reconcile a candidate; dry-run unless --write is supplied')
-    add.add_argument('candidate', type=Path, help='Entry object with specification and paper references')
+    add.add_argument('candidate', type=Path, help='Theory object with specification and paper references')
     add.add_argument('--source', type=Path, default=SOURCE)
     add.add_argument('--write', action='store_true', help='Save the validated addition or merged references')
     add.add_argument('--contributor', type=json.loads, help='Actual atlas actor as JSON: kind/name; AI actors also require provider/model')
@@ -182,7 +182,7 @@ def main(argv=None):
     preparation.add_argument('--database', type=Path, help='Also check for duplicates in a built SQLite export')
     preparation.add_argument('--values', type=json.loads, help='Specialize a charge family, e.g. \'{"z1":1,"z2":2}\'')
     preparation.add_argument('--require-normalized', action='store_true', help='Reject inputs needing normalization')
-    lookup = commands.add_parser('lookup', help='Find exact matches and nearby entries in a built SQLite export')
+    lookup = commands.add_parser('lookup', help='Find exact matches and nearby theories in a built SQLite export')
     lookup.add_argument('candidate', type=Path, help='Numerical or symbolic specification JSON')
     lookup.add_argument('--database', type=Path, default=DATABASE)
     build = commands.add_parser('build', help='Generate the website data and downloads')
@@ -206,7 +206,7 @@ def main(argv=None):
     try:
         if args.command == 'validate':
             data = load(args.source)
-            print(f"Valid catalogue: {len(data['entries'])} entries, {len(data['papers'])} papers")
+            print(f"Valid catalogue: {len(data['entries'])} theories, {len(data['papers'])} papers")
         elif args.command == 'add':
             candidate = json.loads(args.candidate.read_text(encoding='utf-8'))
             source = args.source.resolve()

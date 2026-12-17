@@ -1,25 +1,25 @@
 # Source reviews, 9 November 2026
 
-This review covers nine erroneous entries at or near the start of the full
+This review covers nine erroneous theories at or near the start of the full
 Forces and Matter listing. It is not a scientific audit of the entire catalogue.
 
 ## Results
 
 | Original record | Source-backed result |
 |---|---|
-| Scalar leptoquarks S1, R2, S3 from 2211.14172v2 | Restore the complete SM baseline and source hypercharges, then merge with existing complete entries. Total real field dimensions: 190, 196, 202. |
-| Vector leptoquarks U1, V2 from 2211.14172v2 | Restore the complete SM baseline, source hypercharges and complex-vector counting, then merge with existing complete entries. Dimensions: 208, 232. No Pati–Salam completion is inferred. |
-| U(1)H horizontal model from 2402.12453v1 | Restore the extra gauge factor and quark-family charges of the unbroken phase. Preserve the other aliases, paper links and old annotations for separate re-extraction; they were merged on an erroneous SM-only identity. |
+| Scalar leptoquarks S1, R2, S3 from 2211.14172v2 | Restore the complete SM baseline and source hypercharges, then merge with existing complete theories. Total real field dimensions: 190, 196, 202. |
+| Vector leptoquarks U1, V2 from 2211.14172v2 | Restore the complete SM baseline, source hypercharges and complex-vector counting, then merge with existing complete theories. Dimensions: 208, 232. No Pati–Salam completion is inferred. |
+| U(1)H horizontal theory from 2402.12453v1 | Restore the extra gauge factor and quark-family charges of the unbroken phase. Preserve the other aliases, paper links and old annotations for separate re-extraction; they were merged on an erroneous SM-only identity. |
 | Deflected AMSB from 1512.06715v3 | Withdraw the incomplete sector pending re-extraction. Its single-generation inventory is not the MSSM. A definite messenger inventory and the source's charge/conjugation conventions must be resolved before restoring it. |
 | U(1)I3R × U(1)B-L seesaw from 1703.02471v3 | Restore spectator colour, the complete three-generation fermion inventory, RH-to-LH charge conjugation and scalar multiplicities. Merge with the existing complete model (dimension 198). |
 | Scalar leptoquark S1′ from hep-ph/9307324v2 | Eq. (1), bar(uR^c)eR S1′, fixes (bar3,1,Y=1/3). Restore colour and hypercharge and merge with SM+S1 (dimension 190). |
 
-The source locators, verified local TeX hashes, superseded entries, original
+The source locators, verified local TeX hashes, superseded theories, original
 paper metadata and detached literature annotations are retained in the two
 dated JSON review files. No paper has been deleted from the bibliography.
 The obsolete leptoquark and seesaw URLs are retained as aliases of their
-corrected complete entries. Incorrect aliases of the horizontal model are
-preserved in the review files rather than redirected to an unrelated model.
+corrected complete theories. Incorrect aliases of the horizontal theory are
+preserved in the review files rather than redirected to an unrelated theory.
 
 ## Reproduction and publication
 
@@ -64,13 +64,13 @@ published correction is pinned by `atlas/snapshot.json`.
 
 ## Gauge-factor automorphism consolidation, 30 November 2026
 
-The complete 9,091-entry working catalogue was compared modulo finite
+The complete 9,091-theory working catalogue was compared modulo finite
 Dynkin-diagram automorphisms applied globally to the fields of each gauge
-factor. Exactly 57 duplicate pairs were consolidated, leaving 9,034 entries.
+factor. Exactly 57 duplicate pairs were consolidated, leaving 9,034 theories.
 The exact-SM-algebra subset decreased from 3,954 to 3,953. This includes the
 colour-conjugate copy of the SM plus three sterile neutrinos; the other matches
 occur in larger gauge algebras. Numerical members of symbolic families remain
-separate entries.
+separate theories.
 
 The [merge record](2026-11-30-gauge-automorphisms.json) lists every retained and
 merged ID and its fingerprint. References, source flags, annotations, review
@@ -94,7 +94,7 @@ remaining symbolic hypercharge families are retained; a symbolic charge does
 not exempt an inventory from the reduced-generation withdrawal.
 
 The [withdrawal record](2026-11-30-sm-baseline-withdrawals.json) preserves the
-complete removed entries, their original positions and affected annotation and
+complete removed theories, their original positions and affected annotation and
 review records. Bibliography records and surviving spectra are unchanged.
 Active annotations are detached and historical publication approvals are
 overridden for every supported gauge-automorphism representative of each
@@ -104,5 +104,13 @@ SM are outside this withdrawal.
 Reproduce with `python3 -B scripts/review_sm_baseline_scope.py` (dry run by
 default); `--write` requires the original inventory fingerprints and refuses to
 overwrite an earlier audit. The working totals decrease from 9,034 to 9,023
-entries and from 3,953 to 3,942 entries with exactly the SM gauge algebra. A new
+entries and from 3,953 to 3,942 theories with exactly the SM gauge algebra. A new
 immutable data release is required to publish these withdrawals.
+
+## Abelian generator changes, 10 December 2026
+
+The working catalogue contained 1,739 fixed spectra and 550 symbolic families with at least two Abelian factors. Exact comparison found 50 groups with multiple records. Consolidating them removed 81 fixed records and seven family records, bringing the catalogue from 8,811 to 8,723 theories. The 67 repeated paper links became single associations. A second audit found no remaining matches or unresolved comparisons. The [working catalogue audit](2026-12-10-abelian-bases.json) records the rational matrices, retained IDs and original fingerprints. Former theory URLs resolve through aliases.
+
+The [audit of the 7 December release](../../paper/analysis/data/abelian_basis_audit.json) covered a different inventory. It merged 81 redundant records in 45 equivalence classes, reducing the count from 8,085 to 8,004 theories. Two shared theories have different retained IDs in the two audits.
+
+The [15 December release](../snapshot.json) supersedes those counts. It contains 11,688 theories and 62,595 associations with 31,307 papers.

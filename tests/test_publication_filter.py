@@ -24,7 +24,8 @@ class PublicationFilterTests(unittest.TestCase):
         self.other = {**self.luna, 'id': 'other', 'arxiv': '2401.00002v1',
                       'extractor': {'provider': 'openai', 'model': 'gpt-6.1-sol', 'reasoning': 'medium'}}
         spec = normalize(json.loads((ROOT/'atlas/examples/two-higgs-doublets.json').read_text()))
-        self.entry = {'id': 'model', 'name': 'Model', 'specification': spec, 'references': [{'paper_id': 'luna'}]}
+        self.entry = {'id': 'model', 'name': 'Model', 'specification': spec, 'references': [{'paper_id': 'luna'}],
+                      'completion_assumed': False}
         self.data = {'schema_version': 'bsm-atlas-1', 'papers': [self.luna, self.other], 'entries': [self.entry]}
         self.links = {'schema_version': 'atlas-literature-links-1', 'papers': {'luna': {
             'arxiv': self.luna['arxiv'], 'extractor': self.luna['extractor'], 'models': [

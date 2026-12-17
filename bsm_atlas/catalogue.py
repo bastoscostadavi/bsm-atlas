@@ -11,8 +11,9 @@ import re
 import sqlite3
 import tempfile
 
-from .catalogue_identity import (IncompleteContent, canonicalize, normalize_spec,
-                                 object_keys, primitive_charge_scale)
+from .catalogue_identity import (IncompleteContent, canonicalize, normalize_components,
+                                 normalize_spec, object_keys, orient_charge_columns,
+                                 primitive_charge_scale)
 from .symbolic_identity import canonicalize_family
 from .scalar_conventions import CONVENTION as SCALAR_CONVENTION, uniform_scalar, is_scalar
 from .parameterized_entry import SCHEMA as PARAMETER_SCHEMA, specialize, validation_report
@@ -77,6 +78,13 @@ def normalize(spec):
             if is_scalar(row['lorentz']): uniform_scalar(row,result['gauge_factors'],result['parameters'],result.get('constraints', []))
         return result
     return normalize_spec(spec)
+
+
+def normalize_in_source_basis(spec):
+    """Accept primitive numerical coordinates from older snapshots and evidence."""
+    if isinstance(spec, dict) and spec.get('schema_version') == 'field-content-2':
+        return normalize_components(spec)
+    return normalize(spec)
 
 
 def _multiple_abelian(spec):
@@ -247,7 +255,7 @@ def validate(data, *, _specification_cache=None):
         if cacheable and key in _specification_cache:
             h = _specification_cache[key]
         else:
-            if normalize(s) != s:
+            if normalize_in_source_basis(s) != s:
                 raise IncompleteContent('Stored specifications must already be normalized: '+e['id'])
             h=identity(s)['fingerprint']
             if cacheable:
@@ -369,7 +377,8 @@ def prepare(spec, database=None, values=None):
     if values is not None:
         raise IncompleteContent('--values is only supported for field-content-3 entries')
     original = deepcopy(spec)
-    normalized = normalize_spec(spec)
+    normalized = normalize_components(spec)
+    flipped = orient_charge_columns(normalized)
     transformations = []
     for factor in normalized['gauge_factors']:
         if factor['family'] != 'U1':
@@ -379,7 +388,7 @@ def prepare(spec, database=None, values=None):
         transformations.append({
             'factor_id': factor['id'], 'normalization': 'primitive_integer_full_inventory',
             'positive_source_scale': str(scale) if scale is not None else None,
-            'generator_orientation': 'retained',
+            'generator_orientation': 'reversed' if factor['id'] in flipped else 'retained',
             'note': 'All-zero assignments have no primitive nonzero unit.' if not any(
                 Fraction(row['gauge_representations'][factor['id']]['charge']) for row in normalized['matter']) else
                 'Scale may be combined with charge conjugation when converting source fermions.'})
@@ -388,6 +397,14 @@ def prepare(spec, database=None, values=None):
               'scalar_convention': SCALAR_CONVENTION,
               'fingerprint': canonicalize(normalized)['fingerprint'],
               'action': 'The theory specification is normalized. Writers reconcile its canonical fingerprint before insertion. Scalar copies use irreducible real gauge modules. This diagnostic command does not write data or certify source accuracy or physical consistency.'}
+    if transformations:
+        from .abelian_basis import charge_presentation
+        basis = charge_presentation(normalized)
+        result['charge_presentation'] = {
+            **basis.metadata(),
+            'charges': [basis.apply(row['gauge_representations'][key]['charge'] for key in basis.source_factors)
+                        for row in normalized['matter']],
+        }
     if database is not None:
         result['duplicate_check'] = check(normalized, database)
     if spec != original:

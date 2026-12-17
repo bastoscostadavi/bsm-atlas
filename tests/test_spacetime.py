@@ -4,7 +4,8 @@ import json
 import unittest
 
 from bsm_atlas.build import main_data
-from bsm_atlas.catalogue import ROOT, IncompleteContent, ingest, normalize
+from bsm_atlas.catalogue import ROOT, IncompleteContent, identity, ingest, normalize
+from bsm_atlas.completion_provenance import empty
 from bsm_atlas.properties import assess, assess_entry
 from bsm_atlas.spacetime import POINCARE, SCALAR, SUPER, WEYL, declared, multiplets, public_catalogue
 
@@ -31,6 +32,26 @@ class SpacetimeTests(unittest.TestCase):
         self.assertEqual([row['id'] for row in public['entries']], ['test-mssm'])
         self.assertEqual([row['spacetime'] for row in public['entries']], expected)
         self.assertEqual(public['papers'], [paper])
+
+    def test_publication_backfills_legacy_flags_without_editing_the_source(self):
+        spec = normalize(json.loads((ROOT / 'atlas/examples/two-higgs-doublets.json').read_text()))
+        hypercharge, = [f['id'] for f in spec['gauge_factors'] if f['family'] == 'U1']
+        for row in spec['matter']:
+            charge = row['gauge_representations'][hypercharge]
+            charge['charge'] = str(-int(charge['charge']))
+        source = {'schema_version': 'bsm-atlas-1',
+                  'papers': [{'id': 'p', 'arxiv': '2401.00001v1', 'title': 'Test', 'authors': 'A'}],
+                  'entries': [{'id': 'test', 'name': 'Example', 'specification': spec,
+                               'references': [{'paper_id': 'p'}], 'spacetime': {'algebra': POINCARE}}]}
+        original = deepcopy(source)
+        public = public_catalogue(source, ROOT)
+        entry, = public['entries']
+        self.assertEqual(source, original)
+        self.assertEqual(entry['specification'], normalize(spec))
+        self.assertIs(entry['completion_assumed'], False)
+        self.assertEqual(entry['references'][0]['assumed_parts'],
+                         empty(identity(entry['specification'])['fingerprint']))
+        self.assertEqual(public_catalogue(public, ROOT), public)
 
     def test_mssm(self):
         templates = json.loads((ROOT / 'atlas/reference_spectra.json').read_text())

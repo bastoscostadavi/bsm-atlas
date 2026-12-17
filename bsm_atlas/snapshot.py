@@ -64,26 +64,42 @@ def read_descriptor(root=ROOT):
     if not path.exists():
         return None
     data = json.loads(path.read_text())
-    if data.get('schema_version') != 'atlas-data-snapshot-1' or data.get('repository') != REPOSITORY:
+    derived = data.get('schema_version') == 'atlas-derived-snapshot-1'
+    if (not derived and data.get('schema_version') != 'atlas-data-snapshot-1') or data.get('repository') != REPOSITORY:
         raise ValueError('Unsupported data snapshot descriptor')
-    if not isinstance(data.get('tag'), str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', data['tag']):
+    release = data.get('derivation', {}) if derived else data
+    tag = release.get('tag')
+    if not isinstance(tag, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', tag):
         raise ValueError('Invalid snapshot tag')
     source_names = set(data.get('sources', {}))
     if not set(SOURCES) <= source_names or not source_names <= {*SOURCES, *OPTIONAL_SOURCES}:
         raise ValueError('Snapshot must pin both required source files and only supported optional sources')
-    for item in data['sources'].values():
-        for key in ['bytes', 'compressedBytes']:
-            if type(item.get(key)) is not int or item[key] < 0:
-                raise ValueError('Invalid snapshot byte count')
-        for key in ['sha256', 'compressedSha256']:
-            if not isinstance(item.get(key), str) or not re.fullmatch(r'[0-9a-f]{64}', item[key]):
-                raise ValueError('Invalid snapshot checksum')
+    if derived:
+        if (release.get('algorithm') != 'abelian-basis-1' or not isinstance(data.get('id'), str)
+                or set(release.get('sources', {})) != source_names or source_names != {*SOURCES, 'extraction_reviews.json'}
+                or data.get('downloads') != {} or not re.fullmatch(r'[0-9a-f]{64}', str(release.get('audit_sha256', '')))):
+            raise ValueError('Invalid derived Abelian-basis snapshot')
+        for name, item in release['sources'].items():
+            expected_url = f'https://github.com/{REPOSITORY}/releases/download/{tag}/{name}.gz'
+            if item.get('url') != expected_url:
+                raise ValueError('Unexpected parent snapshot download origin or tag')
+    pin_sets = [(data['sources'], not derived)]
+    if derived:
+        pin_sets.append((release['sources'], True))
+    for sources, compressed in pin_sets:
+        for item in sources.values():
+            for key in (('bytes', 'compressedBytes') if compressed else ('bytes',)):
+                if type(item.get(key)) is not int or item[key] < 0:
+                    raise ValueError('Invalid snapshot byte count')
+            for key in (('sha256', 'compressedSha256') if compressed else ('sha256',)):
+                if not isinstance(item.get(key), str) or not re.fullmatch(r'[0-9a-f]{64}', item[key]):
+                    raise ValueError('Invalid snapshot checksum')
     return data
 
 
 def download_links(root=ROOT):
     data = read_descriptor(root)
-    if not data:
+    if not data or not data.get('downloads'):
         return {}
     for name in set(_source_names(root)) | data['sources'].keys():
         path = Path(root) / 'atlas' / name
@@ -93,75 +109,106 @@ def download_links(root=ROOT):
     return data['downloads']
 
 
-def restore(root=ROOT):
-    """Restore missing inputs only. Never overwrite a live ingestion store."""
+def _release_bytes(name, expected, source_dir):
+    """Read one bounded release asset, authenticating compressed and decoded bytes."""
+    if not expected['url'].startswith('https://github.com/' + REPOSITORY + '/releases/download/'):
+        raise ValueError('Unexpected snapshot download origin')
+    if expected['compressedBytes'] > 256 * 1024**2 or expected['bytes'] > 2 * 1024**3:
+        raise ValueError('Snapshot exceeds restoration bound')
+    plain = source_dir / name if source_dir else None
+    if plain is not None and plain.is_file():
+        with plain.open('rb') as stream:
+            raw = stream.read(expected['bytes'] + 1)
+    else:
+        if source_dir is None:
+            request = urllib.request.Request(expected['url'], headers={'User-Agent': 'BSM-Atlas-snapshot'})
+            stream = urllib.request.urlopen(request, timeout=60)
+        else:
+            stream = (source_dir / (name + '.gz')).open('rb')
+        with stream:
+            compressed = stream.read(expected['compressedBytes'] + 1)
+        if len(compressed) != expected['compressedBytes'] or sha256(compressed).hexdigest() != expected['compressedSha256']:
+            raise ValueError('Snapshot compressed hash/length mismatch: ' + name)
+        with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as decoded:
+            raw = decoded.read(expected['bytes'] + 1)
+    if len(raw) != expected['bytes'] or sha256(raw).hexdigest() != expected['sha256']:
+        raise ValueError('Snapshot source hash/length mismatch: ' + name)
+    return raw
+
+
+def _validate_source(name, path):
+    parsed = json.loads(path.read_bytes())
+    if name == 'catalogue.json':
+        from .catalogue import validate
+        validate(parsed)
+    elif name == 'extraction_reviews.json':
+        from .publication_provenance import public_inventory_reviews
+        if public_inventory_reviews(parsed) != parsed:
+            raise ValueError('Inventory review snapshot contains private working artifacts')
+    elif name == 'attributions.json':
+        from .attribution_research import load_attributions
+        if parsed.get('schema_version') != 'bsm-atlas-attributions-1' or not isinstance(parsed.get('entries'), list):
+            raise ValueError('Invalid attribution snapshot')
+        load_attributions(path)
+    elif name == 'attribution_reviews.json':
+        from .attribution_review import load_reviews
+        load_reviews(path)
+    elif parsed.get('schema_version') != 'atlas-literature-links-1':
+        raise ValueError('Invalid literature snapshot')
+
+
+def _verify_source(path, expected):
+    from .derived_snapshot import digest
+    if path.stat().st_size != expected['bytes'] or digest(path) != expected['sha256']:
+        raise ValueError('Working source differs from pinned publication: ' + path.name)
+
+
+def restore(root=ROOT, *, source_dir=None):
+    """Restore missing inputs only. Verify the complete derivation before installing any files."""
+    from .catalogue import source_lock
     root = Path(root)
+    atlas = root / 'atlas'
+    source_dir = Path(source_dir) if source_dir is not None else None
     descriptor = read_descriptor(root)
     names = descriptor['sources'] if descriptor else SOURCES
-    if (root/'atlas/authorship-policy.json').exists():
-        names=[name for name in names if name not in {'attributions.json','attribution_reviews.json'}]
-    missing = [name for name in names if not (root / 'atlas' / name).exists()]
-    if not missing:
+    if (atlas / 'authorship-policy.json').exists():
+        names = [name for name in names if name not in {'attributions.json', 'attribution_reviews.json'}]
+    if all((atlas / name).exists() for name in names):
         return
     if descriptor is None:
         raise ValueError('No pinned source snapshot; supply atlas/snapshot.json')
-    from .catalogue import source_lock
-    with source_lock(root / 'atlas/catalogue.json', wait=True):
+    with source_lock(atlas / 'catalogue.json', wait=True), tempfile.TemporaryDirectory(dir=atlas) as temp:
+        stage = Path(temp)
+        missing = [name for name in names if not (atlas / name).exists()]
+        if not missing:
+            return
+        if descriptor.get('derivation'):
+            from .derived_snapshot import derive
+            # Never attach pinned sidecars to a different working catalogue.
+            for name in set(names) - set(missing):
+                _verify_source(atlas / name, descriptor['sources'][name])
+            parent = descriptor['derivation']
+            incoming = stage / 'parent'
+            incoming.mkdir()
+            files = {}
+            for name, expected in parent['sources'].items():
+                files[name] = incoming / name
+                files[name].write_bytes(_release_bytes(name, expected, source_dir))
+            _, hashes = derive(files, stage, {n: v['sha256'] for n, v in parent['sources'].items()})
+            if hashes['abelian_basis_audit.json'] != parent['audit_sha256']:
+                raise ValueError('Derived Abelian-basis audit differs from its pinned checksum')
+            for name in names:
+                _verify_source(stage / name, descriptor['sources'][name])
+        else:
+            for name in missing:
+                (stage / name).write_bytes(_release_bytes(name, descriptor['sources'][name], source_dir))
         for name in missing:
-            target = root / 'atlas' / name
-            if target.exists():
-                continue
-            expected = descriptor['sources'][name]
-            if not expected['url'].startswith('https://github.com/' + REPOSITORY + '/releases/download/'):
-                raise ValueError('Unexpected snapshot download origin')
-            request = urllib.request.Request(expected['url'], headers={'User-Agent': 'BSM-Atlas-snapshot'})
-            if expected['compressedBytes'] > 256 * 1024**2 or expected['bytes'] > 2 * 1024**3:
-                raise ValueError('Snapshot exceeds restoration bound')
-            with urllib.request.urlopen(request, timeout=60) as response:
-                compressed = response.read(expected['compressedBytes'] + 1)
-            if len(compressed) != expected['compressedBytes'] or sha256(compressed).hexdigest() != expected['compressedSha256']:
-                raise ValueError('Snapshot compressed hash/length mismatch: ' + name)
-            raw = bytearray()
-            with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as stream:
-                while True:
-                    chunk = stream.read(min(1024**2, expected['bytes'] + 1 - len(raw)))
-                    if not chunk:
-                        break
-                    raw.extend(chunk)
-                    if len(raw) > expected['bytes']:
-                        raise ValueError('Snapshot expands beyond declared size')
-            if len(raw) != expected['bytes'] or sha256(raw).hexdigest() != expected['sha256']:
-                raise ValueError('Snapshot source hash/length mismatch: ' + name)
-            parsed = json.loads(raw)
-            if name == 'catalogue.json':
-                from .catalogue import validate
-                validate(parsed)
-            elif name == 'extraction_reviews.json':
-                from .publication_provenance import public_inventory_reviews
-                if public_inventory_reviews(parsed)!=parsed:
-                    raise ValueError('Inventory review snapshot contains private working artifacts')
-            elif name == 'attributions.json':
-                if parsed.get('schema_version') != 'bsm-atlas-attributions-1' or not isinstance(parsed.get('entries'), list):
-                    raise ValueError('Invalid attribution snapshot')
-                from .attribution_research import load_attributions
-                # Validate the exact decoded bytes before installing them.
-                with tempfile.NamedTemporaryFile(mode='w', suffix='.json') as check:
-                    json.dump(parsed, check); check.flush()
-                    load_attributions(check.name)
-            elif name == 'attribution_reviews.json':
-                from .attribution_review import load_reviews
-                with tempfile.NamedTemporaryFile(mode='w', suffix='.json') as check:
-                    json.dump(parsed, check); check.flush()
-                    load_reviews(check.name)
-            elif parsed.get('schema_version') != 'atlas-literature-links-1':
-                raise ValueError('Invalid literature snapshot')
-            with tempfile.NamedTemporaryFile(dir=target.parent, prefix='.' + name + '-', delete=False) as handle:
-                temporary = Path(handle.name)
-                try:
-                    handle.write(raw); handle.flush(); os.fsync(handle.fileno())
-                    temporary.replace(target)
-                finally:
-                    temporary.unlink(missing_ok=True)
+            _validate_source(name, stage / name)
+        for name in missing:
+            try:
+                os.link(stage / name, atlas / name)
+            except FileExistsError:
+                _verify_source(atlas / name, descriptor['sources'][name])
 
 
 def verify(root=ROOT):
@@ -172,10 +219,7 @@ def verify(root=ROOT):
     if unpinned:
         raise ValueError('Working source differs from pinned publication: unpinned ' + ', '.join(sorted(unpinned)))
     for name in descriptor['sources']:
-        raw = (Path(root) / 'atlas' / name).read_bytes()
-        expected = descriptor['sources'][name]
-        if len(raw) != expected['bytes'] or sha256(raw).hexdigest() != expected['sha256']:
-            raise ValueError('Working source differs from pinned publication: ' + name)
+        _verify_source(Path(root) / 'atlas' / name, descriptor['sources'][name])
     return descriptor
 
 

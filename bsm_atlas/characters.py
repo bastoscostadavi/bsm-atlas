@@ -6,7 +6,7 @@ Limits are operation counts, so incomplete results are reproducible.
 """
 from collections import deque
 from functools import lru_cache
-from itertools import product
+from itertools import combinations, combinations_with_replacement, product
 
 from .field_conventions import weyl_dimension
 from .lie_indices import inner, weight_metric
@@ -24,6 +24,9 @@ class CountingLimit(ValueError):
 
 @lru_cache(maxsize=128)
 def positive_roots(family, rank):
+    if family == 'A':
+        basis = [tuple(int(i == p) - int(i + 1 == p) for i in range(rank)) for p in range(rank + 1)]
+        return tuple(tuple(x - y for x, y in zip(a, b)) for a, b in combinations(basis, 2))
     a = cartan(family, rank)
     pending = [tuple(int(i == j) for j in range(rank)) for i in range(rank)]
     roots = set(pending)
@@ -39,10 +42,72 @@ def positive_roots(family, rank):
                  for root in roots if all(x >= 0 for x in root))
 
 
-@lru_cache(maxsize=8192)
-def irrep_character(family, labels):
+def type_a_character(labels, dimension, weight_limit=MAX_WEIGHTS):
+    """Fast weights of exterior powers, end-node symmetric powers and the adjoint."""
     rank = len(labels)
-    if weyl_dimension(family, labels) > 4096:
+    support = [index for index, value in enumerate(labels) if value]
+    if not support:
+        return ((labels, 1),)
+    if rank > 1 and support == [0, rank - 1] and labels[0] == labels[-1] == 1:
+        if dimension - rank + 1 > weight_limit:
+            raise CountingLimit('Irrep weight count exceeds the exact character budget.')
+        roots = positive_roots('A', rank)
+        return (((0,) * rank, rank),
+                *((root, 1) for root in roots),
+                *((tuple(-x for x in root), 1) for root in roots))
+    if len(support) != 1:
+        return None
+    index = support[0]
+    power = labels[index]
+    if power == 2 and rank >= 3 and index in (1, rank - 2):
+        if dimension > 2 * weight_limit:
+            raise CountingLimit('Two-column type A representation exceeds the exact character budget.')
+        # Sym²(∧² V) = V(2λ₂) ⊕ ∧⁴ V. Four distinct
+        # indices occur in three pairings before the subtraction.
+        indices = range(rank + 1)
+        sign = 1 if index == 1 else -1
+        weights = [(group, 2) for group in combinations(indices, 4)]
+        weights.extend(((i, i, j, j), 1) for i, j in combinations(indices, 2))
+        weights.extend(((i, i, j, k), 1) for i in indices
+                       for j, k in combinations((j for j in indices if j != i), 2))
+        if len(weights) > weight_limit:
+            raise CountingLimit('Irrep weight count exceeds the exact character budget.')
+        return tuple((type_a_weight(group, rank, sign), mult) for group, mult in weights)
+    if power == 1:
+        degree = min(index + 1, rank - index)
+        sign = 1 if degree == index + 1 else -1
+        groups = combinations(range(rank + 1), degree)
+    elif index in (0, rank - 1):
+        sign = 1 if index == 0 else -1
+        groups = combinations_with_replacement(range(rank + 1), power)
+    else:
+        return None
+    if dimension > weight_limit:
+        raise CountingLimit('Irrep weight count exceeds the exact character budget.')
+    return tuple((type_a_weight(group, rank, sign), 1) for group in groups)
+
+
+def type_a_weight(indices, rank, sign):
+    counts = [0] * (rank + 1)
+    for index in indices:
+        counts[index] += sign
+    return tuple(a - b for a, b in zip(counts, counts[1:]))
+
+
+@lru_cache(maxsize=8192)
+def irrep_character(family, labels, *, factorized=False):
+    rank = len(labels)
+    dimension = weyl_dimension(family, labels)
+    if family == 'A' and (dimension <= 4096 or factorized):
+        # Only the direct single-factor decompositions can use large weight
+        # lists. The product-character path keeps its original storage budget.
+        weight_limit = 16384 if factorized else MAX_WEIGHTS
+        fast = type_a_character(labels, dimension, weight_limit)
+        if fast is not None:
+            if sum(mult for _, mult in fast) != dimension:
+                raise ArithmeticError('Type A character dimension mismatch')
+            return fast
+    if dimension > 4096:
         raise CountingLimit('Irrep dimension exceeds the exact character budget.')
     a = cartan(family, rank)
     # Saturate downward simple-root strings. Depth orders Freudenthal's
@@ -76,7 +141,7 @@ def irrep_character(family, labels):
         if value.denominator != 1 or value <= 0:
             raise ArithmeticError('Invalid Freudenthal multiplicity')
         multiplicities[weight] = int(value)
-    if sum(multiplicities.values()) != weyl_dimension(family, labels):
+    if sum(multiplicities.values()) != dimension:
         raise ArithmeticError('Character dimension mismatch')
     return tuple(multiplicities.items())
 
@@ -98,6 +163,36 @@ def denominator(family, rank):
                     raise CountingLimit('Weyl group exceeds the exact singlet-projection budget.')
     return tuple((tuple(x - y for x, y in zip(rho, weight)), sign)
                  for weight, sign in signs.items())
+
+
+def packed_product(left, right):
+    """Convolve finite supports in integer coordinates without radix carry."""
+    left_bounds = [(min(column), max(column)) for column in zip(*left)]
+    right_bounds = [(min(column), max(column)) for column in zip(*right)]
+    lower = tuple(a + b for (a, _), (b, _) in zip(left_bounds, right_bounds))
+    widths = [(b - a + d - c).bit_length() for (a, b), (c, d) in zip(left_bounds, right_bounds)]
+    if sum(widths) > 256:
+        return None
+    shifts = []
+    offset = 0
+    for width in widths:
+        shifts.append(offset)
+        offset += width
+
+    def encode(character, bounds):
+        return [(sum((value - minimum) << shift
+                     for value, (minimum, _), shift in zip(weight, bounds, shifts)), copies)
+                for weight, copies in character.items()]
+
+    product = {}
+    encoded_right = encode(right, right_bounds)
+    for p, x in encode(left, left_bounds):
+        for q, y in encoded_right:
+            key = p + q
+            product[key] = product.get(key, 0) + x * y
+    masks = [(1 << width) - 1 for width in widths]
+    return {tuple(((key >> shift) & mask) + low for shift, mask, low in zip(shifts, masks, lower)): value
+            for key, value in product.items() if value}
 
 
 class Algebra:
@@ -127,12 +222,14 @@ class Algebra:
         self.operations += len(left) * len(right)
         if self.operations > MAX_OPERATIONS:
             raise CountingLimit('Character multiplication exceeds the exact operation budget.')
-        result = {}
-        for p, x in left.items():
-            for q, y in right.items():
-                key = tuple(a + b for a, b in zip(p, q))
-                result[key] = result.get(key, 0) + x * y
-        result = {key: value for key, value in result.items() if value}
+        result = packed_product(left, right) if len(left) * len(right) >= 4096 else None
+        if result is None:
+            result = {}
+            for p, x in left.items():
+                for q, y in right.items():
+                    key = tuple(a + b for a, b in zip(p, q))
+                    result[key] = result.get(key, 0) + x * y
+            result = {key: value for key, value in result.items() if value}
         if len(result) > MAX_CHARACTER:
             raise CountingLimit('Character exceeds the exact storage budget.')
         return result

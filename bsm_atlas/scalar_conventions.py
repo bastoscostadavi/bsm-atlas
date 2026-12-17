@@ -13,7 +13,7 @@ CONVENTION = {
     'realType': 'Real form of the displayed complex highest-weight irrep; an unconstrained complex field contributes two copies',
     'complexType': 'Underlying real module of R; R and its full conjugate specify the same real module',
     'pseudorealType': 'Underlying real module; no half-dimensional ordinary real form is imposed',
-    'orientation': 'First nonzero Abelian charge positive; otherwise lexicographically larger weight tuple, in factor order',
+    'orientation': 'Identity uses the first nonzero Abelian charge positive, otherwise the lexicographically larger weight tuple in factor order. Numerical intake keeps the charged scalar representative and orients each generator across all matter.',
     'reference': 'https://arxiv.org/html/0704.0165v1',
     'method': 'Tits theorem 3.6; exact finite Cartan matrices and dominant dual weights',
 }
@@ -109,7 +109,7 @@ def orient_reps(reps, factors):
     return conjugate_reps(reps,factors) if conjugate else deepcopy(reps)
 
 
-def real_scalar(field, factors, source_reality=None):
+def real_scalar(field, factors, source_reality=None, *, orient=True):
     result = deepcopy(field)
     reality = source_reality or field['reality']
     kind = representation_type(factors,field['gauge_representations'])
@@ -119,7 +119,8 @@ def real_scalar(field, factors, source_reality=None):
         raise ValueError('Scalar source counting has not been established')
     if reality == 'complex' and kind == 'real': result['copies'] *= 2
     result['reality'] = 'real_module'
-    result['gauge_representations'] = orient_reps(field['gauge_representations'],factors)
+    if orient:
+        result['gauge_representations'] = orient_reps(field['gauge_representations'], factors)
     return result,kind
 
 

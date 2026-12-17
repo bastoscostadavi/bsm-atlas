@@ -11,7 +11,7 @@ import tempfile
 import unittest
 
 ROOT=Path(__file__).resolve().parent.parent
-from bsm_atlas.catalogue import load, validate, normalize, identity, ingest, check
+from bsm_atlas.catalogue import load, validate, normalize, normalize_in_source_basis, identity, ingest, check
 from bsm_atlas.catalogue_identity import canonicalize, normalize_spec, IncompleteContent
 from bsm_atlas.field_conventions import dimension_a, dimension_d
 from bsm_atlas.build import main_data, database
@@ -121,9 +121,9 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(set(SOURCE),{'schema_version','papers','entries'})
         for e in SOURCE['entries']:
             self.assertLessEqual(set(e),{'id','name','specification','references','aliases','completion_assumed','contributions','spacetime'})
-            self.assertEqual(normalize(e['specification']),e['specification'])
+            self.assertEqual(normalize_in_source_basis(e['specification']), e['specification'])
             exported=next(x for x in DATA['entries'] if x['id']==e['id'])
-            self.assertEqual(exported['specification'],e['specification'])
+            self.assertEqual(exported['specification'], normalize(e['specification']))
             self.assertEqual(identity(e['specification'])['fingerprint'],exported['identity']['fingerprint'])
             self.assertIn(exported['spacetime']['algebra'], {'Poincaré', 'super-Poincaré'})
             self.assertNotIn('note', exported['spacetime'])
@@ -204,7 +204,7 @@ class CatalogueTests(unittest.TestCase):
         normalized=normalize_spec(right)['matter'][0]
         self.assertEqual(normalized['lorentz']['irreps'],[['1/2','0']])
         self.assertEqual(normalized['gauge_representations']['colour']['dynkin'],[0,1])
-        self.assertEqual(normalized['gauge_representations']['hypercharge']['charge'],'-1')
+        self.assertEqual(normalized['gauge_representations']['hypercharge']['charge'], '1')  # The only charge is positive.
         source['matter'][0]['lorentz']['irreps']=[['1/2','0'],['0','1/2']]
         self.assertEqual(len(normalize_spec(source)['matter']),2)
 
@@ -314,7 +314,7 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(views,{'entry_layers','entry_identity'})
             self.assertEqual([r[1] for r in con.execute('PRAGMA table_info(matter)')],['entry_id','row_id','lorentz_json','reality','copies'])
             for e in SOURCE['entries']:
-                spec=e['specification']
+                spec=normalize(e['specification'])
                 self.assertEqual(json.loads(con.execute('SELECT specification_json FROM entries WHERE entry_id=?',(e['id'],)).fetchone()[0]),spec)
                 self.assertEqual(con.execute('SELECT count(*) FROM matter WHERE entry_id=?',(e['id'],)).fetchone()[0],len(spec['matter']))
                 self.assertEqual({r[0] for r in con.execute('SELECT paper_id FROM entry_papers WHERE entry_id=?',(e['id'],))},{r['paper_id'] for r in e['references']})
@@ -347,7 +347,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(len(rows),len(DATA['entries']))
         spacetime = {entry['id']:entry['spacetime'] for entry in DATA['entries']}
         for row in rows:
-            self.assertEqual(json.loads(row['specification_json']),ENTRIES[row['entry_id']]['specification'])
+            self.assertEqual(json.loads(row['specification_json']), normalize(ENTRIES[row['entry_id']]['specification']))
             self.assertEqual(json.loads(row['spacetime_json']),spacetime[row['entry_id']])
         for kind,file in [('cores','nonabelian-cores'),('semisimpleAlgebras','semisimple-algebras'),('fullAlgebras','full-gauge-algebras')]:
             with (ROOT/'website/downloads'/str(file+'.csv')).open(newline='') as stream:rows=list(csv.DictReader(stream))

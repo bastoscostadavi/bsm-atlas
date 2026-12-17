@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from .characters import Algebra, CountingLimit
+from .invariant_counts import component_count
 from .scalar_conventions import conjugate_reps, representation_type
 
 METHOD = 'renormalizable-characters-1'
@@ -30,7 +31,15 @@ def certificates():
     return json.loads(path.read_text()) if path.exists() else {}
 
 
-def assess(spec, fingerprint=None):
+def assess(spec, fingerprint=None, spacetime=None):
+    if spacetime is not None:
+        from .spacetime import SUPER
+        from .susy_parameters import assess as assess_susy, unavailable
+        if spacetime['algebra'] == SUPER:
+            return assess_susy(spec, spacetime)
+        if spacetime['algebra'] is None:
+            reason = 'The spacetime assignment needs review before counting interactions.'
+            return {'method': None, 'total': unavailable(reason)}
     result = {'method': METHOD, 'assumptions': ASSUMPTIONS,
               'total': {'status': 'not_computed', 'value': None}}
     certificate = certificates().get(fingerprint)
@@ -39,14 +48,16 @@ def assess(spec, fingerprint=None):
                            'matter_real_coefficients': certificate['matter'],
                            'source': certificate['source'], **certificate.get('breakdown', {})}
         return result
-    if spec.get('parameters'):
-        result['total']['reason'] = 'Symbolic charge families need separate interaction counts on their charge loci.'
-        return result
     if any(row['lorentz']['dimension'] != 4 or row['lorentz']['scheme'] != 'jL_jR'
            or row['lorentz']['irreps'] not in ([['0', '0']], [['1/2', '0']])
            for row in spec['matter']):
         result['total']['reason'] = 'Only four-dimensional scalars and left-handed Weyl matter are supported.'
         return result
+    n = sum(a['family'] == 'U1' for a in spec['gauge_factors'])
+    simple = len(spec['gauge_factors']) - n
+    gauge = simple + n * (n + 1) // 2
+    if spec.get('parameters'):
+        return factorized(spec, result, gauge, simple)
     try:
         algebra = Algebra(spec['gauge_factors'])
         scalar, fermion = {}, {}
@@ -65,13 +76,19 @@ def assess(spec, fingerprint=None):
         masses = algebra.singlets(fermion_pair)
         yukawa = algebra.singlets(algebra.multiply(scalar, fermion_pair))
         matter = sum(potential) + 2 * (masses + yukawa)
-        n = sum(a['family'] == 'U1' for a in spec['gauge_factors'])
-        simple = len(spec['gauge_factors']) - n
-        gauge = simple + n * (n + 1) // 2
         result['total'] = {'status': 'computed', 'value': matter + gauge + simple,
             'matter_real_coefficients': matter, 'scalar_potential_by_degree': potential,
             'fermion_mass_complex_coefficients': masses, 'yukawa_complex_coefficients': yukawa,
             'gauge_kinetic_coefficients': gauge, 'nonabelian_theta_angles': simple}
+    except CountingLimit:
+        return factorized(spec, result, gauge, simple)
+    return result
+
+
+def factorized(spec, result, gauge, theta):
+    result['method'] = 'renormalizable-factorized-1'
+    try:
+        result['total'] = component_count(spec, gauge, theta)
     except CountingLimit as error:
         result['total'].update(status='resource_limit', reason=str(error))
     return result

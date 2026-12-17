@@ -213,7 +213,7 @@
         },
         "completion_assumed": {
           "type": "boolean",
-          "description": "Derived provenance flag: false if any assessed reference supplies the full inventory, true if all references require completion. Absent for unassessed legacy provenance; never part of theory identity."
+          "description": "True only if every linked paper requires a completion. A link with no recorded assumptions counts as requiring none. Excluded from theory identity."
         },
         "contributions": {
           "type": "array",
@@ -324,7 +324,7 @@
           "description": "Must match the theory’s mathematical fingerprint; stale flags cannot be reused after a specification changes."
         }
       },
-      "description": "Assumed parts of the exact canonical identity inventory. Copy counts preserve flags when equal rows merge. Empty lists mean assessed source-complete; absent means unassessed. Excluded from mathematical identity."
+      "description": "Assumed parts of the exact canonical identity inventory. Copy counts preserve flags when equal rows merge. Empty lists or an omitted object mean no assumptions were needed. Excluded from mathematical identity."
     },
     "contributor": {
       "type": "object",

@@ -6,13 +6,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from bsm_atlas.abelian_basis import match, screening_key
+from bsm_atlas.abelian_basis import charge_presentation, match, screening_key
 from bsm_atlas.build import database, main_data
-from bsm_atlas.catalogue import FingerprintIndex, check, identity, ingest, normalize, validate
+from bsm_atlas.catalogue import FingerprintIndex, check, identity, ingest, normalize, prepare, validate
 from bsm_atlas.completion_provenance import from_specification, refresh_flag, validate_assumptions
 from bsm_atlas.entry_validation import IncompleteContent
 from bsm_atlas.parameterized_entry import normalize_parameterized
-from bsm_atlas.spacetime import SCALAR, WEYL
+from bsm_atlas.spacetime import SCALAR, SUPER, WEYL
 
 
 def spectrum(charges, *, copies=None, parameters=(), constraints=()):
@@ -74,6 +74,60 @@ class AbelianBasisTests(unittest.TestCase):
         a, b = normalize(a), normalize(b)
         self.assertIsNone(match(a, b))
         self.assertIsNone(match(b, a))
+
+    def test_standard_display_is_independent_of_the_rational_generator_basis(self):
+        original = [(1, 0), (0, 1), (2, -1)]
+        changed = [('1/2', 1), (1, 1), (0, 1)]
+        expected = [['1', '0'], ['0', '1'], ['2', '-1']]
+        for charges in (original, changed):
+            spec = spectrum(charges)
+            basis = charge_presentation(spec)
+            self.assertEqual([basis.apply(row) for row in charges], expected)
+            self.assertEqual(prepare(spec)['charge_presentation']['charges'], expected)
+
+    def test_standard_display_preserves_the_generator_count_and_rank_one_sign(self):
+        dependent = [(2, 4, 0), (-2, -4, 0), (0, 0, 0)]
+        dependent_basis = charge_presentation(spectrum(dependent))
+        self.assertEqual([dependent_basis.apply(row) for row in dependent],
+                         [['1', '0', '0'], ['-1', '0', '0'], ['0', '0', '0']])
+        neutral = [(0, 0), (0, 0)]
+        neutral_basis = charge_presentation(spectrum(neutral))
+        self.assertEqual([neutral_basis.apply(row) for row in neutral], [['0', '0'], ['0', '0']])
+        rank_one = [('-1/3',), ('1',), ('-2',)]
+        one_basis = charge_presentation(spectrum(rank_one))
+        self.assertEqual([one_basis.apply(row) for row in rank_one], [['1'], ['-3'], ['6']])
+
+    def test_website_preserves_evidence_coordinates_with_displayed_charge_columns(self):
+        source = theory('basis-display', spectrum([(1, 1), (1, -1), (3, -1)]), 'p1')
+        spec = source['specification']
+        source['references'][0]['assumed_parts'] = from_specification(spec, {
+            'coordinates': 'specification', 'gauge_factors': [], 'matter': [],
+            'representations': [{'row': 0, 'factor': 'u0'}],
+        })
+        refresh_flag(source)
+        record = main_data(catalogue(source))['entries'][0]
+        self.assertEqual(record['specification'], spec)
+        self.assertEqual(record['identity']['fingerprint'], identity(spec)['fingerprint'])
+        self.assertEqual(record['references'], source['references'])
+        validate_assumptions(record['references'][0], spec)
+        self.assertEqual([factor['role'] for factor in record['regime']['factors']], ['1', '2'])
+        self.assertEqual([[cell['value'] for cell in row['components']]
+                          for row in record['regime']['rows']], [['1', '0'], ['0', '1'], ['1', '2']])
+        self.assertEqual(record['regime']['abelianBasis']['transform'], [['1/2', '1/2'], ['1/2', '-1/2']])
+        self.assertTrue(record['completionRegime']['rows'])
+
+    def test_multiplets_use_evidence_basis_and_components_use_display_basis(self):
+        spec = spectrum([(0, 0), (1, 1), (1, -1)], copies=(2, 1, 1))
+        for field in tuple(spec['matter'][1:]):
+            spec['matter'].append({**deepcopy(field), 'lorentz': deepcopy(SCALAR), 'reality': 'real_module'})
+        source = theory('abelian-super-display', spec, 'p1')
+        source['spacetime'] = {'algebra': SUPER, 'N': 1}
+        record = main_data(catalogue(source))['entries'][0]
+        self.assertNotIn('superRows', record['regime'])
+        self.assertEqual({tuple(cell['value'] for cell in row['components'])
+                          for row in record['regime']['rows']}, {('0', '0'), ('1', '0'), ('0', '1')})
+        self.assertEqual({tuple(row['gauge_representations'][key]['charge'] for key in ('u0', 'u1'))
+                          for row in record['spacetime']['multiplets']}, {('1', '1'), ('1', '-1')})
 
     def test_published_shear_and_index_five_basis(self):
         # minimal-ux-xh-minus-2 -> conformal-u1prime-xh2, x' = y + x.

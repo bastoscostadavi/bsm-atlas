@@ -44,7 +44,7 @@ def main(argv=None):
         commands.append(python + ['-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_*.py'])
     else:
         commands += [python + ['-m', 'unittest', 'discover', '-s', 'tests', '-p', pattern]
-                     for pattern in ('test_site_pipeline.py', 'test_build_assets.py')]
+                     for pattern in ('test_site_pipeline.py', 'test_build_assets.py', 'test_package_site.py')]
     commands += [
         ['node', 'tests/check_assets.mjs'],
         ['node', 'tests/atlas-store.test.mjs'],

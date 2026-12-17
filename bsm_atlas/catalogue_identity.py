@@ -9,7 +9,7 @@ import json
 
 from .entry_validation import (IncompleteContent, object_keys,
     primitive_charge_scale, conjugate, normalize_spec as validate_numerical)
-from .scalar_conventions import conjugate_reps, is_scalar, real_scalar
+from .scalar_conventions import conjugate_reps, is_scalar, orient_reps, real_scalar
 from .json_memo import memoized_specification
 
 SCHEMA = 'field-content-2'
@@ -18,7 +18,8 @@ MAX_CANONICAL_CHOICES = 65536
 
 
 @memoized_specification(maxsize=8192)
-def normalize_spec(spec):
+def normalize_components(spec):
+    """Validate components and primitive charge units in the source basis."""
     if isinstance(spec,dict) and spec.get('schema_version')=='field-content-3':
         raise IncompleteContent('Use python3 -m bsm_atlas prepare for parameterized validation or specialize with --values before numerical identity checking')
     if not isinstance(spec,dict) or spec.get('schema_version') != SCHEMA:
@@ -44,7 +45,12 @@ def normalize_spec(spec):
     for f,original in zip(result['matter'],sources):
         if is_scalar(f['lorentz']):
             try:
-                f,_ = real_scalar(f,result['gauge_factors'],original['reality'])
+                # Charged modules retain their representative in the stored
+                # generator basis. Their full conjugates are still equivalent.
+                charged = any(rep.get('charge', '0') != '0'
+                              for rep in f['gauge_representations'].values())
+                f, _ = real_scalar(f, result['gauge_factors'], original['reality'],
+                                   orient=not charged)
             except (ValueError,KeyError,TypeError) as error:
                 raise IncompleteContent(str(error)) from error
         elif original['reality'] == 'real_module':
@@ -54,9 +60,39 @@ def normalize_spec(spec):
     return result
 
 
+def orient_charge_columns(spec):
+    """Make the first largest-magnitude charge positive in each primitive column."""
+    flipped = set()
+    for factor in spec['gauge_factors']:
+        if factor['family'] != 'U1':
+            continue
+        key = factor['id']
+        column = [row['gauge_representations'][key] for row in spec['matter']]
+        charges = [int(rep['charge']) for rep in column]
+        if max(charges, key=abs, default=0) < 0:
+            for rep, charge in zip(column, charges):
+                rep['charge'] = str(-charge)
+            flipped.add(key)
+    return flipped
+
+
+@memoized_specification(maxsize=8192)
+def normalize_spec(spec):
+    normalized = normalize_components(spec)
+    orient_charge_columns(normalized)
+    return normalized
+
+
 def _canonicalize_with_trace(spec, observer=None, *, symmetry_tags=None):
-    normalized = normalize_spec(spec)
-    factors,fields = normalized['gauge_factors'],normalized['matter']
+    return _canonicalize_components(normalize_components(spec), observer, symmetry_tags=symmetry_tags)
+
+
+def _canonicalize_components(spec, observer=None, *, symmetry_tags=None):
+    factors, fields = spec['gauge_factors'], spec['matter']
+    # Historical fingerprints and witness row positions use this orientation.
+    for field in fields:
+        if field['reality'] == 'real_module':
+            field['gauge_representations'] = orient_reps(field['gauge_representations'], factors)
     groups = defaultdict(list)
     for a in factors: groups[(a['family'],a['rank'])].append(a)
     groups = [groups[k] for k in sorted(groups,key=lambda k:(k[0]=='U1',k[0],-k[1]))]
@@ -155,5 +191,10 @@ def _canonicalize_with_trace(spec, observer=None, *, symmetry_tags=None):
 
 
 @memoized_specification(maxsize=8192)
+def _canonicalize_normalized(spec):
+    return _canonicalize_components(spec)
+
+
 def canonicalize(spec):
-    return _canonicalize_with_trace(spec)
+    # Opposite units or signs use the same numerical input and cached identity.
+    return _canonicalize_normalized(normalize_spec(spec))

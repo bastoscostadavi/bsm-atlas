@@ -107,7 +107,7 @@ def validate_response(paper, result, *, legacy=False):
     # Saved responses from before the spacetime convention remain ingestible.
     schema['properties']['entries']['items']['required'].remove('spacetime_json')
     if legacy:
-        # Preserve old paid inventories without inventing a completeness assessment.
+        # Older inventories can omit the flag lists. New responses must supply them.
         schema['properties']['entries']['items']['required'].remove('assumed_parts')
     schema_check(result, schema)
     if result['confidence'] in ('medium', 'low') and not result['uncertainty_reason'].strip():

@@ -49,6 +49,14 @@ def _check_manifest(manifest):
     if (manifest.get('schema_version') != MANIFEST_VERSION
             or manifest['settings']['model'] != MODEL):
         raise ValueError('Unsupported Sol manifest or model')
+    if 'linked_inventory_authorization' in manifest:
+        linked = manifest['linked_inventory_authorization']
+        if ('retry_authorization' in manifest or not isinstance(linked, dict)
+                or set(linked) != {'schema_version', 'catalogue_sha256'}
+                or linked['schema_version'] != 'sol-linked-inventory-1'
+                or not isinstance(linked['catalogue_sha256'], str)
+                or not re.fullmatch(r'[0-9a-f]{64}', linked['catalogue_sha256'])):
+            raise ValueError('Invalid Sol linked inventory authorization')
 
 
 def _check_baseline(baseline, manifest):
@@ -58,6 +66,26 @@ def _check_baseline(baseline, manifest):
     authorization = manifest.get('retry_authorization')
     if authorization is not None and baseline.get('catalogue_sha256') != authorization['catalogue_sha256']:
         raise ValueError('Sol membership baseline does not bind the authorized retry catalogue')
+    linked = manifest.get('linked_inventory_authorization')
+    if linked is not None and baseline.get('catalogue_sha256') != linked['catalogue_sha256']:
+        raise ValueError('Sol membership baseline does not bind the authorized linked catalogue')
+
+
+def _check_linked_inventory(record, membership):
+    """Allow a fresh, explicitly authorized Sol review of an existing theory link."""
+    terra = record.get('terra') or {}
+    agreement = (record.get('state') == 'agreement'
+                 and record.get('inventory_agrees') is True
+                 and record.get('baseline') == terra)
+    recovered = (record.get('state') == 'recovered'
+                 and record.get('inventory_agrees') is None
+                 and record.get('comparison_available') is False
+                 and record.get('recovery_kind') == 'luna_validation_rejected'
+                 and record.get('baseline') == {'fingerprints': []})
+    if (not membership or not terra.get('fingerprints') or record.get('applied') is not True
+            or record.get('manual_exclusions') or 'inventory_resolution' in record
+            or 'sol' in record or record.get('previous_sol') or not (agreement or recovered)):
+        raise ValueError(f"Ineligible Sol linked inventory for {record['paper']['arxiv']}")
 
 
 def _same_terra_record(record, item):
@@ -136,7 +164,10 @@ def freeze_baseline(run, manifest, *, source=SOURCE):
             _check_baseline(saved, manifest)
             return saved
         authorization = manifest.get('retry_authorization')
-        if authorization is not None:
+        linked = manifest.get('linked_inventory_authorization')
+        if linked is not None:
+            expected = linked['catalogue_sha256']
+        elif authorization is not None:
             expected = authorization['catalogue_sha256']
         else:
             try:
@@ -159,6 +190,7 @@ def freeze_baseline(run, manifest, *, source=SOURCE):
         records = registry['papers']
         retries = authorization['papers'] if authorization is not None else {}
         parent = _retry_parent(run, authorization) if authorization is not None else None
+        current_memberships = memberships(data, (item['paper']['id'] for item in manifest['papers']))
         review_digests, job_ids = {}, set()
         for item in manifest['papers']:
             paper_id, arxiv = item['paper']['id'], item['paper']['arxiv']
@@ -171,11 +203,12 @@ def freeze_baseline(run, manifest, *, source=SOURCE):
                 raise ValueError(f'Sol retry parent manifest does not bind the comparison for {arxiv}')
             if paper_id in retries:
                 _check_retry(item, record, retries[paper_id], parent)
+            elif linked is not None:
+                _check_linked_inventory(record, current_memberships[paper_id])
             elif not review_route(record)['needs_sol']:
                 raise ValueError(f'Sol manifest does not bind a current Terra disagreement for {arxiv}')
             review_digests[paper_id] = record_digest(record)
             job_ids.add(directory)
-        current_memberships = memberships(data, review_digests)
         for paper_id, retry in retries.items():
             if paper_id not in current_memberships or current_memberships[paper_id] != retry['membership']:
                 raise ValueError(f'Sol retry does not bind the current catalogue membership for {paper_id}')
@@ -466,6 +499,8 @@ def apply_batch(items, run, all_papers, *, source=SOURCE, write=False,
                     _check_retry(item, record, retries[paper_id], parent)
                     if retries[paper_id]['membership'] != baseline.get(paper_id):
                         raise ValueError('Sol retry membership differs from the frozen baseline')
+                elif 'linked_inventory_authorization' in manifest:
+                    _check_linked_inventory(record, baseline.get(paper_id))
                 elif not review_route(record)['needs_sol']:
                     raise ValueError('Current Terra registry record changed')
                 before = capture(data, links, paper)

@@ -90,8 +90,6 @@ def from_specification(spec, parts):
     _input(parts,spec)
     key=identity(spec)
     if is_empty(parts):
-        # Shape is still checked by the entry writer; do not mark old absent
-        # metadata as empty/source-complete just because there are no flags.
         return empty(key['fingerprint'])
     target=key['canonical_json'];origins=_origins(spec)
     whole=set(parts['matter']);cells={(c['row'],c['factor']) for c in parts['representations']}
@@ -147,7 +145,7 @@ def validate_assumptions(reference, spec, fingerprint=None):
     bound = fingerprint or identity(spec)['fingerprint']
     if isinstance(parts,dict) and parts.get('coordinates') == SOURCE_BASES:
         from .abelian_basis import match
-        from .catalogue import normalize
+        from .catalogue import normalize_in_source_basis
         object_keys(parts, {'coordinates','fingerprint','assessments'})
         if parts['fingerprint'] != bound:
             raise IncompleteContent('Source-basis assessments belong to a different retained inventory')
@@ -162,7 +160,7 @@ def validate_assumptions(reference, spec, fingerprint=None):
             basis = assessment.get('specification',spec)
             basis_key = bound
             if 'specification' in assessment:
-                if not isinstance(basis,dict) or normalize(basis) != basis:
+                if not isinstance(basis,dict) or normalize_in_source_basis(basis) != basis:
                     raise IncompleteContent('Source-basis assessment requires a normalized source specification')
                 basis_key = identity(basis)['fingerprint']
                 if basis_key == bound or match(basis,spec) is None:
@@ -201,9 +199,27 @@ def validate_assumptions(reference, spec, fingerprint=None):
 
 def inferred_flag(entry):
     references=entry['references']
-    if any(KEY in ref and is_empty(ref[KEY]) for ref in references):return False
-    if references and all(KEY in ref for ref in references):return True
-    return None
+    if not references:
+        return None
+    return all(KEY in ref and not is_empty(ref[KEY]) for ref in references)
+
+
+def with_completion_defaults(entry):
+    """Make the no-assumption convention explicit on a completed catalogue entry.
+
+    Apply only after merging sources. An incoming duplicate that omits flags
+    must not clear assumptions already recorded for the same paper.
+    """
+    result = entry.copy()
+    if any(KEY not in ref for ref in entry['references']):
+        from .catalogue import identity
+        fingerprint = identity(entry['specification'])['fingerprint']
+        result['references'] = [
+            ref if KEY in ref else {**ref, KEY: empty(fingerprint)}
+            for ref in entry['references']
+        ]
+    refresh_flag(result)
+    return result
 
 
 def refresh_flag(entry):
@@ -215,7 +231,7 @@ def refresh_flag(entry):
 def validate_flag(entry):
     if FLAG not in entry:return
     if type(entry[FLAG]) is not bool or inferred_flag(entry) is None or entry[FLAG]!=inferred_flag(entry):
-        raise IncompleteContent('completion_assumed must agree with the assessed paper references')
+        raise IncompleteContent('completion_assumed must agree with the paper references')
 
 
 def _intersect_flags(a,b):
@@ -302,6 +318,7 @@ def display(entry):
 
 
 def _display_canonical(canonical):
+    from .catalogue_identity import orient_charge_columns
     from .presentation import matrix
     factors=[{**factor,'id':'factor'+str(i+1)} for i,factor in enumerate(canonical['gauge_factors'])]
     spec={'schema_version':canonical['schema_version'],'inventory_complete':True,'gauge_factors':factors,'matter':[]}
@@ -310,7 +327,11 @@ def _display_canonical(canonical):
     for source in canonical['matter']:
         row={key:deepcopy(source[key]) for key in ('lorentz','reality','copies')}
         row['gauge_representations']={a['id']:deepcopy(rep) for a,rep in zip(factors,source['gauge'])}
+        spec['matter'].append(row)
+    if spec['schema_version'] == 'field-content-2':
+        orient_charge_columns(spec)
+    for row in spec['matter']:
         one=matrix({**spec,'matter':[row]});assert len(one['rows'])==1
         shown=one['rows'][0]
-        shown['sourceCopies']=source['copies'];result['rows'].append(shown)
+        shown['sourceCopies']=row['copies'];result['rows'].append(shown)
     return result

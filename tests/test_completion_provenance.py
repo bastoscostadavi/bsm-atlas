@@ -4,7 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 import json,sqlite3,tempfile,unittest
 from bsm_atlas.catalogue import ROOT,normalize,identity,validate,ingest
-from bsm_atlas.completion_provenance import empty,from_specification,refresh_flag,display
+from bsm_atlas.completion_provenance import empty,from_specification,refresh_flag,display,with_completion_defaults
 from bsm_atlas.parameterized_entry import specialize
 from bsm_atlas.anomalies import assess
 from bsm_atlas import build,harvest,inventory_worker,joint_harvest
@@ -54,17 +54,31 @@ class CompletionProvenanceTests(unittest.TestCase):
         direct['references'][0]['paper_id']=PAPER['id'];merged,_=ingest(data,direct)
         self.assertEqual(merged['entries'][0]['references'][0]['assumed_parts'],empty(identity(e['specification'])['fingerprint']))
 
-    def test_legacy_is_unassessed_not_source_complete(self):
+    def test_link_without_recorded_assumptions_needs_no_completion(self):
+        e = example()
+        e['references'].append({'paper_id': 'other'})
+        refresh_flag(e)
+        self.assertIs(e['completion_assumed'], False)
+        complete = with_completion_defaults(e)
+        self.assertEqual(e['references'][1], {'paper_id': 'other'})
+        self.assertEqual(complete['references'][0], e['references'][0])
+        self.assertEqual(complete['references'][1]['assumed_parts'],
+                         empty(identity(e['specification'])['fingerprint']))
+        self.assertEqual(with_completion_defaults(complete), complete)
+
+    def test_legacy_omission_preserves_explicit_same_paper_assumptions(self):
         e=example();old=deepcopy(e);old.pop('completion_assumed');old['references'][0].pop('assumed_parts')
         data={'schema_version':'bsm-atlas-1','papers':[PAPER],'entries':[old]};merged,_=ingest(data,e)
         self.assertIs(merged['entries'][0]['completion_assumed'],True)
+        replayed,_=ingest(merged,old)
+        self.assertEqual(replayed['entries'][0]['references'],e['references'])
         from tests.test_inventory_worker import InventoryWorkerTests
         f=InventoryWorkerTests();f.setUp()
         try:
             result=deepcopy(f.result);result['entries'][0].pop('assumed_parts')
             with self.assertRaises(ValueError):inventory_worker.validate_response(f.paper,result)
             entries=inventory_worker.validate_response(f.paper,result,legacy=True)
-            self.assertNotIn('completion_assumed',entries[0]);self.assertNotIn('assumed_parts',entries[0]['references'][0])
+            self.assertIs(entries[0]['completion_assumed'],False);self.assertNotIn('assumed_parts',entries[0]['references'][0])
         finally:f.doCleanups()
 
     def test_source_indices_are_checked_and_new_contract_is_structural(self):

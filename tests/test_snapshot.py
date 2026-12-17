@@ -143,6 +143,78 @@ class SnapshotTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'attributions.json'):
                 verify(root)
 
+class DerivedSnapshotTests(unittest.TestCase):
+    def fixture(self, root):
+        from bsm_atlas.derived_snapshot import derive
+        atlas = root / 'atlas'
+        atlas.mkdir()
+        inputs = root / 'release'
+        inputs.mkdir()
+        results = root / 'expected'
+        results.mkdir()
+        records = {'catalogue.json': {'schema_version': 'bsm-atlas-1', 'papers': [], 'entries': []},
+                   'literature_links.json': {'schema_version': 'atlas-literature-links-1', 'papers': {}},
+                   'extraction_reviews.json': {'schema_version': 'luna-terra-entry-review-1', 'papers': {}, 'publication_only': True}}
+        info, paths, compressed = {}, {}, {}
+        for name, record in records.items():
+            raw = json.dumps(record).encode()
+            paths[name] = inputs / name
+            paths[name].write_bytes(raw)
+            zipped = gzip.compress(raw, mtime=0)
+            compressed[name] = zipped
+            info[name] = {'url': f'https://github.com/{REPOSITORY}/releases/download/parent/{name}.gz',
+                          'bytes': len(raw), 'sha256': sha256(raw).hexdigest(),
+                          'compressedBytes': len(zipped), 'compressedSha256': sha256(zipped).hexdigest()}
+        _, hashes = derive(paths, results, {name: row['sha256'] for name, row in info.items()})
+        desc = {'schema_version': 'atlas-derived-snapshot-1', 'id': 'test', 'repository': REPOSITORY,
+                'sources': {name: {'bytes': (results / name).stat().st_size, 'sha256': hashes[name]} for name in records},
+                'downloads': {}, 'derivation': {'algorithm': 'abelian-basis-1', 'tag': 'parent', 'sources': info,
+                                                'audit_sha256': hashes['abelian_basis_audit.json']}}
+        (atlas / 'snapshot.json').write_text(json.dumps(desc))
+        return desc, inputs, results, compressed
+
+    def test_fresh_download_then_resume_and_preserve_live_changes(self):
+        from bsm_atlas.snapshot import download_links
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            descriptor, inputs, _, compressed = self.fixture(root)
+            with patch('bsm_atlas.snapshot.urllib.request.urlopen', side_effect=SnapshotTests().response(compressed)) as fetch:
+                restore(root)
+            self.assertEqual(fetch.call_count, 3)
+            self.assertEqual(verify(root), descriptor)
+            self.assertEqual(download_links(root), {})
+            catalogue = root / 'atlas/catalogue.json'
+            inode = catalogue.stat().st_ino
+            (root / 'atlas/extraction_reviews.json').unlink()
+            restore(root, source_dir=inputs)
+            self.assertEqual(verify(root), descriptor)
+            self.assertEqual(catalogue.stat().st_ino, inode)
+            catalogue.write_text('future research')
+            restore(root)
+            self.assertEqual(catalogue.read_text(), 'future research')
+            (root / 'atlas/literature_links.json').unlink()
+            with self.assertRaisesRegex(ValueError, 'differs from pinned'):
+                restore(root, source_dir=inputs)
+            self.assertFalse((root / 'atlas/literature_links.json').exists())
+            self.assertEqual(catalogue.read_text(), 'future research')
+
+    def test_bad_derived_pin_installs_nothing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            desc, inputs, _, _ = self.fixture(root)
+            for field in ('outputs', 'audit'):
+                with self.subTest(field=field):
+                    invalid = deepcopy(desc)
+                    if field == 'audit':
+                        invalid['derivation']['audit_sha256'] = '1' * 64
+                    else:
+                        invalid['sources']['extraction_reviews.json']['sha256'] = '2' * 64
+                    (root / 'atlas/snapshot.json').write_text(json.dumps(invalid))
+                    with self.assertRaises(ValueError):
+                        restore(root, source_dir=inputs)
+                    self.assertTrue(all(not (root / 'atlas' / name).exists() for name in desc['sources']))
+
+
 class SnapshotPublicationTests(unittest.TestCase):
     def test_publication_projects_research_before_exports_and_refuses_raw_prepare(self):
         from bsm_atlas.snapshot import _publication_sources, prepare

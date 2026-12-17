@@ -23,7 +23,7 @@
     "parameters": {
       "type": "object",
       "maxProperties": 16,
-      "description": "Source parameter names are accepted; prepare_entry standardizes them to z1,z2,... consistently in charges and constraints (symbolic-template-2). {} denotes a concrete entry. Constraints supply ranges and relations and remain part of template identity; logical domain equivalence is not tested. Canonical relabeling has an explicit bounded-search validation in addition to this structural schema.",
+      "description": "Source parameter names are accepted; prepare_entry standardizes them to z1,z2,... consistently in charges and constraints (symbolic-template-2). {} denotes a theory with fixed charges. Constraints supply ranges and relations and remain part of template identity; logical domain equivalence is not tested. Canonical relabeling has an explicit bounded-search validation in addition to this structural schema.",
       "propertyNames": {
         "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$"
       },

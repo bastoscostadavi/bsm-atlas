@@ -30,7 +30,7 @@ class EntryReviewTests(unittest.TestCase):
         self.paper = {'id': 'luna-paper', 'arxiv': '2401.00001v1', 'title': 'Paper', 'authors': 'A',
                       'extractor': {'provider': 'openai', 'model': review.LUNA, 'reasoning': 'medium'},
                       'extraction_status': 'complete'}
-        self.entry = deepcopy(self.template)
+        self.entry = {**deepcopy(self.template), 'completion_assumed': False}
         self.entry['references'] = [{'paper_id': self.paper['id'], 'locators': ['Luna section 2']}]
         self.data = {'schema_version': 'bsm-atlas-1', 'papers': [self.paper], 'entries': [self.entry]}
         write_json(self.source, self.data)
