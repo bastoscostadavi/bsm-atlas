@@ -55,8 +55,9 @@ class TopicTests(unittest.TestCase):
                            {'id': 'q', 'arxiv': '2401.00002v1', 'title': 'Neutrino masses'},
                            {'id': 'r', 'arxiv': '2401.00003v1', 'title': 'Unrelated'},
                            {'id': 'h', 'arxiv': None, 'title': 'Dark matter'}]}
+            spec = json.loads((topics.DICTIONARY.parent/'examples/two-higgs-doublets.json').read_bytes())
             for entry in catalogue['entries']:
-                entry.update(specification={'matter': []}, spacetime={'algebra': 'Poincaré'})
+                entry.update(specification=spec, spacetime={'algebra': 'Poincaré'})
             catalogue['entries'].append({'id': 'excluded', 'specification': {'matter': []},
                                          'spacetime': {'algebra': None, 'note': 'Unresolved'},
                                          'references': [{'paper_id': 'p'}]})

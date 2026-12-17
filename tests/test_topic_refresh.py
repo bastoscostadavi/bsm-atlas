@@ -19,8 +19,7 @@ class RefreshTests(unittest.TestCase):
         shutil.copyfile(DICTIONARY, root/'atlas/topic-keywords.json')
         paper = {'id': 'p', 'arxiv': '2401.00001v1', 'title': 'Dark matter'}
         entry = {'id': 'model', 'references': [{'paper_id': 'p'}],
-                 'specification': {'schema_version': 'field-content-2', 'inventory_complete': True,
-                                   'gauge_factors': [], 'matter': []},
+                 'specification': json.loads((DICTIONARY.parent/'examples/two-higgs-doublets.json').read_bytes()),
                  'spacetime': {'algebra': 'Poincaré'}}
         source = {'papers': [paper], 'entries': [entry]}
         raw = json.dumps(source).encode(); path = root/'source.json'; path.write_bytes(raw)
