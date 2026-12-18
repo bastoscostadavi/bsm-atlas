@@ -1,120 +1,102 @@
 # BSM Atlas
 
-[Explore the atlas](https://bsm-atlas.org/) · [Notation and conventions](atlas/FIELD_CONTENT_CONVENTIONS.md) · [Adding theories](BSM_ATLAS_AGENT_PROMPT.md)
+[Explore the map](https://bsm-atlas.org/) · [Browse the list](https://bsm-atlas.org/#theories?display=list) · [Read the paper](paper/bsm-atlas.pdf) · [Download the data](#data-and-reproducibility)
 
-BSM Atlas organizes theories by their **spacetime algebra, gauge algebra, and field representations and multiplicities under both**. Papers that study different vacua of the same assignment share the same theory. The Standard Model has the same assignment at zero and nonzero Higgs VEV.
+BSM Atlas organizes four-dimensional theories beyond the Standard Model by their forces and matter. Given a gauge algebra and a set of fields, you can find papers that study the same theory, compare related theories and explore the physics questions discussed in those papers.
 
-The Atlas distinguishes theories by their complete gauge–matter specifications and links each theory to the arXiv papers that study it. Papers with the same specification are grouped under the same theory, even when they study different interactions. Each built theory includes [calculated anomaly checks and renormalizable parameter counts](atlas/DERIVED_PROPERTIES.md), with their assumptions and coverage stated explicitly; phenomenological viability and embeddings remain separate questions.
+The [15 December 2026 release](https://github.com/bastoscostadavi/bsm-atlas/releases/tag/atlas-0c4adb264505-19162de5-gauge-matter-26-entry-review-ce6c1835b743) contains **11,688 theories** linked to **31,307 papers**. A paper can study several theories, and many papers can study the same theory. The [two-Higgs-doublet model](https://bsm-atlas.org/#theory/two-higgs-doublets) alone has 3,863 linked papers.
 
-## One catalogue, four views
+## Explore the Atlas
 
-The explorer groups the same theories by:
+Both **Forces** and **Forces and Matter** open on the map. Select **Semisimple part only** to omit Abelian factors and their charges. The four views below use the December release.
 
-| | Gauge algebra | Gauge algebra and matter representations |
-|---|---|---|
-| Semisimple part | Simple non-Abelian factors | Those factors, Lorentz representations, irreps and multiplicities |
-| Full | All factors, including u(1) | The complete specification, including charges |
+| View | Full gauge algebra | Semisimple part only |
+| --- | ---: | ---: |
+| [Forces](https://bsm-atlas.org/#full-algebras) | 258 gauge algebras | 185 semisimple algebras |
+| [Forces and Matter](https://bsm-atlas.org/#theories) | 11,688 theories | 7,646 matter spectra |
 
-These are derived views, not four independently maintained tables. One can add matter first or Abelian factors first and reach the same full theories. Restricting to the semisimple part also decomposes real scalar modules correctly; it is not merely hiding charge columns.
+On the **Forces and Matter** map, select an arc to narrow the catalogue or a spike to select one theory. Switch to **List** to inspect the selection. Open a theory to see its fields, properties and references. Click the centre of the map to return to the full catalogue.
 
-## Precise objects
+- Search [Papers](https://bsm-atlas.org/#sources) by title, author or arXiv ID. The bibliography covers 147,721 papers, including those with no linked theory.
+- Browse [Authors](https://bsm-atlas.org/#authors) to find the theories credited to a researcher. The Atlas [credits each theory](atlas/ATTRIBUTION.md) to the authors of its earliest linked paper.
+- **Problems** and **Mechanisms** filter theories by phrases in the titles and abstracts of linked papers. For example, browse [dark matter and thermal freeze-out](https://bsm-atlas.org/#theories?problem=dark_matter&mechanism=thermal_freeze_out). Different papers can supply the two matches. The [keyword dictionary](atlas/topic-keywords.json) defines 13 problems and 31 mechanisms.
 
-Simple algebras use canonical Cartan type and rank; non-Abelian representations use highest-weight Dynkin labels in fixed node order. Numerical u(1) charges are displayed as primitive integer columns. Lookup and ingestion identify equivalent assignments under a single invertible rational change of Abelian generators applied to every field. Four-dimensional independent Weyl fermions are all left-handed. Multiplicity counts repeated representations, not their dimensions; scalar multiplicity counts irreducible real gauge modules.
+## What counts as one theory?
 
-Representation records contain only schema-defined mathematical data. Field symbols and descriptive labels are not stored; theory names and paper metadata remain separate from the specification.
+The Atlas records the spacetime algebra, gauge algebra, field representations under both and their multiplicities. Papers that choose different interactions, couplings or vacua for the same specification share one theory. For example, papers on the [real singlet extension](https://bsm-atlas.org/#theory/real-singlet-z2) share a theory whether or not the singlet has a vacuum expectation value.
 
-A theory may instead specify a symbolic charge family: integer parameters, expanded integer polynomials and explicit constraints. Parameter names are standardized to `z1,z2,...`; a family remains one theory rather than an enumeration of its members. The matcher removes the stated notation redundancies, not arbitrary reparameterizations or logically equivalent domains.
+The Atlas uses highest-weight Dynkin labels for non-Abelian representations, writes independent Weyl fermions as left-handed fields and counts scalars as irreducible real gauge modules. A common invertible rational change of Abelian generators across all fields preserves the theory. Each symbolic charge family counts as one theory and carries its own parameter constraints. See the [conventions](https://bsm-atlas.org/#conventions) and [identity and normalization rules](atlas/FIELD_CONTENT_CONVENTIONS.md).
 
-A paper may leave a Higgs charge open or define a separate sector without repeating the SM. The atlas can supply an explicit completion, retaining free charges as integer parameters. Each paper–theory link flags the exact factors, matter rows or representation cells supplied by the atlas; the writer follows those flags through normalization without changing duplicate detection. A link with no recorded assumptions counts as requiring none.
+The **Properties** panel shows perturbative anomaly equations and counts independent Hermitian renormalizable operators before field redefinitions. When the count depends on charges, the panel gives the conditions for each additional contribution. It also explains when a calculation is unavailable. See the [calculation methods and scope](atlas/DERIVED_PROPERTIES.md).
 
-See the [conventions](atlas/FIELD_CONTENT_CONVENTIONS.md) for scalar counting, conjugation, normalization and the limits of identity matching.
+## Data and reproducibility
 
-## Data
+The website and the manuscript census use the same 15 December catalogue, with **62,595 distinct paper–theory links**. The [release descriptor](atlas/snapshot.json) pins the source files and their checksums.
 
-The [15 December 2026 release](atlas/snapshot.json) contains **11,688 theories** and 62,595 distinct links to 31,307 papers. The bibliography lists 147,721 papers, including papers without a linked theory. The [manuscript census](paper/analysis/README.md) uses this release even as ingestion continues in the working catalogue.
+For this release, GPT-6 Luna agents extracted field inventories from arXiv papers. GPT-6.1 Terra independently checked the papers with extracted inventories and a sample of the rest. GPT-6.2 Sol reviewed disagreements. The Atlas records source locations when available and flags assumptions used to complete an inventory, such as leaving an unspecified Higgs charge free. Subsequent reviews enter the public catalogue with a new release.
 
-Run `make prepare` after a fresh clone to restore the pinned sources under `atlas/` and verify their hashes. Existing ingestion files are preserved. Run `python3 -B scripts/data_snapshot.py verify` to check whether local inputs still match the published release.
+| Download | Contents |
+| --- | --- |
+| [Source JSON](https://github.com/bastoscostadavi/bsm-atlas/releases/download/atlas-0c4adb264505-19162de5-gauge-matter-26-entry-review-ce6c1835b743/catalogue.json.gz) | Paper records, field specifications, references and any assumptions used to complete them |
+| [Theory CSV](https://bsm-atlas.org/downloads/field-catalogue.csv.gz) | One row per theory, including the current property calculations |
+| [SQLite database](https://bsm-atlas.org/downloads/field-catalogue.sqlite.gz) | Theories, fields, representations, papers, authors and calculated properties in [relational tables](atlas/schema.sql) |
 
-The website derives its four browsing views and counts from this source. A compact index supports navigation. Exact theory tables, paper metadata and evidence load as needed. The site offers compressed JSON, CSV and SQLite downloads of the same snapshot.
+The CSV and SQLite links above include property calculations updated since the December release. All three files use gzip compression. After decompressing the SQLite database, run this query to find the five theories with the most linked papers.
 
-Problems and Mechanisms are navigation topics matched in linked papers’ titles and abstracts. The public [keyword dictionary](atlas/topic-keywords.json) and frozen `atlas/topic-metadata.json.gz` reproduce these tables without model calls or full paper text. Each connection records the matching phrase and paper. Historical theory-specific judgments remain archived in `atlas/literature_links.json` and the [literature baseline](atlas/literature_baseline.json); they are not used for the website’s topic filters.
-
-The [catalogue schema](atlas/catalogue.schema.json) describes theories and references; the [specification schema](atlas/entry.schema.json) describes the mathematical input. Executable validation also enforces normalization, exact weights, charge syntax, complete inventories and duplicate identities. Only fully specified theories are added.
-
-## Adding papers and theories
-
-Versioned paper TeX is retained in the local corpus. Prepared extraction texts, per-paper prompts and raw responses are temporary. Compact
-completion receipts retain only the metadata, hashes, usage and ingestion targets
-needed to resume without repeating paper attempts; see the
-[retention policy](HARVESTING.md#temporary-data-and-compact-completion-tracking).
-
-The catalogue grows by harvesting complete specifications from arXiv papers. Read the source, express its gauge and matter content in the atlas conventions, and reconcile it with the existing theories. An exact match gains a paper reference; a distinct specification becomes a new theory.
-
-Follow the [ingestion instructions](BSM_ATLAS_AGENT_PROMPT.md) for paper records, theory files and source requirements. Manual theory commands normalize and validate a theory before saving it. Dry-run is the default.
-
-```sh
-python3 -m bsm_atlas add theory.json
-python3 -m bsm_atlas add theory.json --write
-make build
-make check
+```sql
+SELECT e.name, COUNT(*) AS papers
+FROM entries AS e
+JOIN entry_papers AS p USING (entry_id)
+GROUP BY e.entry_id
+ORDER BY papers DESC, e.name
+LIMIT 5;
 ```
 
-All catalogue operations use `python3 -m bsm_atlas`. Use `validate` to check the source, `prepare specification.json` to inspect normalization, and `lookup specification.json` to find matches in the built SQLite export. These commands are read-only. Run commands from the repository root. No package installation is required.
+The [analysis guide](paper/analysis/README.md) explains how to reproduce the [census](paper/analysis/census.json) and figures in the [manuscript](paper/bsm-atlas.pdf). The [seminar slides](paper/seminar/slides.pdf) give a shorter introduction.
 
-For batches, the [paper-harvesting coordinator](HARVESTING.md) retrieves pinned full texts and assigns one paper to each isolated worker. Code normalizes, validates and automatically writes the extracted theories, merging canonical duplicates and their references. Source-supported extraction is admitted automatically; paperless speculative suggestions have a separate proposal inbox. The existing paper records store an informational `extraction_status`; normal expansion skips every recorded arXiv version before retrieval or agent dispatch, including old failures. Retries require an explicit follow-up. Run files stay private and do not add tables to the atlas.
+## Prospective applications
 
-Each theory [credits the authors of its oldest linked paper](atlas/ATTRIBUTION.md).
-One author record links directly to that author's atlas theories. Additions and
-reviews are separate activity history. The Authors page counts atlas theories;
-`authors` and `entry_authors` are available in JSON, CSV and SQLite exports.
-
-New extraction batches default to GPT-6.1 Sol with medium reasoning.
-
-For expansion, the coordinator ranks unrecorded papers using INSPIRE citation metadata, verifies that their primary arXiv category is hep-ph, pins their versions, and feeds a rolling worker pool from one serial source fetcher. Completed work is retained when a run stops, and saved valid responses can be imported without another model call. See [citation-ranked expansion](HARVESTING.md#citation-ranked-expansion).
-
-Codex and Claude Code workers share the same conventions, validator and automatic
-ingester. Disjoint paper reservations prevent overlapping batches; shared locks
-coordinate arXiv requests and catalogue updates. Papers retain compact extractor
-provider, model and effort metadata, independently of the physics specification.
-See [provider coordination and provenance](HARVESTING.md#codex-and-claude-batches).
+- [**AI phenomenology**](https://github.com/bastoscostadavi/bsm-ai-search) — Have agents propose theories, check the Atlas for prior work and compare predictions with experiment in unexplored regions of theory space.
+- **Reinforcement learning** — Train an agent to choose which fields or parameters to change next, using agreement with a fixed set of measurements as its reward.
+- [**Classification**](https://github.com/bastoscostadavi/bsm-foundation-model) — Train a supervised classifier on simulated measurements, with one class per theory. Small deviations across experiments may reveal a pattern when considered together.
+- [**Benchmark**](https://github.com/bastoscostadavi/bsm-benchmark) — Give an AI system the field content and assumptions needed for a calculation and test whether it can reproduce a published result.
 
 ## Build and preview
 
-Python 3.12+ (with SQLite 3.37+) and Node.js 18+ on macOS/Linux are sufficient; no third-party Python packages are needed. Theory extraction additionally requires a current, authenticated Codex CLI; building and checking the existing catalogue does not.
-
-See the [operator and anomaly counting methods](atlas/DERIVED_PROPERTIES.md).
+Use Python 3.12+ with SQLite 3.37+, Node.js 18+ and Make on macOS or Linux. The catalogue build uses the Python standard library. To preview the site, run the following command from the repository root.
 
 ```sh
-make build   # restore missing sources and regenerate static chunks and research exports
-make check   # validate the source, exports, mathematics and interface
-make serve   # preview at http://127.0.0.1:8000
+make serve
 ```
 
-GitHub Actions restores the pinned sources, builds and checks the site, then publishes the static package to GitHub Pages.
+This restores missing sources, builds the site and serves it at [127.0.0.1:8000](http://127.0.0.1:8000). For a build without a preview server, run `make build`. Run `make check` to validate the catalogue, calculations, exports and interface.
 
-To publish new data while ingestion continues, freeze a copy of the working sources with the committed code, build and check that copy, then publish its immutable data release:
+To try a lookup after building, use the [two-Higgs-doublet specification](atlas/examples/two-higgs-doublets.json). The first command displays the normalized specification. The second finds the matching theory in the local SQLite database.
+
+```sh
+python3 -m bsm_atlas prepare atlas/examples/two-higgs-doublets.json
+python3 -m bsm_atlas lookup atlas/examples/two-higgs-doublets.json
+```
+
+## Adding papers and theories
+
+Follow the [ingestion guide](BSM_ATLAS_AGENT_PROMPT.md) to extract a complete field inventory from a versioned arXiv paper. Record any assumptions needed to complete the specification on the paper–theory link. The [catalogue schema](atlas/catalogue.schema.json) describes records and references. The [specification schema](atlas/entry.schema.json) describes the mathematical inputs. The intake command normalizes and validates each candidate, then adds a reference to a matching theory or creates a new one.
+
+```sh
+make prepare
+python3 -m bsm_atlas validate
+python3 -m bsm_atlas add theory.json          # Preview the proposed change
+python3 -m bsm_atlas add theory.json --write  # Save it locally
+```
+
+For automated extraction, see the [harvesting and review guide](HARVESTING.md), including [worker coordination](HARVESTING.md#codex-and-claude-batches) and [source retention](HARVESTING.md#temporary-data-and-compact-completion-tracking).
+
+### Publishing a snapshot
+
+`make prepare` preserves existing working files. Run `python3 -B scripts/data_snapshot.py verify` to check them against the pinned release. Maintainers with an authenticated GitHub CLI can use the following command to freeze a copy of the working catalogue, build and check it with the committed code, and upload the results.
 
 ```sh
 python3 -B scripts/data_snapshot.py prepare --freeze --terra-reviewed-luna --upload
 ```
 
-The only tracked file the command updates is `atlas/snapshot.json`. Commit and push that descriptor to deploy the new snapshot. It never replaces the live catalogue or reprocesses papers. An interrupted upload can be resumed with `python3 -B scripts/data_snapshot.py upload`; published releases are reused, never overwritten.
-
-See [website architecture](website/README.md) for loading, caching and publication behavior.
-
-## Repository map
-
-| Path | Purpose |
-|---|---|
-| `atlas/catalogue.json` | Authoritative working catalogue for the website and paper |
-| `atlas/snapshot.json` | Immutable source and download URLs with verified checksums |
-| `atlas/reference_spectra.json` | Exact SM/MSSM inventories for explicitly inherited input and presentation shorthand |
-| `atlas/schema.sql` | Relational export schema |
-| `bsm_atlas/` | Python package: intake, mathematical conventions, identities, projections and export |
-| `tests/` | Python and JavaScript regressions, with identity fixtures |
-| `website/` | Static explorer source and generated local preview assets |
-| `bsm_atlas/web_bundle.py` | Content-addressed records, membership indexes and search postings |
-| `scripts/check.py` | The shared local/CI verification command |
-| `atlas/topic-keywords.json`, `atlas/topic-metadata.json.gz` | Public topic dictionary and version-pinned title/abstract inputs |
-| `atlas/problems.json`, `atlas/mechanisms.json` | Historical interpretation definitions, retained for reproducibility |
-| [Manuscript](paper/bsm-atlas.pdf) and [seminar](paper/seminar/slides.pdf) | LaTeX sources and [reproducible catalogue analysis](paper/analysis/README.md) |
+Resume an interrupted upload with `python3 -B scripts/data_snapshot.py upload`. Commit and push the updated `atlas/snapshot.json` to publish the new catalogue through GitHub Pages. See the [website guide](website/README.md) for details on the review filter, build cache and deployment.
