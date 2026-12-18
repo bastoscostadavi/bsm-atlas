@@ -2,6 +2,10 @@
 
 [Explore the map](https://bsm-atlas.org/) · [Browse the list](https://bsm-atlas.org/#theories?display=list) · [Read the paper](paper/bsm-atlas.pdf) · [Download the data](#data-and-reproducibility)
 
+[![Figure 1. Two circular maps of the Atlas showing 11,688 theories on the left and 7,646 semisimple matter spectra on the right.](paper/analysis/figures/atlas_map.png)](https://bsm-atlas.org/)
+
+*Figure 1. The 11,688 theories on the left group into 7,646 distinct matter spectra on the right when Abelian gauge factors and their charges are omitted.*
+
 BSM Atlas organizes four-dimensional theories beyond the Standard Model by their forces and matter. Given a gauge algebra and a set of fields, you can find papers that study the same theory, compare related theories and explore the physics questions discussed in those papers.
 
 The [15 December 2026 release](https://github.com/bastoscostadavi/bsm-atlas/releases/tag/atlas-0c4adb264505-19162de5-gauge-matter-26-entry-review-ce6c1835b743) contains **11,688 theories** linked to **31,307 papers**. A paper can study several theories, and many papers can study the same theory. The [two-Higgs-doublet model](https://bsm-atlas.org/#theory/two-higgs-doublets) alone has 3,863 linked papers.
