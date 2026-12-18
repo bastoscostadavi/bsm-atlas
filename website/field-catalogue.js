@@ -210,6 +210,7 @@
    const orderedEntryIds=ids=>[...ids].sort((a,b)=>(entryOrder.get(a)??Infinity)-(entryOrder.get(b)??Infinity));
    for(const e of data.entries)for(const a of e.aliases||[])entryById.set(a.id,e);
    let renderGeneration=0,entrySearchTimer;
+   let lastMeasuredSection;
    function defer(action,{keepResults=false}={}){
      const generation=++renderGeneration;
      if(!data._store)return false;
@@ -741,7 +742,9 @@
    function render(filterPanelOpen){
      if(defer(()=>render(filterPanelOpen)))return;
      const titles={catalogue:'Forces and Matter',atlas:'The atlas',sources:'Papers',authors:'Authors',conventions:'Conventions',problems:'Problems',mechanisms:'Mechanisms'};
-     document.getElementById('page-title').textContent=state.view==='catalogue'?(level()==='algebras'||level()==='full-algebras'?'Forces':'Forces and Matter'):titles[state.view];
+     const forces=state.view==='catalogue'&&['algebras','full-algebras'].includes(level());
+     const title=forces?'Forces':titles[state.view];
+     document.getElementById('page-title').textContent=title;
      const content=document.getElementById('view-content');
      content.className=state.view+'-view';
      content.innerHTML=connectionExplorer&&['problems','mechanisms'].includes(state.view)?connectionExplorer.page(state.connections):state.view==='problems'?(problemExplorer?(state.problem?problemExplorer.problem(state.problem,state.problemQuery,state.problemLimit):problemExplorer.overview()):'<p class="empty">Problem preview unavailable.</p>'):state.view==='atlas'?atlasIntroduction():state.view==='sources'?sources():state.view==='authors'?authors():state.view==='conventions'?conventions():catalogue(filterPanelOpen);
@@ -749,6 +752,15 @@
      if(state.view==='conventions'){if(state.conventionsSection){const section=document.getElementById(conventionIds[state.conventionsSection]);if(section)section.open=true;section?.scrollIntoView?.({block:'start'});section?.querySelector?.('summary')?.focus?.({preventScroll:true});}else root.scrollTo?.({top:0});}
      root.AtlasDiagrams?.render(document);
      if(document.querySelectorAll)document.querySelectorAll('.site-header nav > a').forEach(a=>{if(!['nav-forces','nav-matter'].includes(a.id))a.setAttribute('aria-current',a.getAttribute('href')==='#'+state.view?'page':'false');});
+     const section=state.view==='catalogue'?(forces?'full-algebras':'theories'):state.view;
+     if(root.gtag&&section!==lastMeasuredSection){
+       lastMeasuredSection=section;
+       root.gtag('event','atlas_section_view',{
+         atlas_section:section,
+         page_title:title,
+         page_location:location.origin+location.pathname+'#'+section
+       });
+     }
    }
    function refreshCatalogueFilters(){
      url();

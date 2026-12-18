@@ -23,6 +23,20 @@
   <title>BSM Atlas — gauge algebras & matter</title>
   <link id="atlas-favicon" rel="icon" href="favicon.svg?v=20261201-map-1" type="image/svg+xml">
   <link rel="stylesheet" href="field-catalogue.css?v=fe56cb380521a1b5">
+  <script>
+    if (location.hostname === 'bsm-atlas.org' || location.hostname === 'www.bsm-atlas.org') {
+      const measurementId = 'G-0JBWHBS43X';
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('set', {allow_google_signals: false, allow_ad_personalization_signals: false});
+      window.gtag('js', new Date());
+      window.gtag('config', measurementId);
+      const analytics = document.createElement('script');
+      analytics.async = true;
+      analytics.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+      document.head.append(analytics);
+    }
+  </script>
   <script src="vendor/svgjs/svg.min.js" defer></script>
   <script src="representation-diagrams.js?v=20261016-13" defer></script>
   <script src="atlas-bootstrap.js?v=679f69b40edd360b" defer></script>
