@@ -195,7 +195,7 @@
  function create(data,document){
    const state={solo:false,display:'map',pin:'',q:'',algebra:'',paper:'',open:'',panel:'overview',mode:'dimensions',view:'catalogue',browse:'full-algebras',core:'',semisimple:'',fullAlgebra:'',abelianRank:'',baselineOpen:{},limit:20,paperQuery:'',paperYear:'',paperPage:1,referencePage:1,problem:'',problemQuery:'',problemCategory:'',problemLayer:false,problemLimit:20,connections:{problems:[],mechanisms:[],view:'problems',q:'',filterQuery:'',limit:20}};
    Object.assign(state,Object.fromEntries(propertyFilterKeys.map(key=>[key,''])));
-   Object.assign(state,{author:'',authorQuery:'',authorPage:1,conventionsSection:''});
+   Object.assign(state,{author:'',authorQuery:'',authorSort:'',authorPage:1,conventionsSection:''});
    const problemExplorer=root.ProblemExplorer?.create(data,root.ATLAS_PROBLEMS);
    const mechanismExplorer=root.MechanismExplorer?.create(data,root.ATLAS_MECHANISMS);
    const connectionExplorer=root.ConnectionExplorer?.create(data,root.ATLAS_PROBLEMS,root.ATLAS_MECHANISMS);
@@ -275,6 +275,7 @@
      if(state.view==='authors'){
        try{state.author=raw.startsWith('author/')?decodeURIComponent(raw.slice(7)):'';}catch{state.author='invalid';}
        state.authorQuery=(p.get('search')||'').trim();
+       state.authorSort=p.get('sort')==='theories'?'theories':'';
        const page=Number(p.get('page'));state.authorPage=Number.isSafeInteger(page)&&page>0?page:1;
      }
      state.browse=raw==='theories'||/^(theory|model|core|full-algebra)\//.test(raw)?'entries':raw==='full-algebras'?'full-algebras':raw==='cores'||raw.startsWith('algebra/')?'cores':raw==='catalogue'?'algebras':'full-algebras';
@@ -605,8 +606,11 @@
              (p.entryIds.length?'<details class="paper-entries"><summary>'+p.entryIds.length+' atlas '+(p.entryIds.length===1?'theory':'theories')+'</summary><ul>'+orderedEntryIds(p.entryIds).map(id=>'<li><a href="#theory/'+esc(encodeURIComponent(id))+'">'+esc(entryById.get(id)?.name||id)+'</a></li>').join('')+'</ul></details>':'<p class="reference-meta">No linked atlas theories.</p>')+
              '</article>').join('')+'</div>'+pagination))+'</div></section>';
    }
-   function authorsLink(page=1,id=state.author){
-     const p=new URLSearchParams();if(state.authorQuery)p.set('search',state.authorQuery);if(page>1)p.set('page',page);
+   function authorsLink(page=1,id=state.author,query=state.authorQuery){
+     const p=new URLSearchParams();
+     if(query)p.set('search',query);
+     if(state.authorSort)p.set('sort',state.authorSort);
+     if(page>1)p.set('page',page);
      return (id?'#author/'+encodeURIComponent(id):'#authors')+(p.size?'?'+p:'');
    }
    function authors(){
@@ -628,7 +632,8 @@
      }
      return '<section id="authors"><p class="section-note">Authors of atlas theories.</p>'+
        '<form id="author-search-form" class="toolbar paper-search" role="search" aria-label="Author search"><label class="search-label"><span class="sr-only">Author name</span><input id="author-search" type="search" placeholder="Author name" value="'+esc(state.authorQuery)+'"></label><button type="submit" class="search-button">Search</button></form>'+
-       '<div id="author-results" tabindex="-1" role="region" aria-label="Author results"><div class="results-bar"><span>'+result.total+' '+(result.total===1?'author':'authors')+'</span>'+(state.authorQuery?'<a href="#authors">Clear search</a>':'')+'</div>'+
+       '<div id="author-results" tabindex="-1" role="region" aria-label="Author results"><div class="results-bar"><span>'+result.total+' '+(result.total===1?'author':'authors')+'</span>'+(state.authorQuery?'<a href="'+esc(authorsLink(1,'',''))+'">Clear search</a>':'')+
+       '<label class="author-sort">Sort by <select id="author-sort"><option value="">Name</option><option value="theories"'+(state.authorSort==='theories'?' selected':'')+'>Most theories</option></select></label></div>'+
        (result.total?'<div class="author-list">'+result.rows.map(a=>'<article class="author-item"><div><h2><a href="'+esc(authorsLink(1,a.id))+'">'+esc(a.name)+'</a></h2>'+'</div><p class="paper-meta"><span>'+a.entryCount+' atlas '+(a.entryCount===1?'theory':'theories')+'</span></p></article>').join('')+'</div>'+pager:'<p class="empty">'+(state.authorQuery?'No authors match this search. Try another recorded name or initials.':'No theory authors are available in this snapshot.')+'</p>')+'</div>'+
        '<p class="author-downloads"><a href="'+esc(downloadLink('authors'))+'" download>Authors · CSV ↘</a><a href="'+esc(downloadLink('entry-authors'))+'" download>Theory authors · CSV ↘</a></p></section>';
    }
@@ -856,6 +861,9 @@
        if(connectionExplorer&&e.target.id==='connection-model-search'){state.connections.q=e.target.value;state.connections.limit=20;refreshConnections();return;}
        if(e.target.id==='entry-search'){state.q=e.target.value;state.open='';url();if(data._store){root.clearTimeout(entrySearchTimer);entrySearchTimer=root.setTimeout(()=>{if(state.view==='catalogue')rows();},250);}else rows();}});
      content.addEventListener('change',e=>{
+       if(e.target.id==='author-sort'){
+         state.authorSort=e.target.value;state.authorPage=1;url();render();return;
+       }
        if(['anomaly-free','totalMin','totalMax'].includes(e.target.id)){
          const form=document.getElementById('property-filter-form');
          if(form?.requestSubmit)form.requestSubmit();return;

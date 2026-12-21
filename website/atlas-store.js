@@ -105,6 +105,7 @@
     }else{
      const query=words(state.authorQuery||'');
      const matched=index.filter(a=>{const terms=words([a.name,a.provider,a.model,a.orcid].filter(Boolean).join(' '));return query.every(word=>terms.some(term=>term.startsWith(word)));});
+     if(state.authorSort==='theories')matched.sort((a,b)=>b.entryCount-a.entryCount);
      const pages=Math.max(1,Math.ceil(matched.length/20)),page=Math.min(Math.max(1,state.authorPage||1),pages);
      result={rows:matched.slice((page-1)*20,page*20),total:matched.length,pages,page};
     }
@@ -129,7 +130,7 @@
    if(state.view==='catalogue'&&state.q){const ordinals=await this.search(state.q,'m');this.entryQuery={query:state.q,ids:new Set(ordinals.map(i=>this.data.entries[i].id))};}
    const needed=this.requirements(state);await Promise.all([...needed.bodies.map(id=>this.body(id)),...needed.cores.map(id=>this.coreBody(id)),...needed.papers.map(id=>this.paper(id))]);this.trimBodies(needed.bodies);this.trimCoreBodies(needed.cores);
   }
-  authorStateKey(state){return JSON.stringify([state.author||'',state.authorQuery||'',state.authorPage||1]);}
+  authorStateKey(state){return JSON.stringify([state.author||'',state.authorQuery||'',state.authorSort||'',state.authorPage||1]);}
   select(state){if(state.view==='authors'){const key=this.authorStateKey(state),result=this.authorResultCache?.get(key);if(result){this.authorKey=key;this.authorResults=result;}}if(state.view==='sources'){const key=JSON.stringify([state.paperQuery,state.paperYear,state.paperPage]);const result=this.paperResultCache?.get(key);if(result){this.paperKey=key;this.paperResults=result;}}}
   evidencePage(kind,id,term){return this.evidence.get([kind,id,term].join('\n'));}
   async loadEvidence(kind,id,term,page=1){

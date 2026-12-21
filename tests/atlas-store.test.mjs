@@ -108,6 +108,16 @@ assert.equal(authorNodes.get('page-title').textContent,'Authors');
 context.location.hash='#conventions/notation';authorApp.route();authorApp.render();
 assert(authorNodes.get('view-content').innerHTML.includes('data-conventions-section="authors"'));
 assert(authorNodes.get('view-content').innerHTML.includes('authors of the earliest paper currently linked to a theory'));
+context.location.hash='#authors?sort=theories';authorApp.route();
+await authorStore.ensure(authorApp.state);authorApp.render();
+const rankedAuthors=[...authorIndex].sort((a,b)=>b.entryCount-a.entryCount);
+assert.deepEqual(Array.from(authorStore.authorResults.rows,a=>a.id),rankedAuthors.slice(0,20).map(a=>a.id));
+const authorDirectory=authorNodes.get('view-content').innerHTML;
+assert(authorDirectory.includes('href="#authors?sort=theories&amp;page=2"'));
+assert(authorDirectory.includes('href="#author/'+encodeURIComponent(rankedAuthors[0].id)+'?sort=theories"'));
+context.location.hash='#authors';authorApp.route();
+await authorStore.ensure(authorApp.state);
+assert.equal(authorStore.authorResults.rows[0].id,authorIndex[0].id);
 context.location.hash='#authors?search=Ma&page=2';authorApp.route();
 assert.equal(authorApp.state.author,'');assert.equal(authorApp.state.authorQuery,'Ma');assert.equal(authorApp.state.authorPage,2);
 
