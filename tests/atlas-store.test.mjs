@@ -118,7 +118,7 @@ assert(authorDirectory.includes('href="#authors?sort=theories&amp;page=2"'));
 assert(authorDirectory.includes('href="#author/'+encodeURIComponent(rankedAuthors[0].id)+'?sort=theories"'));
 context.location.hash='#authors';authorApp.route();
 await authorStore.ensure(authorApp.state);authorApp.render();
-assert.match(authorNodes.get('view-content').innerHTML,/<button [^>]*class="author-sort"[^>]*aria-pressed="false"[^>]*>Theories<\/button>/);
+assert.match(authorNodes.get('view-content').innerHTML,/<button [^>]*class="author-sort"[^>]*aria-pressed="false"[^>]*>Theories ↕<\/button>/);
 assert.equal(authorStore.authorResults.rows[0].id,authorIndex[0].id);
 context.location.hash='#authors?search=Ma&page=2';authorApp.route();
 assert.equal(authorApp.state.author,'');assert.equal(authorApp.state.authorQuery,'Ma');assert.equal(authorApp.state.authorPage,2);
