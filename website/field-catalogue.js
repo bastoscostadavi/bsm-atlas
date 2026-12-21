@@ -630,10 +630,11 @@
          '<div id="author-results" tabindex="-1" role="region" aria-label="Theories by this author"><div class="author-credits">'+result.rows.map(row=>'<article class="author-credit"><h3><a href="#theory/'+esc(encodeURIComponent(row.entry_id))+'">'+esc(row.entry_name)+'</a></h3><p class="paper-meta">'+(row.date?'<time datetime="'+esc(row.date)+'">'+esc(row.date)+'</time>':'<span>Date not recorded</span>')+'</p>'+
            (row.source?.title?'<p class="author-source">'+sourceLink(row.source)+'</p>':'')+'</article>').join('')+'</div>'+pager+'</div></section>';
      }
+     const ranked=state.authorSort==='theories';
      return '<section id="authors"><p class="section-note">Authors of atlas theories.</p>'+
        '<form id="author-search-form" class="toolbar paper-search" role="search" aria-label="Author search"><label class="search-label"><span class="sr-only">Author name</span><input id="author-search" type="search" placeholder="Author name" value="'+esc(state.authorQuery)+'"></label><button type="submit" class="search-button">Search</button></form>'+
        '<div id="author-results" tabindex="-1" role="region" aria-label="Author results"><div class="results-bar"><span>'+result.total+' '+(result.total===1?'author':'authors')+'</span>'+(state.authorQuery?'<a href="'+esc(authorsLink(1,'',''))+'">Clear search</a>':'')+
-       '<label class="author-sort">Sort by <select id="author-sort"><option value="">Name</option><option value="theories"'+(state.authorSort==='theories'?' selected':'')+'>Most theories</option></select></label></div>'+
+       '<button type="button" class="author-sort" aria-label="Theories, highest count first" aria-pressed="'+ranked+'" title="'+(ranked?'Sort by author name':'Show authors with the most theories first')+'">Theories'+(ranked?' ↓':'')+'</button></div>'+
        (result.total?'<div class="author-list">'+result.rows.map(a=>'<article class="author-item"><div><h2><a href="'+esc(authorsLink(1,a.id))+'">'+esc(a.name)+'</a></h2>'+'</div><p class="paper-meta"><span>'+a.entryCount+' atlas '+(a.entryCount===1?'theory':'theories')+'</span></p></article>').join('')+'</div>'+pager:'<p class="empty">'+(state.authorQuery?'No authors match this search. Try another recorded name or initials.':'No theory authors are available in this snapshot.')+'</p>')+'</div>'+
        '<p class="author-downloads"><a href="'+esc(downloadLink('authors'))+'" download>Authors · CSV ↘</a><a href="'+esc(downloadLink('entry-authors'))+'" download>Theory authors · CSV ↘</a></p></section>';
    }
@@ -861,9 +862,6 @@
        if(connectionExplorer&&e.target.id==='connection-model-search'){state.connections.q=e.target.value;state.connections.limit=20;refreshConnections();return;}
        if(e.target.id==='entry-search'){state.q=e.target.value;state.open='';url();if(data._store){root.clearTimeout(entrySearchTimer);entrySearchTimer=root.setTimeout(()=>{if(state.view==='catalogue')rows();},250);}else rows();}});
      content.addEventListener('change',e=>{
-       if(e.target.id==='author-sort'){
-         state.authorSort=e.target.value;state.authorPage=1;url();render();return;
-       }
        if(['anomaly-free','totalMin','totalMax'].includes(e.target.id)){
          const form=document.getElementById('property-filter-form');
          if(form?.requestSubmit)form.requestSubmit();return;
@@ -882,6 +880,15 @@
      });
      content.addEventListener('click',e=>{
        if(e.target.closest('[data-load-retry]')){render();return;}
+       if(e.target.closest('.author-sort')){
+         state.authorSort=state.authorSort==='theories'?'':'theories';
+         state.authorPage=1;url();
+         const refresh=()=>{
+           if(defer(refresh,{keepResults:true}))return;
+           render();document.querySelector?.('.author-sort')?.focus({preventScroll:true});
+         };
+         refresh();return;
+       }
        const display=e.target.closest('[data-display]');
        if(display){
          const value=display.dataset.display;
